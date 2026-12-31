@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补World灾疫与政治、Business职场建议、Tech科研、Sports赛果残差",
+    "PrecisionSurgeon": "三条LF均保留：为体育赛事词加语境守卫，为科技与商业词加负向守卫并拆分硬软词。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_outbreak_disaster_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准World灾疫/伤亡聚类，以灾疫词+官方来源双线索判定",
+      "code": "def lf_world_outbreak_disaster_lex(text):\n    import re\n    t = \" \" + text.lower() + \" \"\n    disaster = [\"outbreak\", \"epidemic\", \"pandemic\", \"measles\", \"ebola\", \"cholera\", \"coronavirus\", \"quarantine\", \"lockdown\", \"evacuat\", \"earthquake\", \"mudslide\", \"landslide\", \"flood\", \"hurricane\", \"typhoon\", \"wildfire\", \"tsunami\", \"eruption\", \"famine\", \"drought\", \"death toll\", \"killed\", \"fatalities\", \"casualties\", \"refugee\", \"displaced\", \"rescue\", \"deadly\"]\n    auth = [\"authorities\", \"officials\", \"ministry\", \"province\", \"mayor\", \"world health\", \"health officials\", \"government said\", \"police said\", \"state media\", \"united nations\", \"red cross\"]\n    d = 0\n    for w in disaster:\n        if w in t:\n            d += 1\n    if re.search(r\"\\b(dead|died|deaths|missing)\\b\", t):\n        d += 1\n    a = 0\n    for w in auth:\n        if w in t:\n            a += 1\n    if d >= 2:\n        return 0\n    if d >= 1 and a >= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_politics_election_lex",
+      "paradigm": "pattern",
+      "rationale": "补齐World选举/议会/政府更迭残差，政治词与国别名共现门槛",
+      "code": "def lf_world_politics_election_lex(text):\n    import re\n    t = \" \" + text.lower() + \" \"\n    pol = [\"election\", \"ballot\", \"voters\", \"voting\", \"referendum\", \"parliament\", \"coalition\", \"far right\", \"far-right\", \"lawmakers\", \"legislature\", \"opposition\", \"prime minister\", \"president\", \"cabinet\", \"senate\", \"congress\", \"governor\", \"candidate\", \"impeach\", \"sanctions\", \"treaty\", \"summit\", \"kremlin\", \"white house\", \"downing street\", \"democracy\", \"authoritarian\", \"coup\", \"ruling party\", \"political party\"]\n    countries = [\"india\", \"brazil\", \"mexico\", \"france\", \"germany\", \"britain\", \"british\", \"china\", \"chinese\", \"russia\", \"russian\", \"ukraine\", \"iran\", \"israel\", \"turkey\", \"japan\", \"italy\", \"spain\", \"africa\", \"pakistan\", \"afghanistan\", \"philippines\", \"indonesia\", \"nigeria\", \"congo\", \"syria\", \"iraq\", \"europe\"]\n    p = 0\n    for w in pol:\n        if w in t:\n            p += 1\n    c = 0\n    for w in countries:\n        if w in t:\n            c += 1\n    if p >= 2 and c >= 1:\n        return 0\n    if p >= 3:\n        return 0\n    if p >= 1 and c >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_career_advice_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准Business职场/自我提升建议大簇，建议框架词+职场词共现",
+      "code": "def lf_business_career_advice_lex(text):\n    import re\n    t = \" \" + text.lower() + \" \"\n    career = [\"career\", \"interview\", \"resume\", \"cover letter\", \"boss\", \"manager\", \"managers\", \"colleagues\", \"coworker\", \"workplace\", \"productivity\", \"promotion\", \"salary\", \"mentor\", \"networking\", \"burnout\", \"work-life\", \"freelanc\", \"job search\", \"job offer\", \"hiring\", \"recruiter\", \"linkedin\", \"employee\", \"employees\", \"skills\", \"profession\"]\n    advice = [\"how to\", \"ways to\", \"tips\", \"guide\", \"steps to\", \"why you\", \"secret to\", \"habits\", \"you should\", \"make the most\", \"stop doing\", \"start doing\", \"best way\", \"success\", \"motivation\", \"mindset\", \"goals\", \"lesson\", \"advice\"]\n    c = 0\n    for w in career:\n        if w in t:\n            c += 1\n    a = 0\n    for w in advice:\n        if w in t:\n            a += 1\n    n2 = t.count(\" you\") + t.count(\"your \")\n    if c >= 2 and a >= 1:\n        return 2\n    if c >= 1 and a >= 2 and n2 >= 1:\n        return 2\n    if c >= 1 and n2 >= 2 and \"?\" in t:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scitech_discovery_research_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准Sci/Tech科研发现簇（化石/物种/太空/脑科学），强词双线索",
+      "code": "def lf_scitech_discovery_research_lex(text):\n    import re\n    t = \" \" + text.lower() + \" \"\n    strong = [\"scientists\", \"scientist\", \"study finds\", \"new study\", \"study suggests\", \"research shows\", \"discovery\", \"discovered\", \"fossil\", \"species\", \"evolution\", \"dna\", \"genome\", \"quantum\", \"nasa\", \"telescope\", \"asteroid\", \"galaxy\", \"archaeolog\", \"prehistoric\", \"geolog\", \"neuroscience\", \"molecule\", \"protein\", \"laboratory\", \"physicist\", \"biologist\", \"astronomer\", \"seismic\"]\n    weak = [\"study\", \"research\", \"science\", \"scientific\", \"brain\", \"space\", \"planet\", \"universe\", \"experiment\", \"theory\", \"ancient\", \"animal\", \"animals\", \"humans\", \"cells\", \"ocean\", \"moon\", \"mars\", \"genetic\", \"robot\", \"software\", \"internet\"]\n    s = 0\n    for w in strong:\n        if w in t:\n            s += 1\n    a = 0\n    for w in weak:\n        if w in t:\n            a += 1\n    if s >= 2:\n        return 3\n    if s >= 1 and a >= 2:\n        return 3\n    if s >= 1 and a >= 1 and \"?\" in t:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_result_roster_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准Sports赛果/新秀/阵容聚类，体育强词+赛事弱词组合",
+      "code": "def lf_sports_result_roster_lex(text):\n    import re\n    t = \" \" + text.lower() + \" \"\n    strong = [\"rookie\", \"touchdown\", \"quarterback\", \"home run\", \"dunk\", \"highlight reel\", \"roster\", \"playoff\", \"championship\", \"tournament\", \"grand slam\", \"mvp\", \"all-star\", \"ncaa\", \"athlete\", \"athletes\", \"coach\", \"fans\", \"player\", \"players\", \"debut\", \"undefeated\", \"streak\", \"goalkeeper\", \"innings\", \"wicket\", \"pitcher\", \"free throw\", \"three-pointer\", \"hat trick\", \"medal\", \"squad\", \"lineup\"]\n    weak = [\"wins\", \"victory\", \"victories\", \"defeated\", \"season\", \"game\", \"games\", \"sports\", \"scored\", \"points\", \"league\", \"tennis\", \"golf\", \"basketball\", \"baseball\", \"hockey\", \"football\", \"team\", \"teams\", \"match\", \"matches\", \"semifinal\", \"quarterfinal\", \"finals\", \"draft\"]\n    s = 0\n    for w in strong:\n        if w in t:\n            s += 1\n    w2 = 0\n    for w in weak:\n        if w in t:\n            w2 += 1\n    if s >= 1 and w2 >= 1:\n        return 1\n    if s >= 2:\n        return 1\n    if w2 >= 3:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_events",
+      "paradigm": "surgery",
+      "rationale": "奥运/世界杯须有体育语境，政治或科技词出现则守卫",
+      "code": "def lf_sports_events(text):\n    import re\n    t = text.lower()\n    political = r\"\\b(?:workers?|labor|labour|rights|migrant|lawmakers?|legislation|laws?|reforms?|protests?|voting|racist|crackdown|parliament|elections?|campaign)\\b\"\n    tech = r\"\\b(?:tweeting|texting|twitter|google|microsoft|website|internet|smartphone|apps?|algorithms?|privacy|technology)\\b\"\n    sports_ctx = r\"\\b(?:athletes?|medals?|gold|silver|bronze|championship|champion|tournament|qualifying|games|event|race|runner|swimmer|players?|coach|match|final|semifinal|sprint|season|scored?|win(?:s|ning)?|defeated|opening ceremony|closing ceremony)\\b\"\n    if re.search(r\"\\b(?:nfl|nba|mlb|nhl|super bowl|world series|playoffs|grand slam)\\b\", t):\n        if re.search(political, t) and not re.search(sports_ctx, t):\n            return ABSTAIN\n        return 1\n    if re.search(r\"\\b(?:olympics?|world cup)\\b\", t):\n        if re.search(political, t) or re.search(tech, t):\n            return ABSTAIN\n        if re.search(sports_ctx, t):\n            return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_scitech_platform_culture_lex",
+      "paradigm": "surgery",
+      "rationale": "加商业、体育负向词，阻止品牌、零售、滑雪类误伤",
+      "code": "def lf_scitech_platform_culture_lex(text):\n    import re\n    t = text.lower()\n    tech = [\"facebook\", \"google\", \"twitter\", \"apple\", \"microsoft\", \"youtube\", \"instagram\", \"snapchat\", \"amazon\", \"netflix\", \"smartphone\", \"smartphones\", \"app\", \"apps\", \"online\", \"internet\", \"website\", \"websites\", \"web\", \"digital\", \"privacy\", \"users\", \"user\", \"algorithm\", \"algorithms\", \"social media\", \"platform\", \"streaming\", \"cyber\", \"software\", \"robot\", \"robots\", \"artificial intelligence\", \"virtual reality\", \"tech\", \"technology\", \"technologies\", \"gadget\", \"gadgets\", \"device\", \"devices\", \"screen\", \"screens\", \"email\", \"browser\", \"wifi\", \"wireless\", \"data\", \"selfie\", \"viral\", \"meme\", \"memes\"]\n    cult = [\"museum\", \"ancient\", \"archaeology\", \"archaeologists\", \"fossil\", \"fossils\", \"evolution\", \"species\", \"dinosaur\", \"artifacts\", \"prehistoric\", \"ancestors\", \"human history\"]\n    neg = [\"touchdown\", \"playoffs\", \"quarterback\", \"coach\", \"roster\", \"dunk\", \"killed\", \"injured\", \"earthquake\", \"shooting\", \"attack\", \"authorities\", \"officials\", \"parliament\", \"election\", \"investors\", \"earnings\", \"merger\"]\n    biz = [\"retail\", \"retailers\", \"retailer\", \"consumer\", \"consumers\", \"brand\", \"brands\", \"marketing\", \"advertising\", \"sales\", \"revenue\", \"profits\", \"ceo\", \"incumbents\", \"industry\", \"channel\", \"channels\", \"purchases\", \"shoppers\"]\n    sport = [\"skiing\", \"snowboarding\", \"skier\", \"snowboarder\", \"athlete\", \"athletes\", \"sport\", \"sports\", \"team\", \"teams\", \"league\", \"match\", \"tournament\", \"olympics\", \"players\", \"player\", \"game\", \"games\"]\n    a = sum(1 for w in tech if re.search(r\"\\b\" + w + r\"\\b\", t))\n    b = sum(1 for w in cult if re.search(r\"\\b\" + w + r\"\\b\", t))\n    n = sum(1 for w in neg if re.search(r\"\\b\" + w + r\"\\b\", t))\n    m = sum(1 for w in biz if re.search(r\"\\b\" + w + r\"\\b\", t))\n    s = sum(1 for w in sport if re.search(r\"\\b\" + w + r\"\\b\", t))\n    score = a + b - 2 * n - m - s\n    if score >= 2 and (a + b) >= 2 and n <= 1 and m == 0 and s == 0:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_business_commerce_lex",
+      "paradigm": "surgery",
+      "rationale": "拆分硬/软商业词，出现科技公司时收高阈值",
+      "code": "def lf_business_commerce_lex(text):\n    import re\n    t = text.lower()\n    prof = r'women in business|in business:|q&a with|founder of (?:the )?(?:company|firm|ltd|brand)|co-founder of|entrepreneur|startups|startup|start-up|small business|business owner|sole owner|managing director|franchise|business plan'\n    if re.search(prof, t) and 'business' in t:\n        return 2\n    hard = ['market', 'markets', 'revenue', 'revenues', 'profits', 'profit', 'stock', 'stocks', 'shares', 'investors', 'investment', 'investments', 'merger', 'mergers', 'acquisitions', 'acquisition', 'wall st', 'wall street', 'federal reserve', 'interest rates', 'inflation', 'currency', 'tariff', 'tariffs', 'debt', 'loans', 'mortgage', 'credit', 'budget', 'retail', 'retailers', 'sales', 'prices', 'costs', 'spending', 'tax', 'taxes', 'earnings', 'corporate', 'trade']\n    soft = ['customers', 'customer', 'clients', 'consumers', 'consumer', 'brands', 'advertising', 'marketing', 'business', 'companies', 'company', 'firms', 'employers', 'real estate']\n    tech_co = r'\\b(?:apple|iphone|ipad|google|amazon|twitter|facebook|microsoft|samsung|netflix|uber|snapchat|instagram|yahoo|silicon valley)\\b'\n    h = sum(1 for w in hard if re.search(r'\\b' + re.escape(w) + r'\\b', t))\n    s = sum(1 for w in soft if re.search(r'\\b' + re.escape(w) + r'\\b', t))\n    is_tech = bool(re.search(tech_co, t))\n    if h >= 2:\n        if is_tech and h < 3:\n            return ABSTAIN\n        return 2\n    if h + s >= 2 and not is_tech:\n        return 2\n    return ABSTAIN\n"
+    }
+  ]
+}

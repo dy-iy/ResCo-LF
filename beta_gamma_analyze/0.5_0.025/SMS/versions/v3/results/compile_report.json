@@ -1,0 +1,200 @@
+{
+  "parent_q": 0.577838,
+  "compiled_q": 0.736597,
+  "delta_q": 0.158759,
+  "parent_obj": 0.559495,
+  "compiled_obj": 0.720155,
+  "delta_obj": 0.16066,
+  "fold_mean": 0.736696,
+  "fold_std": 0.032699,
+  "train_conflict": 0.00372,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 5,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_low_signal_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "无数字无链接的短低信号回复含ok/know等，判ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_billing_ringtone_spam",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "计费短信含铃声/续费/网址/回复等多重信号判spam。"
+    },
+    {
+      "action": "add",
+      "target": "lf_entity_placeholder_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "含&lt;#&gt;数字占位符且无推广链接的短信多为ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_personal_chit_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "短对话且含第一人称/闲聊词、无号码链接，判ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_greeting_goodwill_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "问候祝福短语且无中奖/免费/短码，判ham。"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_low_signal_ham:3",
+      "action": "add",
+      "target": "lf_low_signal_ham",
+      "marginal_delta_obj": 0.091786,
+      "marginal_delta_q": 0.091743,
+      "cumulative_delta_q": 0.091743
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_billing_ringtone_spam:4",
+      "action": "add",
+      "target": "lf_billing_ringtone_spam",
+      "marginal_delta_obj": 0.032563,
+      "marginal_delta_q": 0.023438,
+      "cumulative_delta_q": 0.115181
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_entity_placeholder_ham:0",
+      "action": "add",
+      "target": "lf_entity_placeholder_ham",
+      "marginal_delta_obj": 0.017812,
+      "marginal_delta_q": 0.019495,
+      "cumulative_delta_q": 0.134676
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_personal_chit_ham:1",
+      "action": "add",
+      "target": "lf_personal_chit_ham",
+      "marginal_delta_obj": 0.017055,
+      "marginal_delta_q": 0.018349,
+      "cumulative_delta_q": 0.153025
+    },
+    {
+      "step": 5,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_greeting_goodwill_ham:2",
+      "action": "add",
+      "target": "lf_greeting_goodwill_ham",
+      "marginal_delta_obj": 0.001444,
+      "marginal_delta_q": 0.005734,
+      "cumulative_delta_q": 0.158759
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_entity_placeholder_ham:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_entity_placeholder_ham",
+      "paradigm": "structural",
+      "rationale": "含&lt;#&gt;数字占位符且无推广链接的短信多为ham。",
+      "selected": true,
+      "atomic_delta_q": 0.020642,
+      "atomic_delta_obj": 0.020877,
+      "valid_hits": 21,
+      "valid_correct": 21,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 194,
+      "train_new_cov_hits": 154,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_personal_chit_ham:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_personal_chit_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "短对话且含第一人称/闲聊词、无号码链接，判ham。",
+      "selected": true,
+      "atomic_delta_q": 0.03555,
+      "atomic_delta_obj": 0.031396,
+      "valid_hits": 73,
+      "valid_correct": 73,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 722,
+      "train_new_cov_hits": 343,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_greeting_goodwill_ham:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_greeting_goodwill_ham",
+      "paradigm": "pattern",
+      "rationale": "问候祝福短语且无中奖/免费/短码，判ham。",
+      "selected": true,
+      "atomic_delta_q": 0.010321,
+      "atomic_delta_obj": 0.006742,
+      "valid_hits": 19,
+      "valid_correct": 19,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 215,
+      "train_new_cov_hits": 101,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_low_signal_ham:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_low_signal_ham",
+      "paradigm": "structural",
+      "rationale": "无数字无链接的短低信号回复含ok/know等，判ham。",
+      "selected": true,
+      "atomic_delta_q": 0.091743,
+      "atomic_delta_obj": 0.091786,
+      "valid_hits": 105,
+      "valid_correct": 105,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 1020,
+      "train_new_cov_hits": 796,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_billing_ringtone_spam:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_billing_ringtone_spam",
+      "paradigm": "pattern",
+      "rationale": "计费短信含铃声/续费/网址/回复等多重信号判spam。",
+      "selected": true,
+      "atomic_delta_q": 0.023438,
+      "atomic_delta_obj": 0.031328,
+      "valid_hits": 12,
+      "valid_correct": 12,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 121,
+      "train_new_cov_hits": 14,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": [],
+  "beta_std": 0.5,
+  "gamma_conflict": 0.025
+}

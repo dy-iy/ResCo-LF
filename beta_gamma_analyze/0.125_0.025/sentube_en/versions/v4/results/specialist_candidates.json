@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准non-spam残差：个人意愿/拥有、观点比较、产品好奇、设备型号讨论；含1条假见证引流垃圾。",
+    "PrecisionSurgeon": "lf_channel_promotion 精度0、删除增益为正，建议删除；同时给收紧版仅显式拉票才判spam。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_personal_want_ownership",
+      "paradigm": "structural",
+      "rationale": "覆盖渴望/拥有等第一人称非垃圾评论，排除推广链接",
+      "code": "def lf_personal_want_ownership(text):\n    import re\n    t = text.lower()\n    if not t:\n        return -1\n    if re.search(r'(https?://|www\\.|\\.com\\b|\\.net\\b|bit\\.ly|free|giveaway|subscribe|channel|click\\s+here|prize|winner|website|from this site|from this website|got\\s+\\w+\\s+from\\s+(this|here|site|website))', t):\n        return -1\n    want = re.search(r\"\\b(?:i|we)\\s*(?:'d|would)\\s+(?:love|like|want)\\b|\\b(?:i|we)\\s+(?:really\\s+)?(?:want|need|wish)\\s+(?:one|two|three|this|that|the|a|an|to\\s+(?:buy|get|have|own|see|try))\\b\", t)\n    own = re.search(r'\\b(?:i|we)\\s+(?:have|own|got|bought|drive|use)\\s+(?:a|an|the|my|our|this|that)\\b', t)\n    if want or own:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_opinion_comparison_frame",
+      "paradigm": "structural",
+      "rationale": "覆盖观点与比较框架，排除促销词",
+      "code": "def lf_opinion_comparison_frame(text):\n    import re\n    t = text.lower()\n    if not t:\n        return -1\n    if re.search(r'(https?://|www\\.|\\.com\\b|\\.net\\b|bit\\.ly|free|giveaway|subscribe|channel|click\\s+here|prize|winner|website|from this site|promo|discount|coupon)', t):\n        return -1\n    opinion = re.search(r\"\\b(?:in my opinion|imo|personally|to me|for me|i think|i just think|i feel|i believe|i don't think|i dont think|i would say|i'd say|my opinion)\\b\", t)\n    compare = re.search(r'\\b(?:better than|worse than|more\\s+\\w+\\s+than|less\\s+\\w+\\s+than|the best|the worst|prefer\\s+.+?\\s+over|compared to|versus|vs\\.?)\\b', t)\n    if opinion or compare:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_product_capability_wonder",
+      "paradigm": "structural",
+      "rationale": "覆盖产品能力惊叹/追问，泛化到车等对象",
+      "code": "def lf_product_capability_wonder(text):\n    import re\n    t = text.lower()\n    if not t:\n        return -1\n    if re.search(r'(https?://|www\\.|\\.com\\b|bit\\.ly|free|giveaway|subscribe|channel|click|prize|winner|site|website|promo|discount|coupon)', t):\n        return -1\n    wonder = re.search(r'\\b(?:how\\s+(?:does|do|did|can)\\s+(?:a|an|the|this|that|it)|how\\s+is\\s+that\\s+possible|is\\s+it\\s+real\\s+(?:what|how|that)|what\\s+(?:that|this|it)\\s+.{0,30}\\b(?:do|done|did|happen|have\\s+done)|can\\s+a\\s+\\w+\\s+(?:do|be|have)\\s+that|what\\s+if\\s+you\\s+have|is\\s+this\\s+based\\s+on)\\b', t)\n    if wonder:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_device_model_discussion",
+      "paradigm": "structural",
+      "rationale": "覆盖设备型号/版本疑问讨论，排除免费引流",
+      "code": "def lf_device_model_discussion(text):\n    import re\n    t = text.lower()\n    if not t:\n        return -1\n    if re.search(r'(https?://|www\\.|\\.com\\b|\\.net\\b|bit\\.ly|free|giveaway|subscribe|channel|click|prize|winner|site|website|promo|discount|coupon|from this)', t):\n        return -1\n    device = re.search(r'\\b(?:ipad|iphone|ipod|tablet|laptop|phone|console|xbox|playstation|ps[0-9]|android|model|version|generation|gb|4g|wi-?fi)\\b', t)\n    context = re.search(r'(?:\\?|\\b(?:not\\s+until|wait|release|coming\\s+out|based\\s+on|what\\s+if|when\\s+will|when\\s+is|is\\s+there|does\\s+it|can\\s+it|will\\s+it)\\b)', t)\n    if device and context:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_fake_testimonial_site_promo",
+      "paradigm": "pattern",
+      "rationale": "抓取假见证+站点/价格引流垃圾模式",
+      "code": "def lf_fake_testimonial_site_promo(text):\n    import re\n    t = text.lower()\n    if not t:\n        return -1\n    site = re.search(r'\\b(?:[a-z0-9-]+\\.(?:com|net|org|us|ms|mn|info|co|biz)|from\\s+this\\s+(?:site|website|link)|purchase\\s+online|website\\s+is)\\b', t)\n    product = re.search(r'\\b(?:ipad|iphone|laptop|tablet|phone|console|device|gadget|computer)\\b', t)\n    testimonial = re.search(r'\\b(?:i\\s+)?(?:got|bought|received|ordered|scored|won|had\\s+got)\\b', t)\n    price = re.search(r'\\b(?:price|cost)\\s*[:=]\\s*\\$?\\d|\\$\\d+', t)\n    if site and product and (testimonial or price):\n        return 1\n    if re.search(r'\\bpurchase\\s+online\\b|\\bwebsite\\s+is\\b', t) and (product or price or site):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "精度0、删除涨分且覆盖极低，直接删除",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "要求显式订阅或配套please/like/help等拉票词，避免普通分享误伤",
+      "code": "def lf_channel_promotion(text):\n    \"\"\"引导他人订阅或查看自己的频道，需显式拉票请求。\"\"\"\n    import re\n    text = text.lower().replace(\"\\ufeff\", \"\")\n    if re.search(r\"\\bsubscribe\\s+to\\s+(?:my|our)\\s+(?:new\\s+)?(?:channel|videos?)\\b\", text):\n        return 1\n    if re.search(r\"\\b(?:check out|visit|watch)\\s+(?:my|our)\\s+(?:new\\s+)?(?:channel|videos?)\\b\", text) and re.search(r\"\\b(?:please|like this comment|help me|support|for more)\\b\", text):\n        return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

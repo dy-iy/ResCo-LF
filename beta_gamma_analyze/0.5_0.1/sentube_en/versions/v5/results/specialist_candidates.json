@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补0类：拥有陈述/产品短句/识别问句/配音吐槽；1类：价格推销。",
+    "PrecisionSurgeon": "lf_channel_promotion 精度为0且删除有正收益，建议删除。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ownership_possession",
+      "paradigm": "structural",
+      "rationale": "0类：第一人称拥有车辆/设备陈述，排除推广链接词",
+      "code": "def lf_ownership_possession(text):\n    import re\n    t = text.lower()\n    bad = ['http', 'www.', '.com', 'bit.ly', 'free', 'giveaway', 'subscribe', 'discount', 'coupon', 'promo', 'visit', 'follow', 'channel', 'check out', 'price', 'deal', 'sale', 'link', '$', '@']\n    for b in bad:\n        if b in t:\n            return -1\n    if len(t) > 120:\n        return -1\n    nouns = '(car|cars|truck|ferrari|ipad|tablet|phone|laptop|camera|engine|bike|pc|console|computer|device|gadget|vehicle|bmw|vw|porsche|tesla|galaxy|nexus|archos)'\n    pats = [\n        r'\\b(my|our)\\s+(\\w+\\s+){0,2}' + nouns + r'\\b',\n        r'\\b(we|i)\\s+(only\\s+|still\\s+|really\\s+)?(have|own|got|bought|drive)\\s+(the\\s+|a\\s+|an\\s+|my\\s+|this\\s+|that\\s+)?' + nouns + r'\\b',\n        r'\\bthis\\s+is\\s+(my|our)\\s+(\\w+\\s+){0,2}' + nouns + r'\\b',\n        r'\\b(we|i)\\s+(have|own)\\s+the\\s+[a-z0-9][a-z0-9\\-]{1,14}\\b'\n    ]\n    for p in pats:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_media_identification_query",
+      "paradigm": "pattern",
+      "rationale": "0类：询问视频中车型/歌曲名称并带时间戳或this/that",
+      "code": "def lf_media_identification_query(text):\n    import re\n    t = text.lower()\n    bad = ['http', 'www.', '.com', 'free', 'giveaway', 'subscribe', 'discount', 'code', '$']\n    for b in bad:\n        if b in t:\n            return -1\n    if len(t) > 220:\n        return -1\n    if not re.search(r'\\b(what|which)\\b', t):\n        return -1\n    if not re.search(r'\\b(car|vehicle|model|make|brand|song|track|music|title|artist|device|tablet|phone|ipad|version|game|movie|film)\\b', t):\n        return -1\n    if re.search(r'\\d{1,2}:\\d{2}', t) or re.search(r'\\b(is this|is that|name of|called|who sings|who made)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_product_declaration",
+      "paradigm": "structural",
+      "rationale": "0类：短句含产品/设备名与陈述标记，无促销链接词",
+      "code": "def lf_short_product_declaration(text):\n    import re\n    t = text.lower()\n    if len(t) > 90 or len(t.strip()) == 0:\n        return -1\n    bad = ['http', 'www.', '.com', 'bit.ly', 'free', 'giveaway', 'subscribe', 'discount', 'coupon', 'promo', 'visit', 'follow', 'channel', 'check out', 'price', '$', '@', 'link']\n    for b in bad:\n        if b in t:\n            return -1\n    prod = r'\\b(car|cars|truck|ferrari|ipad\\w*|tablet\\w*|phone\\w*|laptop\\w*|camera\\w*|engine\\w*|bike\\w*|pc|console\\w*|computer\\w*|device\\w*|gadget\\w*|vehicle\\w*|bmw|vw|porsche|tesla|samsung|galaxy\\w*|archos\\w*|nexus\\w*|iphone\\w*|android\\w*|screen\\w*|battery|speaker\\w*|version\\w*)\\b'\n    mark = r'\\b(is|are|its|it\\'s|this|that|like|likes|looks|have|has|got|only|just|good|better|best|new|old)\\b'\n    if re.search(prod, t) and re.search(mark, t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_video_production_critique",
+      "paradigm": "lexicon_balance",
+      "rationale": "0类：吐槽音效/剪辑/摄像制作质量，非广告语境",
+      "code": "def lf_video_production_critique(text):\n    import re\n    t = text.lower()\n    bad = ['http', 'www.', '.com', 'free', 'giveaway', 'subscribe', 'discount', 'code', '$']\n    for b in bad:\n        if b in t:\n            return -1\n    media = r'\\b(sound|audio|music|edit|editing|editor|mixer|mixing|camera|cameraman|footage|lighting|transition|subtitle|subtitles|voiceover|microphone)\\b'\n    crit = r'\\b(deaf|drunken|drunk|bad|terrible|horrible|awful|crap|worst|missing|wrong|nobody|blind|fail|failed|again|where|why)\\b'\n    if re.search(media, t) and re.search(crit, t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_price_purchase_spam",
+      "paradigm": "pattern",
+      "rationale": "1类：价格数字与购买/网站/折扣促销语共现",
+      "code": "def lf_price_purchase_spam(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\$\\s?\\d|\\bprice\\s*[:\\-]?\\s*\\$?\\d|\\d+\\s?(usd|aud|eur|gbp)\\b', t):\n        return -1\n    strong = r'\\b(purchase|order now|website|shop|store|special|sale|discount|deal|offer|today only|for sale)\\b'\n    if re.search(strong, t):\n        return 1\n    if re.search(r'\\bbuy\\b', t) and re.search(r'\\b(now|here|link|click|today|cheap)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "两条验证错例均误伤非垃圾评论，覆盖极低且删除涨分，直接移除。",
+      "code": ""
+    }
+  ]
+}

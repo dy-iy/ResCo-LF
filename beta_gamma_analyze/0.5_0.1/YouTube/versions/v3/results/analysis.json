@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补漏：spam 的 check 引流、裸链接、悲情求赞；ham 的年份怀旧、超短非推广评论；PrecisionSurgeon: 收紧lf_video_opinion：补交互引流与全大写刷屏守卫，减少误放行；覆盖有价值不删。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_short_neutral_comment_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "超短无推广评论（含重复吟唱/艺人名）判ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_checkout_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "check out/check+渠道链接类引流spam"
+    },
+    {
+      "action": "add",
+      "target": "lf_years_nostalgia_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "覆盖歌曲发布多年怀旧类ham，排除推广线索"
+    },
+    {
+      "action": "add",
+      "target": "lf_link_only_promo_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "裸URL或URL+关注/推广词且无内容评价的spam"
+    },
+    {
+      "action": "modify",
+      "target": "lf_video_opinion",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "补 sub me、赞评互动等通用引流守卫与全大写刷屏降级弃权，保留覆盖不删。"
+    }
+  ]
+}

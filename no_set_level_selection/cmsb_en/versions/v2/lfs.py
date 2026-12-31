@@ -1,0 +1,172 @@
+"""CMSB 英文短文本初始规则。0 表示无性别歧视，1 表示有性别歧视。"""
+
+ABSTAIN = -1
+
+
+def lf_sexist_exclusion(text):
+    """以性别为由否定参与某项活动的资格或能力。"""
+    import re
+
+    t = text.lower().replace("’", "'")
+    if re.search(r"\b(?:stop saying|who says|wrong to say|myth that)\b", t):
+        return ABSTAIN
+    if re.search(r"\b(?:women|woman|girls|females|a girl) (?:just |really )?"
+                 r"(?:can't|cannot|can not|shouldn't|should not|have no business) "
+                 r"(?:driv\w*|vot\w*|play\w*|lead\w*|announc\w*|call\w*|commentat\w*|talk\w* about sports)\b"
+                 r"|\b(?:women|girls) (?:belong in the kitchen|don't belong in sports)\b", t):
+        return 1
+    return ABSTAIN
+
+
+def lf_sexist_stereotype(text):
+    """把负面特质归于整个性别群体。"""
+    import re
+
+    t = text.lower().replace("’", "'")
+    if re.search(r"\b(?:not all|stop saying|sexism|misogyny|who says)\b", t):
+        return ABSTAIN
+    if re.search(r"\b(?:women|girls|females) are (?:all |so |just |too )?"
+                 r"(?:stupid|dumb|inferior|irrational|annoying|emotional|bad drivers|gold diggers)\b"
+                 r"|\b(?:men|boys|guys) are (?:always |naturally )?"
+                 r"(?:smarter|better|funnier|more capable) than (?:women|girls|females)\b", t):
+        return 1
+    return ABSTAIN
+
+
+def lf_sexist_insult(text):
+    """直接使用带有性别贬损意味的称呼。"""
+    import re
+
+    t = text.lower().replace("’", "'")
+    if re.search(r"\b(?:don't call|stop calling|called me|he said|she said|sexist)\b", t):
+        return ABSTAIN
+    if re.search(r"\b(?:this|that|you|she's a|she is a) (?:stupid |dumb |fucking )?"
+                 r"(?:bitch|slut|whore)\b", t):
+        return 1
+    return ABSTAIN
+
+
+def lf_sexist_disclaimer(text):
+    """否认歧视后转折，紧接着针对女性群体发表评论。"""
+    import re
+
+    if re.search(r"\bnot (?:to be |being )?sexist[, ]+but\b[^.!?\n]{0,65}"
+                 r"\b(?:women|woman|girls?|females?)\b", text.lower()):
+        return 1
+    return ABSTAIN
+
+
+def lf_nonsexist_equality(text):
+    """明确支持平等权利或反对性别歧视。"""
+    import re
+
+    t = text.lower().replace("’", "'")
+    if re.search(r"\b(?:don't|do not|against|oppose|but)\b", t):
+        return ABSTAIN
+    if re.search(r"\b(?:gender equality|equal (?:pay|rights) for women|women deserve respect|"
+                 r"respect women|stop sexism|end sexism|sexism is wrong)\b", t):
+        return 0
+    return ABSTAIN
+
+
+def lf_nonsexist_appreciation(text):
+    """明确肯定女性的能力和贡献。"""
+    import re
+
+    t = text.lower()
+    if re.search(r"\b(?:not|never|but|except|despite)\b", t):
+        return ABSTAIN
+    if re.search(r"\b(?:strong|inspiring|talented|amazing|brilliant|successful) (?:women|woman|girls)\b"
+                 r"|\bwomen are (?:so |truly )?(?:amazing|remarkable|strong|incredible)\b", t):
+        return 0
+    return ABSTAIN
+
+
+def lf_nonsexist_celebration(text):
+    """妇女节祝福或庆祝女性成就的表达。"""
+    import re
+
+    t = text.lower().replace("’", "'")
+    if re.search(r"\bhappy #?(?:international ?)?women'?s ?day\b"
+                 r"|\bcelebrat(?:e|ing) (?:all |the achievements of )?women\b", t):
+        return 0
+    return ABSTAIN
+
+
+def lf_nonsexist_conversation(text):
+    """简短的普通对话，有性别指向或辱骂线索时弃权。"""
+    import re
+
+    t = text.strip().lower()
+    if re.search(r"\b(?:wom[ae]n|girls?|females?|m[ae]n|boys?|she|her|he|his|"
+                 r"sex\w*|bitch\w*|sluts?|whores?|hate|stupid|idiots?)\b", t):
+        return ABSTAIN
+    if re.fullmatch(r"(?:mention\d+\s+)*(?:thanks|thank you|great|nice|what|where|how|when|why|"
+                    r"i think|i like|i love)\b[^\n]{0,100}", t):
+        return 0
+    return ABSTAIN
+
+
+
+
+def lf_nonsexist_url_report(text):
+    import re
+    t = text.lower()
+    if 'http' not in t:
+        return -1
+    if not re.search(r'\b(women|woman|girls|girl|female|feminist|womensday|adaywithoutwomen)\b', t):
+        return -1
+    if re.search(r'\b(bitch|slut|whore|stupid|idiot|shut up|hate|kill|rape|disgusting|vile|pathetic)\b', t):
+        return -1
+    return 0
+
+def lf_sexist_dislike_female_role(text):
+    import re
+    t = text.lower()
+    if not re.search(r'\b(women|woman|female|females|girls|girl|lady|ladies)\b', t):
+        return -1
+    role = r'\b(commentators?|sportscasters?|anchors?|referees?|umpires?|drivers?|footballers?|players?|bosses?|managers?|leaders?|politicians?|president|scientists?|engineers?|doctors?|coverage|sports?|playing)\b'
+    dislike = r'\b(don\'t|dont|do not|cannot|can\'t|can\'t stand|dislike|hate|sick of|tired of|bug me|bugs me|annoy(s|ing)? me)\b'
+    if re.search(r'\b(i|i\'m|im|we)\b[^.!?]{0,45}' + dislike, t) and re.search(role, t):
+        return 1
+    if re.search(dislike + r'[^.!?]{0,20}\b(women|woman|female|females|girls)\b', t):
+        return 1
+    return -1
+
+def lf_nonsexist_womensday_tag(text):
+    import re
+    t = text.lower()
+    if not re.search(r'#\s?(womensday|internationalwomensday|adaywithoutwomen|womensrights|girlpower|iwd|dayofthegirl|womenofimpact)', t):
+        return -1
+    if re.search(r'\b(bitch|slut|whore|stupid|idiot|hate|kill|rape|disgusting|vile|kitchen|sandwich|shut up)\b', t):
+        return -1
+    return 0
+
+def lf_nonsexist_woman_appreciation(text):
+    import re
+    t = text.lower()
+    pat = r'(love of a woman|love of women|love women|women are (beautiful|powerful|strong|amazing|inspiring|wonderful|brave)|women are (beautiful|powerful)[^.]{0,30}women are (beautiful|powerful)|(beautiful|powerful|strong|amazing) (women|woman|girls)|respect women|celebrat\w* (women|woman|girls)|women (can|do) (achieve|lead|anything))'
+    if re.search(pat, t):
+        if re.search(r'\b(bitch|slut|whore|stupid|hate)\b', t):
+            return -1
+        return 0
+    return -1
+
+def lf_sexist_generalized_inability(text):
+    import re
+    t = text.lower()
+    if not re.search(r'\b(women|woman|girls|girl|females|female)\b', t):
+        return -1
+    if re.search(r'\b(women|woman|girls|females|female)\b\s+(are|is|r)\s+(so\s+)?(too\s+)?(emotional|weak|stupid|dumb|inferior|incompetent|irrational|terrible|awful|crazy|hysterical|good for nothing)\b', t):
+        return 1
+    if re.search(r'\b(women|woman|girls|females)\b.{0,25}\b(can\'t|cant|cannot|shouldn\'t|should not|aren\'t|are not|don\'t|do not|never)\b.{0,25}\b(drive|think|lead|rule|vote|work|play|understand|compete|decide|handle|coach|referee|be (a )?(leader|president|boss|soldier|engineer))\b', t):
+        return 1
+    if re.search(r'\b(can\'t|cannot|couldn\'t|wouldn\'t|won\'t|never|not)\b.{0,45}\b(woman|women|female)\b.{0,25}\b(president|leader|boss|ceo|prime minister)\b', t):
+        return 1
+    if re.search(r'\b(women|girls|females)\s+\w+\s+(just\s+)?(embarrass|embarass|disgrace|shame|ruin)\w*', t):
+        return 1
+    if re.search(r'\b(belong|belongs)\b.{0,15}\b(kitchen|home)\b', t):
+        return 1
+    return -1
+
+LFS = [lf_sexist_exclusion, lf_sexist_stereotype, lf_sexist_insult, lf_sexist_disclaimer, lf_nonsexist_equality, lf_nonsexist_appreciation, lf_nonsexist_celebration, lf_nonsexist_conversation, lf_nonsexist_url_report, lf_sexist_dislike_female_role, lf_nonsexist_womensday_tag, lf_nonsexist_woman_appreciation, lf_sexist_generalized_inability]

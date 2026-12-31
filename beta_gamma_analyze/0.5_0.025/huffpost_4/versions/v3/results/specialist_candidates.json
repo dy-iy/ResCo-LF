@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "覆盖World抗议/朝鲜安全与Business职场/银行监管，补Sci/Tech科研考古。",
+    "PrecisionSurgeon": "三项LF均无删除收益，仅做语境守卫收紧：政治/商业/科技框架下回避。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_crisis_authorities",
+      "paradigm": "lexicon_balance",
+      "rationale": "World：国家/官方与抗议军事词共现，命中对外危机与治安。",
+      "code": "def lf_world_crisis_authorities(text):\n    import re\n    t = text.lower()\n    geos = set(re.findall(r\"\\b(north korea|south korea|korea|japan|china|chinese|russia|russian|ukraine|syria|iran|iraq|afghanistan|pakistan|india|israel|palestinian|gaza|turkey|saudi|myanmar|bangladesh|venezuela|mexico|britain|british|europe|european union|united nations|nato|parliament|prime minister|foreign minister|government|president|leader|regime|ireland|northern ireland|uk|united kingdom|france|germany|italy|spain|egypt|nigeria|kenya|somalia|libya|yemen|lebanon|jordan|qatar|brazil|canada|australia)\\b\", t))\n    actions = set(re.findall(r\"\\b(military|nuclear|missile|missiles|troops|protesters|protests|authorities|officials|killed|arrested|attack|bombing|sanctions|diplomat|diplomacy|border|refugee|refugees|ceasefire|rebels|coup|election|rights|amid|crisis|state-run|summit|terrorism|terrorist|militants|insurgents|police)\\b\", t))\n    if len(geos) >= 1 and len(actions) >= 2:\n        return 0\n    if len(geos) >= 2 and len(actions) >= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_korea_security",
+      "paradigm": "pattern",
+      "rationale": "World：朝鲜/韩国与导弹核武峰会共现，补朝鲜残差簇。",
+      "code": "def lf_world_korea_security(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(north korea|south korea|kim jong|pyongyang|seoul)\\b\", t):\n        return -1\n    if re.search(r\"\\b(missile|missiles|nuclear|summit|sanctions|launch|launches|weapon|weapons|warhead|icbm|test|tests|trump|kim)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_workplace_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "Business：商业/职场/创业/营销双线索，覆盖女性商业与就业。",
+      "code": "def lf_business_workplace_lex(text):\n    import re\n    t = text.lower()\n    strong = set(re.findall(r\"\\b(business|company|companies|corporate|marketing|jobs|workers|employees|customers|economy|financial|tax|taxes|wall st|revenue|profit|profits|startup|entrepreneur|founder|co-founder|investment|investors|shares|stocks|bank|banks|retail|sales|merger|acquisition|bankruptcy|layoffs|hiring|wages|salary|trade|tariffs|manufacturing|industry|firm|firms|client|clients|consumer|consumers|small business|sole-owner|managing director)\\b\", t))\n    if len(strong) >= 2:\n        return 2\n    if re.search(r\"\\b(women in business|wall st|small business|startup|entrepreneur|founder|co-founder|sole-owner|layoffs|bankruptcy|marketing|corporate|financial|economy|jobs|workers|employees)\\b\", t) and re.search(r\"\\b(company|business|firm|ltd|inc|llc|market|money|pay|work|hired|fired|customers|clients|sales|revenue|profit|tax|investors|shares|banks)\\b\", t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_banking_regulation",
+      "paradigm": "lexicon_balance",
+      "rationale": "Business：银行/游说/监管/市场词双线索，补金融监管残差。",
+      "code": "def lf_business_banking_regulation(text):\n    import re\n    t = text.lower()\n    terms = set(re.findall(r\"\\b(banks|banking|bankers|lobbyists|lobbying|regulators|regulation|regulations|regulatory|legislation|mortgage|mortgages|loans|lending|debt|credit|borrowers|foreclosure|bailout|financial|wall st|stocks|bonds|securities|investment|investors|profit|profits|revenue|earnings|quarter|shareholders|dividends|merger|acquisition|tax|taxes|budget|deficit|trade|tariffs|economy|economic|inflation|unemployment|jobs|workers|wages|salaries|pension|pensions|insurance|real estate|housing market)\\b\", t))\n    if len(terms) >= 2:\n        return 2\n    if len(terms) == 1 and re.search(r\"\\b(congress|senate|bill|law|rule|policy|market|money|bank|banks|company|companies|business|government|federal|reserve|fed|financial|tax)\\b\", t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_science_biology_ancient",
+      "paradigm": "lexicon_balance",
+      "rationale": "Sci/Tech：科研/生物/考古/太空多词，覆盖科学与健康发现。",
+      "code": "def lf_science_biology_ancient(text):\n    import re\n    t = text.lower()\n    terms = set(re.findall(r\"\\b(study|studies|science|scientific|scientists|brain|ancient|species|bones|bone|fossil|fossils|evolution|dna|genome|archaeologists|archaeology|museum|humans|human|discovery|discovered|remains|skeleton|skull|neanderthal|pain|medicine|medical|surgery|patients|disease|cells|bacteria|virus|climate|planet|earth|space|nasa|telescope|universe|physics|chemistry|experiment|experiments|suggests|findings|genetic|genes|biology|biological|organs|tissue|infection)\\b\", t))\n    if len(terms) >= 2:\n        return 3\n    if terms & set([\"study\",\"science\",\"brain\",\"museum\",\"fossil\",\"fossils\",\"skeleton\",\"skull\",\"neanderthal\",\"archaeology\",\"space\",\"nasa\",\"planet\",\"earth\",\"dna\",\"genome\",\"virus\",\"bacteria\",\"climate\",\"telescope\",\"universe\",\"surgery\",\"medicine\",\"discovered\"]):\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_events",
+      "paradigm": "surgery",
+      "rationale": "政治抗议或商业营销语境下弃权，避免误判World/Business",
+      "code": "def lf_sports_events(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|world series|grand slam|playoffs)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:political|politics|government|prime minister|foreign minister|parliament|diplomat\\w*|delegation|sanctions|propaganda|demonstrators?|protest\\w*|regime|elections?|coup)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:marketers?|marketing|advertis\\w*|advertising|ads?|sponsors?|revenue|investors?|investment|stocks?|shares|sales|brands?|ceo|profit|economy|economic)\\b\", t):\n        if not re.search(r\"\\b(?:match|matches|medals?|championship|tournament|playoffs?|score|scored|victory|defeated|halftime|roster)\\b\", t):\n            return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_play",
+      "paradigm": "surgery",
+      "rationale": "排除比喻用法及政治、太空、疫情、财经、科研语境",
+      "code": "def lf_sports_play(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:football|soccer|baseball|basketball|hockey|tennis)\\s+fields?\\s+of\\b\", t):\n        return ABSTAIN\n    if not re.search(r\"\\b(?:football|soccer|baseball|basketball|tennis|hockey|quarterbacks?|goalkeepers?|touchdowns?|home runs?)\\b\", t):\n        return ABSTAIN\n    ctx = re.search(r\"\\b(?:match|matchup|season|team|coach|roster|playoffs?|championship|tournament|league|scored?)\\b\", t)\n    if re.search(r\"\\b(?:presidential election|prime minister|foreign minister|parliament|elections?|political|politics|government)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:space|spacecraft|nasa|astronauts?|orbit|robots?|virtual reality|video games?|simulators?)\\b\", t):\n        return ABSTAIN\n    if not ctx and re.search(r\"\\b(?:coronavirus|covid\\w*|pandemic)\\b\", t):\n        return ABSTAIN\n    if not ctx and re.search(r\"\\b(?:economic|economy|economists?|markets?|investors?|stocks?|shares|revenue|profit|ceo|companies|company|servers?)\\b\", t):\n        return ABSTAIN\n    if not ctx and re.search(r\"\\b(?:scientists?|researchers?|studies|study|experiment)\\b\", t):\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_diplomacy",
+      "paradigm": "surgery",
+      "rationale": "财政/预算/市场语境及商业机构“大使”用法弃权",
+      "code": "def lf_world_diplomacy(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(?:prime minister|foreign minister|parliament|presidential election|united nations|ambassadors?|diplomats?|peace talks)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:brand|team|company|corporate)\\s+ambassadors?\\b|\\bambassadors?\\s+for\\s+(?:us|our|a\\s+(?:company|brand|team|network|firm))\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:bailout|budgets?|tax cuts?|taxes|debt|deficit|recession|econom(?:y|ic|ies|ist)|stocks?|markets?|fiscal|monetary|gdp|inflation|unemployment|net worth|billionaires?|wealth|investors?|interest rates?|eurozone|euro zone)\\b\", t):\n        return ABSTAIN\n    return 0\n"
+    }
+  ]
+}

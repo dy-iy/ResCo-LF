@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 补ham口语/非商业短信三类，辅以高压数字促销与回拨垃圾两条spam规则",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_informal_address_no_promo_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "非正式称呼ur/u等且无链接长数字，覆盖ham短信"
+    },
+    {
+      "action": "add",
+      "target": "lf_casual_contraction_no_promo_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "无促销的缩略口语+人称，覆盖ham闲聊残差"
+    },
+    {
+      "action": "add",
+      "target": "lf_ring_call_now_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "回拨/按分钟计费+金额短码，精准捕捉spam"
+    },
+    {
+      "action": "add",
+      "target": "lf_casual_lex_balance_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "口语正词净分+零促销负词，覆盖ham情感闲聊"
+    },
+    {
+      "action": "add",
+      "target": "lf_high_pressure_digit_promo_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "长文本+多促销词+数字/链接+感叹，捕捉高压spam"
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "lf_version": "v1",
+  "aggregator": "Snorkel",
+  "model": "tfidf_logistic_regression",
+  "train": {
+    "total": 1823,
+    "used": 1049,
+    "abstained_removed": 774,
+    "non-sexist": 566,
+    "sexist": 483
+  },
+  "input_sha256": {
+    "versions/v1/Snorkel/weak_labels.csv": "6698c1b000bbc2a358c66cde0553f8e9366d24b3094a9e79ba80107530a8d4d9",
+    "versions/v1/Snorkel/metrics.json": "5f3c21d1a43731cd2f55dcf8d3c243c29de52ab0a6afe92dff40a5fbd1d929fb",
+    "versions/v1/lfs.py": "4cb1670c052e00495df2873fd756efc41d52754aa2602d6f07db445b7ef897cf",
+    "data/cmsb_en/train_unlabeled.csv": "dd2ce78a52c9f93345db4323fdbd22e8d45ce81ce839cc0660e032578b27b88c",
+    "data/cmsb_en/valid.csv": "0e635f4fe962c66aa87529b0398235aa68ef16aece75c169e0415e91c13e9ed2",
+    "data/cmsb_en/test.csv": "215e3d0568461517b0ca215671a036ff316ccd3e492bdb139c9f4c294fc35e87"
+  },
+  "status": "completed",
+  "tuning": [
+    {
+      "C": 0.1,
+      "selection_score": 0.2247191011235955,
+      "macro_f1": 0.41060516459688545,
+      "accuracy": 0.46923076923076923,
+      "sexist_f1": 0.2247191011235955
+    },
+    {
+      "C": 1.0,
+      "selection_score": 0.5671641791044776,
+      "macro_f1": 0.5534233593935086,
+      "accuracy": 0.5538461538461539,
+      "sexist_f1": 0.5671641791044776
+    },
+    {
+      "C": 10.0,
+      "selection_score": 0.624561403508772,
+      "macro_f1": 0.5846211272863009,
+      "accuracy": 0.5884615384615385,
+      "sexist_f1": 0.624561403508772
+    }
+  ],
+  "config": {
+    "sklearn_version": "1.7.2",
+    "vectorizer": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 100000,
+      "sublinear_tf": true,
+      "vocabulary_size": 14985
+    },
+    "logistic_regression": {
+      "C": 10.0,
+      "solver": "liblinear",
+      "max_iter": 2000,
+      "random_state": 42,
+      "class_weight": null
+    },
+    "training_target": "non-abstained train hard weak_label",
+    "selection": "valid sexist F1, ties use first C",
+    "prediction": "argmax, no abstention",
+    "class_order": [
+      "non-sexist",
+      "sexist"
+    ],
+    "upstream_label_model": {
+      "library": "snorkel",
+      "version": "0.10.0",
+      "device": "cpu",
+      "n_epochs": 500,
+      "seed": 42,
+      "fit_split": "train",
+      "class_balance": [
+        0.5307692307692308,
+        0.46923076923076923
+      ],
+      "class_balance_source": "valid",
+      "class_balance_sample_count": 260,
+      "validation_gold_usage": "class_balance_only",
+      "tie_break_policy": "abstain",
+      "all_abstain_policy": "abstain",
+      "train_gold_used_for_fit": false,
+      "test_gold_used_for_fit": false,
+      "probability_class_order": [
+        "non-sexist",
+        "sexist"
+      ]
+    }
+  },
+  "valid": {
+    "n_samples": 260,
+    "accuracy": 0.5884615384615385,
+    "non-sexist": {
+      "support": 138,
+      "precision": 0.6597938144329897,
+      "recall": 0.463768115942029,
+      "f1": 0.5446808510638298
+    },
+    "sexist": {
+      "support": 122,
+      "precision": 0.5460122699386503,
+      "recall": 0.7295081967213115,
+      "f1": 0.624561403508772
+    },
+    "macro_f1": 0.5846211272863009,
+    "confusion_matrix": [
+      [
+        64,
+        74
+      ],
+      [
+        33,
+        89
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 521,
+    "accuracy": 0.6103646833013435,
+    "non-sexist": {
+      "support": 277,
+      "precision": 0.6868686868686869,
+      "recall": 0.49097472924187724,
+      "f1": 0.5726315789473684
+    },
+    "sexist": {
+      "support": 244,
+      "precision": 0.5634674922600619,
+      "recall": 0.7459016393442623,
+      "f1": 0.6419753086419753
+    },
+    "macro_f1": 0.6073034437946718,
+    "confusion_matrix": [
+      [
+        136,
+        141
+      ],
+      [
+        62,
+        182
+      ]
+    ]
+  }
+}

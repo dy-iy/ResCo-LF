@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "针对负面落后类，用吐槽/期望落差/续集翻拍三类互补规则；正面补充被低估佳作与情感收尾。",
+    "PrecisionSurgeon": "删除低收益推荐LF，收紧净尾与判词LF的否定和尾段守卫"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_snark_dismiss",
+      "paradigm": "lexicon_balance",
+      "rationale": "负面：挖苦式推荐、无法看完、浪费时间等尾段否定",
+      "code": "def lf_neg_snark_dismiss(text):\n    import re\n    t = text.lower()\n    n = len(t)\n    tail = t[int(n * 0.55):]\n    strong = [r\"waste of (my )?time\", r\"waste (of )?(two|a few|\\d+) hours\", r\"get the same experience\", r\"don'?t say i didn'?t warn\", r\"save yourself\", r\"save your (money|time)\", r\"skip (it|this)\", r\"avoid (this|at all)\", r\"couldn'?t (even )?make it to the end\", r\"could not (even )?make it to the end\", r\"turned (it )?off\", r\"fell asleep\", r\"fast[- ]forward(ed)?\", r\"bend over\", r\"ringing endorsement\", r\"i want my (money|two hours) back\", r\"not worth (your |the )?(time|money|rental|watching)\", r\"don'?t bother\", r\"don'?t waste\"]\n    weak = [r\"boring\", r\"pointless\", r\"stupid\", r\"silly\", r\"ridiculous\", r\"awful\", r\"terrible\", r\"horrible\", r\"dull\", r\"mess\", r\"drivel\", r\"insulting\", r\"laughable\", r\"predictable\", r\"tedious\", r\"painful\", r\"poorly\", r\"bad\", r\"cheap\", r\"garbage\", r\"trash\"]\n    pos = [r\"loved it\", r\"really enjoyed\", r\"must see\", r\"masterpiece\", r\"brilliant\", r\"excellent\", r\"best (movie|film)\"]\n    s = sum(1 for p in strong if re.search(p, t))\n    w = sum(1 for p in weak if re.search(p, tail))\n    p = sum(1 for q in pos if re.search(q, tail))\n    total = s * 2 + w\n    if total >= 4 and total - p * 2 >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_expectation_gap",
+      "paradigm": "lexicon_balance",
+      "rationale": "负面：好前提未兑现、未看懂、失望与冗长等落差",
+      "code": "def lf_neg_expectation_gap(text):\n    import re\n    t = text.lower()\n    n = len(t)\n    tail = t[int(n * 0.6):]\n    neg_phrases = [r\"didn'?t turn out\", r\"not what i expected\", r\"fell flat\", r\"falls flat\", r\"could have been\", r\"wasted potential\", r\"waste of potential\", r\"didn'?t live up to\", r\"did not live up to\", r\"disappoint(ed|ing)\", r\"not as good\", r\"worse than\", r\"cheated out of\", r\"didn'?t get\", r\"don'?t get\", r\"didn'?t understand\", r\"don'?t understand\", r\"makes no sense\", r\"didn'?t make (a lot of )?sense\", r\"not worth\", r\"pointless\", r\"dragged\", r\"too long\", r\"redundant\", r\"unnecessary\", r\"ridiculous\", r\"laughable\", r\"bewilder\", r\"baffl\", r\"confus\", r\"flub\", r\"botch\", r\"squander\"]\n    pos_phrases = [r\"loved\", r\"enjoyed\", r\"excellent\", r\"amazing\", r\"great\", r\"wonderful\", r\"brilliant\", r\"masterpiece\", r\"best\", r\"favorite\", r\"must see\", r\"gem\", r\"classic\"]\n    neg_cnt = sum(1 for p in neg_phrases if re.search(p, t))\n    neg_tail = sum(1 for p in neg_phrases if re.search(p, tail))\n    pos_cnt = sum(1 for p in pos_phrases if re.search(p, t))\n    pos_tail = sum(1 for p in pos_phrases if re.search(p, tail))\n    score = neg_cnt + 1.5 * neg_tail - (pos_cnt + 1.5 * pos_tail)\n    if neg_cnt >= 2 and score >= 2.5 and neg_tail >= 1:\n        return 0\n    if neg_cnt >= 3 and score >= 2.0:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_rehash_sequel",
+      "paradigm": "lexicon_balance",
+      "rationale": "负面：续集/翻拍冗余、无剧情、不如原作等批评",
+      "code": "def lf_neg_rehash_sequel(text):\n    import re\n    t = text.lower()\n    n = len(t)\n    tail = t[int(n * 0.55):]\n    crit = [r\"unnecessary (sequel|remake)\", r\"needless (sequel|remake)\", r\"rehash\", r\"recycl\", r\"re[- ]?used footage\", r\"cash grab\", r\"cash[- ]in\", r\"redundant\", r\"no (real )?plot\", r\"lacks? (a )?plot\", r\"plotless\", r\"should never have been made\", r\"shouldn'?t have been made\", r\"worse than the original\", r\"not as good as the original\", r\"pales? in comparison\", r\"ruin(s|ed)? (the|my)\", r\"botch\", r\"flub\", r\"disaster\", r\"mess\", r\"embarrass\", r\"laughable\", r\"ridiculous\", r\"waste\", r\"pointless\", r\"stupid\", r\"idiotic\", r\"dire\", r\"awful\", r\"terrible\"]\n    positive = [r\"better than\", r\"best (one|sequel|film|movie)\", r\"loved\", r\"enjoyed\", r\"excellent\", r\"great\", r\"brilliant\", r\"masterpiece\", r\"classic\", r\"recommend\", r\"worth watching\"]\n    c = sum(1 for p in crit if re.search(p, t))\n    ct = sum(1 for p in crit if re.search(p, tail))\n    pos = sum(1 for p in positive if re.search(p, t))\n    sc = c + ct - pos\n    if c >= 2 and sc >= 3:\n        return 0\n    if c >= 3 and sc >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_overlooked_gem",
+      "paradigm": "lexicon_balance",
+      "rationale": "正面：被低估/低预算佳作辩护、值得一看的尾段称赞",
+      "code": "def lf_pos_overlooked_gem(text):\n    import re\n    t = text.lower()\n    n = len(t)\n    tail = t[int(n * 0.6):]\n    cues = [r\"underrated\", r\"overlooked\", r\"hidden gem\", r\"gem\", r\"cult classic\", r\"deserves more (attention|credit|praise)\", r\"deserves credit\", r\"misunderstood\", r\"unfairly\", r\"bad reviews\", r\"negative reviews\", r\"low budget\", r\"limited budget\", r\"don'?t let the\", r\"give it a chance\", r\"worth (watching|seeing|a look|checking out)\", r\"surprisingly good\", r\"better than (its|the) reputation\", r\"not as bad as\", r\"nothing wrong with\", r\"effective\", r\"impressive\", r\"works well\", r\"enjoyable\", r\"fun\", r\"entertaining\", r\"solid\", r\"strong\", r\"honest\", r\"charming\", r\"clever\", r\"refreshing\", r\"ambitious\", r\"atmospheric\", r\"stylish\", r\"engaging\"]\n    neg = [r\"boring\", r\"terrible\", r\"awful\", r\"horrible\", r\"worst\", r\"waste of time\", r\"pointless\", r\"stupid\", r\"ridiculous\", r\"garbage\", r\"trash\", r\"dull\", r\"mess\", r\"disappoint\", r\"avoid\", r\"don'?t bother\", r\"not worth\"]\n    c = sum(1 for p in cues if re.search(p, t))\n    ct = sum(1 for p in cues if re.search(p, tail))\n    nc = sum(1 for p in neg if re.search(p, t))\n    nt = sum(1 for p in neg if re.search(p, tail))\n    score = c + 1.5 * ct - (nc + 1.5 * nt)\n    if c >= 2 and score >= 2.5 and ct >= 1:\n        return 1\n    if c >= 3 and score >= 2.0:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_emotional_payoff",
+      "paradigm": "lexicon_balance",
+      "rationale": "正面：感动落泪、满意结局、难忘与强烈共鸣",
+      "code": "def lf_pos_emotional_payoff(text):\n    import re\n    t = text.lower()\n    n = len(t)\n    tail = t[int(n * 0.55):]\n    cues = [r\"tears? (to|in) my eyes\", r\"brought tears\", r\"moved me\", r\"touching\", r\"heartfelt\", r\"heart[- ]warming\", r\"powerful\", r\"haunting\", r\"haunted me\", r\"stays with (you|me)\", r\"satisfying ending\", r\"satisfying conclusion\", r\"perfect ending\", r\"brilliant ending\", r\"unexpected ending\", r\"great ending\", r\"beautiful(ly)?\", r\"masterpiece\", r\"loved (it|every|this|the)\", r\"loved it\", r\"enjoyed (every|it|this)\", r\"really enjoyed\", r\"one of the best\", r\"best (movie|film|i'?ve seen)\", r\"favorite\", r\"favourite\", r\"memorable\", r\"unforgettable\", r\"classic\", r\"gem\", r\"chills\", r\"goosebumps\", r\"blew me away\", r\"gripping\", r\"riveting\", r\"compelling\", r\"captivating\", r\"superb\", r\"outstanding\", r\"brilliant\", r\"excellent\", r\"amazing\", r\"wonderful\", r\"perfect\", r\"phenomenal\", r\"stunning\", r\"impressive\"]\n    neg = [r\"boring\", r\"terrible\", r\"awful\", r\"horrible\", r\"worst\", r\"waste of time\", r\"pointless\", r\"stupid\", r\"ridiculous\", r\"dull\", r\"disappoint\", r\"mess\", r\"avoid\", r\"don'?t bother\", r\"not worth\", r\"bad\", r\"poor\", r\"weak\", r\"fail\", r\"lacks?\"]\n    c = sum(1 for p in cues if re.search(p, t))\n    ct = sum(1 for p in cues if re.search(p, tail))\n    nc = sum(1 for p in neg if re.search(p, t))\n    nt = sum(1 for p in neg if re.search(p, tail))\n    score = c + 1.5 * ct - (nc + 1.5 * nt)\n    if c >= 2 and score >= 2.5 and ct >= 1:\n        return 1\n    if c >= 3 and score >= 2.0:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_positive_recommendation",
+      "paradigm": "surgery",
+      "rationale": "删后立刻涨分，误伤多为否定/混合语境，难通用修补",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_net_tail",
+      "paradigm": "surgery",
+      "rationale": "尾段负向计权并加最终否定守卫，减少混合评论误判",
+      "code": "def lf_pos_net_tail(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    pos = [\"great\",\"excellent\",\"wonderful\",\"amazing\",\"brilliant\",\"superb\",\"perfect\",\"enjoyable\",\"enjoyed\",\"love\",\"loved\",\"favorite\",\"best\",\"beautiful\",\"touching\",\"charming\",\"fun\",\"funny\",\"interesting\",\"compelling\",\"masterpiece\",\"recommend\",\"worth\",\"impressive\",\"delightful\",\"memorable\",\"entertaining\",\"engaging\",\"refreshing\",\"satisfying\",\"moving\",\"heartwarming\",\"clever\",\"solid\",\"powerful\",\"captivating\",\"fascinating\",\"gem\",\"nice\",\"good\"]\n    neg = [\"worst\",\"awful\",\"terrible\",\"horrible\",\"boring\",\"stupid\",\"ridiculous\",\"dreadful\",\"pathetic\",\"lame\",\"pointless\",\"annoying\",\"disappointing\",\"disappointed\",\"waste\",\"crap\",\"garbage\",\"trash\",\"dull\",\"predictable\",\"unfunny\",\"wooden\",\"tedious\",\"poorly\",\"badly\",\"fails\",\"failed\",\"laughable\",\"insulting\",\"mess\",\"disaster\",\"unwatchable\",\"forgettable\",\"weak\",\"cheesy\",\"silly\",\"contrived\",\"nonsense\",\"idiotic\",\"abysmal\",\"atrocious\",\"bad\",\"poor\",\"bland\"]\n    score = 0\n    pos_c = 0\n    neg_c = 0\n    for w in pos:\n        c = len(re.findall(r\"\\b\" + w + r\"\\b\", t))\n        if c:\n            pos_c += c\n            n_neg = len(re.findall(r\"(?:not|never|no|hardly|isn't|wasn't|aren't|don't|didn't|doesn't|cannot|can't|without)\\s+(?:\\w+\\s+){0,2}\" + w + r\"\\b\", t))\n            score += c - 2 * n_neg\n    for w in neg:\n        c = len(re.findall(r\"\\b\" + w + r\"\\b\", t))\n        if c:\n            neg_c += c\n            p_neg = len(re.findall(r\"(?:not|never|no|hardly|isn't|wasn't|aren't|don't|didn't|doesn't|without)\\s+(?:\\w+\\s+){0,2}\" + w + r\"\\b\", t))\n            score -= c - 2 * p_neg\n    tail_start = int(len(t) * 0.6)\n    tail = t[tail_start:]\n    tail_pos = 0\n    tail_neg = 0\n    for w in pos:\n        tail_pos += len(re.findall(r\"\\b\" + w + r\"\\b\", tail))\n    for w in neg:\n        tail_neg += len(re.findall(r\"\\b\" + w + r\"\\b\", tail))\n    score += 2 * tail_pos - 2 * tail_neg\n    last = t[int(len(t) * 0.75):]\n    if re.search(r\"\\b(?:not worth|wasn't worth|isn't worth|not recommend|wouldn't recommend|do not recommend|waste of (?:time|money)|avoid|worst|terrible|awful|horrible|boring|disappointing|not too good|not good at all|not funny at all)\\b\", last):\n        return ABSTAIN\n    if score >= 5 and pos_c >= 4 and pos_c > neg_c and tail_pos >= tail_neg:\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_verdict_phrase",
+      "paradigm": "surgery",
+      "rationale": "补否定/推测前文拦截与强负判词守卫，避免反语误触",
+      "code": "def lf_pos_verdict_phrase(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    pats = [\"worth (?:watching|seeing|your time|the time)\",\"must see\",\"a must see\",\"must watch\",\"a must watch\",\"don.?t miss\",\"do not miss\",\"one of the best\",\"loved it\",\"loved this\",\"loved every minute\",\"enjoyed every minute\",\"had a great time\",\"a real gem\",\"hidden gem\",\"pleasantly surprised\",\"blown away\",\"highly recommend\",\"strongly recommend\",\"definitely recommend\",\"well worth\"]\n    neg_strong = re.compile(r\"\\b(?:worst|terrible|awful|horrible|disappointment|disappointing|waste of|garbage|trash|sucks|sucked|boring|pointless|unwatchable)\\b\")\n    for nm in neg_strong.finditer(t):\n        pre = t[max(0, nm.start() - 25):nm.start()]\n        if not re.search(r\"(?:not|never|no|hardly|isn't|wasn't|aren't|don't|didn't|doesn't|without)\\s+(?:\\w+\\s+){0,2}$\", pre):\n            return ABSTAIN\n    neg_ctx = re.compile(r\"(?:not|never|no|hardly|isn't|wasn't|aren't|don't|didn't|doesn't|cannot|can't|wouldn't|won't|might|may|could|maybe|possibly)\\s+(?:\\w+\\s+){0,3}$\")\n    for p in pats:\n        for m in re.finditer(p, t):\n            pre = t[max(0, m.start() - 60):m.start()]\n            if neg_ctx.search(pre):\n                continue\n            return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

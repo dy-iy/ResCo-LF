@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准性别讨论类0与女性概括类1残差，3条0类2条1类，模式/词典/结构互补；PrecisionSurgeon: 收紧暴力祝愿与时事语境误报，修复URL否定LF复数漏判，扩充性别角色刻板覆盖",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_sexist_women_negative_predicate",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "捕捉women are+负面/物化判断及贬低女性存在→1"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_blanket_generalization",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "捕捉all/every women刻板概括与everything women do→1"
+    },
+    {
+      "action": "add",
+      "target": "lf_not_sexist_casual_chat_banter",
+      "source_agent": "MicroRepair",
+      "paradigm": "micro_repair",
+      "reason": "新增反女性贬损、概括及负面评价通用正则，命中即弃权，收紧0类边界"
+    },
+    {
+      "action": "modify",
+      "target": "lf_not_sexist_url_gender_no_insult",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "修复污名复数漏判，补充贬损形容词前置与否定女性能力/嘲讽女性框架，保留无侮辱才投0"
+    }
+  ]
+}

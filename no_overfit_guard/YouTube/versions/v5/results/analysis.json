@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 优先补 ham 短评/问句/主观观点；spam 补全角或间隔网址、价格电话与问卷诈骗。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_short_benign_no_promo",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "覆盖短小无推广、无数字的纯评论/表情，提升 ham 召回。"
+    },
+    {
+      "action": "add",
+      "target": "lf_commercial_numeric_solicit",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "价格列表、长数字串及问卷在家赚钱话术判 spam。"
+    },
+    {
+      "action": "add",
+      "target": "lf_obfuscated_or_spaced_url",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "识别全角、间隔域名或反斜杠混淆链接的垃圾推广。"
+    },
+    {
+      "action": "add",
+      "target": "lf_opinion_stance_no_promo",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "第一人称观点/评价且无推广数字，覆盖反思型 ham。"
+    }
+  ]
+}

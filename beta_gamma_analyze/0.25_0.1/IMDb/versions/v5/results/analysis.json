@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 覆盖负类中庸、剧本缺陷、预期落差与正类情感回报、表演赞美，采用3条净极性+2条语篇平衡新范式。；PrecisionSurgeon: 收紧三个LF的否定/转折守卫与尾部负面结论否决，防止误收正面词",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_emotional_payoff_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正类情感回报/满足结局，尾部净正判正"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_script_logic_defects",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类剧本/对白/逻辑硬伤，尾部净负"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_expectation_disappointment",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类预期落空/可惜转折，尾部加权判负"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_tail_lexicon_balance",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "否定感知计分、重复封顶、尾部负面结论否决"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_net_tail",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "加否定窗口、空头承诺排除与尾部负面结论否决"
+    }
+  ]
+}

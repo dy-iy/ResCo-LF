@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准ham残差：占位符闲聊、第一人称短聊、问候、无推广短文本四条ham，加一条费率短码spam结构。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_placeholder_chat_ham",
+      "paradigm": "pattern",
+      "rationale": "占位符或lt/gt与口语词共现且无推广线索，投ham。",
+      "code": "def lf_placeholder_chat_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'www\\.|http|\\.(com|co\\.uk|net|org)\\b|090\\d{6,}|/min|per min|\\bprize\\b|\\bclaim\\b|\\bwinner\\b|\\burgent\\b|\\bfree\\b', t):\n        return -1\n    has_ph = ('&lt;' in t) or ('<#' in t) or re.search(r'\\blt\\s+gt\\b|\\bgt\\b|\\blt\\b', t) is not None\n    casual = re.findall(r'\\b(ok|okay|yeah|got|gonna|still on|nvm|cash|da|come|sent|should i|hella|know|like|sure|here|there|now|oh)\\b', t)\n    if has_ph and len(casual) >= 1 and len(t) <= 200:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_personal_chitchat_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "短文本含两个以上第一人称闲聊线索且无引流词，投ham。",
+      "code": "def lf_personal_chitchat_ham(text):\n    import re\n    t = text.lower()\n    if len(t) > 180:\n        return -1\n    if re.search(r'www\\.|http|\\.(com|co\\.uk|net|org)\\b|090\\d{6,}|/min|per min|\\bprize\\b|\\bclaim\\b|\\bwinner\\b|\\burgent\\b|\\btext\\b.{0,12}\\bto\\s+\\d{4,}|\\breply\\b|\\bstop\\b', t):\n        return -1\n    cues = [\"i'm\", 'i am', 'gonna', 'wanna', 'just', 'yeah', 'ok', 'okay', 'got', 'know', 'like', 'sorry', 'love', 'thanks', 'thank you', 'da', 'nvm', 'oh', 'haha', 'lol', 'sure', 'see you', 'meeting', 'waiting', 'coming', 'home', 'later', 'tonight', 'tomorrow']\n    hits = 0\n    for c in cues:\n        if c in t:\n            hits += 1\n    if hits >= 2:\n        return 0\n    if hits >= 1 and len(t) <= 60 and '?' in t:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_greeting_wellwish_ham",
+      "paradigm": "pattern",
+      "rationale": "问候与感谢类短句无免费/链接/长号码，投ham。",
+      "code": "def lf_greeting_wellwish_ham(text):\n    import re\n    t = text.lower().strip()\n    if not t or len(t) > 120:\n        return -1\n    if re.search(r'www\\.|http|\\.(com|co\\.uk|net|org)\\b|090\\d{6,}|/min|per min|\\bprize\\b|\\bclaim\\b|\\bwinner\\b|\\bfree\\b|\\burgent\\b|\\bcall\\b.{0,12}\\d{4,}', t):\n        return -1\n    if re.search(r'\\b(good morning|good night|good afternoon|good evening|how are you|how r u|see you soon|see u|take care|thanks a lot|thank you|thanks|cheers|ok|okay|sure thing|yes please|very good|awesome)\\b', t) and len(t) < 100:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_no_promo_ham",
+      "paradigm": "structural",
+      "rationale": "短文本无URL/长数字/推广/色情引流词且有对话线索，投ham。",
+      "code": "def lf_short_no_promo_ham(text):\n    import re\n    t = text.lower().strip()\n    if not t or len(t) > 110:\n        return -1\n    if re.search(r'www\\.|http|\\.(com|co\\.uk|net|org)\\b|090\\d{6,}|/min|per min|\\bprize\\b|\\bclaim\\b|\\bwinner\\b|\\bwon\\b|\\bfree\\b|\\burgent\\b|\\bcash\\b|\\bcredit\\b|\\bmsg\\b|\\btxt\\b|\\bsms\\b|\\breply\\b|\\bstop\\b|\\bunsubscribe\\b|\\bbilling\\b|\\bringtone\\b|\\bbrought to you\\b|\\bltd\\b|\\bchat now\\b|\\bphone now\\b|\\bcall me now\\b|\\bcum over\\b|\\bchat 2\\b', t):\n        return -1\n    if re.search(r'\\d{5,}', t) or re.search(r'[£$€]\\s*\\d', t):\n        return -1\n    if re.search(r\"\\b(i'm|i am|i'll|i've|ill|im|ive|my|me|i)\\b\", t) and re.search(r'\\b(ok|okay|yeah|sure|got|know|like|want|need|think|sorry|thanks|here|there|now|later|today|tomorrow|coming|going|home|meet|see|wait|just|good|da|oh|waiting|done|sent|come)\\b', t):\n        return 0\n    if len(re.findall(r'\\b(ok|okay|yeah|sure|da|oh|ah|haha|lol|nvm|just|good|fine|nice|great)\\b', t)) >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_premium_rate_spam",
+      "paradigm": "structural",
+      "rationale": "短码090开头、按分钟计费、回复短码或www+计费词，投spam。",
+      "code": "def lf_premium_rate_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r'090\\d{6,}|calls?\\s*\\?\\?|/\\s*min|per\\s*min|premium\\s*(rate|sms|text)|\\b(txt|text|reply|send)\\b.{0,15}\\bto\\s+\\d{4,}', t):\n        return 1\n    if re.search(r'www\\.\\w+', t) and re.search(r'\\b(msg|charged|billing|ringtone|chat|txt)\\b|[£$€]\\s*\\d', t):\n        if not re.search(r'\\bstop\\b|\\bunsubscribe\\b', t):\n            return 1\n    return -1\n"
+    }
+  ]
+}

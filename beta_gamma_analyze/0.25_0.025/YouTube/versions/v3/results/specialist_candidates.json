@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补 spam 引流/求赞/域名互动三类，ham 短感叹与周年怀旧两类。",
+    "PrecisionSurgeon": "收紧评价类LF的引流守卫，并给删除候选。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_checkout_cta_spam",
+      "paradigm": "pattern",
+      "rationale": "spam：check out+my/our 目标物或 please check out 引流",
+      "code": "def lf_checkout_cta_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\bcheck\\s*(?:out)?\\s+(?:my|our)\\s+(?:new\\s+)?(?:video|channel|cover|page|profile|blog|music|song|link)s?\\b', t):\n        return 1\n    if re.search(r'\\bplease\\s+check\\s*(?:out)?\\b', t):\n        return 1\n    if re.search(r'\\bcheck\\s+out\\b', t) and re.search(r'\\b(subscribe|follow|channel)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_domain_engagement_spam",
+      "paradigm": "pattern",
+      "rationale": "spam：链接/域名伴随 follow/subscribe/join 等导流",
+      "code": "def lf_domain_engagement_spam(text):\n    import re\n    t = text.lower()\n    if not re.search(r'(?:https?://|www\\.)\\S+|\\b[a-z0-9-]+\\.(?:com|net|org|info|tv|co\\.uk)\\b', t):\n        return -1\n    if re.search(r'\\b(follow|followers|subscribe|join|like\\s+us|sign\\s+up|add\\s+me)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_like_begging_spam",
+      "paradigm": "structural",
+      "rationale": "spam：顶评/求赞加情感诉求的长篇乞讨评论",
+      "code": "def lf_like_begging_spam(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(thumbs?\\s+(?:this\\s+comment\\s+)?up|thumb\\s+this|upvote\\s+(?:this|me|my)|give\\s+(?:me|us)\\s+a\\s+(?:like|thumbs?\\s+up)|like\\s+this\\s+comment)\\b', t):\n        return -1\n    if re.search(r'\\b(please|thanks|thank\\s+you|change\\s+my\\s+life|for\\s+real|chance|dream|support|comment)\\b', t) or len(text) > 90:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_pure_interjection_ham",
+      "paradigm": "pattern",
+      "rationale": "ham：≤30字纯感叹/称赞短评且无推广线索",
+      "code": "def lf_short_pure_interjection_ham(text):\n    import re\n    t = text.strip().lower()\n    if len(t) == 0 or len(t) > 30:\n        return -1\n    if re.search(r'https?://|www\\.|\\.com\\b|\\bcheck\\b|\\bsubscribe\\b|\\bfollow\\b|\\bclick\\b|\\bjoin\\b|\\blink\\b', t):\n        return -1\n    if re.search(r'(?:^|\\s)(?:wow+|hi+|hello+|haha+|lol+|lmao|bravo|yay+|yeah+|nice|awesome|amazing|cool|great|love\\s+it|good\\s+job|well\\s+done)(?:\\s|$|[!?.,])', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_anniversary_reflection_ham",
+      "paradigm": "pattern",
+      "rationale": "ham：N年 old/ago/soon 怀旧感慨，排除推广词",
+      "code": "def lf_anniversary_reflection_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(?:check|subscribe|follow|click|join|channel|link|http|www|\\.com)\\b', t):\n        return -1\n    if re.search(r'\\b\\d{1,3}\\s*years?\\s*(?:old|ago|soon|already|now|back)\\b', t):\n        return 0\n    if re.search(r'\\byears?\\s+(?:old|ago|soon)\\b', t) and re.search(r'\\b(?:song|music|remember|felt|old|damn)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_video_opinion",
+      "paradigm": "surgery",
+      "rationale": "扩展订阅/点赞引导守卫，避免误判引流",
+      "code": "def lf_video_opinion(text):\n    import re\n    text = text.lower()\n    if re.search(r\"https?://|www\\.|\\b(?:subscribe|check\\s+out|my\\s+channel|follow\\s+me|earn|prize|sub\\s+me|sub\\s+to|sub4sub|sub\\s+back)\\b|\\blike\\s+this\\s+(?:comment|post)\\b|\\blike\\s+if\\b\", text):\n        return ABSTAIN\n    opinion = r\"\\b(?:love|like|hate|great|amazing|beautiful|awesome|best|worst|boring)\\b\"\n    subject = r\"\\b(?:song|music|video|voice|dance|performance|singer|beat|lyrics)\\b\"\n    if re.search(opinion, text) and re.search(subject, text):\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_video_opinion",
+      "paradigm": "surgery",
+      "rationale": "delete_delta_q>0，评估覆盖价值有限",
+      "code": ""
+    }
+  ]
+}

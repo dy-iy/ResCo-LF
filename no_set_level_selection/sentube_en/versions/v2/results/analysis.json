@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准非垃圾闲聊、提问与赠品卡/短链垃圾，覆盖两类；PrecisionSurgeon: 收紧特征提问与好评守卫，删除低质频道推广LF",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_shortlink_signup_scam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "短链或分步注册码结构投垃圾类"
+    },
+    {
+      "action": "add",
+      "target": "lf_giftcard_voucher_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "扩大赠品卡/积分/代金券类垃圾覆盖"
+    },
+    {
+      "action": "add",
+      "target": "lf_slang_reaction_short",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "覆盖短片式俚语反应与吐槽，无促销词投0"
+    },
+    {
+      "action": "modify",
+      "target": "lf_feature_question",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "加链接/推广词守卫，防含价格速度的广告误升非垃圾"
+    },
+    {
+      "action": "add",
+      "target": "lf_casual_opinion_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "覆盖非垃圾口语评价，排除促销词后投0"
+    }
+  ]
+}

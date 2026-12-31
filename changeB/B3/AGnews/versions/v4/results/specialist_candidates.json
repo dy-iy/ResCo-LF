@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准Business零售与并购、Sci/Tech数字媒体与空间科学、World外交冲突残差簇，采用模式互补规则。",
+    "PrecisionSurgeon": "三分支删分会掉分，改为收紧边界守卫，保留覆盖。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_ma_deals",
+      "paradigm": "pattern",
+      "rationale": "瞄准Business并购交易子簇，用收购/出售/交易金额与公司词共现。",
+      "code": "def lf_business_ma_deals(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(acquisition|acquisitions|acquire|acquired|acquires|merger|mergers|takeover|buyout|stake|shareholder|shareholders|divest|spin[- ]?off|up for sale|deal worth|signed .{0,20}deal|agreed to (buy|sell)|would buy|plans to buy|to acquire|to buy|purchase .{0,20}(company|business|unit)|sell .{0,20}(unit|business|division))\\b', t):\n        if re.search(r'\\b(billion|million|corp|inc|ltd|co\\.|company|firm|group|bank|fund|capital|holdings|plc)\\b', t):\n            return 2\n    if re.search(r'\\b(billion|million)\\b', t) and re.search(r'\\b(company|corp|inc|ltd|firm|group|business|unit|division|shares|stock|stake)\\b', t) and re.search(r'\\b(buy|sell|sale|acquire|deal|purchase|merger|offer|bid)\\b', t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_retail_holiday",
+      "paradigm": "pattern",
+      "rationale": "瞄准Business假日零售购物子簇，用零售/购物/折扣词并排除体育政治。",
+      "code": "def lf_business_retail_holiday(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(holiday shopping|holiday season|christmas shopping|christmas season|thanksgiving|retailers?|retail sales|retail stores?|shoppers?|shopping season|discounts?|promotions?|merchants?|consumer spending|stores|mall|e-commerce|online shoppers?|bargain|gift|gifts|sales)\\b', t):\n        if re.search(r'\\b(team|game|coach|player|players|championship|league|match|goal|touchdown|basketball|football|baseball|soccer)\\b', t):\n            return -1\n        if re.search(r'\\b(government|military|troops|killed|war|rebels|minister|election|president|united nations)\\b', t):\n            return -1\n        if re.search(r'\\b(retail|shoppers?|shopping|stores?|merchants?|consumer spending|holiday|christmas|thanksgiving|discount|promotion)\\b', t):\n            return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_digital_media",
+      "paradigm": "pattern",
+      "rationale": "瞄准Sci/Tech数字媒体与文件分享子簇，覆盖下载/版权/移动/游戏。",
+      "code": "def lf_tech_digital_media(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(peer[- ]?to[- ]?peer|file[- ]?sharing|file[- ]?swapping|kazaa|sharman|napster|downloads?|downloaded|downloading|music piracy|copyright|online shoppers?|web ?site|website|online service|subscribers?|broadband|wireless|mobile phones?|cell phones?|handheld|video games?|gaming|game console|console|nintendo|playstation|xbox|mp3|streaming|digital (music|camera|video|media|recording)|users?|browser|search engine|portal|online|microsoft)\\b', t):\n        if re.search(r'\\b(stock|shares|billion|million|merger|earnings|revenue|profit|bank|fund)\\b', t) and not re.search(r'\\b(online|web|digital|users?|mobile|phone|video|music|file|game|console|nintendo|microsoft)\\b', t):\n            return -1\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_science_research",
+      "paradigm": "pattern",
+      "rationale": "瞄准Sci/Tech空间与科学研究子簇，用航天/基因/物理/物种等词。",
+      "code": "def lf_tech_science_research(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(space|spacecraft|space station|orbit|orbiting|satellite|planets?|mars|moon|telescope|astronomers?|galaxy|universe|rocket launch|genome|genetic|dna|molecular|quantum|physics|biolog(y|ist|ists)|species|fossil|archaeolog(y|ist)|climate|environmental study|researchers?|laboratory|discovery|invention|patent|scientific study|technology)\\b', t):\n        if re.search(r'\\b(stock|shares|billion|million|merger|earnings|revenue|profit|bank|fund|company said|corp|inc|ltd)\\b', t) and not re.search(r'\\b(space|satellite|genome|dna|quantum|physics|biology|species|fossil|archaeolog|climate|telescope|planet|mars|moon)\\b', t):\n            return -1\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_diplomacy_conflict",
+      "paradigm": "pattern",
+      "rationale": "瞄准World外交/冲突/人道子簇，用联合国/军事/援助/冲突词排除体育商业。",
+      "code": "def lf_world_diplomacy_conflict(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(united nations|u\\.?n\\.?|security council|foreign ministry|foreign minister|diplomat|diplomats|embassy|consulate|peace talks|ceasefire|sanctions|troops|military|rebels|insurgents|militants|violence|killed|wounded|attack|bombing|explosion|clashes|detained|arrested|released|aid workers|aid chief|humanitarian|refugees?|border|region|government officials?|official said|spokesman|spokeswoman)\\b', t):\n        if re.search(r'\\b(team|game|coach|player|championship|league|match|goal|touchdown|basketball|football|baseball|soccer)\\b', t):\n            return -1\n        if re.search(r'\\b(stock|shares|billion|merger|earnings|revenue|profit|bankruptcy|bank|fund)\\b', t) and not re.search(r'\\b(government|military|troops|killed|war|rebels|violence|minister|united nations|embassy|aid)\\b', t):\n            return -1\n        if re.search(r'\\b(web|online|users|mobile|phone|video game|console|nintendo|microsoft|satellite|spacecraft)\\b', t) and not re.search(r'\\b(government|military|troops|killed|war|rebels|violence|minister|united nations|embassy|aid)\\b', t):\n            return -1\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_politics",
+      "paradigm": "surgery",
+      "rationale": "引入双政治信号与语境守卫，避免单点误触。",
+      "code": "def lf_world_politics(text):\n    import re\n    t = text.lower()\n    strong = set(re.findall(r'\\b(?:presidents?|prime minister|parliament|elections?|diplomats?|united nations|senators?|presidency)\\b', t))\n    pol = re.search(r'\\b(?:government|minister|congress|senate|senators?|party|coalition|voters?|campaign|politics?|political|administration|white house|foreign|security council|general assembly|peacekeepers?|sanctions|member states|policy|presidency|national security)\\b', t)\n    if len(strong) >= 2 and pol:\n        return 0\n    if re.search(r'\\b(?:parliament|diplomats?)\\b', t) and re.search(r'\\b(?:government|elections?|party|coalition|foreign|talks|peace|security council)\\b', t):\n        return 0\n    if re.search(r'\\bunited nations\\b', t) and re.search(r'\\b(?:security council|general assembly|peacekeepers?|sanctions|member states|diplomats?)\\b', t):\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_team_league",
+      "paradigm": "surgery",
+      "rationale": "改用词边界并排除非体育语境，保留核心体育词。",
+      "code": "def lf_sports_team_league(text):\n    import re\n    t = text.lower()\n    core = set(re.findall(r'\\b(?:coach|coaches|quarterback|pitcher|touchdown|home run|playoffs?|tournament|semifinal|quarterfinal|inning|rebounds|goalkeeper|wicket|batting|bowler|nfl|nba|mlb|nhl)\\b', t))\n    sports = set(re.findall(r'\\b(?:season|league|victory|scored|points|football|baseball|hockey|soccer|tennis|golf|cup|roster|defeated|defeat|team|teams|game|games|win|wins|sports|player|players|match|club|athlete|athletes|injury|draft|franchise)\\b', t))\n    non_sports = re.search(r'\\b(?:videogames?|video games?|software|semiconductors?|fashion|holiday season|tariffs?|takeovers?|earnings|stocks?|shares?|mp3)\\b', t)\n    if non_sports and not core:\n        return ABSTAIN\n    if core and (sports or re.search(r'\\b(?:team|player|coach|club|roster|franchise)\\b', t)):\n        return 1\n    if len(sports) >= 3 and re.search(r'\\b(?:team|player|coach|club|match|game)\\b', t):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "paradigm": "surgery",
+      "rationale": "增加商业/财务语境守卫，防止技术词误判商业新闻。",
+      "code": "def lf_technology_computing(text):\n    import re\n    t = text.lower()\n    tech = set(re.findall(r'\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|semiconductor)\\b', t))\n    if not tech:\n        return ABSTAIN\n    biz = re.search(r'\\b(?:earnings|revenue|revenues|sales|shares?|stock|stocks|takeover|bid|merger|acquisition|shareholders?|profit|profits|forecast|quarter|nasdaq|nyse|ceo|executive|company|companies|firm|industry|market|economic)\\b', t)\n    techctx = re.search(r'\\b(?:research|develop|development|design|innovation|technology|technologies|device|devices|system|systems|network|networks|security|engineers?|scientists?|prototype|launch|launched|computing|encryption|privacy|standard|protocol)\\b', t)\n    if biz and not techctx:\n        return ABSTAIN\n    if len(tech) >= 2 or techctx:\n        return 3\n    if biz:\n        return ABSTAIN\n    return 3\n"
+    }
+  ]
+}

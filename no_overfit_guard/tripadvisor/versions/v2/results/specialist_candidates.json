@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "负面残差优先：3条覆盖房况/拒绝/结论净极性，2条正向覆盖质量净极性与价值清洁模式",
+    "PrecisionSurgeon": "三LF删除均降分故全改：加正向否定例外与强负向共现守卫。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_lexicon_turn_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "负面长文净极性，转折后加权，覆盖房况服务不满",
+      "code": "def lf_neg_lexicon_turn_balance(text):\n    import re\n    t = text.lower()\n    neg = [\"dirty\",\"disgusting\",\"filthy\",\"horrible\",\"terrible\",\"awful\",\"worst\",\"disappointing\",\"disappointed\",\"unacceptable\",\"misleading\",\"broken\",\"uncomfortable\",\"unfriendly\",\"unhelpful\",\"rude\",\"noisy\",\"overpriced\",\"worn\",\"outdated\",\"stained\",\"mold\",\"mildew\",\"smelly\",\"leaking\",\"cramped\",\"tiny\",\"poor\",\"complaint\",\"ruined\",\"nightmare\",\"dump\",\"ripped off\",\"waste of money\",\"not worth\",\"never again\",\"not working\",\"no water\",\"no hot water\",\"sick\"]\n    pos = [\"great\",\"excellent\",\"wonderful\",\"amazing\",\"perfect\",\"beautiful\",\"comfortable\",\"clean\",\"friendly\",\"helpful\",\"lovely\",\"fantastic\",\"delicious\",\"spacious\",\"nice\",\"pleasant\",\"enjoyed\",\"best\",\"recommend\"]\n    turns = r\"\\b(?:but|however|unfortunately|yet|though|although|overall|sadly)\\b\"\n    parts = re.split(turns, t)\n    total = 0\n    negc = 0\n    posc = 0\n    for i, p in enumerate(parts):\n        weight = 2 if i > 0 else 1\n        for w in neg:\n            n = len(re.findall(r\"\\b\" + re.escape(w) + r\"\\b\", p))\n            if n > 0:\n                negc += n\n                total += weight * n\n        for w in pos:\n            n = len(re.findall(r\"\\b\" + re.escape(w) + r\"\\b\", p))\n            if n > 0:\n                posc += n\n                total -= weight * n\n    if negc >= 3 and total <= -3 and negc >= posc + 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_strong_rejection_pattern",
+      "paradigm": "pattern",
+      "rationale": "精准拒绝短语，补足明确负面结论",
+      "code": "def lf_neg_strong_rejection_pattern(text):\n    import re\n    t = text.lower()\n    pats = [\n        r\"would\\s*(?:n't|not)\\s*recommend\",\n        r\"would\\s*never\\s*(?:stay|return|recommend)\",\n        r\"never\\s*(?:again|stay(?:ing)?\\s*(?:here|there))\",\n        r\"do\\s*(?:n't|not)\\s*(?:stay|recommend|book)\",\n        r\"worst\\s+(?:hotel|stay|vacation|holiday|experience|trip)\",\n        r\"waste\\s+of\\s+money\",\n        r\"not\\s+worth\\s+(?:the|it|a)\",\n        r\"far\\s+from\\s+(?:what|as)\\s+(?:advertised|described|expected)\",\n        r\"totally\\s+unacceptable\",\n        r\"misleading\\s+(?:website|photos|pictures|description|advert)\",\n        r\"(?:dirty|filthy|disgusting)\\s+(?:room|rooms|hotel|bathroom|bed|linen|towels)\",\n        r\"(?:rude|unhelpful|unfriendly)\\s+(?:staff|service|reception|employees)\",\n        r\"not\\s+as\\s+(?:advertised|described|pictured)\"\n    ]\n    for p in pats:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_tail_conclusion_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "尾段结论负面净极性，抓长评总结不满",
+      "code": "def lf_neg_tail_conclusion_lex(text):\n    import re\n    t = text.lower()\n    tail = t[int(len(t) * 0.6):]\n    neg = [\"disappointed\",\"disappointing\",\"disappointment\",\"worst\",\"terrible\",\"horrible\",\"awful\",\"poor\",\"unacceptable\",\"dirty\",\"rude\",\"unhelpful\",\"noisy\",\"overpriced\",\"not recommend\",\"never again\",\"waste\",\"complaint\",\"broken\",\"outdated\",\"worn\",\"uncomfortable\",\"not worth\",\"nothing special\",\"no water\",\"not working\"]\n    pos = [\"great\",\"excellent\",\"wonderful\",\"perfect\",\"beautiful\",\"comfortable\",\"clean\",\"friendly\",\"helpful\",\"amazing\",\"loved\",\"enjoyed\",\"nice\",\"pleasant\",\"recommended\"]\n    nc = 0\n    pc = 0\n    for w in neg:\n        nc += len(re.findall(r\"\\b\" + re.escape(w) + r\"\\b\", tail))\n    for w in pos:\n        pc += len(re.findall(r\"\\b\" + re.escape(w) + r\"\\b\", tail))\n    if nc >= 2 and nc >= pc + 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_quality_lexicon_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "正向质量净极性，转折加权覆盖清洁舒适位置",
+      "code": "def lf_pos_quality_lexicon_balance(text):\n    import re\n    t = text.lower()\n    pos = [\"great location\",\"good location\",\"excellent\",\"wonderful\",\"perfect\",\"clean\",\"comfortable\",\"friendly\",\"helpful\",\"beautiful\",\"amazing\",\"lovely\",\"fantastic\",\"spacious\",\"delicious\",\"relaxing\",\"enjoyed\",\"loved\",\"best\",\"highly recommend\",\"pleasant\",\"quiet\",\"modern\",\"immaculate\",\"great value\"]\n    neg = [\"dirty\",\"disappointing\",\"terrible\",\"horrible\",\"worst\",\"rude\",\"unhelpful\",\"broken\",\"uncomfortable\",\"noisy\",\"overpriced\",\"not worth\",\"unacceptable\",\"filthy\",\"mold\",\"complaint\",\"misleading\"]\n    turns = r\"\\b(?:but|however|unfortunately|yet|though|although|overall|sadly)\\b\"\n    parts = re.split(turns, t)\n    total = 0\n    pc = 0\n    nc = 0\n    for i, p in enumerate(parts):\n        weight = 2 if i > 0 else 1\n        for w in pos:\n            n = len(re.findall(r\"\\b\" + re.escape(w) + r\"\\b\", p))\n            if n > 0:\n                pc += n\n                total += weight * n\n        for w in neg:\n            n = len(re.findall(r\"\\b\" + re.escape(w) + r\"\\b\", p))\n            if n > 0:\n                nc += n\n                total -= weight * n\n    if pc >= 3 and total >= 4 and pc >= nc + 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_value_clean_pattern",
+      "paradigm": "pattern",
+      "rationale": "价值与清洁舒适组合模式，正负护栏",
+      "code": "def lf_pos_value_clean_pattern(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:dirty|filthy|worst|terrible|horrible|disgusting|unacceptable|rude|misleading)\\b\", t):\n        return -1\n    good = [\n        r\"\\b(?:good|great|excellent|fantastic|amazing)\\s+value\\b\",\n        r\"\\bvalue\\s+for\\s+money\\b\",\n        r\"\\bworth\\s+(?:the\\s+money|every\\s+penny|the\\s+price)\\b\",\n        r\"\\breasonably\\s+priced\\b\",\n        r\"\\bclean\\s+(?:and|&)\\s+comfortable\\b\",\n        r\"\\bcomfortable\\s+(?:and|&)\\s+clean\\b\",\n        r\"\\bclean,\\s+comfortable\\b\",\n        r\"\\bclean\\s+(?:and|&)\\s+spacious\\b\",\n        r\"\\bcomfortable\\s+room\\b\",\n        r\"\\bcomfortable\\s+bed\\b\"\n    ]\n    for p in good:\n        if re.search(p, t):\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_negative_avoid_or_reject",
+      "paradigm": "surgery",
+      "rationale": "排除can't recommend highly及餐饮/景点指向的负评",
+      "code": "def lf_negative_avoid_or_reject(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\").replace(\"`\", \"'\").replace(\"__ç_é_\", \"'\")\n    if re.search(r\"\\b(?:can ?not|can'?t|ca n'?t)\\s+(?:recommend|say)\\b[^.!?]{0,40}\\b(?:high\\w*|enough)\\b\", t):\n        return ABSTAIN\n    venue = r\"(?:restaurant|breakfast|buffet|burger|bistro|cafe|dinner|lunch|meal|spa|tour|bar|show|attraction|museum|trattoria)\"\n    pat = r\"\\b(?:(?:do not|don't|didn't|wouldn't|not|never|n't)\\s+(?:recommend|stay here|return)\\b|stay away\\b|avoid (?:this )?(?:hotel|resort|place)\\b|never again\\b)\"\n    for m in re.finditer(pat, t):\n        before = t[max(0, m.start() - 40):m.start()]\n        after = t[m.end():m.end() + 40]\n        if re.search(venue, before) and not re.search(r\"\\b(?:hotel|resort|room|stay|property|place)\\b\", before):\n            continue\n        if re.search(r\"\\b(?:try|trying|visit(?:ing)?|eat|eating|order|dine|dining)\\b\", after):\n            continue\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_helpful_staff",
+      "paradigm": "surgery",
+      "rationale": "混合点评中强负向共现时弃权，避免局部好评误伤",
+      "code": "def lf_positive_helpful_staff(text):\n    import re\n    text = text.lower().replace(\"’\", \"'\").replace(\"__ç_é_\", \"'\")\n    if re.search(r\"\\b(?:worst|terrible|horrible|disgusting|filthy|rude|awful|dreadful|unacceptable|nightmare|broken|stay away|never again|not recommend|n't recommend|do not stay)\\b\", text):\n        return ABSTAIN\n    pattern = (\n        r\"\\b((?:not|never|hardly|n't|wasn't|weren't)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:(?:friendly|helpful|attentive) staff|staff (?:very |really )?(?:friendly|helpful|attentive))\\b\"\n    )\n    if any(m.group(1) is None for m in re.finditer(pattern, text)):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_recommend_or_return",
+      "paradigm": "surgery",
+      "rationale": "强负向共现或明确拒绝时弃权，保留非住宿小项抱怨",
+      "code": "def lf_positive_recommend_or_return(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\").replace(\"`\", \"'\").replace(\"__ç_é_\", \"'\")\n    if re.search(r\"\\b(?:worst|terrible|horrible|disgusting|filthy|rude|awful|unacceptable|nightmare)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:definitely|absolutely|would)\\s+not\\s+(?:stay|recommend|return)\\b|\\bdo not stay\\b|\\bnever again\\b\", t):\n        return ABSTAIN\n    pattern = (\n        r\"\\b((?:not|never|n't|wouldn't|don't)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:(?:highly|strongly|definitely) recommend|definitely (?:stay(?! away)|return|come back))\\b\"\n    )\n    if any(m.group(1) is None for m in re.finditer(pattern, t)):\n        return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

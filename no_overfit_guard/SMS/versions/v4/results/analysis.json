@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准ham日常闲聊、电话协调残差，用问句/口语/缩写/个人语境规则，并补spam引流。；PrecisionSurgeon: 收紧免费与链接推广触发条件，强化聊天标记前置垃圾语境过滤，避免误伤日常联系与安排。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_ham_lex_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "口语词净分高且短文本，无推广词投ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_adult_premium_web",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "成人/短码/网址复合引流模式投spam"
+    },
+    {
+      "action": "modify",
+      "target": "lf_ham_chat_markers",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "前置拦截现金短码服务消息等垃圾语境，保留真实聊天标记"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_casual_question",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "覆盖日常问句子簇，问答寒暄且无推广数字投ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_personal_phone_message",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "个人约电话/留言协调且无推广投ham"
+    }
+  ]
+}

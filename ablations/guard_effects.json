@@ -1,0 +1,2048 @@
+{
+  "notes": {
+    "scope": "多数票。差值为移除抗过拟合减完整方法。指标及其差值用 0–1 比例表示，方向等权。",
+    "lr": "两臂均可训练全部14个方向。去掉 YouTube→SMS 的13方向与五臂主表去掉 YCS→JobScams 的13方向不同。单类预测计入结果。",
+    "transitions": "行是完整方法，列是移除抗过拟合，均按弃权、正确、错误排序。汇总为各方向样本数之和。LR 混淆矩阵按 labels 顺序，行是真值。",
+    "decomposition": "新增输出、撤回输出、共同输出中的改票。计算逐组替换预测后全量 Macro-F1 的边际变化，平均六种顺序。仅解释已观察到的预测变化，不能分离生成随机性。",
+    "sampling": "按源任务取两个保留集合中较小的 LF 条数。较大集合均匀无放回抽取，较小集合固定，同量时均固定。每次两个 YouTube 方向共用同一源规则子集。仅重算弱标签，未重新训练 LR。",
+    "spread": "每次先取各方向均值。标准差及分位数描述固定档案的子集抽样波动，不代表独立生成的置信区间。"
+  },
+  "sampling": {
+    "seed": 42,
+    "repeats": 1000,
+    "rng": "numpy PCG64([seed, sorted_source_index])",
+    "sources": [
+      "AGnews",
+      "EDOS",
+      "IMDb",
+      "SMS",
+      "Yelp",
+      "YouTube",
+      "Youtube_Collusion_Scam",
+      "cmsb_en",
+      "huffpost_4",
+      "job_scams",
+      "rotten_tomatoes",
+      "sentube_en",
+      "tripadvisor"
+    ]
+  },
+  "all_directions": {
+    "n": 14,
+    "directions": [
+      "SMS_to_YouTube",
+      "YouTube_to_SMS",
+      "YouTube_to_SenTube",
+      "SenTube_to_YouTube",
+      "IMDb_to_RottenTomatoes",
+      "RottenTomatoes_to_IMDb",
+      "Yelp_to_TripAdvisor",
+      "TripAdvisor_to_Yelp",
+      "AGNews_to_HuffPost",
+      "HuffPost_to_AGNews",
+      "EDOS_to_CMSB",
+      "CMSB_to_EDOS",
+      "YCS_to_JobScams",
+      "JobScams_to_YCS"
+    ],
+    "weak_f1": {
+      "full": 0.31370789866399623,
+      "no_overfit_guard": 0.40605883986780583,
+      "delta": 0.09235094120380957,
+      "wins": 13,
+      "ties": 0,
+      "losses": 1
+    },
+    "coverage": {
+      "full": 0.30210299539288127,
+      "no_overfit_guard": 0.4000612026271348,
+      "delta": 0.09795820723425361,
+      "wins": 11,
+      "ties": 0,
+      "losses": 3
+    },
+    "covered_accuracy": {
+      "full": 0.7634196117473977,
+      "no_overfit_guard": 0.7961971227387598,
+      "delta": 0.032777510991362016,
+      "wins": 9,
+      "ties": 0,
+      "losses": 5
+    },
+    "lr_f1": {
+      "full": 0.6523839680594223,
+      "no_overfit_guard": 0.6564594955936849,
+      "delta": 0.004075527534262578,
+      "wins": 6,
+      "ties": 2,
+      "losses": 6
+    },
+    "pooled_transitions": [
+      [
+        17377,
+        4783,
+        1294
+      ],
+      [
+        1633,
+        10515,
+        166
+      ],
+      [
+        600,
+        224,
+        956
+      ]
+    ],
+    "f1_contributions": {
+      "newly_labeled": 0.12287501109388006,
+      "newly_abstained": -0.03636696872065231,
+      "changed_label": 0.005842898830581815
+    },
+    "matched_count_f1": {
+      "full": 0.3117184715255017,
+      "no_overfit_guard": 0.39139500513547204,
+      "delta": 0.07967653360997036,
+      "delta_sd": 0.011049243261904531,
+      "delta_quantiles_025_50_975": [
+        0.05378144450794141,
+        0.08368746993622778,
+        0.09278557838149508
+      ]
+    }
+  },
+  "without_youtube_to_sms": {
+    "n": 13,
+    "directions": [
+      "SMS_to_YouTube",
+      "YouTube_to_SenTube",
+      "SenTube_to_YouTube",
+      "IMDb_to_RottenTomatoes",
+      "RottenTomatoes_to_IMDb",
+      "Yelp_to_TripAdvisor",
+      "TripAdvisor_to_Yelp",
+      "AGNews_to_HuffPost",
+      "HuffPost_to_AGNews",
+      "EDOS_to_CMSB",
+      "CMSB_to_EDOS",
+      "YCS_to_JobScams",
+      "JobScams_to_YCS"
+    ],
+    "weak_f1": {
+      "full": 0.32238564059747044,
+      "no_overfit_guard": 0.38375656283675563,
+      "delta": 0.061370922239285114,
+      "wins": 12,
+      "ties": 0,
+      "losses": 1
+    },
+    "coverage": {
+      "full": 0.31657245657694905,
+      "no_overfit_guard": 0.3928351412907606,
+      "delta": 0.07626268471381158,
+      "wins": 10,
+      "ties": 0,
+      "losses": 3
+    },
+    "covered_accuracy": {
+      "full": 0.7492697033393028,
+      "no_overfit_guard": 0.7814542667177301,
+      "delta": 0.03218456337842723,
+      "wins": 8,
+      "ties": 0,
+      "losses": 5
+    },
+    "lr_f1": {
+      "full": 0.642485378354894,
+      "no_overfit_guard": 0.6338492414979461,
+      "delta": -0.008636136856948032,
+      "wins": 5,
+      "ties": 2,
+      "losses": 6
+    },
+    "pooled_transitions": [
+      [
+        17140,
+        4579,
+        1292
+      ],
+      [
+        1619,
+        10475,
+        166
+      ],
+      [
+        598,
+        224,
+        955
+      ]
+    ],
+    "f1_contributions": {
+      "newly_labeled": 0.09268549089019865,
+      "newly_abstained": -0.037606921237694,
+      "changed_label": 0.006292352586780416
+    },
+    "matched_count_f1": {
+      "full": 0.3202431806021686,
+      "no_overfit_guard": 0.37356967148334663,
+      "delta": 0.05332649088117807,
+      "delta_sd": 0.005990003489416893,
+      "delta_quantiles_025_50_975": [
+        0.039389653521530225,
+        0.05433621235415445,
+        0.0631157006075835
+      ]
+    }
+  },
+  "five_arm_common": {
+    "n": 13,
+    "directions": [
+      "SMS_to_YouTube",
+      "YouTube_to_SMS",
+      "YouTube_to_SenTube",
+      "SenTube_to_YouTube",
+      "IMDb_to_RottenTomatoes",
+      "RottenTomatoes_to_IMDb",
+      "Yelp_to_TripAdvisor",
+      "TripAdvisor_to_Yelp",
+      "AGNews_to_HuffPost",
+      "HuffPost_to_AGNews",
+      "EDOS_to_CMSB",
+      "CMSB_to_EDOS",
+      "JobScams_to_YCS"
+    ],
+    "weak_f1": {
+      "full": 0.3339531961656984,
+      "no_overfit_guard": 0.43640677458560556,
+      "delta": 0.10245357841990714,
+      "wins": 13,
+      "ties": 0,
+      "losses": 0
+    },
+    "coverage": {
+      "full": 0.3206617518970136,
+      "no_overfit_guard": 0.4299206711455212,
+      "delta": 0.10925891924850764,
+      "wins": 11,
+      "ties": 0,
+      "losses": 2
+    },
+    "covered_accuracy": {
+      "full": 0.757599546514881,
+      "no_overfit_guard": 0.785044865211877,
+      "delta": 0.027445318696995992,
+      "wins": 8,
+      "ties": 0,
+      "losses": 5
+    },
+    "lr_f1": {
+      "full": 0.6649299875804768,
+      "no_overfit_guard": 0.6693190172327595,
+      "delta": 0.004389029652282776,
+      "wins": 6,
+      "ties": 1,
+      "losses": 6
+    },
+    "pooled_transitions": [
+      [
+        16047,
+        4771,
+        1293
+      ],
+      [
+        1564,
+        10511,
+        166
+      ],
+      [
+        586,
+        224,
+        956
+      ]
+    ],
+    "f1_contributions": {
+      "newly_labeled": 0.13169599313865238,
+      "newly_abstained": -0.03553476730552567,
+      "changed_label": 0.006292352586780416
+    },
+    "matched_count_f1": {
+      "full": 0.3318107361703965,
+      "no_overfit_guard": 0.4206149525661691,
+      "delta": 0.08880421639577259,
+      "delta_sd": 0.011899185051281803,
+      "delta_quantiles_025_50_975": [
+        0.060917197362818344,
+        0.09312368628558826,
+        0.10292164922664536
+      ]
+    }
+  },
+  "directions": {
+    "SMS_to_YouTube": {
+      "source": "SMS",
+      "labels": [
+        "ham",
+        "spam"
+      ],
+      "transitions": [
+        [
+          102,
+          29,
+          29
+        ],
+        [
+          22,
+          19,
+          1
+        ],
+        [
+          14,
+          5,
+          29
+        ]
+      ],
+      "f1_contributions": {
+        "newly_labeled": 0.11228104942487774,
+        "newly_abstained": -0.07122522184388985,
+        "changed_label": 0.03741834104663347
+      },
+      "retained_lfs": 21,
+      "full": {
+        "weak_f1": 0.19392372333548805,
+        "coverage": 0.36,
+        "covered_accuracy": 0.4666666666666667,
+        "lr_f1": 0.39078303249876,
+        "n_lfs": 21,
+        "lr_training_counts": {
+          "ham": 535,
+          "spam": 52
+        },
+        "lr_predicted_counts": {
+          "ham": 245,
+          "spam": 5
+        },
+        "weak_confusion": {
+          "ham": {
+            "ham": 41,
+            "spam": 0,
+            "abstain": 91
+          },
+          "spam": {
+            "ham": 48,
+            "spam": 1,
+            "abstain": 69
+          }
+        },
+        "lr_confusion": [
+          [
+            132,
+            0
+          ],
+          [
+            113,
+            5
+          ]
+        ]
+      },
+      "no_overfit_guard": {
+        "weak_f1": 0.2723978919631094,
+        "coverage": 0.448,
+        "covered_accuracy": 0.4732142857142857,
+        "lr_f1": 0.4724549794103788,
+        "n_lfs": 24,
+        "lr_training_counts": {
+          "ham": 617,
+          "spam": 102
+        },
+        "lr_predicted_counts": {
+          "ham": 235,
+          "spam": 15
+        },
+        "weak_confusion": {
+          "ham": {
+            "ham": 40,
+            "spam": 1,
+            "abstain": 91
+          },
+          "spam": {
+            "ham": 58,
+            "spam": 13,
+            "abstain": 47
+          }
+        },
+        "lr_confusion": [
+          [
+            132,
+            0
+          ],
+          [
+            103,
+            15
+          ]
+        ]
+      },
+      "matched_count_f1": {
+        "full": 0.1939237233354881,
+        "no_overfit_guard": 0.2562353071167513,
+        "delta": 0.062311583781263245,
+        "delta_sd": 0.03186066137805488,
+        "delta_quantiles_025_50_975": [
+          -0.023347827073092936,
+          0.07486680200525561,
+          0.10284834517571093
+        ]
+      }
+    },
+    "YouTube_to_SMS": {
+      "source": "YouTube",
+      "labels": [
+        "ham",
+        "spam"
+      ],
+      "transitions": [
+        [
+          237,
+          204,
+          2
+        ],
+        [
+          14,
+          40,
+          0
+        ],
+        [
+          2,
+          0,
+          1
+        ]
+      ],
+      "f1_contributions": {
+        "newly_labeled": 0.5153387737417381,
+        "newly_abstained": -0.02024758599911043,
+        "changed_label": 0.0
+      },
+      "retained_lfs": 20,
+      "full": {
+        "weak_f1": 0.20089725352883248,
+        "coverage": 0.114,
+        "covered_accuracy": 0.9473684210526315,
+        "lr_f1": 0.7810656342182891,
+        "n_lfs": 20,
+        "lr_training_counts": {
+          "ham": 569,
+          "spam": 65
+        },
+        "lr_predicted_counts": {
+          "ham": 471,
+          "spam": 29
+        },
+        "weak_confusion": {
+          "ham": {
+            "ham": 46,
+            "spam": 1,
+            "abstain": 386
+          },
+          "spam": {
+            "ham": 2,
+            "spam": 8,
+            "abstain": 57
+          }
+        },
+        "lr_confusion": [
+          [
+            433,
+            0
+          ],
+          [
+            38,
+            29
+          ]
+        ]
+      },
+      "no_overfit_guard": {
+        "weak_f1": 0.6959884412714601,
+        "coverage": 0.494,
+        "covered_accuracy": 0.9878542510121457,
+        "lr_f1": 0.9503927988382896,
+        "n_lfs": 23,
+        "lr_training_counts": {
+          "ham": 1769,
+          "spam": 366
+        },
+        "lr_predicted_counts": {
+          "ham": 440,
+          "spam": 60
+        },
+        "weak_confusion": {
+          "ham": {
+            "ham": 202,
+            "spam": 2,
+            "abstain": 229
+          },
+          "spam": {
+            "ham": 1,
+            "spam": 42,
+            "abstain": 24
+          }
+        },
+        "lr_confusion": [
+          [
+            431,
+            2
+          ],
+          [
+            9,
+            58
+          ]
+        ]
+      },
+      "matched_count_f1": {
+        "full": 0.20089725352883248,
+        "no_overfit_guard": 0.623124342613102,
+        "delta": 0.42222708908426954,
+        "delta_sd": 0.11433695023547688,
+        "delta_quantiles_025_50_975": [
+          0.18615725380869375,
+          0.48357086843928954,
+          0.4950911877426276
+        ]
+      }
+    },
+    "YouTube_to_SenTube": {
+      "source": "YouTube",
+      "labels": [
+        "non-spam",
+        "spam"
+      ],
+      "transitions": [
+        [
+          1504,
+          858,
+          76
+        ],
+        [
+          144,
+          584,
+          6
+        ],
+        [
+          13,
+          2,
+          19
+        ]
+      ],
+      "f1_contributions": {
+        "newly_labeled": 0.14866174448567954,
+        "newly_abstained": -0.04718938019390024,
+        "changed_label": -0.005016052396712388
+      },
+      "retained_lfs": 20,
+      "full": {
+        "weak_f1": 0.35860432892261696,
+        "coverage": 0.2395508421709295,
+        "covered_accuracy": 0.9557291666666666,
+        "lr_f1": 0.7389451423079614,
+        "n_lfs": 20,
+        "lr_training_counts": {
+          "non-spam": 2377,
+          "spam": 264
+        },
+        "lr_predicted_counts": {
+          "non-spam": 3135,
+          "spam": 71
+        },
+        "weak_confusion": {
+          "non-spam": {
+            "non-spam": 713,
+            "spam": 32,
+            "abstain": 2393
+          },
+          "spam": {
+            "non-spam": 2,
+            "spam": 21,
+            "abstain": 45
+          }
+        },
+        "lr_confusion": [
+          [
+            3101,
+            37
+          ],
+          [
+            34,
+            34
+          ]
+        ]
+      },
+      "no_overfit_guard": {
+        "weak_f1": 0.4550606408176839,
+        "coverage": 0.4819089207735496,
+        "covered_accuracy": 0.9346278317152104,
+        "lr_f1": 0.7410013823312928,
+        "n_lfs": 23,
+        "lr_training_counts": {
+          "non-spam": 4881,
+          "spam": 439
+        },
+        "lr_predicted_counts": {
+          "non-spam": 3168,
+          "spam": 38
+        },
+        "weak_confusion": {
+          "non-spam": {
+            "non-spam": 1416,
+            "spam": 98,
+            "abstain": 1624
+          },
+          "spam": {
+            "non-spam": 3,
+            "spam": 28,
+            "abstain": 37
+          }
+        },
+        "lr_confusion": [
+          [
+            3126,
+            12
+          ],
+          [
+            42,
+            26
+          ]
+        ]
+      },
+      "matched_count_f1": {
+        "full": 0.3586043289226169,
+        "no_overfit_guard": 0.4260140184750778,
+        "delta": 0.06740968955246086,
+        "delta_sd": 0.0505507087705104,
+        "delta_quantiles_025_50_975": [
+          -0.06512015478458988,
+          0.08535844254280717,
+          0.11487332429113344
+        ]
+      }
+    },
+    "SenTube_to_YouTube": {
+      "source": "sentube_en",
+      "labels": [
+        "ham",
+        "spam"
+      ],
+      "transitions": [
+        [
+          122,
+          33,
+          10
+        ],
+        [
+          14,
+          55,
+          1
+        ],
+        [
+          6,
+          1,
+          8
+        ]
+      ],
+      "f1_contributions": {
+        "newly_labeled": 0.12226952916187854,
+        "newly_abstained": -0.04392713132049628,
+        "changed_label": 0.0
+      },
+      "retained_lfs": 24,
+      "full": {
+        "weak_f1": 0.4032967032967033,
+        "coverage": 0.34,
+        "covered_accuracy": 0.8235294117647058,
+        "lr_f1": 0.7111573259389609,
+        "n_lfs": 24,
+        "lr_training_counts": {
+          "ham": 418,
+          "spam": 133
+        },
+        "lr_predicted_counts": {
+          "ham": 197,
+          "spam": 53
+        },
+        "weak_confusion": {
+          "ham": {
+            "ham": 48,
+            "spam": 0,
+            "abstain": 84
+          },
+          "spam": {
+            "ham": 15,
+            "spam": 22,
+            "abstain": 81
+          }
+        },
+        "lr_confusion": [
+          [
+            132,
+            0
+          ],
+          [
+            65,
+            53
+          ]
+        ]
+      },
+      "no_overfit_guard": {
+        "weak_f1": 0.48163910113808556,
+        "coverage": 0.432,
+        "covered_accuracy": 0.8240740740740741,
+        "lr_f1": 0.7318681318681319,
+        "n_lfs": 25,
+        "lr_training_counts": {
+          "ham": 417,
+          "spam": 186
+        },
+        "lr_predicted_counts": {
+          "ham": 193,
+          "spam": 57
+        },
+        "weak_confusion": {
+          "ham": {
+            "ham": 60,
+            "spam": 0,
+            "abstain": 72
+          },
+          "spam": {
+            "ham": 19,
+            "spam": 29,
+            "abstain": 70
+          }
+        },
+        "lr_confusion": [
+          [
+            132,
+            0
+          ],
+          [
+            61,
+            57
+          ]
+        ]
+      },
+      "matched_count_f1": {
+        "full": 0.4032967032967034,
+        "no_overfit_guard": 0.47047013494433537,
+        "delta": 0.06717343164763195,
+        "delta_sd": 0.03561528763356964,
+        "delta_quantiles_025_50_975": [
+          -0.09823336059435289,
+          0.07834239784138225,
+          0.08653471227728649
+        ]
+      }
+    },
+    "IMDb_to_RottenTomatoes": {
+      "source": "IMDb",
+      "labels": [
+        "negative",
+        "positive"
+      ],
+      "transitions": [
+        [
+          1006,
+          20,
+          2
+        ],
+        [
+          18,
+          15,
+          0
+        ],
+        [
+          5,
+          0,
+          0
+        ]
+      ],
+      "f1_contributions": {
+        "newly_labeled": 0.03510226828766043,
+        "newly_abstained": -0.03135141995618247,
+        "changed_label": 0.0
+      },
+      "retained_lfs": 19,
+      "full": {
+        "weak_f1": 0.05967263907259772,
+        "coverage": 0.03564727954971857,
+        "covered_accuracy": 0.868421052631579,
+        "lr_f1": 0.5942168467019076,
+        "n_lfs": 19,
+        "lr_training_counts": {
+          "negative": 155,
+          "positive": 152
+        },
+        "lr_predicted_counts": {
+          "negative": 683,
+          "positive": 383
+        },
+        "weak_confusion": {
+          "negative": {
+            "negative": 20,
+            "positive": 1,
+            "abstain": 512
+          },
+          "positive": {
+            "negative": 4,
+            "positive": 13,
+            "abstain": 516
+          }
+        },
+        "lr_confusion": [
+          [
+            396,
+            137
+          ],
+          [
+            287,
+            246
+          ]
+        ]
+      },
+      "no_overfit_guard": {
+        "weak_f1": 0.06342348740407568,
+        "coverage": 0.03470919324577861,
+        "covered_accuracy": 0.9459459459459459,
+        "lr_f1": 0.4727731895433759,
+        "n_lfs": 21,
+        "lr_training_counts": {
+          "negative": 134,
+          "positive": 247
+        },
+        "lr_predicted_counts": {
+          "negative": 104,
+          "positive": 962
+        },
+        "weak_confusion": {
+          "negative": {
+            "negative": 15,
+            "positive": 1,
+            "abstain": 517
+          },
+          "positive": {
+            "negative": 1,
+            "positive": 20,
+            "abstain": 512
+          }
+        },
+        "lr_confusion": [
+          [
+            83,
+            450
+          ],
+          [
+            21,
+            512
+          ]
+        ]
+      },
+      "matched_count_f1": {
+        "full": 0.059672639072597705,
+        "no_overfit_guard": 0.0594695692537303,
+        "delta": -0.0002030698188674187,
+        "delta_sd": 0.00382134384014157,
+        "delta_quantiles_025_50_975": [
+          -0.01037221272299104,
+          0.0002584609511608882,
+          0.003800706733615891
+        ]
+      }
+    },
+    "RottenTomatoes_to_IMDb": {
+      "source": "rotten_tomatoes",
+      "labels": [
+        "Negative",
+        "Positive"
+      ],
+      "transitions": [
+        [
+          132,
+          260,
+          109
+        ],
+        [
+          113,
+          1438,
+          64
+        ],
+        [
+          86,
+          84,
+          214
+        ]
+      ],
+      "f1_contributions": {
+        "newly_labeled": 0.0541966097813074,
+        "newly_abstained": -0.016796255326872307,
+        "changed_label": 0.009121378115668747
+      },
+      "retained_lfs": 18,
+      "full": {
+        "weak_f1": 0.7153058138158673,
+        "coverage": 0.7996,
+        "covered_accuracy": 0.807903951975988,
+        "lr_f1": 0.8006485566955506,
+        "n_lfs": 18,
+        "lr_training_counts": {
+          "Negative": 6279,
+          "Positive": 9681
+        },
+        "lr_predicted_counts": {
+          "Negative": 856,
+          "Positive": 1644
+        },
+        "weak_confusion": {
+          "Negative": {
+            "Negative": 702,
+            "Positive": 290,
+            "abstain": 258
+          },
+          "Positive": {
+            "Negative": 94,
+            "Positive": 913,
+            "abstain": 243
+          }
+        },
+        "lr_confusion": [
+          [
+            810,
+            440
+          ],
+          [
+            46,
+            1204
+          ]
+        ]
+      },
+      "no_overfit_guard": {
+        "weak_f1": 0.7618275463859712,
+        "coverage": 0.8676,
+        "covered_accuracy": 0.8215767634854771,
+        "lr_f1": 0.8357404239094621,
+        "n_lfs": 21,
+        "lr_training_counts": {
+          "Negative": 7369,
+          "Positive": 9853
+        },
+        "lr_predicted_counts": {
+          "Negative": 984,
+          "Positive": 1516
+        },
+        "weak_confusion": {
+          "Negative": {
+            "Negative": 802,
+            "Positive": 275,
+            "abstain": 173
+          },
+          "Positive": {
+            "Negative": 112,
+            "Positive": 980,
+            "abstain": 158
+          }
+        },
+        "lr_confusion": [
+          [
+            914,
+            336
+          ],
+          [
+            70,
+            1180
+          ]
+        ]
+      },
+      "matched_count_f1": {
+        "full": 0.7153058138158672,
+        "no_overfit_guard": 0.74629834805781,
+        "delta": 0.030992534241942652,
+        "delta_sd": 0.013455016586777346,
+        "delta_quantiles_025_50_975": [
+          -0.004322465441646828,
+          0.0342934921559378,
+          0.04699470662609084
+        ]
+      }
+    },
+    "Yelp_to_TripAdvisor": {
+      "source": "Yelp",
+      "labels": [
+        "negative",
+        "positive"
+      ],
+      "transitions": [
+        [
+          257,
+          591,
+          97
+        ],
+        [
+          94,
+          2404,
+          27
+        ],
+        [
+          46,
+          64,
+          82
+        ]
+      ],
+      "f1_contributions": {
+        "newly_labeled": 0.12986962389876153,
+        "newly_abstained": -0.009647704862657017,
+        "changed_label": 0.014370557098945821
+      },
+      "retained_lfs": 22,
+      "full": {
+        "weak_f1": 0.6734961621861462,
+        "coverage": 0.7419442927362098,
+        "covered_accuracy": 0.9293338240706662,
+        "lr_f1": 0.857034945479967,
+        "n_lfs": 24,
+        "lr_training_counts": {
+          "negative": 1241,
+          "positive": 8263
+        },
+        "lr_predicted_counts": {
+          "negative": 411,
+          "positive": 3251
+        },
+        "weak_confusion": {
+          "negative": {
+            "negative": 253,
+            "positive": 77,
+            "abstain": 313
+          },
+          "positive": {
+            "negative": 115,
+            "positive": 2272,
+            "abstain": 632
+          }
+        },
+        "lr_confusion": [
+          [
+            398,
+            245
+          ],
+          [
+            13,
+            3006
+          ]
+        ]
+      },
+      "no_overfit_guard": {
+        "weak_f1": 0.8080886383211965,
+        "coverage": 0.891589295466958,
+        "covered_accuracy": 0.936906584992343,
+        "lr_f1": 0.8757911883782692,
+        "n_lfs": 22,
+        "lr_training_counts": {
+          "negative": 1648,
+          "positive": 9711
+        },
+        "lr_predicted_counts": {
+          "negative": 450,
+          "positive": 3212
+        },
+        "weak_confusion": {
+          "negative": {
+            "negative": 391,
+            "positive": 118,
+            "abstain": 134
+          },
+          "positive": {
+            "negative": 88,
+            "positive": 2668,
+            "abstain": 263
+          }
+        },
+        "lr_confusion": [
+          [
+            431,
+            212
+          ],
+          [
+            19,
+            3000
+          ]
+        ]
+      },
+      "matched_count_f1": {
+        "full": 0.6571801480143121,
+        "no_overfit_guard": 0.8080886383211965,
+        "delta": 0.1509084903068843,
+        "delta_sd": 0.016778819623608585,
+        "delta_quantiles_025_50_975": [
+          0.1348397560559208,
+          0.14390818965794155,
+          0.19128354898772393
+        ]
+      }
+    },
+    "TripAdvisor_to_Yelp": {
+      "source": "tripadvisor",
+      "labels": [
+        "Negative",
+        "Positive"
+      ],
+      "transitions": [
+        [
+          1483,
+          500,
+          86
+        ],
+        [
+          283,
+          1269,
+          14
+        ],
+        [
+          53,
+          21,
+          91
+        ]
+      ],
+      "f1_contributions": {
+        "newly_labeled": 0.1179460651500456,
+        "newly_abstained": -0.06440756565226881,
+        "changed_label": 0.0027174596257483015
+      },
+      "retained_lfs": 21,
+      "full": {
+        "weak_f1": 0.5631697655609919,
+        "coverage": 0.45552631578947367,
+        "covered_accuracy": 0.9046793760831889,
+        "lr_f1": 0.9147371198971566,
+        "n_lfs": 21,
+        "lr_training_counts": {
+          "Negative": 6336,
+          "Positive": 6966
+        },
+        "lr_predicted_counts": {
+          "Negative": 1773,
+          "Positive": 2027
+        },
+        "weak_confusion": {
+          "Negative": {
+            "Negative": 667,
+            "Positive": 109,
+            "abstain": 1040
+          },
+          "Positive": {
+            "Negative": 56,
+            "Positive": 899,
+            "abstain": 1029
+          }
+        },
+        "lr_confusion": [
+          [
+            1633,
+            183
+          ],
+          [
+            140,
+            1844
+          ]
+        ]
+      },
+      "no_overfit_guard": {
+        "weak_f1": 0.619425724684517,
+        "coverage": 0.5213157894736842,
+        "covered_accuracy": 0.9035840484603735,
+        "lr_f1": 0.882215325446212,
+        "n_lfs": 21,
+        "lr_training_counts": {
+          "Negative": 8921,
+          "Positive": 6229
+        },
+        "lr_predicted_counts": {
+          "Negative": 2121,
+          "Positive": 1679
+        },
+        "weak_confusion": {
+          "Negative": {
+            "Negative": 939,
+            "Positive": 69,
+            "abstain": 808
+          },
+          "Positive": {
+            "Negative": 122,
+            "Positive": 851,
+            "abstain": 1011
+          }
+        },
+        "lr_confusion": [
+          [
+            1745,
+            71
+          ],
+          [
+            376,
+            1608
+          ]
+        ]
+      },
+      "matched_count_f1": {
+        "full": 0.5631697655609919,
+        "no_overfit_guard": 0.6194257246845167,
+        "delta": 0.0562559591235251,
+        "delta_sd": 0.0,
+        "delta_quantiles_025_50_975": [
+          0.0562559591235251,
+          0.0562559591235251,
+          0.0562559591235251
+        ]
+      }
+    },
+    "AGNews_to_HuffPost": {
+      "source": "AGnews",
+      "labels": [
+        "World",
+        "Sports",
+        "Business",
+        "Sci/Tech"
+      ],
+      "transitions": [
+        [
+          2145,
+          498,
+          138
+        ],
+        [
+          81,
+          719,
+          5
+        ],
+        [
+          24,
+          5,
+          109
+        ]
+      ],
+      "f1_contributions": {
+        "newly_labeled": 0.13866139016221482,
+        "newly_abstained": -0.02533580011570996,
+        "changed_label": -0.00018136077844474463
+      },
+      "retained_lfs": 26,
+      "full": {
+        "weak_f1": 0.34885617100943467,
+        "coverage": 0.2532223415682062,
+        "covered_accuracy": 0.8536585365853658,
+        "lr_f1": 0.7389300263206816,
+        "n_lfs": 26,
+        "lr_training_counts": {
+          "World": 618,
+          "Sports": 1066,
+          "Business": 690,
+          "Sci/Tech": 786
+        },
+        "lr_predicted_counts": {
+          "World": 525,
+          "Sports": 1180,
+          "Business": 1004,
+          "Sci/Tech": 1015
+        },
+        "weak_confusion": {
+          "World": {
+            "World": 153,
+            "Sports": 13,
+            "Business": 8,
+            "Sci/Tech": 11,
+            "abstain": 474
+          },
+          "Sports": {
+            "World": 8,
+            "Sports": 274,
+            "Business": 6,
+            "Sci/Tech": 9,
+            "abstain": 718
+          },
+          "Business": {
+            "World": 19,
+            "Sports": 9,
+            "Business": 180,
+            "Sci/Tech": 26,
+            "abstain": 964
+          },
+          "Sci/Tech": {
+            "World": 5,
+            "Sports": 5,
+            "Business": 19,
+            "Sci/Tech": 198,
+            "abstain": 625
+          }
+        },
+        "lr_confusion": [
+          [
+            439,
+            82,
+            81,
+            57
+          ],
+          [
+            15,
+            920,
+            25,
+            55
+          ],
+          [
+            58,
+            93,
+            773,
+            274
+          ],
+          [
+            13,
+            85,
+            125,
+            629
+          ]
+        ]
+      },
+      "no_overfit_guard": {
+        "weak_f1": 0.46200040027749484,
+        "coverage": 0.3958109559613319,
+        "covered_accuracy": 0.8290366350067843,
+        "lr_f1": 0.7095929312020105,
+        "n_lfs": 27,
+        "lr_training_counts": {
+          "World": 674,
+          "Sports": 1955,
+          "Business": 1076,
+          "Sci/Tech": 1226
+        },
+        "lr_predicted_counts": {
+          "World": 410,
+          "Sports": 1310,
+          "Business": 972,
+          "Sci/Tech": 1032
+        },
+        "weak_confusion": {
+          "World": {
+            "World": 170,
+            "Sports": 21,
+            "Business": 20,
+            "Sci/Tech": 20,
+            "abstain": 428
+          },
+          "Sports": {
+            "World": 8,
+            "Sports": 478,
+            "Business": 9,
+            "Sci/Tech": 18,
+            "abstain": 502
+          },
+          "Business": {
+            "World": 21,
+            "Sports": 22,
+            "Business": 275,
+            "Sci/Tech": 57,
+            "abstain": 823
+          },
+          "Sci/Tech": {
+            "World": 6,
+            "Sports": 13,
+            "Business": 37,
+            "Sci/Tech": 299,
+            "abstain": 497
+          }
+        },
+        "lr_confusion": [
+          [
+            363,
+            115,
+            96,
+            85
+          ],
+          [
+            7,
+            948,
+            12,
+            48
+          ],
+          [
+            32,
+            141,
+            745,
+            280
+          ],
+          [
+            8,
+            106,
+            119,
+            619
+          ]
+        ]
+      },
+      "matched_count_f1": {
+        "full": 0.34885617100943467,
+        "no_overfit_guard": 0.45423589807975023,
+        "delta": 0.10537972707031562,
+        "delta_sd": 0.009874922507974846,
+        "delta_quantiles_025_50_975": [
+          0.08181516765375024,
+          0.11034151072338994,
+          0.11363914818530374
+        ]
+      }
+    },
+    "HuffPost_to_AGNews": {
+      "source": "huffpost_4",
+      "labels": [
+        "World",
+        "Sports",
+        "Business",
+        "Sci/Tech"
+      ],
+      "transitions": [
+        [
+          4774,
+          1563,
+          470
+        ],
+        [
+          662,
+          3876,
+          42
+        ],
+        [
+          222,
+          30,
+          361
+        ]
+      ],
+      "f1_contributions": {
+        "newly_labeled": 0.10896920388495394,
+        "newly_abstained": -0.04764959766389908,
+        "changed_label": -0.0015310646857946049
+      },
+      "retained_lfs": 21,
+      "full": {
+        "weak_f1": 0.5316675325696515,
+        "coverage": 0.43275,
+        "covered_accuracy": 0.8819564798767572,
+        "lr_f1": 0.8314343802370338,
+        "n_lfs": 21,
+        "lr_training_counts": {
+          "World": 12465,
+          "Sports": 9033,
+          "Business": 9592,
+          "Sci/Tech": 12152
+        },
+        "lr_predicted_counts": {
+          "World": 2936,
+          "Sports": 3035,
+          "Business": 2601,
+          "Sci/Tech": 3428
+        },
+        "weak_confusion": {
+          "World": {
+            "World": 1304,
+            "Sports": 11,
+            "Business": 35,
+            "Sci/Tech": 54,
+            "abstain": 1454
+          },
+          "Sports": {
+            "World": 15,
+            "Sports": 1041,
+            "Business": 17,
+            "Sci/Tech": 13,
+            "abstain": 1939
+          },
+          "Business": {
+            "World": 50,
+            "Sports": 2,
+            "Business": 897,
+            "Sci/Tech": 221,
+            "abstain": 2016
+          },
+          "Sci/Tech": {
+            "World": 42,
+            "Sports": 10,
+            "Business": 143,
+            "Sci/Tech": 1338,
+            "abstain": 1398
+          }
+        },
+        "lr_confusion": [
+          [
+            2469,
+            90,
+            86,
+            213
+          ],
+          [
+            75,
+            2837,
+            27,
+            86
+          ],
+          [
+            267,
+            39,
+            2210,
+            670
+          ],
+          [
+            125,
+            69,
+            278,
+            2459
+          ]
+        ]
+      },
+      "no_overfit_guard": {
+        "weak_f1": 0.591456074104912,
+        "coverage": 0.5285,
+        "covered_accuracy": 0.8623462630085147,
+        "lr_f1": 0.8057700008179708,
+        "n_lfs": 27,
+        "lr_training_counts": {
+          "World": 14426,
+          "Sports": 15506,
+          "Business": 10991,
+          "Sci/Tech": 10706
+        },
+        "lr_predicted_counts": {
+          "World": 3106,
+          "Sports": 3583,
+          "Business": 2642,
+          "Sci/Tech": 2669
+        },
+        "weak_confusion": {
+          "World": {
+            "World": 1527,
+            "Sports": 46,
+            "Business": 39,
+            "Sci/Tech": 37,
+            "abstain": 1209
+          },
+          "Sports": {
+            "World": 41,
+            "Sports": 1776,
+            "Business": 14,
+            "Sci/Tech": 4,
+            "abstain": 1190
+          },
+          "Business": {
+            "World": 79,
+            "Sports": 95,
+            "Business": 1024,
+            "Sci/Tech": 160,
+            "abstain": 1828
+          },
+          "Sci/Tech": {
+            "World": 48,
+            "Sports": 148,
+            "Business": 162,
+            "Sci/Tech": 1142,
+            "abstain": 1431
+          }
+        },
+        "lr_confusion": [
+          [
+            2509,
+            164,
+            92,
+            93
+          ],
+          [
+            93,
+            2900,
+            20,
+            12
+          ],
+          [
+            342,
+            187,
+            2195,
+            462
+          ],
+          [
+            162,
+            332,
+            335,
+            2102
+          ]
+        ]
+      },
+      "matched_count_f1": {
+        "full": 0.5316675325696513,
+        "no_overfit_guard": 0.5426522785695611,
+        "delta": 0.010984745999909656,
+        "delta_sd": 0.017800997570016082,
+        "delta_quantiles_025_50_975": [
+          -0.024181339928569138,
+          0.01305583832542545,
+          0.038440512452061065
+        ]
+      }
+    },
+    "EDOS_to_CMSB": {
+      "source": "EDOS",
+      "labels": [
+        "non-sexist",
+        "sexist"
+      ],
+      "transitions": [
+        [
+          346,
+          35,
+          10
+        ],
+        [
+          18,
+          52,
+          1
+        ],
+        [
+          44,
+          1,
+          14
+        ]
+      ],
+      "f1_contributions": {
+        "newly_labeled": 0.0748819626002557,
+        "newly_abstained": -0.018356656939150878,
+        "changed_label": 0.0021362221819909476
+      },
+      "retained_lfs": 20,
+      "full": {
+        "weak_f1": 0.18379281537176273,
+        "coverage": 0.2495201535508637,
+        "covered_accuracy": 0.5461538461538461,
+        "lr_f1": 0.34711779448621555,
+        "n_lfs": 21,
+        "lr_training_counts": {
+          "non-sexist": 436,
+          "sexist": 20
+        },
+        "lr_predicted_counts": {
+          "non-sexist": 521,
+          "sexist": 0
+        },
+        "weak_confusion": {
+          "non-sexist": {
+            "non-sexist": 67,
+            "sexist": 4,
+            "abstain": 206
+          },
+          "sexist": {
+            "non-sexist": 55,
+            "sexist": 4,
+            "abstain": 185
+          }
+        },
+        "lr_confusion": [
+          [
+            277,
+            0
+          ],
+          [
+            244,
+            0
+          ]
+        ]
+      },
+      "no_overfit_guard": {
+        "weak_f1": 0.2424543432148585,
+        "coverage": 0.21689059500959693,
+        "covered_accuracy": 0.7787610619469026,
+        "lr_f1": 0.34711779448621555,
+        "n_lfs": 20,
+        "lr_training_counts": {
+          "non-sexist": 386,
+          "sexist": 27
+        },
+        "lr_predicted_counts": {
+          "non-sexist": 521,
+          "sexist": 0
+        },
+        "weak_confusion": {
+          "non-sexist": {
+            "non-sexist": 80,
+            "sexist": 3,
+            "abstain": 194
+          },
+          "sexist": {
+            "non-sexist": 22,
+            "sexist": 8,
+            "abstain": 214
+          }
+        },
+        "lr_confusion": [
+          [
+            277,
+            0
+          ],
+          [
+            244,
+            0
+          ]
+        ]
+      },
+      "matched_count_f1": {
+        "full": 0.17677489286880307,
+        "no_overfit_guard": 0.24245434321485856,
+        "delta": 0.06567945034605542,
+        "delta_sd": 0.021596534257893884,
+        "delta_quantiles_025_50_975": [
+          0.05645434321485851,
+          0.05866152784309578,
+          0.154389731274901
+        ]
+      }
+    },
+    "CMSB_to_EDOS": {
+      "source": "cmsb_en",
+      "labels": [
+        "not sexist",
+        "sexist"
+      ],
+      "transitions": [
+        [
+          3454,
+          140,
+          213
+        ],
+        [
+          95,
+          37,
+          4
+        ],
+        [
+          33,
+          1,
+          23
+        ]
+      ],
+      "f1_contributions": {
+        "newly_labeled": 0.05592019410982425,
+        "newly_abstained": -0.050810775112293975,
+        "changed_label": -0.002701339599125809
+      },
+      "retained_lfs": 26,
+      "full": {
+        "weak_f1": 0.08032699897190992,
+        "coverage": 0.04825,
+        "covered_accuracy": 0.7046632124352331,
+        "lr_f1": 0.5808761766208574,
+        "n_lfs": 26,
+        "lr_training_counts": {
+          "not sexist": 420,
+          "sexist": 285
+        },
+        "lr_predicted_counts": {
+          "not sexist": 3080,
+          "sexist": 920
+        },
+        "weak_confusion": {
+          "not sexist": {
+            "not sexist": 77,
+            "sexist": 29,
+            "abstain": 2924
+          },
+          "sexist": {
+            "not sexist": 28,
+            "sexist": 59,
+            "abstain": 883
+          }
+        },
+        "lr_confusion": [
+          [
+            2450,
+            580
+          ],
+          [
+            630,
+            340
+          ]
+        ]
+      },
+      "no_overfit_guard": {
+        "weak_f1": 0.0827350783703144,
+        "coverage": 0.1045,
+        "covered_accuracy": 0.4258373205741627,
+        "lr_f1": 0.5687367701019578,
+        "n_lfs": 26,
+        "lr_training_counts": {
+          "not sexist": 1121,
+          "sexist": 370
+        },
+        "lr_predicted_counts": {
+          "not sexist": 3416,
+          "sexist": 584
+        },
+        "weak_confusion": {
+          "not sexist": {
+            "not sexist": 131,
+            "sexist": 64,
+            "abstain": 2835
+          },
+          "sexist": {
+            "not sexist": 176,
+            "sexist": 47,
+            "abstain": 747
+          }
+        },
+        "lr_confusion": [
+          [
+            2683,
+            347
+          ],
+          [
+            733,
+            237
+          ]
+        ]
+      },
+      "matched_count_f1": {
+        "full": 0.08032699897190994,
+        "no_overfit_guard": 0.08273507837031438,
+        "delta": 0.002408079398404469,
+        "delta_sd": 4.336808689942018e-19,
+        "delta_quantiles_025_50_975": [
+          0.0024080793984044696,
+          0.0024080793984044696,
+          0.0024080793984044696
+        ]
+      }
+    },
+    "YCS_to_JobScams": {
+      "source": "Youtube_Collusion_Scam",
+      "labels": [
+        "non-scam",
+        "scam"
+      ],
+      "transitions": [
+        [
+          1330,
+          12,
+          1
+        ],
+        [
+          69,
+          4,
+          0
+        ],
+        [
+          14,
+          0,
+          0
+        ]
+      ],
+      "f1_contributions": {
+        "newly_labeled": 0.008202244511839723,
+        "newly_abstained": -0.04718558711729872,
+        "changed_label": 0.0
+      },
+      "retained_lfs": 21,
+      "full": {
+        "weak_f1": 0.05051903114186851,
+        "coverage": 0.06083916083916084,
+        "covered_accuracy": 0.8390804597701149,
+        "lr_f1": 0.48928571428571427,
+        "n_lfs": 21,
+        "lr_training_counts": {
+          "non-scam": 608,
+          "scam": 64
+        },
+        "lr_predicted_counts": {
+          "non-scam": 1430,
+          "scam": 0
+        },
+        "weak_confusion": {
+          "non-scam": {
+            "non-scam": 73,
+            "scam": 12,
+            "abstain": 1285
+          },
+          "scam": {
+            "non-scam": 2,
+            "scam": 0,
+            "abstain": 58
+          }
+        },
+        "lr_confusion": [
+          [
+            1370,
+            0
+          ],
+          [
+            60,
+            0
+          ]
+        ]
+      },
+      "no_overfit_guard": {
+        "weak_f1": 0.011535688536409516,
+        "coverage": 0.011888111888111888,
+        "covered_accuracy": 0.9411764705882353,
+        "lr_f1": 0.48928571428571427,
+        "n_lfs": 21,
+        "lr_training_counts": {
+          "non-scam": 94,
+          "scam": 6
+        },
+        "lr_predicted_counts": {
+          "non-scam": 1430,
+          "scam": 0
+        },
+        "weak_confusion": {
+          "non-scam": {
+            "non-scam": 16,
+            "scam": 0,
+            "abstain": 1354
+          },
+          "scam": {
+            "non-scam": 1,
+            "scam": 0,
+            "abstain": 59
+          }
+        },
+        "lr_confusion": [
+          [
+            1370,
+            0
+          ],
+          [
+            60,
+            0
+          ]
+        ]
+      },
+      "matched_count_f1": {
+        "full": 0.05051903114186851,
+        "no_overfit_guard": 0.011535688536409516,
+        "delta": -0.038983342605458986,
+        "delta_sd": 6.938893903907228e-18,
+        "delta_quantiles_025_50_975": [
+          -0.03898334260545899,
+          -0.03898334260545899,
+          -0.03898334260545899
+        ]
+      }
+    },
+    "JobScams_to_YCS": {
+      "source": "job_scams",
+      "labels": [
+        "no collusion scam",
+        "collusion scam"
+      ],
+      "transitions": [
+        [
+          485,
+          40,
+          51
+        ],
+        [
+          6,
+          3,
+          1
+        ],
+        [
+          38,
+          10,
+          5
+        ]
+      ],
+      "f1_contributions": {
+        "newly_labeled": 0.09794949611328348,
+        "newly_abstained": -0.015006879985402333,
+        "changed_label": 0.02546644301923566
+      },
+      "retained_lfs": 11,
+      "full": {
+        "weak_f1": 0.028381642512077296,
+        "coverage": 0.09859154929577464,
+        "covered_accuracy": 0.15873015873015872,
+        "lr_f1": 0.35714285714285715,
+        "n_lfs": 14,
+        "lr_training_counts": {
+          "no collusion scam": 97,
+          "collusion scam": 12
+        },
+        "lr_predicted_counts": {
+          "no collusion scam": 639,
+          "collusion scam": 0
+        },
+        "weak_confusion": {
+          "no collusion scam": {
+            "no collusion scam": 6,
+            "collusion scam": 0,
+            "abstain": 349
+          },
+          "collusion scam": {
+            "no collusion scam": 53,
+            "collusion scam": 4,
+            "abstain": 227
+          }
+        },
+        "lr_confusion": [
+          [
+            355,
+            0
+          ],
+          [
+            284,
+            0
+          ]
+        ]
+      },
+      "no_overfit_guard": {
+        "weak_f1": 0.1367907016591941,
+        "coverage": 0.17214397496087636,
+        "covered_accuracy": 0.4818181818181818,
+        "lr_f1": 0.3076923076923077,
+        "n_lfs": 11,
+        "lr_training_counts": {
+          "no collusion scam": 10,
+          "collusion scam": 174
+        },
+        "lr_predicted_counts": {
+          "no collusion scam": 0,
+          "collusion scam": 639
+        },
+        "weak_confusion": {
+          "no collusion scam": {
+            "no collusion scam": 1,
+            "collusion scam": 52,
+            "abstain": 302
+          },
+          "collusion scam": {
+            "no collusion scam": 5,
+            "collusion scam": 52,
+            "abstain": 227
+          }
+        },
+        "lr_confusion": [
+          [
+            0,
+            355
+          ],
+          [
+            0,
+            284
+          ]
+        ]
+      },
+      "matched_count_f1": {
+        "full": 0.023863599247946884,
+        "no_overfit_guard": 0.13679070165919407,
+        "delta": 0.1129271024112472,
+        "delta_sd": 0.00587980624471817,
+        "delta_quantiles_025_50_975": [
+          0.1084090591471168,
+          0.1084090591471168,
+          0.13328192972936953
+        ]
+      }
+    }
+  }
+}

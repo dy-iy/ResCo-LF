@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Residual Guidance)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 本轮主攻负类召回，采用3条尾部/体验/服务净极性词典与2条否定期望、价格价值模式。；PrecisionSurgeon: 收紧价值负面误伤与正面总体对比守卫，修复推荐否定上下文。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_experience_net_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类漏召回：体验词净极性，负向占优才判负。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_overall_lexicon",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "高价值覆盖，补负面词与对比惩罚，修正正面误报。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_tail_verdict_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类漏召回：尾部净极性加权重，覆盖结尾差评。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_neg_value_service_phrase",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "低精度误伤多，加否定与正面总体守卫，非删除。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_service_management_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类服务/管理抱怨：服务负面词典净分胜出。"
+    }
+  ]
+}

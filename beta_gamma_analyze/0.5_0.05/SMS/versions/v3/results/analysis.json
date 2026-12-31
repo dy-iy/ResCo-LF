@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 补ham残差：占位符、简短确认、第一人称闲聊、日常寒暄；补一条账单类spam。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_casual_ack_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "短句含ok/yeah/got/da等确认词，无推广链接时判ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_billing_msg_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "账单/服务声明或已扣费通知，判spam"
+    },
+    {
+      "action": "add",
+      "target": "lf_placeholder_num_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "含&lt;#&gt;等人的数字占位符，且无促销链接时判ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_first_person_casual_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "第一人称+日常动词/地点，排除付费聊天与促销词后判ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_personal_routine_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "日常寒暄/行程短语且无链接与中奖词时判ham"
+    }
+  ]
+}

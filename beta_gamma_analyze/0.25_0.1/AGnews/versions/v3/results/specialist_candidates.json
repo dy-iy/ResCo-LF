@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准Business零售/股市/债务与Sports球队人事、Sci/Tech消费数码残差子簇，采用多线索阈值与强词共现互补覆盖。",
+    "PrecisionSurgeon": "收紧三个LF边界：排除非金融takeover与科技公司财报干扰，增加商业语境守卫，剔除卫星歧义语境。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_retail_consumer",
+      "paradigm": "pattern",
+      "rationale": "Business零售消费/假日购物长尾，锚词加多线索阈值",
+      "code": "def lf_business_retail_consumer(text):\n    import re\n    t = text.lower()\n    anchors = ['retail', 'shopper', 'consumer', 'holiday shopping', 'merchant', 'supermarket', 'department store', 'chain store', 'mall', 'e-commerce']\n    extra = ['sales', 'discount', 'outlet', 'store', 'chain', 'shop', 'purchase', 'spending', 'thanksgiving', 'christmas', 'confidence', 'index', 'brand']\n    a = 0\n    for w in anchors:\n        if w in t:\n            a += 1\n    e = 0\n    for w in extra:\n        if w in t:\n            e += 1\n    if a >= 1 and e >= 2:\n        return 2\n    if a >= 2:\n        return 2\n    if 'consumer confidence' in t or 'holiday shopping season' in t or 'retail sales' in t:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_finance_markets",
+      "paradigm": "pattern",
+      "rationale": "Business股市投资者线索，强证券词组合加金额语境",
+      "code": "def lf_business_finance_markets(text):\n    import re\n    t = text.lower()\n    strong = [r'\\bstocks?\\b', r'\\bshares\\b', r'\\bshareholders?\\b', r'\\binvestors?\\b', r'\\bwall street\\b', r'\\bnasdaq\\b', r'\\bdow jones\\b', r'\\bequities\\b', r'\\bstock market\\b', r'\\bstock exchange\\b', r'\\bmarket capitali[sz]ation\\b']\n    n = 0\n    for p in strong:\n        if re.search(p, t):\n            n += 1\n    if n >= 2:\n        return 2\n    money = [r'\\bpercent\\b', r'\\bbillion\\b', r'\\bmillion\\b', r'\\bprofit', r'\\brevenue', r'\\bsales\\b', r'\\bearnings\\b', r'\\bcompany\\b', r'\\bcorp\\b']\n    m = 0\n    for p in money:\n        if re.search(p, t):\n            m += 1\n    if n >= 1 and m >= 2:\n        return 2\n    if re.search(r'\\breuters\\b', t) and n >= 1 and m >= 1:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_bankruptcy_debt",
+      "paradigm": "pattern",
+      "rationale": "Business破产清算债务子簇，高精度困境词加公司语境",
+      "code": "def lf_business_bankruptcy_debt(text):\n    import re\n    t = text.lower()\n    strong = [r'\\bbankruptcy\\b', r'\\bliquidation\\b', r'\\bliquidate\\b', r'\\bcreditors?\\b', r'\\bbondholders?\\b', r'\\binsolven(?:cy|t)\\b', r'\\breceivership\\b', r'\\bdebt restructuring\\b', r'\\bdefault(?:ed|s)?\\b', r'\\bwrite-?down\\b', r'\\bwrite-?off\\b', r'\\bchapter 11\\b']\n    n = 0\n    for p in strong:\n        if re.search(p, t):\n            n += 1\n    ctx = ['company', 'corp', 'firm', 'group', 'business', 'debt', 'oil', 'shares', 'billion', 'million', 'percent', 'bank', 'lender', 'creditor']\n    c = 0\n    for w in ctx:\n        if w in t:\n            c += 1\n    if n >= 1 and c >= 1:\n        return 2\n    if re.search(r'\\bdebt\\b', t) and c >= 2:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_team_personnel",
+      "paradigm": "pattern",
+      "rationale": "Sports教练阵容/球队人事子簇，需体育语境共现",
+      "code": "def lf_sports_team_personnel(text):\n    import re\n    t = text.lower()\n    terms = [r'\\bcoach\\b', r'\\bhead coach\\b', r'\\bhitting coach\\b', r'\\bpitching coach\\b', r'\\bassistant coach\\b', r'\\bgeneral manager\\b', r'\\bfree agent\\b', r'\\bdraft pick\\b', r'\\broster\\b', r'\\bfranchise\\b']\n    team_ctx = [r'\\bteam\\b', r'\\bclub\\b', r'\\bleague\\b', r'\\bseason\\b', r'\\bgame\\b', r'\\bnba\\b', r'\\bnfl\\b', r'\\bmlb\\b', r'\\bnhl\\b', r'\\bncaa\\b', r'\\bbaseball\\b', r'\\bfootball\\b', r'\\bbasketball\\b', r'\\bhockey\\b', r'\\btennis\\b', r'\\bgolf\\b', r'\\bplayoffs?\\b', r'\\bcup\\b', r'\\btournament\\b', r'\\byankees\\b', r'\\bmets\\b', r'\\bsox\\b']\n    n = 0\n    for p in terms:\n        if re.search(p, t):\n            n += 1\n    c = 0\n    for p in team_ctx:\n        if re.search(p, t):\n            c += 1\n    if n >= 1 and c >= 1:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_consumer_digital",
+      "paradigm": "pattern",
+      "rationale": "Sci/Tech消费电子/游戏硬件子簇，产品强词加财务护栏",
+      "code": "def lf_tech_consumer_digital(text):\n    import re\n    t = text.lower()\n    strong = [r'\\bvideo game', r'\\bgame console\\b', r'\\bhandheld\\b', r'\\bnintendo\\b', r'\\bplaystation\\b', r'\\bxbox\\b', r'\\bgame boy\\b', r'\\bgamecube\\b', r'\\bdvd\\b', r'\\boptical disc\\b', r'\\bhd dvd\\b', r'\\bblu-?ray\\b', r'\\bmp3 player\\b', r'\\bdigital camera\\b', r'\\bpda\\b', r'\\bsmartphone\\b', r'\\bcell ?phone\\b', r'\\bwi-?fi\\b', r'\\bbluetooth\\b', r'\\bsemiconductor\\b', r'\\bmicroprocessor\\b', r'\\bchip ?maker\\b', r'\\bflash memory\\b', r'\\bmemory card\\b', r'\\blcd\\b', r'\\bplasma (?:tv|display|screen)\\b']\n    n = 0\n    for p in strong:\n        if re.search(p, t):\n            n += 1\n    biz = [r'\\bprofit', r'\\brevenue', r'\\bearnings\\b', r'\\bshares\\b', r'\\bpercent\\b', r'\\bquarter\\b', r'\\bbankrupt', r'\\bmerger\\b']\n    b = 0\n    for p in biz:\n        if re.search(p, t):\n            b += 1\n    if n >= 1:\n        if b >= 1 and n == 1:\n            return -1\n        return 3\n    tech_terms = [r'\\btechnology\\b', r'\\bdigital\\b', r'\\bdevice\\b', r'\\bscreen\\b', r'\\bhardware\\b', r'\\bonline\\b', r'\\busers?\\b', r'\\bmobile\\b', r'\\bphones?\\b', r'\\bvideo\\b', r'\\bmusic\\b', r'\\bgame\\b', r'\\bweb\\b', r'\\bwindows\\b', r'\\blinux\\b', r'\\bserver\\b', r'\\bnetwork\\b', r'\\bspace\\b', r'\\bsatellite\\b', r'\\bscientists?\\b', r'\\bresearchers?\\b', r'\\bstudy\\b', r'\\bversion\\b', r'\\blaunch(?:ed|es)?\\b']\n    c = 0\n    for p in tech_terms:\n        if re.search(p, t):\n            c += 1\n    if c >= 3:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_business_corporate_action",
+      "paradigm": "surgery",
+      "rationale": "改词边界匹配并排除非金融takeover及纯科技公司财报语境。",
+      "code": "def lf_business_corporate_action(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\btakeover\\s+of\\s+(?:a|an|the)\\s+(?:town|city|village|region|area|country|government|power|province)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:military|rebel|rebels|guerrilla|insurgent|armed)\\s+takeover\\b', t):\n        return ABSTAIN\n    tech = re.search(r'\\b(?:software|computer|computers|internet|blogging|search engine|microchip|semiconductor|cybersecurity|operating system)\\b', t)\n    core_fin = re.search(r'\\b(?:acquisition|merger|buyout|takeover bid|stake|dividend|ipo|quarterly|profit|revenue|earnings|sales|analyst|chief executive|board of directors)\\b', t)\n    if tech and not core_fin:\n        return ABSTAIN\n    terms = ['shares', 'profit', 'revenue', 'earnings', 'sales', 'acquisition', 'merger', 'buyout', 'stake', 'quarterly', 'dividend', 'analyst', 'nasdaq', 'nyse', 'ipo', 'chief executive', 'board of directors', 'takeover']\n    strong = ['acquisition', 'merger', 'buyout', 'takeover', 'stake', 'dividend', 'nasdaq', 'nyse', 'ipo', 'quarterly']\n    n = 0\n    s = 0\n    for w in terms:\n        pat = r'\\b' + w.replace(' ', r'\\s+') + r'\\b'\n        if re.search(pat, t):\n            n += 1\n    for w in strong:\n        if re.search(r'\\b' + w + r'\\b', t):\n            s += 1\n    if s >= 1 or n >= 3:\n        return 2\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "paradigm": "surgery",
+      "rationale": "加入财报、股票、并购、立法等商业政策守卫，避免科技词误触。",
+      "code": "def lf_technology_computing(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|semiconductor)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:shares|stocks|revenue|profit|earnings|analyst|quarterly|acquisition|merger|takeover|chief executive|nasdaq|nyse|ipo|congressional|bill|tax(?:es|ing|ed)?|billion)\\b', t):\n        return ABSTAIN\n    return 3\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_science",
+      "paradigm": "surgery",
+      "rationale": "剔除卫星广播、卫星新闻、卫星图像等非航天科学语境。",
+      "code": "def lf_technology_science(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\bsatellite\\s+(?:radio|news|image|images|television|tv|broadcast|conference|phone)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:nasa|spacecraft|satellite|astronomers|scientists|genome|mars rover|stem cells)\\b', t):\n        return 3\n    return ABSTAIN\n"
+    }
+  ]
+}

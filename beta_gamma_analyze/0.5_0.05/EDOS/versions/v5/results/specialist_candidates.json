@@ -1,0 +1,81 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "聚焦class1泛化贬低/物化/约会刻板三类残差与class0新闻、关系建议语境，新增正则互补覆盖。",
+    "PrecisionSurgeon": "三处LF均按语义边界收紧：补词边界、限同句、删过宽近邻匹配、增加语境/否定守卫。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_class1_women_negative_essence",
+      "paradigm": "pattern",
+      "rationale": "class1: 'women are负形容词'及always刻板，含否定与问句护栏",
+      "code": "def lf_new_class1_women_negative_essence(text):\n    import re\n    t = text.lower()\n    g = r\"(women|girls|females|chicks)\"\n    neg = r\"(trash|garbage|scum|worthless|disgusting|inferior|pathetic|subhuman|animals|dirt|filth|the worst|stupid|dumb|emotional|irrational|crazy|hysterical|insecure|dramatic|needy|jealous|manipulative|attention[- ]seeking|psycho|unstable|objects?|accessories|property|possessions?|toys?|slaves?)\"\n    m = re.search(r\"\\b\" + g + r\"\\s+(are|r|is)\\s+(?!not\\b)(?!never\\b)(all\\s+|just\\s+|so\\s+|too\\s+|such\\s+|only\\s+|the\\s+)*\\b\" + neg + r\"\\b\", t)\n    if m and not re.search(r\"\\b(crazy|mad|nuts)\\s+about\\b\", t):\n        return 1\n    if re.search(r\"\\b\" + g + r\"\\s+(always|just|only|constantly)\\s+(cry|complain|nag|overreact|whine|want\\s+money|want\\s+attention|need\\s+attention|drama|with\\s+the\\s+feelings?|with\\s+the\\s+fee+elz?)\\b\", t):\n        return 1\n    if re.search(r\"\\b\" + g + r\"\\s+(can'?t|cannot|aren'?t\\s+able\\s+to)\\s+(drive|think|reason|lead|decide|understand|do\\s+math|control\\s+(themselves|their\\s+emotions)|be\\s+leaders)\\b\", t):\n        return 1\n    if not t.strip().endswith(\"?\"):\n        if re.search(r\"\\b(fuck|fck|despise|loathe|hate)\\s+(women|girls|females|chicks|bitches|whores|sluts)\\b\", t):\n            if not re.search(r\"\\b(don'?t|do\\s+not|never|doesn'?t|why\\s+do\\s+you|why\\s+would\\s+you)\\s+(hate|despise|loathe)\\b\", t):\n                return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_class1_utilitarian_objectification",
+      "paradigm": "pattern",
+      "rationale": "class1: 物化/工具化女性(为性/家务/配饰/财产)含否定与'more than'护栏",
+      "code": "def lf_new_class1_utilitarian_objectification(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\bnot\\b[^.]{0,25}\\b(women|girls|females|woman|girl)\\b\", t):\n        return -1\n    g = r\"(women|girls|females|chicks|a\\s+woman|a\\s+girl)\"\n    pats = [\n        r\"\\b\" + g + r\"\\s+(are|is|exist|were|r|was)\\s+(just\\s+|only\\s+|meant\\s+|made\\s+|good\\s+|born\\s+)*(for|to)\\s+(the\\s+)?(sex|breeding|cooking|cleaning|serve|serving|make\\s+(me\\s+)?a?\\s*sandwich|be\\s+used|please|obey|submit)\",\n        r\"\\b(women|girls|females|chicks)\\s+(are|exist|were|r|is)\\s+(just\\s+|only\\s+|meant\\s+|made\\s+|good\\s+|born\\s+)*for\\s+men\\b\",\n        r\"\\bwhat\\s+(women|girls|a\\s+woman|a\\s+girl)\\s+(are|were|is|was)\\s+(for|made\\s+for|born\\s+for)\\b\",\n        r\"\\b(women|girls|females|chicks)\\s+(are|r|is)\\s+(just\\s+|only\\s+)?(an?\\s+)?(accessory|accessories|object|objects|property|possessions?|toys?|ornaments?|tools?|instruments?)\\b\",\n        r\"\\b(women|girls|females|chicks)\\s+(should|belong|need|ought)\\s+(to\\s+)?(be\\s+)?(barefoot|in\\s+the\\s+kitchen|pregnant|at\\s+home|home|with\\s+the\\s+children|serve|submit|obey)\\b\",\n        r\"\\ba\\s+woman'?s?\\s+place\\b\",\n        r\"\\b(women|girls|females)\\s+(are|r)\\s+(only\\s+)?good\\s+for\\s+(one\\s+thing|sex|cooking|cleaning|breeding|making\\s+(babies|sandwiches))\\b\",\n        r\"\\b(women|girls|females)\\s+(are|r|were)\\s+(made|meant|used|created)\\s+(to\\s+)?(serve|be\\s+used|please|breed|cook|clean)\\b\",\n        r\"\\btreat\\s+(a\\s+)?(whore|slut|bitch)\\s+like\\s+a\\s+lady\\b\"\n    ]\n    for p in pats:\n        m = re.search(p, t)\n        if m and not re.search(r\"\\bnot\\b\", m.group(0)):\n            return 1\n    m = re.search(r\"\\b(women|girls|females)\\s+(are|r|is)\\s+[^.]{0,50}\\b(accessory|accessories|objects?|property|toys?|possessions?)\\b\", t)\n    if m and not re.search(r\"\\b(not|never|more\\s+than)\\b\", m.group(0)):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_class1_cynical_dating_generalization",
+      "paradigm": "pattern",
+      "rationale": "class1: 约会刻板'women only want rich/bad boys'，排除'not all'",
+      "code": "def lf_new_class1_cynical_dating_generalization(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\bnot\\s+all\\s+(women|girls|females)\\b\", t):\n        return -1\n    g = r\"(women|girls|females|chicks)\"\n    pats = [\n        r\"\\b\" + g + r\"\\s+(only|always|just|really)\\s+(want|date|go\\s+for|chase|prefer|like|need|seek|screw|fuck)\\s+(rich|tall|muscular|attractive|hot|bad\\s+boys?|chads?|men\\s+with|guys?\\s+with|money|status|looks|alpha|models?)\\b\",\n        r\"\\b\" + g + r\"\\s+(don'?t|do\\s+not|never)\\s+(want|like|date)\\s+(nice|good|kind|decent)\\s+(guys?|men)\\b\",\n        r\"\\b\" + g + r\"\\s+(only|always)\\s+(want|need)\\s+(men|you|guys?)\\s+(for|to\\s+give)\\s+(money|status|attention|validation|free\\s+meal|dinner|drinks)\",\n        r\"\\b\" + g + r\"\\s+(will|would)\\s+(only\\s+)?(sleep|fuck|date)\\s+with\\s+(rich|tall|hot|attractive|alpha|chad)\",\n        r\"\\b\" + g + r\"\\s+(always|only)\\s+(go\\s+for|date|chase|want)\\s+(the\\s+)?(bad\\s+boys?|jerks?|assholes?|chads?|rich\\s+men)\"\n    ]\n    for p in pats:\n        if re.search(p, t):\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_class0_news_report_context",
+      "paradigm": "structural",
+      "rationale": "class0: 新闻/政治/司法结构且无女性辱词→非性别歧视报道",
+      "code": "def lf_new_class0_news_report_context(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(bitch|cunt|whore|slut|pussy|twat|skank|hoe|rape|raped|raping)\\b\", t):\n        return -1\n    if re.search(r\"\\b(women|girls|females|chicks)\\s+(are|r|is)\\s+(not\\s+)?(all\\s+|just\\s+|so\\s+|only\\s+|too\\s+|such\\s+)*(trash|garbage|scum|worthless|inferior|objects?|accessories|property|the\\s+worst|stupid|dumb|emotional|crazy)\\b\", t):\n        return -1\n    if not re.search(r\"\\b(woman|women|girl|girls|female|she|her|mother|daughter|wife|lady)\\b\", t):\n        return -1\n    news = r\"\\b(police|officer|officers|arrested|charged|prosecutor|court|judge|trial|sentenced|reportedly|according\\s+to|investigation|senate|congress|parliament|official|officials|government|study|survey|research|report|article|news|trump|biden|maga)\\b\"\n    if re.search(news, t):\n        if re.search(r\"\\b(i|i'?m|my|me)\\b\", t) and re.search(r\"\\b(fuck|shit|damn|hate|kill)\\b\", t):\n            return -1\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_class0_relationship_advice_conversation",
+      "paradigm": "structural",
+      "rationale": "class0: 关系/情感建议对话(第一二人称+性别指代)且无辱词",
+      "code": "def lf_new_class0_relationship_advice_conversation(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(bitch|cunt|whore|slut|pussy|twat|skank|hoe|trash|garbage|inferior|rape|raped|kill)\\b\", t):\n        return -1\n    if not re.search(r\"\\b(she|her|hers|girl|girls|woman|women|girlfriend|wife|date|dating|female)\\b\", t):\n        return -1\n    if not re.search(r\"\\b(i|i'?m|i'?ve|my|me|we|us|u|you|your)\\b\", t):\n        return -1\n    if re.search(r\"\\b(women|girls|females)\\s+(are|r|is)?\\s*(not\\s+)?(all\\s+|just\\s+|so\\s+|only\\s+|too\\s+|such\\s+)*(trash|garbage|scum|worthless|inferior|objects?|accessories|property|the\\s+worst|stupid|dumb|emotional|crazy|insecure|good\\s+for|meant\\s+for|for)\\b\", t):\n        return -1\n    if re.search(r\"\\b(women|girls|females)\\s+(only|always|just)\\s+(want|date|go\\s+for|need|seek)\\b\", t):\n        return -1\n    if re.search(r\"\\b(stupid|dumb|emotional|insecure|worthless|inferior|bad\\s+driver|bitchy|crazy)\\b\", t):\n        return -1\n    advice = r\"\\b(should\\s+i|should\\s+we|what\\s+do\\s+i|what\\s+should|what\\s+to\\s+do|how\\s+do\\s+i|how\\s+to|any\\s+advice|advice|need\\s+help|just\\s+(go|talk|be\\s+honest|be\\s+yourself|ask\\s+her\\s+out|try)|try\\s+to|i\\s+like\\s+her|i\\s+want\\s+to|go\\s+for\\s+it|talk\\s+to\\s+her|approach\\s+her|ask\\s+her\\s+out|looking\\s+for\\s+from\\s+her|get\\s+with\\s+her|date\\s+her|what\\s+are\\s+you\\s+looking\\s+for)\\b\"\n    if re.search(advice, t):\n        return 0\n    if t.strip().endswith(\"?\") and re.search(r\"\\b(she|her|girl|woman)\\b\", t) and re.search(r\"\\b(what|how|why|should|would|do|does|can|could)\\b\", t) and not re.search(r\"\\b(women|girls)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sexist_dehumanizing_description",
+      "paradigm": "surgery",
+      "rationale": "加词边界并限同句且排除否定归属，避免跨句与子串误伤",
+      "code": "def lf_sexist_dehumanizing_description(text):\n    import re\n    t = text.lower()\n    fem = r'\\b(?:she|her|woman|women|girl|girls|female|females|bitch|cunt|whore|slut)\\b'\n    dehum = r'(?:empty husk|miserable existence|waste of (?:space|oxygen|air)|subhuman|degenerate|vermin|parasite|piece of (?:meat|garbage|trash|shit)|worthless (?:creature|thing|woman|person)|should be (?:seen and not heard|barefoot|pregnant)|breeding machine|sex\\s+object|object of|toy to|servant to|slave to|property of|belongs? (?:in the (?:kitchen|home)|to (?:a|her) man)|make (?:me|him) a sandwich)'\n    for m in re.finditer(dehum, t):\n        pre = t[:m.start()]\n        post = t[m.end():]\n        left = max(pre.rfind('.'), pre.rfind('!'), pre.rfind('?'), pre.rfind('\\n'))\n        ends = [x for x in (post.find('.'), post.find('!'), post.find('?'), post.find('\\n')) if x != -1]\n        sent = t[left + 1: m.end() + (min(ends) if ends else len(post))]\n        if not re.search(fem, sent):\n            continue\n        if re.search(r'\\b(?:not|never|no|isn.t|aren.t|ain.t|don.t|doesn.t)\\s+(?:\\w+\\s+){0,3}' + fem, sent):\n            continue\n        return 1\n    if re.search(fem + r'\\s+(?:is|are|looks?|seems?|was|were)\\s+(?:like\\s+)?(?:an?\\s+)?(?:creepy|disgusting|miserable|pathetic|worthless|useless|empty|hollow|ugly|fat|stupid|dumb|insane|crazy|subhuman|degenerate|trash|garbage|waste|object|thing|property|toy|slave|servant|breeder|whore|bitch|cunt|slut)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_sexist_dehumanizing_description",
+      "paradigm": "surgery",
+      "rationale": "精确率0.47且删除收益≈0，边界难修，候选择优",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_new_class1_stereotype_generalization",
+      "paradigm": "surgery",
+      "rationale": "删除形容词-名词近邻匹配，改为女性主语+系词/量化词+贬损谓语并排除否定",
+      "code": "def lf_new_class1_stereotype_generalization(text):\n    import re\n    t = text.lower()\n    subj = r'\\b(?:women|woman|girls?|females?|ladies)\\b'\n    verb = r'\\b(?:are|r|be|is|always|never|can.t|cant|cannot|won.t|should|deserve\\w*|only|just)\\b'\n    pred = r'\\b(?:slutty|sluts?|whores?|emotional|irrational|hysterical|crazy|stupid|dumb|ugly|fat|inferior|weak|fragile|nagging|complain\\w*|obsessed|objects?|possessions?|property|servants?|submissive|manipulat\\w*|shallow|vain|petty|unstable|useless|incompetent|illogical|gold\\s?digg\\w*|bitches)\\b'\n    m = re.search(subj + r'[^.!?]{0,35}' + verb + r'([^.!?]{0,25})' + pred, t)\n    if m:\n        mid = m.group(1)\n        pre = t[max(0, m.start() - 25):m.start()]\n        neg = r'\\b(?:not|never|no|n.t|isn.t|aren.t|don.t)\\b'\n        if not re.search(neg, mid) and not re.search(neg, pre):\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_new_class0_generic_profanity",
+      "paradigm": "surgery",
+      "rationale": "扩展女性词并新增性别议题/泛化/性化守卫，减少漏判为0",
+      "code": "def lf_new_class0_generic_profanity(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(bitch|bitches|cunt|cunts|whore|whores|slut|sluts|pussy|skank|twat|thot|hoes?|feminazi|chicks?)\\b', t):\n        return -1\n    prof = r'(fuck\\w*|shit\\w*|damn\\w*|hell|idiots?|asshole\\w*|moron\\w*|dumbass\\w*|bastard\\w*|piss\\w*|screw\\w*)'\n    if not re.search(r'\\b' + prof + r'\\b', t):\n        return -1\n    fem = r'\\b(?:women|woman|girls?|females?|ladies|chicks?)\\b'\n    if re.search(r'\\b' + prof + r'\\b[^.!?]{0,20}' + fem, t):\n        return -1\n    if re.search(fem + r'[^.!?]{0,20}\\b' + prof + r'\\b', t):\n        return -1\n    if re.search(fem + r'[^.!?]{0,30}\\b(?:studies|rights|oppression|suffrage|feminism|patriarchy|misogyn\\w*)\\b', t):\n        return -1\n    if re.search(fem + r'[^.!?]{0,30}\\b(?:are|r|be|deserve|always|never|can.t|cant|only|just|want|wants|need|needs|should|like|likes|love|hate)\\b', t):\n        return -1\n    if re.search(r'\\b(she|her)\\b[^.!?]{0,20}\\b(?:is|was|are|looks?|seems?)\\b[^.!?]{0,25}\\b(?:stupid|dumb|idiots?|ugly|fat|worthless|useless|pathetic|trash|garbage|crazy|incompetent|slutty|easy)\\b', t):\n        return -1\n    if re.search(r'\\b(she|her|girls?|women|woman)\\b[^.!?]{0,30}\\b(?:suck\\w*|blow\\w*|ride|rides|spread\\w*)\\b[^.!?]{0,20}\\b(?:him|men|man|dick|cock|way|crazy)\\b', t):\n        return -1\n    return 0\n"
+    }
+  ]
+}

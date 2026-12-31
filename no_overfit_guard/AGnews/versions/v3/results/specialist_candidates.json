@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "重点补商业零售与公司交易子簇，兼补World国际线报、体育比分结构、科技电信平台线索",
+    "PrecisionSurgeon": "三例均保留并收紧：技术计算加商业语境守卫，体育LF改用词边界匹配，科学LF排除卫星广播商业语境。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_retail_holiday",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准商业零售/假日购物子簇",
+      "code": "def lf_biz_retail_holiday(text):\n    t = text.lower()\n    retail = (\"holiday shopping\", \"shopping season\", \"shoppers\", \"retailer\", \"retail chain\", \"retail sales\", \"same-store sales\", \"consumer spending\", \"department store\", \"discount chain\", \"chain stores\", \"merchant\", \"apparel\", \"toy store\", \"wal-mart\", \"electronics chain\", \"store traffic\", \"gift card\")\n    rh = sum(1 for w in retail if w in t)\n    if rh >= 2:\n        return 2\n    if rh >= 1 and (\"percent\" in t or \"sales\" in t or \"billion\" in t) and (\"retail\" in t or \"shoppers\" in t or \"shopping\" in t or \"stores\" in t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_corp_deal",
+      "paradigm": "pattern",
+      "rationale": "瞄准公司出售/并购/高管变动商业新闻",
+      "code": "def lf_biz_corp_deal(text):\n    t = text.lower()\n    strong = (\"up for sale\", \"buyout\", \"takeover\", \"merger\", \"shareholders\", \"tender\", \"initial public offering\", \"chief executive\", \"chief financial officer\", \"board of directors\", \"proxy\", \"plans to retire\", \"stepping down\", \"resigned as\", \"stake in\", \"bid for\", \"buy its\", \"sell its\")\n    corp = (\"corp\", \" inc\", \"company\", \"co.\", \"ltd\", \"holdings\", \"shares\", \"stock\", \"billion\", \"million\", \"firm\")\n    sport = (\"rebounds\", \"touchdown\", \"inning\", \"quarterback\", \"playoffs\")\n    sh = sum(1 for w in strong if w in t)\n    if sh == 0:\n        return -1\n    if any(s in t for s in sport):\n        return -1\n    ch = sum(1 for c in corp if c in t)\n    if sh >= 2 or (sh >= 1 and ch >= 1):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_intl_report",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准World国际冲突与官方线报大子簇",
+      "code": "def lf_world_intl_report(text):\n    t = text.lower()\n    world = (\"government officials\", \"security official\", \"foreign ministry\", \"foreign minister\", \"prime minister\", \"troops\", \"military\", \"killed\", \"killing\", \"attack\", \"bomb\", \"insurgent\", \"iraq\", \"baghdad\", \"afghanistan\", \"iran\", \"nuclear\", \"peace\", \"israel\", \"palestinian\", \"gaza\", \"parliament\", \"election\", \"summit\", \"sanctions\", \"rebel\", \"cabinet\", \"president\", \"casualties\", \"wounded\", \"militia\", \"border\")\n    biz = (\"shares\", \"stocks\", \"nasdaq\", \"profit\", \"revenue\", \"percent\", \"billion\", \"corp\", \"retail\", \"sales\")\n    sport = (\"rebounds\", \"touchdown\", \"inning\", \"playoffs\", \"quarterback\", \"points\")\n    wh = sum(1 for w in world if w in t)\n    if wh < 2:\n        return -1\n    if sum(1 for b in biz if b in t) >= 2:\n        return -1\n    if sum(1 for s in sport if s in t) >= 2:\n        return -1\n    if wh >= 3:\n        return 0\n    if \"said\" in t or \"reuters\" in t or \"ap -\" in t:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_score_game",
+      "paradigm": "structural",
+      "rationale": "比分数字+赛事动词结构识别体育战报",
+      "code": "def lf_sports_score_game(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b\\d{1,3}-\\d{1,3}\\b\", t):\n        return -1\n    cues = (\"points\", \"rebounds\", \"assists\", \"touchdown\", \"yards\", \"goals\", \"scored\", \"win over\", \"beat\", \"victory\", \"lead\", \"quarter\", \"inning\", \"period\", \"season\", \"team\", \"game\", \"night\", \"ap -\", \"league\", \"cup\")\n    hits = sum(1 for w in cues if w in t)\n    if hits >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_telecom_platform",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准电信/芯片/操作系统平台类科技新闻",
+      "code": "def lf_tech_telecom_platform(text):\n    t = text.lower()\n    strong = (\"microsoft\", \"windows\", \"linux\", \"browser\", \"operating system\", \"semiconductor\", \"broadband\", \"telecom\", \"telco\", \"handset\", \"server\", \"encryption\", \"domain name\", \"website\", \"web site\", \"search engine\", \"microprocessor\", \"spam\", \"virus\", \"wireless\")\n    weak = (\"chip\", \"digital\", \"platform\", \"version\", \"users\", \"web\", \"device\", \"online\", \"network\", \"technology\", \"mobile\", \"gadget\")\n    sport = (\"rebounds\", \"touchdown\", \"inning\", \"quarterback\", \"playoffs\")\n    sh = sum(1 for w in strong if w in t)\n    wh = sum(1 for w in weak if w in t)\n    if sh == 0:\n        return -1\n    if any(s in t for s in sport):\n        return -1\n    if sh >= 2 or (sh >= 1 and wh >= 1):\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "paradigm": "surgery",
+      "rationale": "加商业语境守卫：无具体产品技术信号且含交易或财报词时弃权",
+      "code": "def lf_technology_computing(text):\n    import re\n    text = text.lower()\n    if not re.search(r'\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|semiconductor)\\b', text):\n        return ABSTAIN\n    biz = re.search(r'\\b(?:chief executive|ceo|acquisition|acquire|buying|buys|merger|takeover|shares|stock|stocks|earnings|revenue|investors|analyst|nasdaq|nyse|ipo|million|billion|salesman|retail)\\b', text)\n    tech_sig = re.search(r'\\b(?:launched|launches|launch|version|release|released|download|browser|vulnerability|update|upgrade|chip|chips|device|devices|platform|open source|prototype|algorithm)\\b', text)\n    if biz and not tech_sig:\n        return ABSTAIN\n    return 3\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_lex_balance",
+      "paradigm": "surgery",
+      "rationale": "改用词边界匹配消除子串误触发，保留强体育规则",
+      "code": "def lf_sports_lex_balance(text):\n    import re\n    t = text.lower()\n    strong_pat = r'\\b(?:coach|touchdown|quarterback|goalkeeper|striker|innings|wicket|batsman|bowler|cricket|test match|one-day international|playoff|playoffs|halftime|free throw|penalty kick|grand slam|nba|nfl|mlb|nhl|world series|world cup|stanley cup|super bowl|premier league)\\b'\n    mid_pat = r'\\b(?:team|teams|league|cup|scored|points|victory|win|wins|won|season|football|soccer|baseball|hockey|tennis|golf|boxing|tournament|match|matches|game|games|player|players|referee|stadium|semifinal|final|series)\\b'\n    strong_hits = len(set(re.findall(strong_pat, t)))\n    mid_hits = len(set(re.findall(mid_pat, t)))\n    if re.search(r'\\b(?:video games?|game console|gaming|website|web site)\\b', t) and strong_hits == 0:\n        return -1\n    if strong_hits >= 1 and (mid_hits >= 1 or strong_hits >= 2):\n        return 1\n    if mid_hits >= 3 and re.search(r'\\b(?:game|games|match|team)\\b', t) and re.search(r'\\b(?:scored|points|victory|won|win|wins)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_science",
+      "paradigm": "surgery",
+      "rationale": "排除卫星广播、电视及商业财报语境，纯科学信号才投3类",
+      "code": "def lf_technology_science(text):\n    import re\n    t = text.lower()\n    core = re.search(r'\\b(?:nasa|spacecraft|astronomers?|genome|mars rover|stem cells?)\\b', t)\n    if core:\n        if re.search(r'\\b(?:election|ballot|presidential|senator|senate|congress|white house)\\b', t) and not re.search(r'\\b(?:spacecraft|astronomers?|genome|mars rover|stem cells?)\\b', t):\n            return ABSTAIN\n        return 3\n    if re.search(r'\\bsatellites?\\b', t):\n        if re.search(r'\\bsatellites?\\s+(?:radio|tv|television|broadcast\\w*|network|service|provider|operator|dish|company|holdings|communications?)\\b', t):\n            return ABSTAIN\n        if re.search(r'\\b(?:satellite\\s+radio|satellite\\s+tv|satellite\\s+television|satellite\\s+broadcast\\w*)\\b', t):\n            return ABSTAIN\n        if re.search(r'\\b(?:shares|stock|subscribers?|merger|acquire|acquisition|analyst|revenue|earnings|million|billion|broadcasters?)\\b', t):\n            return ABSTAIN\n        return 3\n    return ABSTAIN\n"
+    }
+  ]
+}

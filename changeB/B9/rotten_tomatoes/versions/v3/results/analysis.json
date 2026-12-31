@@ -1,0 +1,49 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补负面召回：负面净极性、短评否定、不足中庸结构；正面向赞语与作品评价。；PrecisionSurgeon: 三LF删除均降分，全部保留并收紧边界：补负向词与否定/转折守卫，去中性强化词。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_balance_twist",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负面簇0：净负分并转折加权，过滤局部否定。"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_balance_twist",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正面簇0：正负净分+转折加权，瞄准剧作与观感。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_short_opinion_pattern",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "负面短评：遗忘/浪费/不值一看/否定评价短语。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_insufficient_structure",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "负面簇1/2：中庸不足、未达预期、停滞结构。"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_praise_pattern_v2",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "正面簇1/2：佳作、工艺、值得一看等赞语模式。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_audience_appeal",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "加模糊限定与转折尾守卫，扩充负向评估词表，收窄孤立褒义触发"
+    }
+  ]
+}

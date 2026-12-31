@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准non-spam残差(车主/设备日常观点、规格比较、简短认同、带论据评价)，加一条打折码垃圾广告模式。；PrecisionSurgeon: 收紧检索推广与频道推广的触发边界，补充语境守卫，避免日常对话误伤",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_experience_ownership_statement",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "non-spam:第一人称拥有/使用经历陈述，排除链接赠品"
+    },
+    {
+      "action": "add",
+      "target": "lf_agreement_endorsement_reply",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "non-spam:短回复赞同/附和/致谢，排除链接与促销词"
+    },
+    {
+      "action": "add",
+      "target": "lf_spec_comparison_discussion",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "non-spam:带单位或比较词加主观语气，排除促销链接"
+    },
+    {
+      "action": "modify",
+      "target": "lf_google_search_pitch",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "弱短语需与导流/促销共现，排除询问、否定和叙事语境"
+    },
+    {
+      "action": "add",
+      "target": "lf_reasoned_verdict_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "non-spam:长评含因果/转折词与评价词，后段加权净极性"
+    }
+  ]
+}

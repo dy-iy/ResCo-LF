@@ -1,0 +1,165 @@
+{
+  "parent_q": 0.682913,
+  "compiled_q": 0.75086,
+  "delta_q": 0.067947,
+  "parent_obj": 0.662344,
+  "compiled_obj": 0.735618,
+  "delta_obj": 0.073274,
+  "fold_mean": 0.751362,
+  "fold_std": 0.029785,
+  "train_conflict": 0.007,
+  "passes_gate": true,
+  "n_raw_valid": 4,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 4,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_adult_premium_spam",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "成人词与付费号码/网址/min同现，补高费引流spam"
+    },
+    {
+      "action": "add",
+      "target": "lf_casual_negation_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "口语否定/just/know与第一人称共现，补长尾ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_ya_short_affirm_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "覆盖ya/yes等短确认及ready安排，排除号码与推广词"
+    },
+    {
+      "action": "add",
+      "target": "lf_personal_emotion_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "情感词+第一人称+关系词，覆盖个人叙事ham"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_adult_premium_spam:3",
+      "action": "add",
+      "target": "lf_adult_premium_spam",
+      "marginal_delta_obj": 0.03613,
+      "marginal_delta_q": 0.03125,
+      "cumulative_delta_q": 0.03125
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_casual_negation_ham:2",
+      "action": "add",
+      "target": "lf_casual_negation_ham",
+      "marginal_delta_obj": 0.018242,
+      "marginal_delta_q": 0.017202,
+      "cumulative_delta_q": 0.048452
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ya_short_affirm_ham:0",
+      "action": "add",
+      "target": "lf_ya_short_affirm_ham",
+      "marginal_delta_obj": 0.015308,
+      "marginal_delta_q": 0.014908,
+      "cumulative_delta_q": 0.06336
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_personal_emotion_ham:1",
+      "action": "add",
+      "target": "lf_personal_emotion_ham",
+      "marginal_delta_obj": 0.003595,
+      "marginal_delta_q": 0.004587,
+      "cumulative_delta_q": 0.067947
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ya_short_affirm_ham:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ya_short_affirm_ham",
+      "paradigm": "pattern",
+      "rationale": "覆盖ya/yes等短确认及ready安排，排除号码与推广词",
+      "selected": true,
+      "atomic_delta_q": 0.014908,
+      "atomic_delta_obj": 0.016191,
+      "valid_hits": 38,
+      "valid_correct": 38,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 257,
+      "train_new_cov_hits": 83,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_personal_emotion_ham:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_personal_emotion_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "情感词+第一人称+关系词，覆盖个人叙事ham",
+      "selected": true,
+      "atomic_delta_q": 0.006881,
+      "atomic_delta_obj": 0.004953,
+      "valid_hits": 22,
+      "valid_correct": 22,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 200,
+      "train_new_cov_hits": 56,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_casual_negation_ham:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_casual_negation_ham",
+      "paradigm": "pattern",
+      "rationale": "口语否定/just/know与第一人称共现，补长尾ham",
+      "selected": true,
+      "atomic_delta_q": 0.017202,
+      "atomic_delta_obj": 0.017995,
+      "valid_hits": 37,
+      "valid_correct": 37,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 314,
+      "train_new_cov_hits": 97,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_adult_premium_spam:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_adult_premium_spam",
+      "paradigm": "pattern",
+      "rationale": "成人词与付费号码/网址/min同现，补高费引流spam",
+      "selected": true,
+      "atomic_delta_q": 0.03125,
+      "atomic_delta_obj": 0.03613,
+      "valid_hits": 4,
+      "valid_correct": 4,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 18,
+      "train_new_cov_hits": 5,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": [],
+  "beta_std": 0.5,
+  "gamma_conflict": 0.05
+}

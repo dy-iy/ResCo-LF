@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 本轮聚焦class0低召回残差（闲聊/恶搞/频道吐槽/链接标记）与class1通用交易吹捧链，采用词典净分与跨发言结构范式。；PrecisionSurgeon: 收紧市场/风险讨论守卫，扩展加密闲聊的引流与见证排除",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_discussion_banter_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "瞄准class0：长串中纯行情/观点闲聊占主导且无引流话术，尾段加权"
+    },
+    {
+      "action": "add",
+      "target": "lf_generic_trading_hype_chorus",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "瞄准class1：多名不同发言者围绕交易/投资泛化吹捧且互不质疑"
+    },
+    {
+      "action": "add",
+      "target": "lf_help_seeking_platform_advice_chain",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "瞄准class1：求助如何找专业操盘者，另有发言给平台/建议式引流"
+    },
+    {
+      "action": "modify",
+      "target": "lf_crypto_market_banter",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "扩展引流、人格背书和收益见证排除，保住覆盖"
+    },
+    {
+      "action": "delete",
+      "target": "lf_market_mechanics_discussion",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "delete_delta_q>0且覆盖低，删除可小幅涨分"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准non-spam残差：净极性意见、时间戳提问、老视频、音质、短互动。",
+    "PrecisionSurgeon": "收紧频道推广需叠加诱导佐证；购买外链去泛搜与描述性站点并加否定守卫"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_opinion_topic_net_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "长文本意见净极性，带转折加权，排除促销。",
+      "code": "def lf_opinion_topic_net_balance(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\.com|\\b(?:discount|giveaway|free|subscribe|click|link|code|winner|prize|earn|money|cash|whatsapp|telegram|dm|follow)\\b', t):\n        return -1\n    if not re.search(r'\\b(?:car|cars|vehicle|ipad|tablet|phone|laptop|engine|motor|sound|audio|speaker|camera|screen|battery|ride|interior|exterior|design|review|episode|video|model|price|quality)\\b', t):\n        return -1\n    pos = len(re.findall(r'\\b(?:like|love|better|best|nice|beautiful|great|good|awesome|amazing|cool|gorgeous|fun|fast|smooth|comfortable|reliable|prefer|wish|want|enjoy|favorite|favourite|excellent|solid|clean|sharp|clear)\\b', t))\n    neg = len(re.findall(r'\\b(?:hate|worse|worst|bad|ugly|boring|slow|cheap|plastic|outdated|noisy|uncomfortable|overpriced|meh|terrible|awful|issue|problem|overheats|disappointing|poor|weak|broken|fails)\\b', t))\n    if pos + neg < 2:\n        return -1\n    score = pos - neg\n    m = re.search(r'\\b(?:but|however|though|although|unfortunately|overall|if only)\\b', t)\n    if m:\n        tail = t[m.end():]\n        score += len(re.findall(r'\\b(?:like|love|better|best|nice|beautiful|great|good|awesome|amazing|cool|gorgeous|fun|fast|smooth|comfortable|reliable|prefer|wish|want|enjoy|favorite|favourite|excellent|solid|clean|sharp|clear)\\b', tail))\n        score -= len(re.findall(r'\\b(?:hate|worse|worst|bad|ugly|boring|slow|cheap|plastic|outdated|noisy|uncomfortable|overpriced|meh|terrible|awful|issue|problem|overheats|disappointing|poor|weak|broken|fails)\\b', tail))\n    if score != 0:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_timestamp_identity_question",
+      "paradigm": "pattern",
+      "rationale": "视频内时间戳/车型/人物身份提问，排除推广。",
+      "code": "def lf_timestamp_identity_question(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\.com|\\b(?:free|giveaway|discount|subscribe|click|link|code|money|cash|prize|winner|earn|whatsapp|telegram)\\b', t):\n        return -1\n    if re.search(r'\\b(?:at|around|from|by)\\s+\\d{1,2}:\\d{2}\\b', t):\n        return 0\n    if re.search(r'\\bwhat\\s+(?:is\\s+)?the\\s+name\\s+of\\b', t):\n        return 0\n    if re.search(r'\\bwhat\\s+(?:car|model|song|music|part|episode|video|scene|clip|engine)\\b', t):\n        return 0\n    if re.search(r'\\bwhich\\s+(?:car|model|song|music|episode|video|part|engine)\\b', t):\n        return 0\n    if re.search(r'\\bwhat\\s+is\\s+(?:this|that|the)\\s+(?:car|model|song|music|episode|video|scene|clip|engine)\\b', t):\n        return 0\n    if re.search(r'\\bwho\\s+(?:is|was)\\b.{0,50}\\b(?:in|on|from)\\s+(?:this|that|the)\\s+(?:video|episode|clip|scene|show)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_video_episode_age_talk",
+      "paradigm": "structural",
+      "rationale": "讨论老剧集或旧视频年代与制作，排除广告。",
+      "code": "def lf_video_episode_age_talk(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\.com|\\b(?:free|giveaway|discount|subscribe|click|link|code|money|cash|prize|winner|earn|whatsapp|telegram|sale|auction)\\b', t):\n        return -1\n    if re.search(r'\\b(?:episode|studio|clip|footage|upload|uploaded|season|channel|video|recording|presenter|host|set)\\b', t) and re.search(r'\\b(?:old|older|oldest|early|earlier|years?\\s+ago|back\\s+then|originally|classic|vintage|original|first)\\b', t):\n        return 0\n    if re.search(r'\\b(?:old|ollld+|really\\s+old)\\s+(?:episode|video|clip|upload)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sound_audio_quality_opinion",
+      "paradigm": "pattern",
+      "rationale": "音质/音量/扬声器评价，覆盖音频类正常评论。",
+      "code": "def lf_sound_audio_quality_opinion(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\.com|\\b(?:free|giveaway|discount|subscribe|click|link|code|money|cash|prize|winner|earn|whatsapp|telegram|sale)\\b', t):\n        return -1\n    hits = re.findall(r'\\b(?:sound|audio|speaker|speakers|bass|volume|mic|microphone|music|quality|loud|quiet|crisp|clear|muffled|noisy|treble|stereo)\\b', t)\n    if len(hits) >= 2:\n        return 0\n    if len(hits) == 1 and re.search(r'\\b(?:good|bad|great|terrible|nice|poor|amazing|awful|better|worse|loud|quiet|clear|crisp|muffled|noisy|quality|love|hate)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_affect_ack_banter",
+      "paradigm": "structural",
+      "rationale": "短小情绪互动与附和，限制长度并排除推广。",
+      "code": "def lf_short_affect_ack_banter(text):\n    import re\n    t = text.strip().lower()\n    if len(t) > 80:\n        return -1\n    if re.search(r'https?://|www\\.|\\.com|\\b(?:free|giveaway|discount|subscribe|click|link|code|money|cash|prize|winner|earn|whatsapp|telegram|sale|auction|bid|bids)\\b', t):\n        return -1\n    if re.search(r'\\b(?:yeah|yep|yup|oh|ah|wow|damn|man|bro|lol|haha|lmao|rofl|nice|cool|awesome|beautiful|love|hate|wish|want|same|agreed|true|exactly|indeed|really|just|it\\s+is|thats|that\\s+is|what\\s+a)\\b', t):\n        if not re.search(r'\\b(?:check\\s+out|visit|subscribe\\s+to|follow\\s+me|click\\s+here|message\\s+me|contact\\s+me)\\b', t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "仅自频道提及易误伤，需叠加诱导佐证",
+      "code": "def lf_channel_promotion(text):\n    import re\n    t = text.lower().replace(\"\\ufeff\", \" \")\n    if not re.search(r\"\\b(?:check out|visit|subscribe to|watch|go to)\\s+(?:my|our)\\s+(?:new\\s+)?(?:channel|videos?)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:telling|told|asked|asking)\\b[^.!?]{0,80}\\b(?:watch|see|check out|visit)\\s+(?:my|our)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"(?:\\bsubscribe\\b|\\blike (?:this|my) comment\\b|\\btop comments\\b|\\bget more known\\b|\\bfree\\b|\\bgiveaway\\b|\\bwinner\\b|\\bproof\\b|\\bclick\\b|\\bdownload\\b|link in (?:the )?description|www\\.|https?://)\", t):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "覆盖率极低且验证精度0，删除净收益正",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_website_purchase_solicit",
+      "paradigm": "surgery",
+      "rationale": "移除泛搜与第三方站点，加否定/佐证守卫",
+      "code": "def lf_website_purchase_solicit(text):\n    import re\n    t = text.lower().replace(\"\\ufeff\", \" \")\n    if re.search(r\"\\b(?:buy|purchase|order|shop)\\s+(?:it\\s+)?online\\b|\\bonline\\s+(?:store|shop|purchase|order)\\b\", t):\n        if not re.search(r\"\\b(?:don'?t|do not|doesn'?t|never|not|can'?t|cannot)\\s+(?:\\w+\\s+){0,3}(?:shop|buy|order|purchase)\\s+(?:it\\s+)?online\\b\", t):\n            return 1\n    direct = (r\"visit\\s+(?:the|my|our|this|their)\\s+(?:website|site|web\\s?page|blog|page)\"\n              r\"|check out\\s+(?:my|our|this)\\s+(?:website|site|web\\s?page|blog|store|shop|page)\"\n              r\"|click\\s+(?:on\\s+)?(?:the|this)\\s+link\"\n              r\"|link\\s+(?:is\\s+)?in\\s+(?:the\\s+)?description\"\n              r\"|(?:my|our)\\s+(?:website|site|store|shop|web\\s?page)\\s*(?:is|at|:)\"\n              r\"|price\\s*[:=]\\s*\\$|\\$\\s?\\d{2,}[^\\n]{0,40}(?:purchase|order|buy|website|link)\")\n    if re.search(direct, t):\n        return 1\n    if re.search(r\"\\b(?:check out|visit|subscribe to|watch|go to)\\s+(?:my|our)\\s+(?:new\\s+)?(?:channel|videos?)\\b\", t):\n        if re.search(r\"\\b(?:telling|told|asked|asking)\\b[^.!?]{0,80}\\b(?:watch|see|check out|visit)\\s+(?:my|our)\\b\", t):\n            return ABSTAIN\n        if re.search(r\"(?:\\bsubscribe\\b|\\blike (?:this|my) comment\\b|\\btop comments\\b|\\bget more known\\b|\\bfree\\b|\\bgiveaway\\b|\\bwinner\\b|\\bproof\\b|\\bclick\\b|\\bdownload\\b|link in (?:the )?description|www\\.|https?://)\", t):\n            return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

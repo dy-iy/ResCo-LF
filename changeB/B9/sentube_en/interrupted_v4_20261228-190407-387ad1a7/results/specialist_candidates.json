@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "聚焦non-spam残差：产品评价、短感叹、购机提问与新对比；辅以价格折扣垃圾模式。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "0:non-spam",
+      "paradigm": "lexicon_balance",
+      "rationale": "净评价词+口语主观标记，排除促销链接，覆盖产品长评。",
+      "code": "def lf_opinion_evaluation_net(text):\n    import re\n    t = text.lower()\n    if not t or len(t) > 1200:\n        return -1\n    promo = (\"http\", \"www.\", \".com\", \"click\", \"link\", \"subscribe\", \"giveaway\", \"free\", \"discount\", \"coupon\", \"promo\", \"cash\", \"money\", \"earn\", \"prize\", \"winner\", \"code\", \"buy now\", \"order now\", \"whatsapp\", \"telegram\")\n    if any(p in t for p in promo):\n        return -1\n    pos = (\"good\", \"great\", \"nice\", \"awesome\", \"love\", \"better\", \"best\", \"like\", \"works\", \"worth\", \"impressive\", \"solid\", \"comfortable\", \"smooth\", \"reliable\", \"fantastic\", \"glad\", \"excellent\", \"beautiful\", \"perfect\", \"enjoyable\", \"cool\", \"amazing\")\n    neg = (\"bad\", \"worse\", \"worst\", \"hate\", \"terrible\", \"horrible\", \"awful\", \"broken\", \"issue\", \"problem\", \"fail\", \"failed\", \"waste\", \"disappointed\", \"disappointing\", \"poor\", \"slow\", \"lag\", \"laggy\", \"ugly\", \"annoying\", \"not good\", \"not worth\", \"not better\", \"not enough\")\n    pos_count = sum(1 for w in pos if re.search(r'\\b' + re.escape(w) + r'\\b', t))\n    neg_count = sum(1 for w in neg if re.search(r'\\b' + re.escape(w) + r'\\b', t))\n    if pos_count + neg_count < 2:\n        return -1\n    markers = (\"i \", \"i'\", \"my \", \"me \", \"we \", \"our \", \"it's\", \"that's\", \"just\", \"like\", \"really\", \"honestly\", \"imo\", \"imho\", \"but\", \"though\")\n    if not any(m in t for m in markers):\n        return -1\n    net = pos_count - neg_count\n    if net >= 1 and pos_count >= 2:\n        return 0\n    if net <= -1 and neg_count >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "0:non-spam",
+      "paradigm": "structural",
+      "rationale": "产品名词+评价词+第一人称/缩写，排除广告，覆盖设备使用反馈。",
+      "code": "def lf_product_review_structure(text):\n    import re\n    t = text.lower()\n    promo = (\"http\", \"www.\", \".com\", \"click\", \"link\", \"subscribe\", \"giveaway\", \"free\", \"discount\", \"coupon\", \"promo\", \"cash\", \"money\", \"earn\", \"prize\", \"winner\", \"code\", \"buy now\", \"order now\", \"whatsapp\", \"telegram\", \"sell\", \"sale\")\n    if any(p in t for p in promo):\n        return -1\n    product = (\"phone\", \"tablet\", \"camera\", \"car\", \"laptop\", \"device\", \"stereo\", \"system\", \"screen\", \"battery\", \"app\", \"video\", \"model\", \"version\", \"console\", \"computer\", \"speaker\", \"headphone\", \"engine\", \"vehicle\", \"tv\", \"monitor\", \"keyboard\", \"software\")\n    if not any(w in t for w in product):\n        return -1\n    eval_words = (\"good\", \"better\", \"best\", \"nice\", \"love\", \"like\", \"awesome\", \"great\", \"works\", \"bad\", \"worse\", \"worst\", \"hate\", \"terrible\", \"broken\", \"issue\", \"problem\", \"worth\", \"recommend\", \"amazing\", \"beautiful\", \"comfortable\", \"smooth\", \"reliable\", \"slow\", \"laggy\", \"disappointed\", \"glad\")\n    if not any(w in t for w in eval_words):\n        return -1\n    first_person = (\"i \", \"i'\", \"my \", \"me \", \"we \", \"our \")\n    contractions = (\"it's\", \"that's\", \"don't\", \"doesn't\", \"can't\", \"isn't\", \"wasn't\", \"i'm\", \"i've\", \"you're\")\n    if not (any(w in t for w in first_person) or any(w in t for w in contractions)):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "0:non-spam",
+      "paradigm": "pattern",
+      "rationale": "短文本含个人/喜爱/拥有线索且无促销词，覆盖短感叹与表态。",
+      "code": "def lf_short_enthusiasm_no_promo(text):\n    import re\n    t = text.lower().strip()\n    if not t or len(t) > 90:\n        return -1\n    promo = (\"http\", \"www.\", \".com\", \"click\", \"link\", \"subscribe\", \"giveaway\", \"free\", \"discount\", \"coupon\", \"promo\", \"cash\", \"money\", \"earn\", \"prize\", \"winner\", \"code\", \"buy\", \"order\", \"sale\", \"price\", \"$\")\n    if any(p in t for p in promo):\n        return -1\n    cues = (\"rules\", \"love\", \"awesome\", \"best\", \"great\", \"nice\", \"cool\", \"own\", \"have\", \"my \", \"our \", \"we \", \"i \", \"for girls\", \"for boys\", \"forever\")\n    if not any(c in t for c in cues):\n        return -1\n    if not (\"!\" in t or t.isupper() or any(c in t for c in cues)):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "0:non-spam",
+      "paradigm": "structural",
+      "rationale": "产品名词+购机/发布/使用疑问且无促销价格，覆盖非垃圾提问。",
+      "code": "def lf_product_question_nonpromo(text):\n    import re\n    t = text.lower()\n    promo = (\"http\", \"www.\", \".com\", \"click\", \"link\", \"subscribe\", \"giveaway\", \"free\", \"discount\", \"coupon\", \"promo\", \"cash\", \"money\", \"earn\", \"prize\", \"winner\", \"code\", \"whatsapp\", \"telegram\")\n    if any(p in t for p in promo):\n        return -1\n    product = (\"tablet\", \"phone\", \"laptop\", \"camera\", \"car\", \"device\", \"stereo\", \"screen\", \"battery\", \"app\", \"video\", \"model\", \"version\", \"console\", \"computer\", \"speaker\", \"headphone\", \"engine\", \"vehicle\", \"tv\", \"monitor\", \"keyboard\", \"software\", \"ipad\", \"iphone\", \"android\")\n    if not any(w in t for w in product):\n        return -1\n    q_indicators = (\"?\", \"should i\", \"is it\", \"are they\", \"does anyone\", \"anyone know\", \"what do you\", \"which \", \"when will\", \"will they\", \"going to\", \"worth it\", \"or not\", \"anytime soon\", \"release\", \"buy\", \"purchase\", \"upgrade\", \"recommend\")\n    if not any(q in t for q in q_indicators):\n        return -1\n    if \"$\" in t or \"price\" in t or \"aud\" in t or \"usd\" in t:\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "1:spam",
+      "paradigm": "pattern",
+      "rationale": "价格/货币+购买网站/折扣码/多价格列表，覆盖残留广告式垃圾。",
+      "code": "def lf_price_discount_listing(text):\n    import re\n    t = text.lower()\n    if not t:\n        return -1\n    has_currency = bool(re.search(r'(\\$\\s?\\d|\\d+\\s?(usd|aud|eur|gbp|dollars?|bucks))', t)) or (\"price\" in t and re.search(r'\\d', t))\n    has_promo = any(p in t for p in (\"purchase online\", \"website is\", \"discount code\", \"use code\", \"order now\", \"buy now\", \"contact\", \"whatsapp\", \"telegram\", \"sell\", \"for sale\", \"today only\", \"special price\", \"limited offer\"))\n    multi_price = len(re.findall(r'price\\s*[:=]?\\s*\\$?\\s*\\d', t)) >= 2\n    if has_currency and (has_promo or multi_price):\n        return 1\n    if has_promo and (\"$\" in t or \"price\" in t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

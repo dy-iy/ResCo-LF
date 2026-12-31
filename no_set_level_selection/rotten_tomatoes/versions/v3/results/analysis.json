@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 本轮瞄准负面残差与正面作品评价，采用结尾结论模式、无能否定短语及加权净极性词典。；PrecisionSurgeon: 收紧正向词否定/让步守卫，praise加子句否定识别，falls_short修双重否定",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_lexicon_endorsement",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正面：加权净极性词典，含世界/家庭/风格等泛化词。"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_quality_affirmation",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "正面：质量肯定句式与推荐短语，覆盖正面残差。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_lexicon_weighted",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负面：加权净极性词典，后段加权，覆盖长评负面。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_end_verdict",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "负面：结尾否定 verdict/不值得看等模式，覆盖负面残差。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_lexicon_praise",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "加子句否定、too/kind of、让步与指代守卫"
+    }
+  ]
+}

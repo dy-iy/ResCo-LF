@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 聚焦负类残差：尾部加权净极性、星级落差与性价比、否定信号、房间卫浴、员工态度五类互补LF。；PrecisionSurgeon: 修复员工与推荐 LF 的正面误伤，并重构正负词典的词边界与否定语境。",
+  "operations": [
+    {
+      "action": "modify",
+      "target": "lf_pos_lexicon_net",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "按词边界计数，把否定前缀计为负面并扩充负面词，减少子串误匹配"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_room_condition_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类；房间脏污、异味、虫害、破旧与施工噪音。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_helpful_staff",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "增加整体负面词校验，避免正文出现正面员工词时仍误报正面"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_tail_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类长文；尾部加权净极性抵消零散正面词。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_negation_signals",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类；否定+正面或缺失服务的关键否定信号。"
+    }
+  ]
+}

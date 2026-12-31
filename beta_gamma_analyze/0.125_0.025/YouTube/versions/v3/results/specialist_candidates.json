@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "覆盖ham短评论/怀旧song-years与spam无链check out、求赞长文、社媒CTA链接。",
+    "PrecisionSurgeon": "lf_video_opinion 收紧订阅/评论诱导守卫，避免把“sub me”或“like this comment”当作真实评价"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_checkout_cta_shout_spam",
+      "paradigm": "pattern",
+      "rationale": "补无链接的check out自我推广与全大写短喊话。",
+      "code": "def lf_checkout_cta_shout_spam(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\bcheck\\s*(?:out|this|it)\\b|\\bcheckout\\b', t):\n        return -1\n    if re.search(r'\\b(?:my|our|mine)\\s+(?:video|videos|channel|channels|cover|covers|music|page|profile|song|new)\\b', t):\n        return 1\n    if re.search(r'\\b(?:subscribe|follow|please|plz|pls|guys|friends|new)\\b', t):\n        return 1\n    if len(text) < 60 and text == text.upper() and re.search(r'check\\s*out', text, re.I):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_comment_begging_spam",
+      "paradigm": "structural",
+      "rationale": "瞄准求赞、求订阅、自称没钱推广的长篇乞求评论。",
+      "code": "def lf_comment_begging_spam(text):\n    import re\n    t = text.lower()\n    strong = [r'thumb\\s+this\\s+comment\\s+up', r'like\\s+this\\s+comment', r'up\\s+this\\s+comment', r'thumbs?\\s+up\\s+(?:this|my)\\s+comment', r'change\\s+my\\s+life', r'no\\s+(?:money|chance)\\s+(?:for|of)\\s+advertis', r'give\\s+me\\s+a\\s+chance', r'please\\s+(?:help|support)\\s+me', r'help\\s+me\\s+(?:get|reach)', r'don.?t\\s+have\\s+(?:any\\s+)?money', r'no\\s+chance\\s+of\\s+getting\\s+heard']\n    for p in strong:\n        if re.search(p, t):\n            return 1\n    weak = [r'\\bplease\\b', r'\\bthanks?\\b', r'\\bcomment\\b', r'\\bsubscribe\\b', r'\\bthumb\\b', r'\\blike\\b', r'\\bsupport\\b', r'\\bshare\\b', r'just\\s+a\\s+second', r'youtubers?']\n    hits = 0\n    for p in weak:\n        if re.search(p, t):\n            hits += 1\n    if hits >= 4 and re.search(r'\\b(?:comment|subscribe|thumb|channel|video|support|like)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_social_link_cta_spam",
+      "paradigm": "pattern",
+      "rationale": "覆盖社交链接加关注/检查CTA及极短裸链推广。",
+      "code": "def lf_social_link_cta_spam(text):\n    import re\n    t = text.lower()\n    if not re.search(r'https?://|www\\.|\\.com\\b|\\.net\\b|\\.org\\b|\\.co\\b', t):\n        return -1\n    if re.search(r'\\b(?:check|follow|subscribe|join|friend|friends|follower|followers|please|plz|watch|visit|click|download|sign\\s*up|add\\s+me|like)\\b', t):\n        return 1\n    if len(text) < 25:\n        return 1\n    if re.search(r'facebook|myspace|twitter|instagram|tumblr|blogspot|youtube\\.com/(?:user|channel)', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_nostalgia_song_balance_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "用年限/怀旧+歌曲音乐线索识别正常怀旧评论。",
+      "code": "def lf_nostalgia_song_balance_ham(text):\n    import re\n    t = text.lower()\n    neg = [r'\\bcheck\\s*out\\b', r'\\bsubscribe\\b', r'\\bfollow\\b', r'\\bchannel\\b', r'https?://', r'www\\.', r'\\.com\\b', r'\\bmy\\s+video\\b', r'\\bplease\\b', r'\\bdownload\\b', r'\\bpromo\\b', r'\\bgiveaway\\b']\n    for p in neg:\n        if re.search(p, t):\n            return -1\n    if re.search(r'\\b\\d+\\s*(?:years?|yrs?)\\b|\\byears?\\s+(?:ago|old|soon|since|later)\\b', t):\n        return 0\n    pos = [r'\\bsong\\b', r'\\bmusic\\b', r'\\btrack\\b', r'\\blisten\\w*\\b', r'\\bvideo\\b', r'\\bremember\\b', r'\\bchildhood\\b', r'\\bnostalg\\w*\\b', r'\\bused\\s+to\\b', r'\\bfelt\\s+old\\b', r'\\bback\\s+then\\b', r'\\bmiss\\s+(?:this|those|the)\\b']\n    hits = 0\n    for p in pos:\n        if re.search(p, t):\n            hits += 1\n    if hits >= 3 and re.search(r'\\b(?:remember|childhood|nostalg\\w*|used\\s+to|felt\\s+old|back\\s+then)\\b', t):\n        return 0\n    if hits >= 2 and re.search(r'\\bsong\\b', t) and len(text) < 200:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_nonpromo_ham",
+      "paradigm": "structural",
+      "rationale": "极短且无推广/链接线索的感叹重复评论判正常。",
+      "code": "def lf_short_nonpromo_ham(text):\n    import re\n    t = text.lower().strip()\n    if not t or len(text) > 40:\n        return -1\n    if re.search(r'https?://|www\\.|\\.com\\b|\\b(?:check|subscribe|follow|channel|link|my\\s+video|cover|please|download|promo|free|win|money|offer|click|watch|join|new)\\b', t):\n        return -1\n    if len(text) <= 25:\n        return 0\n    if re.search(r'\\b(?:wow|hi|hey|hello|oh|ah|yeah|yes|eh|nice|cool|love|amazing|great|awesome|cute|beautiful|best|omg|haha|lol|yay|woo)\\b', t):\n        return 0\n    words = re.findall(r'[a-z]+', t)\n    if len(words) >= 2:\n        for i in range(len(words)-1):\n            if words[i] == words[i+1] and len(words[i]) >= 2:\n                return 0\n    if re.search(r'!+$', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_video_opinion",
+      "paradigm": "surgery",
+      "rationale": "补充词形变体与评论诱导模式守卫，排除“sub me”“like this comment”类引流评价",
+      "code": "def lf_video_opinion(text):\n    \"\"\"对视频、音乐或表演的直接评价，排除推广/互动诱导线索。\"\"\"\n    import re\n    text = text.lower()\n    if re.search(r\"https?://|www\\.\", text):\n        return ABSTAIN\n    if re.search(r\"\\b(?:subscribe|sub|sub4sub|subscribing|check\\s+out|my\\s+channel|follow\\s+me|follow\\s+back|earn|prize|giveaway)\\b\", text):\n        return ABSTAIN\n    if re.search(r\"\\blike\\s+(?:this|my|the)\\s+(?:comment|channel|page|video)\\b|\\blike\\s+and\\s+sub\\b|\\bsub\\s+me\\b\", text):\n        return ABSTAIN\n    opinion = r\"\\b(?:love|like|hate|great|amazing|beautiful|awesome|best|worst|boring)\\b\"\n    subject = r\"\\b(?:song|music|video|voice|dance|performance|singer|beat|lyrics)\\b\"\n    if re.search(opinion, text) and re.search(subject, text):\n        return HAM\n    return ABSTAIN\n"
+    }
+  ]
+}

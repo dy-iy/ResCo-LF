@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (Joint Agent)",
+  "action": "mixed",
+  "summary": "JointAgent: 新增3条负面和2条正面长文本净极性/设施/服务规则，并外科收紧3条误伤LF。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_positive_tail_balance",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "长点评后半段正面总结加权，覆盖整体好评。"
+    },
+    {
+      "action": "add",
+      "target": "lf_negative_net_sentiment",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "针对负面长文本，用强负面词净数突破低召回。"
+    },
+    {
+      "action": "add",
+      "target": "lf_negative_service_value",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "补充服务态度、价格欺诈和虚假宣传类负面。"
+    },
+    {
+      "action": "add",
+      "target": "lf_negative_facility_issue",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "覆盖客房/设施故障与脏乱差的具体负面语义。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_helpful_staff",
+      "source_agent": "JointAgent",
+      "paradigm": "surgery",
+      "reason": "加入整体强负面守卫，避免局部夸员工误判整体好评。"
+    }
+  ]
+}

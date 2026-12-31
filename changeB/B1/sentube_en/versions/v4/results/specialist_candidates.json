@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "重新提交：修正转义；0类补长文净情感与闲聊结构，spam补邀请码/返利漏斗。",
+    "PrecisionSurgeon": "删除低精度频道推广；参数提问去URL问号并加推广/速度相机守卫"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_conversational_net_tone",
+      "paradigm": "lexicon_balance",
+      "rationale": "长文情感净分+尾段加权，排除引流词判非垃圾。",
+      "code": "def lf_conversational_net_tone(text):\n    import re\n    t = text.lower()\n    if len(t.strip()) < 15:\n        return -1\n    spam_pat = r\"(free gift|gift card|giftcard|bonus code|invite code|referral|app store|appstore|itunes|http|www\\.|\\(dot\\)|subscrib|check out my|my channel|click|download|giveaway|earn|cash|sign up|promo)\"\n    if re.search(spam_pat, t):\n        return -1\n    pos = r\"(love|loved|like|liked|good|great|awesome|nice|better|best|cool|funny|amazing|enjoy|recommend|beautiful|wonderful|perfect|interesting|thanks|thank|agree|brilliant|favorite|favourite|glad|happy)\"\n    neg = r\"(hate|worst|bad|boring|ugly|slow|waste|terrible|stupid|dislike|disappoint|awful|horrible|worse|problem|issue|annoying|useless)\"\n    p = re.findall(pos, t)\n    n = re.findall(neg, t)\n    cues = len(p) + len(n)\n    if cues < 1:\n        return -1\n    tail = t[int(len(t) * 0.65):]\n    pscore = len(p) + len(re.findall(pos, tail))\n    nscore = len(n) + len(re.findall(neg, tail))\n    if pscore > nscore and pscore >= 2:\n        return 0\n    if cues >= 2 and pscore > nscore:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_comment_cue_non_spam",
+      "paradigm": "structural",
+      "rationale": "聚合高精度0类语篇线索，排除链接赠品后判非垃圾。",
+      "code": "def lf_comment_cue_non_spam(text):\n    import re\n    t = text.lower()\n    if len(t) < 8:\n        return -1\n    spam_pat = r\"(free gift|gift card|giftcard|bonus code|invite code|referral|app store|appstore|itunes|http|www\\.|\\(dot\\)|subscrib|check out my|my channel|click|download|giveaway|earn|cash|sign up|promo)\"\n    if re.search(spam_pat, t):\n        return -1\n    cues = r\"(like|just|know|think|good|lol|really|better|don't|dont|cars|i have|i own)\"\n    hits = len(re.findall(cues, t))\n    if hits >= 2:\n        return 0\n    if hits >= 1 and (\"?\" in t or \"!\" in t) and len(t) >= 12:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_informal_banter_reaction",
+      "paradigm": "pattern",
+      "rationale": "玩笑、反问、短评闲聊结构，排除推广后判0类。",
+      "code": "def lf_informal_banter_reaction(text):\n    import re\n    t = text.lower().strip()\n    if len(t) < 3 or len(t) > 400:\n        return -1\n    if re.search(r\"(free gift|gift card|giftcard|code|app store|appstore|itunes|http|www\\.|\\(dot\\)|subscrib|channel|click|download|giveaway|earn|cash|promo)\", t):\n        return -1\n    banter = r\"(lol|lmao|lmfao|rofl|haha|hehe|:\\)|=)|xd|omg|wow|are you serious|you serious|understatement|what a|so what|indeed|just|nah|meh|epic|awesome)\"\n    if re.search(banter, t):\n        return 0\n    if \"?\" in t and len(t) <= 120 and re.match(r\"^(where|what|how|do you|does|did|why|is|are|who|which|can|would|will)\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_invite_code_obfuscated_url",
+      "paradigm": "pattern",
+      "rationale": "邀请码/奖金码+点号混淆网址的结构化引流组合。",
+      "code": "def lf_invite_code_obfuscated_url(text):\n    import re\n    t = text.lower()\n    if len(t) < 10:\n        return -1\n    strong = 0\n    if re.search(r\"(invite|bonus|referral|promo|refer|my) code\", t):\n        strong += 2\n    if re.search(r\"\\(dot\\)| dot (com|net|org|me)\", t):\n        strong += 2\n    if re.search(r\"replace \\(?dot|change \\(?dot\", t):\n        strong += 1\n    if re.search(r\"url/|share/|share url\", t):\n        strong += 1\n    if re.search(r\"convert .{0,40} into\", t):\n        strong += 1\n    weak = 0\n    if re.search(r\"app store|appstore|google play|play store\", t):\n        weak += 1\n    if re.search(r\"gift card|giftcard\", t):\n        weak += 1\n    if re.search(r\"download\", t):\n        weak += 1\n    if re.search(r\"sign in with|log in with|sign up\", t):\n        weak += 1\n    if re.search(r\"http|www\\.\", t):\n        weak += 1\n    if strong >= 1 and (strong + weak) >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_urgent_reward_funnel",
+      "paradigm": "structural",
+      "rationale": "长文感叹堆叠+安装注册+返利词的多信号漏斗。",
+      "code": "def lf_urgent_reward_funnel(text):\n    import re\n    t = text.lower()\n    if len(t) < 40:\n        return -1\n    sig = 0\n    if len(re.findall(r\"!\", text)) >= 2:\n        sig += 1\n    if re.search(r\"app store|appstore|google play|play store\", t):\n        sig += 1\n    if re.search(r\"gift card|giftcard|paypal|itunes|amazon\", t):\n        sig += 1\n    if re.search(r\"code\", t):\n        sig += 1\n    if re.search(r\"download|install\", t):\n        sig += 1\n    if re.search(r\"sign in|sign up|log in|register\", t):\n        sig += 1\n    if re.search(r\"http|www\\.|\\(dot\\)\", t):\n        sig += 1\n    if re.search(r\"cash|money|reward|paid\", t):\n        sig += 1\n    if re.search(r\"nothing to lose|why not|go ahead|stop what|easy and simple|only a second\", t):\n        sig += 1\n    strong = 0\n    if re.search(r\"code\", t):\n        strong += 1\n    if re.search(r\"http|www\\.|\\(dot\\)\", t):\n        strong += 1\n    if re.search(r\"download|install\", t):\n        strong += 1\n    if re.search(r\"gift card|giftcard|app store|appstore\", t):\n        strong += 1\n    if sig >= 4 and strong >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "精度0且删后涨分，覆盖极低，删除",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_feature_question",
+      "paradigm": "surgery",
+      "rationale": "URL含?误触发，加推广与速度相机守卫",
+      "code": "def lf_feature_question(text):\n    \"\"\"询问具体产品参数，排除链接与推广语境。\"\"\"\n    import re\n    text = text.lower()\n    cleaned = re.sub(r\"(?:https?://|www\\.)\\S+|bit\\.ly/\\S+|\\bwatch\\?[^\\s]+\", \" \", text)\n    if re.search(r\"\\b(?:check out|google search|subscribe|my channel|my store|click here|link below)\\b\", cleaned):\n        return ABSTAIN\n    if re.search(r\"\\bspeed\\s+cameras?\\b\", cleaned):\n        return ABSTAIN\n    if \"?\" in cleaned and re.search(r\"\\b(?:battery|screen|camera|storage|engine|speed|mileage|price)\\b\", cleaned):\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_feature_question",
+      "paradigm": "surgery",
+      "rationale": "删后涨0.0255，误伤广告严重，删除候选",
+      "code": ""
+    }
+  ]
+}

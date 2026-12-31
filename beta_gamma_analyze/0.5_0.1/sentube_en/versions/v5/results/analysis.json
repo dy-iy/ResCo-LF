@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补0类：拥有陈述/产品短句/识别问句/配音吐槽；1类：价格推销。；PrecisionSurgeon: lf_channel_promotion 精度为0且删除有正收益，建议删除。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_price_purchase_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "1类：价格数字与购买/网站/折扣促销语共现"
+    },
+    {
+      "action": "add",
+      "target": "lf_video_production_critique",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "0类：吐槽音效/剪辑/摄像制作质量，非广告语境"
+    },
+    {
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "两条验证错例均误伤非垃圾评论，覆盖极低且删除涨分，直接移除。"
+    },
+    {
+      "action": "add",
+      "target": "lf_media_identification_query",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "0类：询问视频中车型/歌曲名称并带时间戳或this/that"
+    }
+  ]
+}

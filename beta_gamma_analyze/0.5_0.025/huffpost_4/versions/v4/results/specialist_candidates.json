@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准World残差：伤亡通报、外事政治、全球信号词；补Business职业经济与SciTech社媒网络。",
+    "PrecisionSurgeon": "三LF均需收紧语境守卫，删除收益为负故保留并边界修复"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_casualty_authority",
+      "paradigm": "pattern",
+      "rationale": "World：伤亡/灾难词与官方消息源共现，覆盖事故通报。",
+      "code": "def lf_world_casualty_authority(text):\n    import re\n    t = text.lower()\n    casualty = re.search(r'\\b(killed|dead|died|deaths?|missing|injured|wounded|capsiz\\w*|casualt\\w*|fatalit\\w*|murder\\w*|shooting|bombing|explosion|attack)\\b', t)\n    authority = re.search(r'\\b(officials?|authorities|police|government|military|troops|army|ministers?|president|prime minister|court|prosecutors?|spokesman|spokeswoman)\\b', t)\n    if casualty and authority:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_foreign_politics",
+      "paradigm": "pattern",
+      "rationale": "World：外国地名与政治/法律词共现，覆盖国际政治。",
+      "code": "def lf_world_foreign_politics(text):\n    import re\n    t = text.lower()\n    foreign = re.search(r'\\b(syria|syrian|korea|korean|russia|russian|india|indian|london|britain|british|france|french|germany|german|china|chinese|japan|japanese|philippines?|philippine|pakistan|afghanistan|iraq|iran|israel|turkey|ukraine|venezuela|mexico|canada|australia|europe|european|nigeria|kenya|egypt|saudi|yemen|qatar|sweden|swedish)\\b', t)\n    politics = re.search(r'\\b(government|president|prime minister|minister|election|parliament|protest\\w*|refugee\\w*|army|military|troops|court|leader\\w*|officials?|authorities|rights|border|sanctions|embassy|treaty|diplomat\\w*|extradition|prosecutors?)\\b', t)\n    if foreign and politics:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_global_signal_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "World：用验证过的全球信号词+国家词，覆盖多子簇。",
+      "code": "def lf_world_global_signal_lex(text):\n    import re\n    t = text.lower()\n    signal = [r'\\bkilled\\b', r'\\bauthorities\\b', r'\\brights\\b', r'\\bleader\\w*\\b', r'\\bofficials?\\b', r'\\bmurder\\w*\\b', r'\\bamid\\b', r'\\bprosecutor\\w*\\b', r'\\bextradition\\b', r'\\bgovernment\\b', r'\\bpresident\\b', r'\\bministers?\\b', r'\\barmy\\b', r'\\bmilitary\\b', r'\\btroops\\b', r'\\bsoldiers?\\b', r'\\brefugee\\w*\\b', r'\\bprotest\\w*\\b', r'\\belection\\w*\\b', r'\\bcourt\\b', r'\\bcharged\\b', r'\\barrest\\w*\\b', r'\\bmissing\\b', r'\\bwounded\\b', r'\\bceasefire\\b', r'\\bsanctions\\b', r'\\bfatalit\\w*\\b', r'\\bdefect\\w*\\b']\n    countries = [r'\\bsyria\\b', r'\\bkorea\\b', r'\\brussia\\b', r'\\bindia\\b', r'\\blondon\\b', r'\\bsweden\\b', r'\\bphilippine\\w*\\b', r'\\bchina\\b', r'\\bjapan\\b', r'\\bfrance\\b', r'\\bgermany\\b', r'\\bbritain\\b', r'\\bmexico\\b', r'\\bcanada\\b', r'\\baustralia\\b', r'\\beurope\\b', r'\\bisrael\\b', r'\\biran\\b', r'\\biraq\\b', r'\\bturkey\\b', r'\\bukraine\\b', r'\\bvenezuela\\b']\n    hits = 0\n    for p in signal:\n        if re.search(p, t):\n            hits += 1\n    c_hits = 0\n    for p in countries:\n        if re.search(p, t):\n            c_hits += 1\n    if hits >= 3:\n        return 0\n    if c_hits >= 1 and hits >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_career_economy_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "Business：职业/公司/经济词净计数，避开强科技词。",
+      "code": "def lf_business_career_economy_lex(text):\n    import re\n    t = text.lower()\n    biz = [r'\\bbusiness\\b', r'\\bcompanies\\b', r'\\bcompany\\b', r'\\bcorporate\\b', r'\\bcorporations?\\b', r'\\bjobs?\\b', r'\\bcareer\\b', r'\\bworkers?\\b', r'\\bemployees?\\b', r'\\bcustomers?\\b', r'\\bmarketing\\b', r'\\bindustry\\b', r'\\beconom(y|ic)\\b', r'\\bsuccess\\b', r'\\bimportant\\b', r'\\bstores?\\b', r'\\bbrand\\b', r'\\bsales\\b', r'\\bprofit\\b', r'\\bstartup\\b', r'\\bentrepreneur\\w*\\b', r'\\bmanager\\w*\\b', r'\\bboss\\b', r'\\bsalar\\w*\\b', r'\\bhiring\\b', r'\\bworkplace\\b', r'\\boffice\\b', r'\\bconsumers?\\b', r'\\bmarkets?\\b', r'\\binvestment\\b', r'\\btrade\\b', r'\\bretail\\b', r'\\bmanufacturing\\b', r'\\bincome\\b', r'\\bwealth\\b', r'\\bcapitalis\\w*\\b', r'\\bwork\\b', r'\\bpay\\b', r'\\bwages?\\b']\n    tech = [r'\\bfacebook\\b', r'\\bgoogle\\b', r'\\bapple\\b', r'\\binstagram\\b', r'\\bhackers?\\b', r'\\bcyber\\w*\\b', r'\\bprivacy\\b', r'\\bapps?\\b', r'\\bsoftware\\b', r'\\binternet\\b', r'\\bonline\\b', r'\\bdata\\b']\n    hits = 0\n    for p in biz:\n        if re.search(p, t):\n            hits += 1\n    tech_hits = 0\n    for p in tech:\n        if re.search(p, t):\n            tech_hits += 1\n    if tech_hits >= 1:\n        if hits >= 3:\n            return 2\n        return -1\n    if hits >= 2:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_social_cyber_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "Sci/Tech：社媒/隐私/网络/设备词，补足科技残差。",
+      "code": "def lf_tech_social_cyber_lex(text):\n    import re\n    t = text.lower()\n    strong = [r'\\bfacebook\\b', r'\\bgoogle\\b', r'\\binstagram\\b', r'\\btwitter\\b', r'\\byoutube\\b', r'\\bsocial media\\b', r'\\bprivacy\\b', r'\\bhackers?\\b', r'\\bcyber\\w*\\b', r'\\bmalware\\b', r'\\bapps?\\b', r'\\bsoftware\\b', r'\\balgorithm\\w*\\b', r'\\bwebsite\\b', r'\\bvirtual reality\\b', r'\\brobot\\w*\\b', r'\\bwearable\\b', r'\\bsmartphone\\b', r'\\bandroid\\b', r'\\bfbi\\b', r'\\bdata breach\\b', r'\\bsecurity breach\\b', r'\\bapple\\b']\n    weak = [r'\\bonline\\b', r'\\binternet\\b', r'\\bdigital\\b', r'\\busers?\\b', r'\\bpersonal data\\b', r'\\bdata\\b', r'\\bhumans\\b', r'\\banimal\\w*\\b', r'\\btech(nology)?\\b']\n    s = 0\n    for p in strong:\n        if re.search(p, t):\n            s += 1\n    w = 0\n    for p in weak:\n        if re.search(p, t):\n            w += 1\n    if s >= 2 or (s >= 1 and w >= 1):\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_science_biology_ancient",
+      "paradigm": "surgery",
+      "rationale": "剔除化石燃料/气候/脑等弱触发，加入世界商业语境守卫",
+      "code": "def lf_science_biology_ancient(text):\n    import re\n    t = text.lower()\n    t = re.sub(r\"\\bfossil\\s+fuels?\\b\", \" \", t)\n    terms = set(re.findall(r\"\\b(study|studies|science|scientific|scientists|brain|ancient|species|bones|bone|fossil|fossils|evolution|dna|genome|archaeologists|archaeology|museum|humans|human|discovery|discovered|remains|skeleton|skull|neanderthal|pain|medicine|medical|surgery|patients|disease|cells|bacteria|virus|climate|planet|earth|space|nasa|telescope|universe|physics|chemistry|experiment|experiments|suggests|findings|genetic|genes|biology|biological|organs|tissue|infection)\\b\", t))\n    core = terms & set([\"study\",\"studies\",\"science\",\"scientific\",\"scientists\",\"species\",\"fossil\",\"fossils\",\"evolution\",\"dna\",\"genome\",\"archaeology\",\"archaeologists\",\"skeleton\",\"skull\",\"neanderthal\",\"nasa\",\"telescope\",\"universe\",\"physics\",\"chemistry\",\"experiment\",\"experiments\",\"findings\",\"genetic\",\"genes\",\"biology\",\"biological\",\"cells\",\"bacteria\",\"infection\",\"organs\",\"tissue\",\"ancient\",\"remains\"])\n    world_ctx = re.search(r\"\\b(summit|prime minister|president|election|protesters|demonstrators|heckled|diplomat|united nations|un|sanctions|parliament|congress|senate|white house|war|military|government|police|minister)\\b\", t)\n    business_ctx = re.search(r\"\\b(financial|company|companies|stock|shares|business|ceo|profit|revenue|investors|startup|entrepreneur|founder|market)\\b\", t)\n    if len(terms) >= 2:\n        if world_ctx and not core:\n            return -1\n        if business_ctx and len(terms) <= 2 and not core:\n            return -1\n        return 3\n    if terms & set([\"study\",\"science\",\"fossil\",\"fossils\",\"skeleton\",\"skull\",\"neanderthal\",\"archaeology\",\"nasa\",\"telescope\",\"universe\",\"dna\",\"genome\",\"bacteria\"]):\n        if world_ctx or business_ctx:\n            return -1\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_events",
+      "paradigm": "surgery",
+      "rationale": "加入健康/科技/抗议/药检守卫，剔除赛事偶然提及误判",
+      "code": "def lf_sports_events(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|world series|grand slam|playoffs)\\b\", t):\n        return -1\n    health = re.search(r\"\\b(covid|coronavirus|zika|virus|pandemic|measles|coma|hemorrhage|tested positive|positive for|health (?:experts?|officials?)|patients?|disease)\\b\", t)\n    tech = re.search(r\"\\b(web|website|internet|inventor|google|online|computer|software|app|device|technology)\\b\", t)\n    politics = re.search(r\"\\b(prime minister|president|government|police|demonstrators|protesters|responsibility|sanctions|election|diplomat|united nations)\\b\", t)\n    protest = re.search(r\"\\b(demonstrators|protesters|activists|stormed|invasion|takes responsibility|heckled|protest)\\b\", t)\n    competition = re.search(r\"\\b(score|scored|won|beat|defeated|championship|title|season|league|coach|roster|draft|trade|tournament|final|playoff)\\b\", t)\n    if health:\n        return -1\n    if tech and not competition:\n        return -1\n    if protest and not re.search(r\"\\b(score|scored|won|beat|defeated|championship|title|season|league|coach|roster|draft|trade)\\b\", t):\n        return -1\n    if politics and not competition:\n        return -1\n    if re.search(r\"\\b(life ban|drug test|doping|spiked|confessed)\\b\", t) and not re.search(r\"\\b(score|won|beat|defeated|championship|season|league|match|game|team)\\b\", t):\n        return -1\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_business_workplace_lex",
+      "paradigm": "surgery",
+      "rationale": "科技公司/贸易战语境下让位于科技或世界标签，避免泛商业词误伤",
+      "code": "def lf_business_workplace_lex(text):\n    import re\n    t = text.lower()\n    strong = set(re.findall(r\"\\b(business|company|companies|corporate|marketing|jobs|workers|employees|customers|economy|financial|tax|taxes|wall st|revenue|profit|profits|startup|entrepreneur|founder|co-founder|investment|investors|shares|stocks|bank|banks|retail|sales|merger|acquisition|bankruptcy|layoffs|hiring|wages|salary|trade|tariffs|manufacturing|industry|firm|firms|client|clients|consumer|consumers|small business|sole-owner|managing director)\\b\", t))\n    tech_ctx = re.search(r\"\\b(apple|iphone|ipad|twitter|google|facebook|microsoft|amazon|software|app|apps|device|devices|gadget|gadgets|smartphone|internet|online|computer|tech|technology|motorcycle|electric vehicle|robot|platform)\\b\", t)\n    macro_work = re.search(r\"\\b(economy|jobs|workers|employees|layoffs|bankruptcy|merger|acquisition|wall st|retail|manufacturing|unemployment|wages|salary|hiring|trade|tariffs|bank|banks|investment|investors|stock market)\\b\", t)\n    world_trade = re.search(r\"\\b(trade war|tariffs?|sanctions|imports?|exports?)\\b\", t) and re.search(r\"\\b(china|russia|united states|u\\.s\\.|global|world|recession|conflict|escalat)\\b\", t)\n    firm_ctx = re.search(r\"\\b(company|companies|firm|firms|retail|jobs|workers|layoffs|bankruptcy|merger|acquisition|stock|shares|sales|profit|revenue|bank)\\b\", t)\n    if len(strong) >= 2:\n        if tech_ctx and not macro_work:\n            return -1\n        if world_trade and not firm_ctx:\n            return -1\n        return 2\n    if re.search(r\"\\b(women in business|wall st|small business|startup|entrepreneur|founder|co-founder|sole-owner|layoffs|bankruptcy|marketing|corporate|financial|economy|jobs|workers|employees)\\b\", t) and re.search(r\"\\b(company|business|firm|ltd|inc|llc|market|money|pay|work|hired|fired|customers|clients|sales|revenue|profit|tax|investors|shares|banks)\\b\", t):\n        if tech_ctx and not macro_work:\n            return -1\n        if world_trade and not firm_ctx:\n            return -1\n        return 2\n    return -1\n"
+    }
+  ]
+}

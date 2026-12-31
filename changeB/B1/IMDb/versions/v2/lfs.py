@@ -1,0 +1,116 @@
+"""IMDb 冷启动规则。使用明确的影片评价和推荐信号。"""
+
+ABSTAIN = -1
+
+
+def lf_positive_strong_review(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    pattern = (
+        r"\b((?:not|never|hardly)(?:\s+\w+){0,2}\s+)?"
+        r"(?:excellent|wonderful|brilliant|fantastic|superb|outstanding)\s+(?:movie|film|cinema)\b"
+    )
+    if any(match.group(1) is None for match in re.finditer(pattern, text)):
+        return 1
+    return ABSTAIN
+
+
+def lf_positive_recommendation(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    pattern = (
+        r"\b((?:not|never|hardly|wouldn't|don't)(?:\s+\w+){0,2}\s+)?"
+        r"(?:highly recommend|must see|one of (?:the )?best (?:movies|films)|worth (?:watching|seeing))\b"
+    )
+    if any(match.group(1) is None for match in re.finditer(pattern, text)):
+        return 1
+    return ABSTAIN
+
+
+def lf_positive_enjoyment(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    if re.search(
+        r"\bi (?:really |absolutely |thoroughly )?(?:loved|enjoyed) (?:this|the) (?:movie|film)\b"
+        r"|\bi (?:really |absolutely )?loved (?:every minute|every moment) of (?:it|this film)\b",
+        text,
+    ):
+        return 1
+    return ABSTAIN
+
+
+def lf_negative_strong_review(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    pattern = (
+        r"\b((?:not|never|isn't|wasn't)(?:\s+\w+){0,2}\s+)?"
+        r"(?:terrible|awful|horrible|dreadful|boring|disappointing)\s+(?:movie|film|cinema)\b"
+        r"|\b(?:this|the) (?:movie|film) (?:is|was) (?:just |really |very )?"
+        r"(?:terrible|awful|dreadful|unwatchable)\b"
+    )
+    if any(match.group(1) is None for match in re.finditer(pattern, text)):
+        return 0
+    return ABSTAIN
+
+
+def lf_negative_waste(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    pattern = (
+        r"\b((?:not|never|isn't|wasn't)(?:\s+\w+){0,2}\s+)?"
+        r"(?:waste of (?:my |your |the )?(?:time|money)|worst (?:movie|film)|unwatchable)\b"
+    )
+    if any(match.group(1) is None for match in re.finditer(pattern, text)):
+        return 0
+    return ABSTAIN
+
+
+def lf_negative_recommendation(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    if re.search(
+        r"\b(?:avoid this (?:movie|film)|not worth (?:watching|seeing)|"
+        r"i hated (?:this|the) (?:movie|film)|would not recommend (?:this|the) (?:movie|film)|"
+        r"(?:do not|don't) (?:watch|see) (?:this|the) (?:movie|film))\b",
+        text,
+    ):
+        return 0
+    return ABSTAIN
+
+
+
+
+def lf_pos_net_tail(text):
+    import re
+    t = text.lower()
+    pos = ["great","excellent","wonderful","amazing","brilliant","superb","perfect","enjoyable","enjoyed","love","loved","favorite","best","beautiful","touching","charming","fun","funny","interesting","compelling","masterpiece","recommend","worth","impressive","delightful","memorable","entertaining","engaging","refreshing","satisfying","moving","heartwarming","clever","solid","powerful","captivating","fascinating","gem","nice","good"]
+    neg = ["worst","awful","terrible","horrible","boring","stupid","ridiculous","dreadful","pathetic","lame","pointless","annoying","disappointing","disappointed","waste","crap","garbage","trash","dull","predictable","unfunny","wooden","tedious","poorly","badly","fails","failed","laughable","insulting","mess","disaster","unwatchable","forgettable","weak","cheesy","silly","contrived","nonsense","idiotic","abysmal","atrocious","bad","poor","bland"]
+    pos_c = 0
+    neg_c = 0
+    score = 0
+    for w in pos:
+        c = len(re.findall(r'\b' + w + r'\b', t))
+        if c:
+            pos_c += c
+            n_neg = len(re.findall(r'(?:not |never |no )' + w + r'\b', t))
+            score += c - 2 * n_neg
+    for w in neg:
+        c = len(re.findall(r'\b' + w + r'\b', t))
+        if c:
+            neg_c += c
+            p_neg = len(re.findall(r'(?:not |never |no )' + w + r'\b', t))
+            score -= c - 2 * p_neg
+    tail = t[int(len(t) * 0.65):]
+    for w in pos:
+        score += len(re.findall(r'\b' + w + r'\b', tail))
+    if score >= 4 and pos_c >= 4 and pos_c > neg_c:
+        return 1
+    return -1
+
+LFS = [lf_positive_strong_review, lf_positive_recommendation, lf_positive_enjoyment, lf_negative_strong_review, lf_negative_waste, lf_negative_recommendation, lf_pos_net_tail]

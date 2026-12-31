@@ -1,0 +1,214 @@
+{
+  "schema_version": 2,
+  "lf_version": "v4",
+  "aggregator": "Snorkel",
+  "n_lfs": 10,
+  "data_split": {
+    "dataset": "huffpost_4",
+    "scheme": "preserve_local_source_split_v1",
+    "counts": {
+      "train": 13037,
+      "valid": 1863,
+      "test": 3724
+    },
+    "csv_sha256": {
+      "train": "84c92077a4abb3195c3e865725d07a99bd60cbef5d5749722375a0f0e183de95",
+      "valid": "f4cf46afd008b6d45c7439cd8abf9a0a3043e21730dffe884744a869c9a069bf",
+      "test": "83fffa213583f8bb0d6d8051e6568c8c15efdd86d3ca97978aa71de6fd3ff3e4"
+    },
+    "label_mapping": {
+      "0": "World",
+      "1": "Sports",
+      "2": "Business",
+      "3": "Sci/Tech"
+    }
+  },
+  "task": {
+    "dataset": "huffpost_4",
+    "label_mapping": {
+      "0": "World",
+      "1": "Sports",
+      "2": "Business",
+      "3": "Sci/Tech"
+    },
+    "input_fields": [
+      "text"
+    ]
+  },
+  "label_model": {
+    "library": "snorkel",
+    "version": "0.10.0",
+    "device": "cpu",
+    "n_epochs": 500,
+    "seed": 42,
+    "fit_split": "train",
+    "gold_used_for_fit": true,
+    "train_gold_used_for_fit": false,
+    "test_gold_used_for_fit": false,
+    "validation_gold_usage": "class_balance_only",
+    "class_balance_source": "valid",
+    "class_balance_sample_count": 1863,
+    "class_balance_class_counts": {
+      "0": 330,
+      "1": 508,
+      "2": 599,
+      "3": 426
+    },
+    "class_balance": [
+      0.17713365539452497,
+      0.2726784755770263,
+      0.3215244229736983,
+      0.2286634460547504
+    ],
+    "probability_class_order": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ]
+  },
+  "train": {
+    "n_samples": 13037,
+    "n_labeled": 4094,
+    "n_abstained": 8943,
+    "lf_coverage": 0.31402930121960576,
+    "coverage": 0.31402930121960576,
+    "conflict_rate": 0.006750019176190842
+  },
+  "valid": {
+    "n_samples": 1863,
+    "n_labeled": 607,
+    "n_abstained": 1256,
+    "correct": 560,
+    "incorrect_labeled": 47,
+    "lf_coverage": 0.3258185721953838,
+    "coverage": 0.3258185721953838,
+    "conflict_rate": 0.004830917874396135,
+    "all_samples": {
+      "accuracy": 0.30059044551798175,
+      "macro_f1": 0.44187502552064883,
+      "0": {
+        "precision": 0.8947368421052632,
+        "recall": 0.25757575757575757,
+        "f1": 0.4
+      },
+      "1": {
+        "precision": 0.9314516129032258,
+        "recall": 0.4547244094488189,
+        "f1": 0.6111111111111112
+      },
+      "2": {
+        "precision": 0.9113924050632911,
+        "recall": 0.24040066777963273,
+        "f1": 0.380449141347424
+      },
+      "3": {
+        "precision": 0.9433962264150944,
+        "recall": 0.2347417840375587,
+        "f1": 0.37593984962406013
+      }
+    },
+    "covered_only": {
+      "accuracy": 0.9225700164744646,
+      "macro_f1": 0.9122099685098781
+    },
+    "confusion": {
+      "0": {
+        "0": 85,
+        "1": 8,
+        "2": 0,
+        "3": 3,
+        "abstain": 234
+      },
+      "1": {
+        "0": 2,
+        "1": 231,
+        "2": 0,
+        "3": 1,
+        "abstain": 274
+      },
+      "2": {
+        "0": 7,
+        "1": 5,
+        "2": 144,
+        "3": 2,
+        "abstain": 441
+      },
+      "3": {
+        "0": 1,
+        "1": 4,
+        "2": 14,
+        "3": 100,
+        "abstain": 307
+      }
+    }
+  },
+  "test": {
+    "n_samples": 3724,
+    "n_labeled": 1140,
+    "n_abstained": 2584,
+    "correct": 1047,
+    "incorrect_labeled": 93,
+    "lf_coverage": 0.30612244897959184,
+    "coverage": 0.30612244897959184,
+    "conflict_rate": 0.0053705692803437165,
+    "all_samples": {
+      "accuracy": 0.28114930182599357,
+      "macro_f1": 0.42575525658393104,
+      "0": {
+        "precision": 0.9479166666666666,
+        "recall": 0.27617602427921095,
+        "f1": 0.42773207990599293
+      },
+      "1": {
+        "precision": 0.9354120267260579,
+        "recall": 0.41379310344827586,
+        "f1": 0.5737704918032787
+      },
+      "2": {
+        "precision": 0.896797153024911,
+        "recall": 0.21035058430717862,
+        "f1": 0.3407707910750507
+      },
+      "3": {
+        "precision": 0.8853211009174312,
+        "recall": 0.22652582159624413,
+        "f1": 0.36074766355140186
+      }
+    },
+    "covered_only": {
+      "accuracy": 0.9184210526315789,
+      "macro_f1": 0.9102919696496535
+    },
+    "confusion": {
+      "0": {
+        "0": 182,
+        "1": 14,
+        "2": 4,
+        "3": 6,
+        "abstain": 453
+      },
+      "1": {
+        "0": 2,
+        "1": 420,
+        "2": 2,
+        "3": 2,
+        "abstain": 589
+      },
+      "2": {
+        "0": 8,
+        "1": 10,
+        "2": 252,
+        "3": 17,
+        "abstain": 911
+      },
+      "3": {
+        "0": 0,
+        "1": 5,
+        "2": 23,
+        "3": 193,
+        "abstain": 631
+      }
+    }
+  }
+}

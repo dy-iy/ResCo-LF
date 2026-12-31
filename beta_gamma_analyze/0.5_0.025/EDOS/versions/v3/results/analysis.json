@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 覆盖1类泛化贬低、刻板印象、暴力敌意，及0类中性分析与约会建议；PrecisionSurgeon: 收紧URL/citation LF返回0条件并补全蔑称匹配；零触发gender_roles建议删除",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_new_sexist_violent_hostility",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "女性目标加暴力、处刑、非人化敌意表达"
+    },
+    {
+      "action": "modify",
+      "target": "lf_not_sexist_url_gender_no_insult",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "补全复数蔑称与泛化侮辱窗口，收紧返回0条件"
+    },
+    {
+      "action": "add",
+      "target": "lf_new_sexist_women_generalized_neg",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "泛化贬低女性群体或断言女性本能缺陷"
+    },
+    {
+      "action": "add",
+      "target": "lf_new_not_sexist_dating_advice",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "无辱骂的约会追求/拒绝应对建议"
+    },
+    {
+      "action": "delete",
+      "target": "lf_sexist_gender_roles",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "验证集零触发、覆盖近零且无删留收益，属死规则"
+    }
+  ]
+}

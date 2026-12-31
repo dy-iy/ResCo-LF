@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 针对non-spam残差：短反应、持有体验、迟疑对话、开放问句、转折评价互补覆盖；PrecisionSurgeon: lf_channel_promotion 精确率为0且删除有正收益，收紧为仅显式引导订阅/查看频道，另给删除候选。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_casual_short_reaction",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "短文本含随意情绪词/表情且无推广信号→0"
+    },
+    {
+      "action": "add",
+      "target": "lf_contrastive_opinion_non_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "转折后含正负评价词，无推广/链接→0"
+    },
+    {
+      "action": "add",
+      "target": "lf_conversational_hedge_stance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "含思考/迟疑对话标记并带评价词→0"
+    },
+    {
+      "action": "add",
+      "target": "lf_ownership_experience_non_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "第一人称持有/体验+产品词，排除推广→0"
+    },
+    {
+      "action": "add",
+      "target": "lf_open_discussion_question",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "开放式讨论问句（非参数询问），无引流→0"
+    }
+  ]
+}

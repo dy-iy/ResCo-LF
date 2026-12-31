@@ -1,0 +1,7 @@
+# v1 → v2
+
+本轮决策：新增 LF。CoverageSynthesizer: 长文本净情感尾部加权与显式判决短语，覆盖正负残差及混合转折结论。；PrecisionSurgeon: 收紧推荐/差评/强赞触发，排除混合、假设与非影片语境。
+
+| 操作 | LF | 来源专家 | 原因 |
+| --- | --- | --- | --- |
+| 新增 | `lf_pos_net_tail` | CoverageSynthesizer | 正面尾部加权净分，要求正词密度压过负词 |

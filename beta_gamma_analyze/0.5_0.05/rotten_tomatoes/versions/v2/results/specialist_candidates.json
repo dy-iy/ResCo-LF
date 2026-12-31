@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "互补覆盖正负残差：净极性加权、强誉模式、喜剧贬评、虚拟遗憾结构",
+    "PrecisionSurgeon": "收紧三类LF语境守卫，抑制转折、比较、惯用搭配与条件式误伤，保留核心触发词。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_lexicon_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "负向净极性+转折后加权，覆盖广泛差评",
+      "code": "def lf_neg_lexicon_balance(text):\n    import re\n    t = text.lower()\n    neg = ['dull', 'boring', 'tedious', 'bland', 'predictable', 'cliche', 'contrived', 'messy', 'disjointed', 'shallow', 'lifeless', 'plodding', 'unfunny', 'trite', 'derivative', 'pretentious', 'miscast', 'wooden', 'weak', 'annoying', 'overlong', 'incoherent', 'disappointing', 'disappointment', 'wasted', 'fails', 'failure', 'stale', 'tiresome', 'forgettable', 'ludicrous', 'exasperating', 'laughable', 'dreary', 'slog', 'painful', 'poorly', 'silly', 'stupid', 'worst']\n    pos = ['good', 'great', 'wonderful', 'charming', 'funny', 'entertaining', 'enjoyable', 'engaging', 'compelling', 'moving', 'brilliant', 'superb', 'delightful', 'refreshing', 'impressive', 'solid', 'beautiful', 'exceptional', 'admirable', 'memorable', 'touching', 'hilarious', 'witty', 'insightful', 'fascinating', 'gorgeous', 'sparkling', 'masterpiece']\n    toks = set(re.findall(r\"[a-z]+\", t))\n    n = sum(1 for w in neg if w in toks)\n    p = sum(1 for w in pos if w in toks)\n    if n == 0:\n        return -1\n    score = n - p\n    m = re.search(r\"\\b(but|however|though|although|yet|unfortunately|still)\\b\", t)\n    if m:\n        tail = set(re.findall(r\"[a-z]+\", t[m.end():]))\n        score += sum(1 for w in neg if w in tail) - sum(1 for w in pos if w in tail)\n    if re.search(r\"\\b(not|never|no|hardly|barely)\\b\", t) and score < 2 and n < 2:\n        return -1\n    if score >= 2 and n >= 2:\n        return 0\n    if score >= 1 and n >= 1 and p == 0:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_lexicon_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "正向净极性+转折后加权，覆盖长评好评",
+      "code": "def lf_pos_lexicon_balance(text):\n    import re\n    t = text.lower()\n    pos = ['good', 'great', 'wonderful', 'charming', 'funny', 'entertaining', 'enjoyable', 'engaging', 'compelling', 'moving', 'brilliant', 'superb', 'delightful', 'refreshing', 'impressive', 'solid', 'beautiful', 'exceptional', 'admirable', 'memorable', 'touching', 'hilarious', 'witty', 'insightful', 'fascinating', 'gorgeous', 'sparkling', 'masterpiece', 'heart', 'winning', 'uplifting', 'best', 'lovely', 'sharp', 'smart', 'inventive', 'original', 'powerful', 'vivid', 'rich']\n    neg = ['dull', 'boring', 'tedious', 'bland', 'predictable', 'cliche', 'contrived', 'messy', 'disjointed', 'shallow', 'lifeless', 'plodding', 'unfunny', 'trite', 'derivative', 'pretentious', 'miscast', 'wooden', 'weak', 'annoying', 'overlong', 'incoherent', 'disappointing', 'wasted', 'fails', 'failure', 'stale', 'tiresome', 'forgettable', 'worst']\n    toks = set(re.findall(r\"[a-z]+\", t))\n    p = sum(1 for w in pos if w in toks)\n    n = sum(1 for w in neg if w in toks)\n    if p == 0:\n        return -1\n    score = p - n\n    m = re.search(r\"\\b(but|however|though|although|yet|still|overall)\\b\", t)\n    if m:\n        tail = set(re.findall(r\"[a-z]+\", t[m.end():]))\n        score += sum(1 for w in pos if w in tail) - sum(1 for w in neg if w in tail)\n    if re.search(r\"\\b(not|never|no|hardly|barely)\\b\", t) and score < 2 and p < 2:\n        return -1\n    if score >= 2 and p >= 2:\n        return 1\n    if score >= 1 and p >= 1 and n == 0 and not re.search(r\"\\b(not|never|no|hardly|barely)\\b\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_acclaim_pattern",
+      "paradigm": "pattern",
+      "rationale": "强誉评短语模式，覆盖肯定型好评",
+      "code": "def lf_pos_acclaim_pattern(text):\n    import re\n    t = text.lower()\n    pats = [r\"\\badmirable\\b\", r\"\\bexceptional\\b\", r\"\\bamazing\\b\", r\"\\bbreakthrough\\b\", r\"\\bwell[- ]directed\\b\", r\"\\breal star\\b\", r\"\\bhas a brain\\b\", r\"\\bhas heart\\b\", r\"\\bfeel[- ]good\\b\", r\"\\bmust[- ]see\\b\", r\"\\bworth seeing\\b\", r\"\\bhighly recommend(?:ed)?\\b\", r\"\\ba joy\\b\", r\"\\btour de force\\b\", r\"\\btour-de-force\\b\", r\"\\bmasterpiece\\b\", r\"\\btriumph\\b\", r\"\\bluminous\\b\", r\"\\bbreathtaking\\b\", r\"\\bstunning\\b\", r\"\\bsuperbly\\b\", r\"\\bbrilliantly\\b\", r\"\\bwonderfully\\b\", r\"\\bone of the best\\b\", r\"\\bgenuinely\\b\", r\"\\bheartfelt\\b\", r\"\\buplifting\\b\", r\"\\bcaptivating\\b\", r\"\\briveting\\b\", r\"\\bgripping\\b\", r\"\\bprofound\\b\", r\"\\bsparkling\\b\", r\"\\bbest film\\b\", r\"\\bbest movie\\b\", r\"\\bexquisite\\b\", r\"\\bmagical\\b\", r\"\\btruly\\b\", r\"\\bremarkable\\b\"]\n    hits = sum(1 for p in pats if re.search(p, t))\n    if hits >= 2:\n        return 1\n    if hits == 1 and not re.search(r\"\\b(but|though|however|unfortunately|nevertheless)\\b\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_comedy_weak",
+      "paradigm": "pattern",
+      "rationale": "喜剧/笑料贬评模式，瞄准弱喜剧子簇",
+      "code": "def lf_neg_comedy_weak(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(comedy|comedies|sitcom|laughs|funny)\\b\", t):\n        return -1\n    neg_pats = [r\"\\bno laughs\\b\", r\"\\bnot funny\\b\", r\"\\bunfunny\\b\", r\"\\bpoorly executed\\b\", r\"\\boff-putting\\b\", r\"\\blow comedy\\b\", r\"\\bcomedy doesn['\\u2019]t\\b\", r\"\\bdoesn['\\u2019]t come\\b\", r\"\\bfalls flat\\b\", r\"\\bflat\\b\", r\"\\bstale\\b\", r\"\\blame\\b\", r\"\\bshallow\\b\", r\"\\bcontrived\\b\", r\"\\bforced\\b\", r\"\\bwitless\\b\", r\"\\btired\\b\", r\"\\bnever funny\\b\", r\"\\bhardly funny\\b\", r\"\\bno joke\\b\", r\"\\bjoke is repeated\\b\", r\"\\brepeated at least\\b\", r\"\\bwants to be\\b\", r\"\\blacks\\b\", r\"\\bmissing\\b\", r\"\\bsilly\\b\"]\n    pos = re.search(r\"\\b(hilarious|genuinely funny|great comedy|best comedy|wonderful|delightful|charming|smart|clever)\\b\", t)\n    hits = sum(1 for p in neg_pats if re.search(p, t))\n    if hits >= 1 and not pos:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_subjunctive_waste",
+      "paradigm": "structural",
+      "rationale": "虚拟遗憾/浪费/选角不当结构，辨否定式差评",
+      "code": "def lf_neg_subjunctive_waste(text):\n    import re\n    t = text.lower()\n    strong = [r\"\\bcould['\\u2019]ve been\\b\", r\"\\bcould have been\\b\", r\"\\bwould have been\\b\", r\"\\bwhat could\\b\", r\"\\btoo many\\b\", r\"\\bnever quite\\b\", r\"\\bfails to\\b\", r\"\\bfailed to\\b\", r\"\\bwants to be\\b\", r\"\\bends up\\b\", r\"\\bnothing more than\\b\", r\"\\blittle more than\\b\", r\"\\bwasted\\b\", r\"\\bsinks?\\b\", r\"\\bisn['\\u2019]t the actor\\b\", r\"\\bnot the actor\\b\", r\"\\bdisposable\\b\", r\"\\bpretensions?\\b\", r\"\\bendless exposition\\b\", r\"\\bforgettable\\b\", r\"\\blaborious pacing\\b\"]\n    support = [r\"\\bultimately\\b\", r\"\\btoo much\\b\", r\"\\bnever becomes\\b\", r\"\\btries to be\\b\", r\"\\bmiscast\\b\", r\"\\btedious\\b\", r\"\\bdull\\b\", r\"\\bbland\\b\", r\"\\bconfused\\b\", r\"\\bflat\\b\", r\"\\bstale\\b\"]\n    s = sum(1 for p in strong if re.search(p, t))\n    w = sum(1 for p in support if re.search(p, t))\n    if s == 0:\n        return -1\n    if re.search(r\"\\b(great|wonderful|brilliant|superb|masterpiece|hilarious|gorgeous|must-see|highly recommend|delightful|charming)\\b\", t) and s < 2:\n        return -1\n    if s >= 2:\n        return 0\n    if s == 1 and w >= 1:\n        return 0\n    if re.search(r\"\\b(isn['\\u2019]t the actor|not the actor|wasted|sinks?|disposable|pretensions?)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_audience_appeal",
+      "paradigm": "surgery",
+      "rationale": "补比较、否定、反身前缀及后文负面评价守卫，避免反讽误判正面",
+      "code": "def lf_positive_audience_appeal(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    pattern = (\n        r\"\\b((?:not|never|hardly|isn't|no|neither|nor|less than)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:delightful|hilarious|engaging|charming|entertaining|heartwarming)\\b\"\n    )\n    neg_eval = (\n        r\"\\b(?:mess|shame|dull|boring|tedious|fails?|faltering|disappointing|awful|\"\n        r\"terrible|waste|collapses?|forgettable|flat|lame|slapdash|pointless|\"\n        r\"predictable|weak|uneven|lacks?|lacking|silly|embarrassing|nonsense|disaster)\\b\"\n    )\n    for m in re.finditer(pattern, text):\n        if m.group(1) is not None:\n            continue\n        before = text[max(0, m.start() - 50):m.start()]\n        after = text[m.end():]\n        if re.search(r\"\\b(?:neither|nor|than|too|not)\\b[^.,;]{0,40}$\", before):\n            continue\n        if re.match(r\"\\s+(?:itself|himself|herself|themselves|yourself|ourselves|myself)\\b\", after):\n            continue\n        bad = False\n        for nm in re.finditer(neg_eval, after[:150]):\n            pre = after[max(0, nm.start() - 15):nm.start()]\n            if not re.search(r\"\\b(?:never|not|no|hardly|isn't|doesn't|don't|without)\\b\", pre):\n                bad = True\n                break\n        if bad:\n            continue\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_negative_critical_pan",
+      "paradigm": "surgery",
+      "rationale": "awful/terrible须为谓语式或修饰评价名词，排除 awful lot、事件类名词",
+      "code": "def lf_negative_critical_pan(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    neg_pref = r\"(?:not|never|hardly|isn't|no|neither|nor)(?:\\s+\\w+){0,2}\\s+\"\n    direct = (\n        r\"(?:is|was|are|were|be|been|feels?|so|too|really|quite|simply|\"\n        r\"absolutely|truly|utterly|just)\\s+(?:an?\\s+)?\"\n    )\n    eval_nouns = (\n        r\"(?:movie|film|picture|comedy|thriller|sequel|remake|plot|script|story|\"\n        r\"screenplay|writing|acting|performances?|direction|ending|dialogue|jokes|\"\n        r\"gags|lines|characters|mess|waste|experience|way|part|piece|flick|\"\n        r\"version|adaptation|effort|moments|minutes)\\b\"\n    )\n    strong = r\"(?:awful|terrible|dreadful|lousy|disappointing)\"\n    patterns = [\n        r\"\\b(\" + neg_pref + r\")?\" + direct + strong + r\"(?:\\s+\" + eval_nouns + r\")?\",\n        r\"\\b(\" + neg_pref + r\")?\" + strong + r\"\\s+\" + eval_nouns,\n        r\"\\b(\" + neg_pref + r\")?(?:a mess|waste of (?:time|talent))\\b\",\n    ]\n    for p in patterns:\n        for m in re.finditer(p, text):\n            if m.group(1) is not None:\n                continue\n            if re.match(r\"\\s+lot\\b\", text[m.end():]):\n                continue\n            return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_critical_praise",
+      "paradigm": "surgery",
+      "rationale": "加否定/假设前缀与后文未否定负面评价守卫，拦截先扬后抑",
+      "code": "def lf_positive_critical_praise(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    pattern = (\n        r\"\\b((?:not|never|hardly|isn't|no|neither|nor|far from|anything but)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:brilliant|excellent|superb|wonderful|masterpiece|outstanding)\\b\"\n    )\n    neg_eval = (\n        r\"\\b(?:mess|dull|boring|tedious|fails?|failure|faltering|collapses?|disappointing|\"\n        r\"awful|terrible|dreadful|waste|forgettable|flat|lame|pointless|predictable|\"\n        r\"weak|uneven|lacks?|lacking|nonsense|disaster|embarrassing|alas|unfortunately)\\b\"\n    )\n    for m in re.finditer(pattern, text):\n        if m.group(1) is not None:\n            continue\n        before = text[max(0, m.start() - 40):m.start()]\n        after = text[m.end():]\n        if re.search(r\"\\b(?:would|could|should|might|if)\\b[^.,;]{0,25}$\", before):\n            continue\n        if re.search(r\"\\b(?:too|not)\\b[^.,;]{0,25}$\", before):\n            continue\n        bad = False\n        for nm in re.finditer(neg_eval, after[:150]):\n            pre = after[max(0, nm.start() - 15):nm.start()]\n            if not re.search(r\"\\b(?:never|not|no|hardly|isn't|doesn't|don't|without)\\b\", pre):\n                bad = True\n                break\n        if bad:\n            continue\n        return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

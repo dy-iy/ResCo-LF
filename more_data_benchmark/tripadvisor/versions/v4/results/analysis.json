@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补neg尾部净极性、预订纠纷、性价比与设施故障；正类补位置舒适；PrecisionSurgeon: 收紧三个LF的触发边界与负向证据门槛；三者删除收益均为负，故只做修改",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_amenity_hygiene_failure",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "无热水/空调故障/卫生问题强负向模式"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_location_comfort_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "位置清洁舒适正向净分，补正类残差"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_booking_dispute",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "预订收费争议与负面结果词，补预订纠纷簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_value_room_quality",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "性价比与房间质量负向净分，补小旧房间簇"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_lexicon_net",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "统计负向词时排除被否定的词，并新增陈旧、隔音差等泛化模式；当强负向词出现在开头则弃权"
+    }
+  ]
+}

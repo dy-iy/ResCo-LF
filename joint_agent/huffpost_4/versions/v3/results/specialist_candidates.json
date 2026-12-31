@@ -1,0 +1,73 @@
+{
+  "mode": "joint_agent",
+  "summaries": {
+    "JointAgent": "新增世界2条、科技/商业/体育各1条，并收紧三条问题LF的非目标语境边界。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_world_crisis_authority_general",
+      "paradigm": "pattern",
+      "rationale": "世界类：灾祸/冲突+官方或国家地理双线索，排除体育语境",
+      "code": "def lf_world_crisis_authority_general(text):\n    import re\n    t = text.lower()\n    incident = r\"\\b(?:killed|missing|dead|died|capsiz\\w*|executed|execution|earthquake|protesters?|refugees?|sanctions|troops|military|airstrike|attack|murder|hostage|defected|detained|held by|prisoner)\\b\"\n    authority = r\"\\b(?:officials?|authorities|police|government|minister|president|country|north korea|south korea|japan|philippines|london|india|iran|russia|china|europe|africa|middle east|united states)\\b\"\n    if re.search(incident, t) and re.search(authority, t):\n        if re.search(r\"\\b(?:football|basketball|baseball|hockey|tennis|soccer|touchdown|home run|dunk|coach|player|team|game|championship)\\b\", t):\n            return ABSTAIN\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_world_geopolitics_rights",
+      "paradigm": "pattern",
+      "rationale": "世界类：国际/外国+治理权利线索，排除商业体育",
+      "code": "def lf_world_geopolitics_rights(text):\n    import re\n    t = text.lower()\n    intl = r\"\\b(?:global|international|foreign|diplomatic|united nations|european union|nato|north korea|russia|china|iran|japan|india|britain|france|germany|middle east|asia|africa|world)\\b\"\n    gov = r\"\\b(?:president|prime minister|leader|government|regime|election|rights|protesters?|foreign policy|reputation|standing|sanctions|treaty|court|parliament|minister|defected|detained)\\b\"\n    if re.search(intl, t) and re.search(gov, t):\n        if re.search(r\"\\b(?:world cup|championship|tournament|team|player|coach|game|sports?|nba|nfl)\\b\", t):\n            return ABSTAIN\n        if re.search(r\"\\b(?:company|business|corporate|stocks?|shares?|market|sales|revenue|earnings|profit|economy|economic|tax cuts?|budget|ceo)\\b\", t):\n            return ABSTAIN\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_tech_digital_social",
+      "paradigm": "pattern",
+      "rationale": "科技类：平台/网络产品+数字内容或隐私安全线索，避开财报商业",
+      "code": "def lf_tech_digital_social(text):\n    import re\n    t = text.lower()\n    platforms = r\"\\b(?:facebook|google|twitter|instagram|snapchat|youtube|reddit|whatsapp|tiktok|linkedin|apple|microsoft|amazon)\\b\"\n    digital = r\"\\b(?:social media|apps?|online|internet|website|platform|users?|content|news feed|journalism|privacy|passwords?|account|algorithm|digital|cyber|hackers?|hacking|data breach|software|update)\\b\"\n    if re.search(platforms, t) and re.search(digital, t):\n        if re.search(r\"\\b(?:stocks?|shares?|earnings|revenue|sales|profit|market value|ceo|acquisition|merger)\\b\", t):\n            return ABSTAIN\n        return 3\n    if re.search(r\"\\b(?:cyber(?:attack|security)?|hackers?|data breach|privacy settings|social media|online privacy|passwords?|malware|ransomware)\\b\", t):\n        if re.search(r\"\\b(?:researchers?|experts?|users?|company|platform|security|account|data|internet|online|digital|apps?)\\b\", t):\n            return 3\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_business_workplace_growth",
+      "paradigm": "pattern",
+      "rationale": "商业类：企业/职场核心词+成长经营语境，排除政务体育",
+      "code": "def lf_business_workplace_growth(text):\n    import re\n    t = text.lower()\n    core = r\"\\b(?:business|company|companies|startup|entrepreneur\\w*|marketing|customers?|sales|employees?|workplace|profit|revenue|hiring|jobs|career|ceo|stores?|retail)\\b\"\n    context = r\"\\b(?:success|growth|strategy|build(?:ing)?|work(?:ing)?|life|money|market|team|leaders?|people|time|productivity|management|brand)\\b\"\n    if re.search(core, t) and re.search(context, t):\n        if re.search(r\"\\b(?:president|senate|congress|election|parliament|military|war|police|killed|earthquake|nfl|nba|football|basketball|soccer|game|player|coach)\\b\", t):\n            return ABSTAIN\n        return 2\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_sports_teams_athletes",
+      "paradigm": "pattern",
+      "rationale": "体育类：运动员/教练/强动作线索；或队赛词双现且排除商业",
+      "code": "def lf_sports_teams_athletes(text):\n    import re\n    t = text.lower()\n    strong = r\"\\b(?:dunk\\w*|touchdowns?|home runs?|rebounds?|playoffs?|championship|roster|rookie|quarterbacks?|goalkeepers?|strikers?|pitchers?|all[- ]star|mvp|ncaa|coach|athletes?|golfers?|golf|tennis|boxing|ufc|nascar|marathon|weightlifting)\\b\"\n    team = r\"\\b(?:team|teams|player|players|fans|season|match|game|games|win|wins|score|scored|league|tournament|sports)\\b\"\n    if re.search(strong, t):\n        if re.search(r\"\\b(?:business|company|stocks?|shares?|earnings|revenue|sales|profit|ceo)\\b\", t):\n            return ABSTAIN\n        return 1\n    if len(re.findall(team, t)) >= 2:\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_sports_events",
+      "paradigm": "surgery",
+      "rationale": "收紧赛事触发：灾祸/疫情/航天/劳资商业语境弃权",
+      "code": "def lf_sports_events(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|world series|grand slam|playoffs?)\\b\", t):\n        if re.search(r\"\\b(?:earthquake|victims?|refugees?|war|coronavirus|covid|pandemic|positive for|astronaut|nasa|union|wal-mart|congress|working class|sales|revenue|stocks?|shares?|earnings)\\b\", t):\n            return ABSTAIN\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_sports_play",
+      "paradigm": "surgery",
+      "rationale": "收紧运动词：疫情/商业数据/基因脑科学语境弃权",
+      "code": "def lf_sports_play(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:football|soccer|baseball|basketball|tennis|hockey|quarterbacks?|goalkeepers?|touchdowns?|home runs?)\\b\", t):\n        if re.search(r\"\\b(?:coronavirus|covid|pandemic|positive for|business|company|companies|ceo|sales|marketing|entrepreneur|stocks?|shares?|earnings|revenue|profit|servers?|data|energy|grid|investment|economic|economy|researchers?|scientists?|study|genes?|genetic|brain|concussion)\\b\", t):\n            return ABSTAIN\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_world_diplomacy",
+      "paradigm": "surgery",
+      "rationale": "移除宽泛ambassador，增加商业体育科技守卫并保留外交内核",
+      "code": "def lf_world_diplomacy(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:prime minister|foreign minister|parliament|presidential election|united nations|diplomats?|peace talks|government officials)\\b\", t):\n        if re.search(r\"\\b(?:tax cuts?|hiring|budget|euro-zone|economy|economic|net worth|most expensive|company|corporate|business|brand|marketing|sales|stocks?|shares?|investment|workers?|employ(?:ee|ment)?|ceo)\\b\", t):\n            return ABSTAIN\n        if re.search(r\"\\b(?:sports?|athletes?|coach|quarterbacks?|football|basketball|baseball|hockey|tennis|summer games|winter games|super mario|fox sports|analyst|championship|tournament|player|team|game)\\b\", t):\n            return ABSTAIN\n        if re.search(r\"\\b(?:digital diplomacy|social media|internet|online|platform|technology|app|website)\\b\", t):\n            return ABSTAIN\n        return 0\n    return ABSTAIN\n"
+    }
+  ]
+}

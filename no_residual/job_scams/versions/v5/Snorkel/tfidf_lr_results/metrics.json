@@ -1,0 +1,158 @@
+{
+  "lf_version": "v5",
+  "aggregator": "Snorkel",
+  "model": "tfidf_logistic_regression",
+  "train": {
+    "total": 11318,
+    "used": 2531,
+    "abstained_removed": 8787,
+    "0": 2512,
+    "1": 19
+  },
+  "config": {
+    "sklearn_version": "1.7.2",
+    "vectorizer": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 100000,
+      "sublinear_tf": true,
+      "vocabulary_size": 100000
+    },
+    "logistic_regression": {
+      "C": 10.0,
+      "solver": "liblinear",
+      "max_iter": 2000,
+      "random_state": 42,
+      "class_weight": null
+    },
+    "training_target": "non-abstained train hard weak_label",
+    "selection": "valid scam F1; ties use first C",
+    "prediction": "argmax; no abstention",
+    "class_order": [
+      "0",
+      "1"
+    ],
+    "upstream_label_model": {
+      "library": "snorkel",
+      "version": "0.10.0",
+      "device": "cpu",
+      "n_epochs": 500,
+      "seed": 42,
+      "fit_split": "train",
+      "gold_used_for_fit": true,
+      "train_gold_used_for_fit": false,
+      "test_gold_used_for_fit": false,
+      "validation_gold_usage": "class_balance_only",
+      "class_balance_source": "valid",
+      "class_balance_sample_count": 1424,
+      "class_balance_class_counts": {
+        "0": 1364,
+        "1": 60
+      },
+      "class_balance": [
+        0.9578651685393258,
+        0.042134831460674156
+      ],
+      "probability_class_order": [
+        "0",
+        "1"
+      ]
+    }
+  },
+  "tuning": [
+    {
+      "C": 0.1,
+      "selection_score": 0.0,
+      "macro_f1": 0.48923959827833574,
+      "accuracy": 0.9578651685393258
+    },
+    {
+      "C": 1.0,
+      "selection_score": 0.125,
+      "macro_f1": 0.5524425287356323,
+      "accuracy": 0.9606741573033708
+    },
+    {
+      "C": 10.0,
+      "selection_score": 0.23529411764705882,
+      "macro_f1": 0.6082945408379179,
+      "accuracy": 0.9634831460674157
+    }
+  ],
+  "valid": {
+    "n_samples": 1424,
+    "accuracy": 0.9634831460674157,
+    "0": {
+      "support": 1364,
+      "precision": 0.963276836158192,
+      "recall": 1.0,
+      "f1": 0.981294964028777
+    },
+    "1": {
+      "support": 60,
+      "precision": 1.0,
+      "recall": 0.13333333333333333,
+      "f1": 0.23529411764705882
+    },
+    "macro_f1": 0.6082945408379179,
+    "confusion_matrix": [
+      [
+        1364,
+        0
+      ],
+      [
+        52,
+        8
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 1430,
+    "accuracy": 0.9594405594405594,
+    "0": {
+      "support": 1370,
+      "precision": 0.9593837535014006,
+      "recall": 1.0,
+      "f1": 0.9792709077912795
+    },
+    "1": {
+      "support": 60,
+      "precision": 1.0,
+      "recall": 0.03333333333333333,
+      "f1": 0.06451612903225806
+    },
+    "macro_f1": 0.5218935184117688,
+    "confusion_matrix": [
+      [
+        1370,
+        0
+      ],
+      [
+        58,
+        2
+      ]
+    ]
+  },
+  "input_sha256": {
+    "versions/v5/Snorkel/weak_labels.csv": "5571c63c9c13f7073178081e2c944280191da43d1437a15f86f224f6447ea37d",
+    "versions/v5/Snorkel/metrics.json": "b9121550800eb07d19ad45a8607996fb4865cb76fd7e39a81bb95da2a74440e0",
+    "versions/v5/lfs.py": "3b52cb343d9f0e6da790f49da25ed1b758b2d87047523b17a9cffc9992f6796b",
+    "data/split.json": "f51b1d1e354b233b49491efe20cc4db9951cc32b283a9da0af14971641069700",
+    "data/train.csv": "f7c51d2e920cd5838c94f9dcb592021c05e9450ff070eb8d5cf8c3f47b9736a2",
+    "data/valid.csv": "5ec27fbb6ba0ce4b24da65a5a6343a155bc814c41cd5516172e5fd0520523464",
+    "data/test.csv": "cbb503dce51cb886917b8a81ade095886b744b6da2fa2706d7022ed0cac5d94a"
+  },
+  "status": "completed",
+  "source_csv_sha256": {
+    "train": "f7c51d2e920cd5838c94f9dcb592021c05e9450ff070eb8d5cf8c3f47b9736a2",
+    "valid": "02c1e89fb47610e5df9d2a06b0745b3f66d2b2ef6888323f863510c165a09119",
+    "test": "6c866613a6808a700acb2cd8a0dd4a4cf34f83d491ffd605279991042bcaa262"
+  },
+  "label_mapping": {
+    "0": "non-scam",
+    "1": "scam"
+  }
+}

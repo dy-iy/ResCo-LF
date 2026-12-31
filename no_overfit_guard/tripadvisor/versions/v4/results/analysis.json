@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准负面残差（期望落差、硬件脏旧、星级价格错配、服务态度），以净极性+结构正则+尾部加权扩覆盖；PrecisionSurgeon: 三条正类LF补通用负面词、否定跳过与强负守卫；前两条附删除候选。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_negated_positive_pattern",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "捕捉not/no+正面词的否定表达，弥补词袋极性误判"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_experience_lexbal",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "扩充负面词、否定跳过和强负守卫，降低混合负评误报"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_room_facility_condition_lexbal",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "房间设施脏旧破损负向净分，覆盖硬件抱怨子簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_expectation_disappointment_lexbal",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "尾部加权失望/不值类净极性，覆盖期望落差残差簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_service_attitude_lexbal",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "员工态度与服务失败净极性，覆盖服务抱怨残差簇"
+    }
+  ]
+}

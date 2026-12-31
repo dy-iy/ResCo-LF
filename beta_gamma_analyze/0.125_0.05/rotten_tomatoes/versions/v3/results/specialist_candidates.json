@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "负类残差：转折后负向、too much/doesn't失败、剧本工艺乏力；正类推荐与工艺赞美",
+    "PrecisionSurgeon": "收紧三LF否定、转折与混合评价边界，保留高覆盖"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_post_contrast_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "转折词后负向加权，覆盖负类长句转折残差",
+      "code": "def lf_neg_post_contrast_lexicon(text):\n    import re\n    t = text.lower()\n    neg = [\"too much\", \"too long\", \"too little\", \"falls flat\", \"falls short\", \"doesn't work\", \"does not work\", \"never quite\", \"doesn't quite\", \"can't quite\", \"fails to\", \"nothing new\", \"nothing more\", \"little more than\", \"not enough\", \"just too\", \"precious little\", \"no point\", \"waste\", \"pointless\", \"tedious\", \"boring\", \"dull\", \"predictable\", \"cliched\", \"cliche\", \"forgettable\", \"mess\", \"sloppy\", \"shaky\", \"flat\", \"unfunny\", \"lacks\", \"misses\", \"disappointing\", \"disappointment\", \"weak\", \"thin\", \"stale\", \"tired\", \"lifeless\", \"muddled\", \"incoherent\", \"self-indulgent\", \"overlong\", \"dragged\", \"bland\", \"empty\", \"hollow\", \"doesn't\", \"isn't\", \"wasn't\", \"didn't\", \"can't\"]\n    pos = [\"good\", \"great\", \"fun\", \"funny\", \"enjoyable\", \"charming\", \"moving\", \"touching\", \"beautiful\", \"beautifully\", \"smart\", \"clever\", \"witty\", \"fresh\", \"original\", \"engaging\", \"compelling\", \"gripping\", \"refreshing\", \"lovely\", \"delightful\", \"entertaining\", \"satisfying\", \"works\", \"worth\", \"powerful\", \"rich\", \"honest\", \"tender\", \"hilarious\", \"exciting\", \"stunning\", \"memorable\"]\n    marks = [m.start() for m in re.finditer(r\"\\b(but|however|although|though|yet|unfortunately|still|nevertheless)\\b\", t)]\n    if marks:\n        cut = max(marks)\n        seg = t[cut:]\n        head = t[:cut]\n        w = 2\n    else:\n        seg = t\n        head = \"\"\n        w = 1\n    score = 0\n    hits = 0\n    for term in neg:\n        c = len(re.findall(r\"\\b\" + re.escape(term) + r\"\\b\", seg))\n        if c:\n            score -= w * c\n            hits += w * c\n    for term in pos:\n        c = len(re.findall(r\"\\b\" + re.escape(term) + r\"\\b\", seg))\n        if c:\n            score += w * c\n            hits += w * c\n    if head:\n        for term in neg:\n            c = len(re.findall(r\"\\b\" + re.escape(term) + r\"\\b\", head))\n            if c:\n                score -= c\n                hits += c\n        for term in pos:\n            c = len(re.findall(r\"\\b\" + re.escape(term) + r\"\\b\", head))\n            if c:\n                score += c\n                hits += c\n    if hits >= 2 and score <= -2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_too_much_fail",
+      "paradigm": "pattern",
+      "rationale": "显式失败与过度表达模式，补负类pattern空白",
+      "code": "def lf_neg_too_much_fail(text):\n    import re\n    t = text.lower()\n    pats = [r\"\\btoo (much|long|many|slow|familiar|predictable|sentimental|mawkish|preachy|repetitive|late|safe)\\b\", r\"\\bjust too\\b\", r\"\\bdoes(n't| not) work\\b\", r\"\\bdoes(n't| not) (quite |really )?(deliver|convince|succeed|add up|hold together|hold up)\\b\", r\"\\bnever (quite|really) (works|works out|comes together|delivers|gets there|reaches)\\b\", r\"\\bcan'?t (save|fix|rescue|recommend)\\b\", r\"\\bfails? to\\b\", r\"\\bfalls? (short|flat|apart)\\b\", r\"\\bnothing (new|more|to|but)\\b\", r\"\\blittle more than\\b\", r\"\\bprecious little\\b\", r\"\\bnot enough\\b\", r\"\\bno (point|reason|sense)\\b\", r\"\\bwaste of (time|money|a)\\b\", r\"\\ba (movie|film) to forget\\b\", r\"\\bforgettable\\b\", r\"\\bseen (it|this) before\\b\", r\"\\btoo (many|much) times\\b\"]\n    hits = sum(1 for p in pats if re.search(p, t))\n    if hits < 1:\n        return -1\n    if hits == 1 and re.search(r\"\\b(but|however|although|yet)\\b\", t) and re.search(r\"\\b(good|great|fun|enjoyable|charming|worth|works|delightful|beautiful|smart|clever)\\b\", t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_script_craft_critique",
+      "paradigm": "pattern",
+      "rationale": "剧本/表演/幽默邻近负面品质，抓工艺批评负类",
+      "code": "def lf_neg_script_craft_critique(text):\n    import re\n    t = text.lower()\n    aspect = r\"(script|screenplay|acting|direction|dialogue|humor|jokes|plot|story|pacing|energy|character|characters|cast|performance|performances)\"\n    negq = r\"(flat|lacks?|lacking|weak|stale|tired|unfunny|tedious|predictable|cliched|cliche|sloppy|messy|disappointing|thin|shallow|bland|wooden|stiff|lifeless|fails?|falls? flat|overlong|confused|muddled|incoherent|forgettable|dull|boring|routine|formulaic|half-baked|underwritten|too many|too much|been there)\"\n    p1 = r\"\\b\" + aspect + r\"\\b.{0,70}\\b\" + negq + r\"\\b\"\n    p2 = r\"\\b\" + negq + r\"\\b.{0,70}\\b\" + aspect + r\"\\b\"\n    if re.search(p1, t) or re.search(p2, t):\n        if re.search(r\"\\b(works beautifully|works well|well-made|excellent|superb|masterful|one of the best)\\b\", t):\n            return -1\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_recommend_endorse",
+      "paradigm": "pattern",
+      "rationale": "must see/worth/recommend显式推荐，提正类召回",
+      "code": "def lf_pos_recommend_endorse(text):\n    import re\n    t = text.lower()\n    if re.search(r\"(isn't|wasn't|not|never|hardly|barely)\\s+(really\\s+)?(worth|recommended|a must)\\b\", t):\n        return -1\n    if re.search(r\"\\b(not|never|avoid|skip)\\s+(see|watch|it|this)\\b\", t):\n        return -1\n    pats = [r\"\\bmust[- ]see\\b\", r\"\\bworth (seeing|watching|a look|checking|your time)\\b\", r\"\\b(highly|strongly) recommend\", r\"\\brecommend(ed|s|ation)?\\b\", r\"\\bdo(n't| not) miss\\b\", r\"\\bcheck (it|this) out\\b\", r\"\\bgo see\\b\", r\"\\bone of the (best|finest|greatest|most \\w+)\", r\"\\bbest (film|movie|picture) of (the )?(year|\\d{4})\", r\"\\bdeserves? (a look|to be seen|an audience|more)\\b\", r\"\\ba (real|true|rare) (joy|treat|gem|winner|find)\\b\", r\"\\bworth it\\b\", r\"\\bsee (it|this)\\b\", r\"\\ba must\\b\"]\n    hits = sum(1 for p in pats if re.search(p, t))\n    if hits >= 1:\n        if hits < 2 and re.search(r\"\\b(waste|avoid|skip|boring|dull|bad|worst)\\b\", t):\n            return -1\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_craft_style_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "工艺/风格/娱乐正向净分，抓正类散点赞美",
+      "code": "def lf_pos_craft_style_lexicon(text):\n    import re\n    t = text.lower()\n    pos = [\"beautifully\", \"beautiful\", \"gorgeous\", \"stunning\", \"exquisite\", \"craft\", \"crafted\", \"well-made\", \"well made\", \"elegant\", \"graceful\", \"stylish\", \"style\", \"assured\", \"confident\", \"polished\", \"rich\", \"richly\", \"lush\", \"vivid\", \"vibrant\", \"tender\", \"thoughtful\", \"controlled\", \"precise\", \"remarkable\", \"impressive\", \"masterful\", \"superb\", \"excellent\", \"sublime\", \"exuberant\", \"inventive\", \"original\", \"fresh\", \"refreshing\", \"charming\", \"delightful\", \"enjoyable\", \"entertaining\", \"hilarious\", \"engaging\", \"captivating\", \"gripping\", \"moving\", \"touching\", \"heartfelt\", \"satisfying\", \"thrilling\", \"fascinating\", \"compelling\", \"memorable\", \"worth\", \"world\", \"family\", \"works\", \"work\"]\n    neg = [\"not\", \"never\", \"lacks\", \"lack\", \"boring\", \"dull\", \"flat\", \"messy\", \"sloppy\", \"tedious\", \"predictable\", \"cliched\", \"cliche\", \"stale\", \"weak\", \"shaky\", \"uncertain\", \"disappointing\", \"forgettable\", \"empty\", \"hollow\", \"muddled\", \"incoherent\", \"waste\", \"pointless\", \"overlong\", \"unfunny\", \"bland\", \"lifeless\", \"awkward\", \"exhausting\", \"doesn't work\", \"does not work\"]\n    ph = 0\n    for w in pos:\n        ph += len(re.findall(r\"\\b\" + re.escape(w) + r\"\\b\", t))\n    ph -= len(re.findall(r\"\\b(doesn't|does not|didn't)\\s+work\\b\", t))\n    nh = 0\n    for w in neg:\n        nh += len(re.findall(r\"\\b\" + re.escape(w) + r\"\\b\", t))\n    if ph >= 2 and ph >= nh + 2:\n        return 1\n    if ph >= 1 and ph > nh and len(t) < 55:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_lexicon_balance",
+      "paradigm": "surgery",
+      "rationale": "扩充负面词并加转折、条件、否定守卫，减少混合误报",
+      "code": "def lf_pos_lexicon_balance(text):\n    import re\n    t = text.lower()\n    pos = ['good', 'great', 'wonderful', 'charming', 'funny', 'entertaining', 'enjoyable', 'engaging', 'compelling', 'moving', 'brilliant', 'superb', 'delightful', 'refreshing', 'impressive', 'solid', 'beautiful', 'exceptional', 'admirable', 'memorable', 'touching', 'hilarious', 'witty', 'insightful', 'fascinating', 'gorgeous', 'sparkling', 'masterpiece', 'heart', 'winning', 'uplifting', 'best', 'lovely', 'sharp', 'smart', 'inventive', 'original', 'powerful', 'vivid', 'rich']\n    neg = ['dull', 'boring', 'tedious', 'bland', 'predictable', 'cliche', 'cliches', 'contrived', 'messy', 'disjointed', 'shallow', 'lifeless', 'plodding', 'unfunny', 'trite', 'derivative', 'pretentious', 'miscast', 'wooden', 'weak', 'annoying', 'overlong', 'incoherent', 'disappointing', 'wasted', 'fails', 'failure', 'stale', 'tiresome', 'forgettable', 'worst', 'junk', 'insult', 'sloppiness', 'sloppy', 'ooze', 'sentimental', 'musty', 'expiry', 'expired', 'collapses', 'collapse', 'unconvincing', 'flat', 'abyss', 'depression', 'cheap', 'mess', 'disaster', 'bad', 'terrible']\n    toks = set(re.findall(r'[a-z]+', t))\n    p = sum(1 for w in pos if w in toks)\n    n = sum(1 for w in neg if w in toks)\n    if p == 0:\n        return -1\n    if n >= p:\n        return -1\n    neg_m = re.search(r'\\b(not|never|no|hardly|barely|isn\\x27t|wasn\\x27t|aren\\x27t|don\\x27t|doesn\\x27t|didn\\x27t)\\b', t)\n    if neg_m and p < 2:\n        return -1\n    if re.search(r'\\bif you\\s+(?:are\\s+)?(?:into|like|love|a fan)\\b', t) and p < 2:\n        return -1\n    m = re.search(r'\\b(but|however|though|although|yet|still|overall|nonetheless|nevertheless)\\b', t)\n    if m:\n        tail = t[m.end():]\n        ttoks = set(re.findall(r'[a-z]+', tail))\n        tp = sum(1 for w in pos if w in ttoks)\n        tn = sum(1 for w in neg if w in ttoks)\n        if tn > 0 and tp <= tn:\n            return -1\n        score = tp - tn\n    else:\n        if re.search(r'\\b(mixed bag|alternating with|on the other hand)\\b', t) and n > 0:\n            return -1\n        score = p - n\n    if score >= 2 and p >= 2:\n        return 1\n    if score >= 1 and p >= 1 and n == 0 and not neg_m:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_audience_appeal",
+      "paradigm": "surgery",
+      "rationale": "扩展否定范围，过滤自指、条件与转折后负面",
+      "code": "def lf_positive_audience_appeal(text):\n    import re\n    t = text.lower().replace('’', '\\x27')\n    neg = r'(?:not|never|no|hardly|barely|isn\\x27t|wasn\\x27t|aren\\x27t|don\\x27t|doesn\\x27t|didn\\x27t|neither|nor|without|lacks?|lacking|less\\s+than)'\n    target = r'(?:delightful|hilarious|engaging|charming|entertaining|heartwarming)'\n    strong_neg = r'\\b(terrible|awful|boring|stymied|thick|mud|bad|fails?|failure|weak|annoying|predictable|clich[eé]s?|contrived|lifeless|dull|tedious|unfunny|disappointing|wasted|forgettable|drags?|sinks?|abyss|unconvincing)\\b'\n    for m in re.finditer(r'\\b' + target + r'\\b', t):\n        before = t[:m.start()]\n        after = t[m.end():]\n        if re.search(neg + r'(?:\\s+\\w+){0,4}\\s*$', before):\n            continue\n        if m.group(0) == 'entertaining' and re.match(r'\\s+(?:it)?self\\b|\\s+themselves\\b', after):\n            continue\n        if re.search(r'\\binterested in\\s*$', before):\n            continue\n        if re.search(r'\\bif\\b', t) and re.search(r'\\bwould\\b', t):\n            continue\n        if re.search(r'\\b(though|but|however|yet|although|despite)\\b', after) and re.search(strong_neg, after):\n            continue\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_acclaim_pattern",
+      "paradigm": "surgery",
+      "rationale": "移除弱副词，拦截否定、强负面与转折混合",
+      "code": "def lf_pos_acclaim_pattern(text):\n    import re\n    t = text.lower()\n    pats = [r'\\badmirable\\b', r'\\bexceptional\\b', r'\\bamazing\\b', r'\\bbreakthrough\\b', r'\\bwell[- ]directed\\b', r'\\breal star\\b', r'\\bhas a brain\\b', r'\\bhas heart\\b', r'\\bfeel[- ]good\\b', r'\\bmust[- ]see\\b', r'\\bworth seeing\\b', r'\\bhighly recommend(?:ed)?\\b', r'\\ba joy\\b', r'\\btour de force\\b', r'\\btour-de-force\\b', r'\\bmasterpiece\\b', r'\\btriumph\\b', r'\\bluminous\\b', r'\\bbreathtaking\\b', r'\\bstunning\\b', r'\\bsuperbly\\b', r'\\bbrilliantly\\b', r'\\bwonderfully\\b', r'\\bone of the best\\b', r'\\bheartfelt\\b', r'\\buplifting\\b', r'\\bcaptivating\\b', r'\\briveting\\b', r'\\bgripping\\b', r'\\bprofound\\b', r'\\bsparkling\\b', r'\\bbest film\\b', r'\\bbest movie\\b', r'\\bexquisite\\b', r'\\bmagical\\b', r'\\bremarkable\\b']\n    strong_neg = r'\\b(terrible|awful|boring|bored|annoying|unconvincing|collapses?|sinks?|abyss|clich[eé]s?|plodding|stymied|fails?|failure|disappointing|wasted|unfunny|dull|tedious|lifeless|contrived|predictable|weak|mess|disaster|worst|bad)\\b'\n    hits = 0\n    for p in pats:\n        found = False\n        for m in re.finditer(p, t):\n            before = t[max(0, m.start() - 35):m.start()]\n            if re.search(r'\\b(not|never|no|hardly|barely|isn\\x27t|wasn\\x27t|aren\\x27t|neither|nor|without)\\b(?:\\s+\\w+){0,3}\\s*$', before):\n                continue\n            found = True\n            break\n        if found:\n            hits += 1\n    if hits == 0:\n        return -1\n    if re.search(strong_neg, t) and hits < 2:\n        return -1\n    if hits == 1 and re.search(r'\\b(but|though|however|yet|although|unfortunately|nevertheless|alas)\\b', t):\n        return -1\n    if hits >= 2:\n        return 1\n    if hits == 1 and not re.search(strong_neg, t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

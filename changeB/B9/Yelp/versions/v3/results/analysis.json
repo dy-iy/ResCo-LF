@@ -1,0 +1,49 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 负类瞄准混合失望、平庸、价高质低残差；正类瞄准短评密集赞扬与长评正向叙事；3条词典平衡+2条模式互补。；PrecisionSurgeon: 三条问题LF均因删后降分，全部做边界收紧的modify：补提示性负向线索与比较/结构化评分守卫。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_short_dense_praise",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "正类：短评无转折否定且含≥2正向词（或极短单正向词）判1"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_tepid_mediocrity",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类：平庸失望簇（just ok/mediocre/nothing special），无强正推时判0"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_positive_narrative",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正类：长评正向叙事，正向词≥3且净分与尾段均正面判1"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_price_value_complaint",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "负类：价高质低簇，overpriced/not worth money/rip off，规避否定"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_mixed_verdict_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类：长评褒贬混合但含not worth/never again等终局否定，尾段加权判0"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_lexicon_weighted",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "加入星号分配守卫，处理否定、比较语境，并补入waste等负向词"
+    }
+  ]
+}

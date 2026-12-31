@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 主攻Negative召回：尾部加权词库、剧情工艺失败、避雷结论；兼顾Positive欠评佳作与情感共鸣；PrecisionSurgeon: 删除弱边界强评LF，负向词LF加剧情角色与正尾守卫，警告LF排否定/反问/比较误触",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_lexicon_tail_v2",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "尾部加权净极性词库，覆盖长评失望与负面情绪"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_tail_avoid_verdict",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "尾部避雷/后悔/不推荐结论模式，精准负类"
+    },
+    {
+      "action": "delete",
+      "target": "lf_positive_strong_review",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "删除收益正且误伤多，难通用修复"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_plot_craft_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "瞄准剧情混乱/工艺失败词，补负类残差"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_underrated_craft_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "瞄准被低估佳作与经典好评，补正类"
+    }
+  ]
+}

@@ -1,0 +1,254 @@
+"""TripAdvisor 酒店点评冷启动规则。关注开头总评、服务、客房和入住意向。"""
+
+ABSTAIN = -1
+
+
+def lf_positive_hotel_headline(text):
+    import re
+
+    text = text.lower().strip()
+    if re.match(
+        r"(?:great|wonderful|excellent|fantastic|amazing|lovely|perfect|fabulous) "
+        r"(?:hotel|resort|stay|experience|place to stay|place stay)\b",
+        text,
+    ):
+        return 1
+    return ABSTAIN
+
+
+def lf_positive_helpful_staff(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    pattern = (
+        r"\b((?:not|never|hardly|n't|wasn't|weren't)(?:\s+\w+){0,2}\s+)?"
+        r"(?:(?:friendly|helpful|attentive) staff|staff (?:very |really )?(?:friendly|helpful|attentive))\b"
+    )
+    if any(m.group(1) is None for m in re.finditer(pattern, text)):
+        return 1
+    return ABSTAIN
+
+
+def lf_positive_recommend_or_return(text):
+    import re
+
+    text = text.lower().replace("’", "'").replace("`", "'")
+    pattern = (
+        r"\b((?:not|never|n't|wouldn't|don't)(?:\s+\w+){0,2}\s+)?"
+        r"(?:(?:highly|strongly|definitely) recommend|definitely (?:stay(?! away)|return|come back))\b"
+        r"(?:\s+(not|n't|avoid|against|elsewhere))?"
+    )
+    for m in re.finditer(pattern, text):
+        if m.group(1) is None and m.group(2) is None:
+            return 1
+    return ABSTAIN
+
+
+def lf_negative_hotel_headline(text):
+    import re
+
+    text = text.lower().strip()
+    if re.match(
+        r"(?:worst|terrible|horrible|awful|disgusting|disappointing|overpriced|nightmare)\b"
+        r"|(?:bad|poor) (?:hotel|resort|stay|experience|service)\b",
+        text,
+    ):
+        return 0
+    return ABSTAIN
+
+
+def lf_negative_room_condition(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    pattern = (
+        r"\b((?:not|never|wasn't|weren't|no)(?:\s+\w+){0,2}\s+)?"
+        r"(?:(?:dirty|filthy|smelly) (?:rooms?|bathrooms?|sheets|carpet)"
+        r"|(?:rooms?|bathrooms?|sheets|carpet) (?:very )?(?:dirty|filthy|smelly)|bed bugs)\b"
+    )
+    if any(m.group(1) is None for m in re.finditer(pattern, text)):
+        return 0
+    return ABSTAIN
+
+
+def lf_negative_avoid_or_reject(text):
+    import re
+
+    text = text.lower().replace("’", "'").replace("`", "'")
+    if re.search(
+        r"\b(?:(?:not|n't|don't|wouldn't|never) (?:recommend|stay here|return)"
+        r"|stay away|avoid (?:this )?(?:hotel|resort|place)|never again)\b",
+        text,
+    ):
+        return 0
+    return ABSTAIN
+
+
+
+
+def lf_pos_lexicon_net(text):
+    import re
+    t = text.lower()
+    pos_single = ['great', 'excellent', 'clean', 'comfortable', 'friendly', 'helpful', 'wonderful', 'loved', 'best', 'perfect', 'beautiful', 'amazing', 'superb', 'enjoyed', 'lovely', 'recommend', 'spacious', 'pleasant', 'fantastic', 'delightful', 'impeccable', 'spotless', 'attentive', 'courteous']
+    pos_multi = ['good value', 'value for money', 'well located', 'great location']
+    neg_single = ['dirty', 'horrible', 'worst', 'terrible', 'broken', 'uncomfortable', 'disappointing', 'disgusting', 'unacceptable', 'rude', 'overpriced', 'smell', 'noisy', 'avoid', 'poor', 'mediocre', 'shabby', 'stained', 'filthy', 'problem', 'complaint', 'unhelpful', 'awful', 'unfriendly', 'unsafe', 'disappointed', 'disappointment', 'waste', 'unpleasant', 'bad']
+    neg_multi = ['not worth', 'never again', 'not recommend', 'not impressed', 'let-down', 'let down']
+    reject = ['not recommend', 'would not recommend', "wouldn't recommend", 'do not recommend', "don't recommend", 'never again', 'never stay', 'never return', 'would not stay', "wouldn't stay", 'avoid this hotel', 'waste of money', 'not worth the money', 'not worth the price', 'do not stay', "don't stay", 'would not go back', "wouldn't go back", 'would not return', "wouldn't return"]
+    for r in reject:
+        if r in t:
+            return ABSTAIN
+    neg_re = r"(?:\bnot\b|\bnever\b|\bno\b|\bhardly\b|n't|\bwasn't\b|\bweren't\b|\bisn't\b|\baren't\b|\bdon't\b|\bdoesn't\b|\bdidn't\b)(?:\s+\w+){0,2}\s+"
+    p = 0
+    for w in pos_single:
+        p += len(re.findall(r'\b' + re.escape(w), t)) - len(re.findall(neg_re + re.escape(w), t))
+    for w in pos_multi:
+        p += t.count(w)
+    n = 0
+    for w in neg_single:
+        n += len(re.findall(r'\b' + re.escape(w), t)) - len(re.findall(neg_re + re.escape(w), t))
+    for w in neg_multi:
+        n += t.count(w)
+    if p < 2:
+        return ABSTAIN
+    tail = t[int(len(t) * 0.65):]
+    p_tail = 0
+    for w in pos_single:
+        p_tail += len(re.findall(r'\b' + re.escape(w), tail)) - len(re.findall(neg_re + re.escape(w), tail))
+    for w in pos_multi:
+        p_tail += tail.count(w)
+    n_tail = 0
+    for w in neg_single:
+        n_tail += len(re.findall(r'\b' + re.escape(w), tail)) - len(re.findall(neg_re + re.escape(w), tail))
+    for w in neg_multi:
+        n_tail += tail.count(w)
+    score = p + p_tail * 2 - (n + n_tail * 2)
+    if score < 3:
+        return ABSTAIN
+    hard = ['worst', 'horrible', 'terrible', 'disgusting', 'unacceptable', 'nightmare', 'avoid this hotel', 'awful', 'atrocious']
+    if any(w in t for w in hard) and (p - n) < 4:
+        return ABSTAIN
+    return 1
+
+def lf_neg_lexicon_net(text):
+    t = text.lower()
+    neg = ['dirty', 'horrible', 'worst', 'terrible', 'broken', 'uncomfortable', 'disappointing', 'disgusting', 'unacceptable', 'nightmare', 'filthy', 'stained', 'rude', 'overpriced', 'smell', 'smelled', 'noisy', 'leak', 'mold', 'cockroach', 'bug', 'avoid', 'beware', 'waste of money', 'never again', 'not worth', 'poor', 'mediocre', 'shabby', 'outdated', 'tired', 'worn', 'damp', 'cold water', 'no hot water', 'problem', 'complaint', 'unhelpful', 'indifferent', 'ripoff', 'rip off', 'misleading', 'not as described', 'not as pictured', 'not as expected', 'false advertising', 'bait and switch']
+    pos = ['great', 'excellent', 'clean', 'comfortable', 'friendly', 'helpful', 'wonderful', 'loved', 'best', 'perfect', 'beautiful', 'amazing', 'superb', 'enjoyed', 'lovely', 'recommend', 'quiet', 'spacious', 'value', 'worth']
+    n = sum(t.count(w) for w in neg)
+    p = sum(t.count(w) for w in pos)
+    if n < 2:
+        return -1
+    tail = t[int(len(t) * 0.6):]
+    n_tail = sum(tail.count(w) for w in neg)
+    p_tail = sum(tail.count(w) for w in pos)
+    score = n + n_tail * 2 - (p + p_tail * 2)
+    if score >= 2:
+        return 0
+    return -1
+
+def lf_neg_tired_room(text):
+    t = text.lower()
+    neg = ['small', 'tired', 'dated', 'worn', 'shabby', 'outdated', 'needs renovation', 'needs updating', 'need renovation', 'seen better days', 'stained', 'broken', 'leaking', 'leak', 'mold', 'dirty', 'uncomfortable', 'loud', 'noisy', 'poor lighting', 'thin walls', 'hard bed', 'lumpy', 'smelly', 'smell', 'musty', 'damp', 'cracked', 'peeling', 'shower curtain', 'budget hotel', 'not worth']
+    good = ['great', 'excellent', 'clean', 'comfortable', 'spacious', 'beautiful', 'perfect', 'wonderful', 'amazing', 'renovated', 'modern', 'new', 'lovely', 'delightful']
+    n = sum(t.count(w) for w in neg)
+    g = sum(t.count(w) for w in good)
+    if n < 2:
+        return -1
+    score = n - g
+    if score >= 2:
+        return 0
+    return -1
+
+def lf_neg_service_failure(text):
+    import re
+    t = text.lower()
+    patterns = ["no hot water", "no water for", "cold water", "did n'?t work", "did not work", "not working", "air ?condition(?:ing)? (?:was |did )?(?:not|n'?t|broken)", "broken air", "front desk (?:was |were )?(?:rude|unhelpful|indifferent)", "rude staff", "unhelpful staff", "waited .* (?:hour|hours)", "never (?:came|arrived|responded)", "no apology", "double (?:charged|billed)", "overcharged", "extra charge", "hidden (?:fees|charges)", "not cleaned", "never cleaned", "no (?:maid|housekeeping|clean) service", "ignored (?:our|my) complaint", "nothing was done"]
+    strong = ["no hot water", "no water for", "cold water", "double (?:charged|billed)", "overcharged", "not cleaned", "never cleaned"]
+    neg = sum(1 for p in patterns if re.search(p, t))
+    strong_hit = sum(1 for p in strong if re.search(p, t))
+    pos_words = ['great', 'excellent', 'wonderful', 'perfect', 'loved', 'best']
+    p = sum(t.count(w) for w in pos_words)
+    if neg >= 2:
+        return 0
+    if strong_hit >= 1 and p <= 1:
+        return 0
+    return -1
+
+
+
+def lf_neg_service_rude_failure(text):
+    t = text.lower()
+    strong = ['rude', 'very rude', 'extremely rude', 'unhelpful', 'refused', 'ignored', 'dismissive', 'no attempt to rectify', "didn't care", 'did not care', "don't care", "couldn't care", 'poor service', 'bad service', 'terrible service', 'horrible service', 'awful service', 'no customer service', 'unfriendly', 'not helpful', 'not friendly', "did n't help", "would n't help", "was n't helpful", 'worst service', 'unprofessional', 'condescending', 'not interested', "couldn't be bothered", 'could not be bothered', 'no apology', 'did not apologise', 'did not apologize', 'bad attitude']
+    weak = ['service', 'staff', 'reception', 'desk', 'manager', 'complaint', 'complained', 'told', 'asked', 'request', 'wait', 'waited', 'shrug', 'attitude']
+    score = 0.0
+    strong_hits = 0
+    for p in strong:
+        if p in t:
+            score += 2.0
+            strong_hits += 1
+    for p in weak:
+        if p in t:
+            score += 0.5
+    if strong_hits >= 2:
+        return 0
+    if strong_hits >= 1 and score >= 2.5:
+        return 0
+    return -1
+
+def lf_neg_negated_praise(text):
+    t = text.lower().replace(chr(8217), chr(39))
+    strong = ['not worth', "n't worth", 'never again', 'not recommend', "n't recommend", 'would not recommend', "wouldn't recommend", 'will not return', "won't return", 'would not return', 'not going back', 'not coming back', 'would not stay', "won't stay", 'not stay again', "n't stay again", 'waste of money', 'rip off', 'rip-off', 'not return', "n't return", 'do not stay', "don't stay"]
+    weak = ['not clean', "n't clean", 'not nice', "n't nice", 'not good', "n't good", 'not great', "n't great", 'not happy', "n't happy", 'not impressed', "n't impressed", 'not comfortable', 'not acceptable', 'not working', "n't work", 'not helpful', 'not friendly', 'not worth the', 'no hot water', 'not up to', 'not as expected', 'not what we expected', 'not what i expected', 'not what expected', 'not 4 star', 'not 5 star', 'not a 4 star', 'not a 5 star', 'not a four star', 'not a five star', 'not warrant', "n't stay", 'did not stay']
+    score = 0.0
+    for p in strong:
+        if p in t:
+            score += 2.0
+    for p in weak:
+        if p in t:
+            score += 1.0
+    if score >= 2.0:
+        return 0
+    return -1
+
+def lf_neg_value_standard_complaint(text):
+    t = text.lower()
+    strong = ['waste of money', 'waste time', 'wasted money', 'wasted time', 'rip off', 'rip-off', 'over priced', 'over-priced', 'overpriced', 'not worth', "n't worth", 'poor value', 'bad value', 'not good value', 'not great value', 'not a 4 star', 'not a 5 star', 'not 4 star', 'not 5 star', 'does not warrant', 'not up to standard', 'not up to the standard', 'below standard', 'not as described', 'not what we expected', 'not what i expected', 'misleading', 'deceiving', 'deceived', 'not worth the money', 'not worth the price', 'not worth the cost']
+    pos_value = ['good value', 'great value', 'excellent value', 'well worth', 'worth every penny']
+    score = 0.0
+    for p in strong:
+        if p in t:
+            score += 2.0
+    if score >= 2.0:
+        if any(p in t for p in pos_value) and 'not worth' not in t and "n't worth" not in t and 'waste' not in t and 'rip' not in t and 'over' not in t:
+            return -1
+        return 0
+    return -1
+
+def lf_neg_lexicon_late_weight(text):
+    import re
+    t = text.lower().replace(chr(8217), chr(39))
+    neg = ['horrible', 'terrible', 'awful', 'disgusting', 'filthy', 'dirty', 'disappointing', 'disappointed', 'worst', 'rude', 'unhelpful', 'overpriced', 'over-priced', 'noisy', 'smelly', 'stained', 'stains', 'mold', 'mould', 'damp', 'broken', 'refused', 'unable', 'unacceptable', 'nightmare', 'waste', 'avoid', 'never again', 'not worth', 'rip off', 'rip-off', 'poor', 'neglected', 'outdated', 'shabby', 'cramped', 'uncomfortable', 'frustrating', 'frustration', 'misleading', 'deceiving', 'sanitary', 'garbage', 'locked', 'mistake', 'unclean', 'smell', 'smells', 'stink', 'stinks']
+    pos = ['great', 'wonderful', 'excellent', 'perfect', 'best', 'lovely', 'fantastic', 'amazing', 'clean', 'friendly', 'helpful', 'nice', 'good', 'comfortable', 'beautiful', 'enjoyed', 'recommend', 'delicious', 'convenient', 'spacious', 'relaxing', 'memorable', 'happy']
+    split = int(len(t) * 0.65)
+    head = t[:split]
+    tail = t[split:]
+    neg_h = 0
+    neg_t = 0
+    pos_h = 0
+    pos_t = 0
+    for w in neg:
+        pat = r'\b' + re.escape(w) + r'\b'
+        neg_h += len(re.findall(pat, head))
+        neg_t += len(re.findall(pat, tail))
+    for w in pos:
+        pat = r"(?<!not )(?<!n't )\b" + re.escape(w) + r'\b'
+        pos_h += len(re.findall(pat, head))
+        pos_t += len(re.findall(pat, tail))
+    neg_score = neg_h + 2 * neg_t
+    pos_score = pos_h + 2 * pos_t
+    if neg_h + neg_t >= 3 and neg_score >= 3 and neg_score > pos_score and neg_t >= 1:
+        return 0
+    if neg_t >= 3 and neg_score >= 4 and neg_score > pos_score:
+        return 0
+    return -1
+
+LFS = [lf_positive_hotel_headline, lf_positive_helpful_staff, lf_positive_recommend_or_return, lf_negative_hotel_headline, lf_negative_room_condition, lf_negative_avoid_or_reject, lf_pos_lexicon_net, lf_neg_lexicon_net, lf_neg_tired_room, lf_neg_service_failure, lf_neg_service_rude_failure, lf_neg_negated_praise, lf_neg_value_standard_complaint, lf_neg_lexicon_late_weight]

@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 覆盖1类：职业贬低、群体负面断言、择偶/能力偏好；0类：like-a-man习语、谴责性别歧视。；PrecisionSurgeon: 扩充冒犯词/性别词干避免无性别词LF误判0；免责转折LF仅保留复数组别概括",
+  "operations": [
+    {
+      "action": "modify",
+      "target": "lf_new_nonsexist_no_gender_terms",
+      "source_agent": "MicroRepair",
+      "paradigm": "micro_repair",
+      "reason": "补齐women、mens等复数形态，收紧性别词漏判边界"
+    },
+    {
+      "action": "add",
+      "target": "lf_new_nonsexist_idiom_simile",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "0类：like a man、think like a man等成语式比喻并非贬损；排除'像女孩'式侮辱"
+    },
+    {
+      "action": "add",
+      "target": "lf_new_nonsexist_condemn_sexism",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "0类：指责他人、推文或评论为性别歧视，包括我们举报；排除 I'm not sexist 免责声明"
+    },
+    {
+      "action": "add",
+      "target": "lf_new_sexist_profession_dismissal",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "1类：女性从业者被否定、拒绝认真对待，由否定动词和职业词共同作用"
+    },
+    {
+      "action": "add",
+      "target": "lf_new_sexist_gender_preference_claim",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "1类：招聘、选拔时偏好男性，或认为男性优于女性，或用群体能力贬低；对应 hire 例"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "双类并进：3条聚焦骗局话术与跳转引流，2条捕捉结构化职责与职业语篇正负平衡。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scam_hype_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "组合在家赚钱、梦想生活方式等骗局话术，并与职业术语净差比较。",
+      "code": "def lf_scam_hype_lexicon(text):\n    t = text.lower()\n    scam_terms = [\"work from home\", \"work anywhere from home\", \"earn money\", \"earn extra income\", \"extra income\", \"financial freedom\", \"dream lifestyle\", \"lifestyle you have always dreamed\", \"no experience\", \"be your own boss\", \"unlimited earning\", \"unlimited income\", \"passive income\", \"easy money\", \"get rich\", \"change your life\", \"few hours every day\", \"putting in a few hours\", \"laptop and phone\", \"take the 5 minutes\", \"start today\", \"start earning\", \"instant cash\", \"guaranteed income\", \"make money\", \"income opportunity\", \"the lifestyle you\", \"be what you can be\", \"work from your laptop\", \"home based business\", \"limited spots\", \"act now\"]\n    prof_terms = [\"responsibilities include\", \"key responsibilities\", \"qualifications\", \"requirements:\", \"bachelor\", \"b.s.\", \"b.a.\", \"years of experience\", \"equal opportunity\", \"e.o.e\", \"benefits package\", \"competitive salary\", \"reporting to\", \"cross-functional\", \"health insurance\", \"paid time off\", \"401(k)\", \"401k\", \"degree in\", \"proficiency in\", \"collaborate with\", \"ability to\", \"manage\", \"develop\", \"coordinate\", \"maintain\"]\n    s = 0\n    for w in scam_terms:\n        if w in t:\n            s += 1\n    p = 0\n    for w in prof_terms:\n        if w in t:\n            p += 1\n    if s >= 2 and s > p:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_remote_easy_money_pitch",
+      "paradigm": "pattern",
+      "rationale": "远程居家搭配低门槛/暴富鼓吹且无职业结构时判骗局。",
+      "code": "def lf_remote_easy_money_pitch(text):\n    import re\n    t = text.lower()\n    remote = re.search(r\"(work (from|anywhere) (home|from home)|work from your|from home with|work at home|home ?based|telecommut)\", t)\n    low = re.search(r\"(no experience|laptop and phone|few hours|5 minutes|five minutes|flexible hours|your own schedule|any device|without (any )?investment|zero investment|no investment|minimal effort)\", t)\n    hype = re.search(r\"(dream|lifestyle|freedom|unlimited|guaranteed|easy money|get rich|start today|change your life|be your own boss)\", t)\n    prof = re.search(r\"(responsibilities include|qualifications|requirements:|bachelor|b\\.s\\.|years of experience|equal opportunity|benefits package|401\\(?k\\)?|health insurance)\", t)\n    if remote and low and not prof:\n        return 1\n    if remote and hype and not prof:\n        return 1\n    if (not remote) and low and hype and re.search(r\"(earn|make|income|cash|money|pay)\", t) and not prof:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_redirect_apply_spam",
+      "paradigm": "structural",
+      "rationale": "识别‘点击申请即跳转/搜网站岗位’式恶意引流招聘贴。",
+      "code": "def lf_redirect_apply_spam(text):\n    import re\n    t = text.lower()\n    redirect = re.search(r\"(click (the )?apply now|apply now and you will redirect|redirect to our|visit (our )?(main )?website|click here|follow (the|this) link|search it in the website|search for the other jobs|go to our website)\", t)\n    spam = re.search(r\"(job openings in our website|more than \\d+ job openings|1500\\+|thousands of jobs|other jobs|multiple job openings|search for the other jobs|apply directly)\", t)\n    if redirect and spam:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_structured_job_duties",
+      "paradigm": "structural",
+      "rationale": "具体职责、资格要求、福利/EEO 结构组合表明真实招聘。",
+      "code": "def lf_structured_job_duties(text):\n    import re\n    t = text.lower()\n    duty_pat = r\"(responsibilities include|key responsibilities|primary responsibilities|duties include|essential (job )?functions|responsible for|you will (be responsible|manage|develop|coordinate|support|ensure|maintain|provide|lead|assist)|reporting to|collaborate with|work closely with|assist (in|with)|perform other tasks|adhere to|maintain (all )?logs|ensure the appropriate)\"\n    qual_pat = r\"(requirements[:\\s]|qualifications|bachelor|b\\.s\\.|b\\.a\\.|master'?s|degree in|years of experience|proficiency|experience in|ability to|proven|knowledge of|familiarity|high school diploma)\"\n    benefit_pat = r\"(equal opportunity|e\\.o\\.e|benefits package|competitive salary|health insurance|401\\(?k\\)?|paid time off|dental|vision|retirement|vacation|full benefits|wage/benefit)\"\n    d = len(re.findall(duty_pat, t))\n    q = len(re.findall(qual_pat, t))\n    b = len(re.findall(benefit_pat, t))\n    cats = (1 if d > 0 else 0) + (1 if q > 0 else 0) + (1 if b > 0 else 0)\n    if cats >= 2 and (d + q + b) >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_professional_tone_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "职业语篇词密度高且骗局词极少，并对尾部总结加权判正常。",
+      "code": "def lf_professional_tone_balance(text):\n    t = text.lower()\n    pos = [\"responsibilities\", \"qualifications\", \"requirements\", \"experience\", \"degree\", \"benefits\", \"salary\", \"position\", \"opportunity\", \"team\", \"organization\", \"company\", \"client\", \"customer\", \"reporting\", \"manage\", \"develop\", \"coordinate\", \"support\", \"ensure\", \"maintain\", \"collaborate\", \"professional\", \"interview\", \"candidate\", \"skills\", \"knowledge\", \"proficiency\", \"ability\", \"based in\", \"full-time\", \"part-time\", \"employer\", \"department\"]\n    neg = [\"earn money\", \"extra income\", \"dream lifestyle\", \"financial freedom\", \"unlimited earning\", \"unlimited income\", \"no experience needed\", \"work from home with\", \"click here\", \"get rich\", \"start today\", \"act now\", \"limited time offer\", \"passive income\", \"easy money\", \"be your own boss\", \"make money fast\", \"weekly pay\", \"daily pay\", \"instant cash\", \"envelope stuffing\", \"wire transfer\", \"money order\"]\n    p = 0\n    for w in pos:\n        if w in t:\n            p += 1\n    n = 0\n    for w in neg:\n        if w in t:\n            n += 1\n    tail = t[int(len(t) * 0.65):]\n    tp = 0\n    for w in [\"equal opportunity\", \"benefits\", \"salary\", \"apply\", \"interview\", \"candidate\", \"employer\", \"position\", \"opportunity\"]:\n        if w in tail:\n            tp += 1\n    score = p + tp\n    if score >= 6 and n <= 1 and p >= n * 2 + 1:\n        return 0\n    return -1\n"
+    }
+  ]
+}

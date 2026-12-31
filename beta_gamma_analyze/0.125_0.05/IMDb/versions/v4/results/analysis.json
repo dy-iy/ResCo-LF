@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 覆盖负面残差簇的贬损结论、低星评分与工艺批评，以及正面主观享受与邪典趣味，采用净极性平衡与精准模式互补。；PrecisionSurgeon: 收紧推荐类LF否定/条件守卫，删除弱LF，修复负向兜底词表边界",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_craft_criticism_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负面工艺批评词表（表演/剧本/节奏），尾部加权净负极性覆盖中长评。"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_subjective_enjoyment",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正面第一人称享受与推荐短语，尾部加权并抑制负面词，覆盖混合评。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_deflation_verdict",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "瞄准负面残差：片尾贬损/未达预期/劝退短语，尾部加权并容忍少量褒词。"
+    },
+    {
+      "action": "delete",
+      "target": "lf_positive_recommendation",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "delete_delta_q>0，删除立涨分"
+    },
+    {
+      "action": "delete",
+      "target": "lf_negative_recommendation",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "delete_delta_q微正，作为删除候补"
+    }
+  ]
+}

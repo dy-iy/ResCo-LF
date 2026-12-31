@@ -1,0 +1,73 @@
+{
+  "mode": "joint_agent",
+  "summaries": {
+    "JointAgent": "新增3条负面和2条正面长文本净极性/设施/服务规则，并外科收紧3条误伤LF。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_negative_net_sentiment",
+      "paradigm": "lexicon_balance",
+      "rationale": "针对负面长文本，用强负面词净数突破低召回。",
+      "code": "def lf_negative_net_sentiment(text):\n    import re\n    t = text.lower()\n    neg = ['worst', 'terrible', 'horrible', 'disgusting', 'dirty', 'filthy', 'broken', 'uncomfortable', 'disappointing', 'disappointed', 'unacceptable', 'misleading', 'rude', 'dump', 'nightmare', 'not recommend', 'never again', 'stay away', 'avoid this', 'bad experience', 'poor service', 'waste of money', 'ripped off', 'refused', 'locked', 'unable', 'not worth', 'overpriced', 'smelled', 'smells', 'stank', 'mold', 'stained', 'outdated', 'worn', 'unhelpful', 'unfriendly', 'no hot water', 'no air conditioning', 'not working', 'did not work', 'could not sleep', 'noisy', 'shabby', 'gross', 'nasty', 'sucked']\n    pos = ['great', 'excellent', 'best', 'wonderful', 'loved', 'perfect', 'beautiful', 'clean', 'comfortable', 'friendly', 'helpful', 'amazing', 'fantastic', 'enjoyed', 'recommend', 'worth', 'spacious', 'convenient', 'delicious', 'lovely', 'nice', 'good', 'pleasant', 'relaxing', 'paradise']\n    neg_count = sum(len(re.findall(r'\\b' + re.escape(p) + r'\\b', t)) for p in neg)\n    pos_count = sum(len(re.findall(r'\\b' + re.escape(p) + r'\\b', t)) for p in pos)\n    if neg_count >= 2 and neg_count >= pos_count * 0.75:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_negative_facility_issue",
+      "paradigm": "pattern",
+      "rationale": "覆盖客房/设施故障与脏乱差的具体负面语义。",
+      "code": "def lf_negative_facility_issue(text):\n    import re\n    t = text.lower()\n    p1 = r'\\b(?:no hot water|no water|no air conditioning|air conditioning (?:did not|didn.?t|was not|wasn.?t|not) ?(?:work|working)?|a/?c (?:did not|didn.?t|not) work|(?:shower|toilet|bathroom|bed|room|door|window|tv|television|fridge|refrigerator|light|lights|lamp|phone|elevator|lift)\\b.{0,35}\\b(?:broken|dirty|filthy|stained|smelled|stank|leaked|leaking|moldy|mouldy|uncomfortable|unusable|not working|did not work|didn.?t work|worn out|outdated|falling apart))'\n    p2 = r'\\b(?:broken|dirty|filthy|stained|uncomfortable|unusable|outdated|worn)\\b.{0,25}\\b(?:room|bed|bathroom|shower|toilet|air conditioning|a/c)\\b'\n    if re.search(p1, t) or re.search(p2, t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_negative_service_value",
+      "paradigm": "pattern",
+      "rationale": "补充服务态度、价格欺诈和虚假宣传类负面。",
+      "code": "def lf_negative_service_value(text):\n    import re\n    t = text.lower()\n    p = r'\\b(?:rude|unhelpful|unfriendly|incompetent|unaccommodating|indifferent|ignored|refused|overcharged|ripped off|waste of money|not worth (?:the|it|price|money)|poor service|bad service|worst service|terrible service|hidden charges|misleading website|not as advertised|false advertising|no apology|never again|avoid this (?:hotel|resort|place)|stay away|would not recommend|do not recommend|not recommend (?:this|the) (?:hotel|resort|place))\\b'\n    if re.search(p, t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_positive_location_comfort_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准正面位置/清洁/舒适子簇，净正分投票。",
+      "code": "def lf_positive_location_comfort_balance(text):\n    import re\n    t = text.lower()\n    pos = ['great location', 'excellent location', 'perfect location', 'good location', 'clean', 'spotless', 'comfortable', 'spacious', 'friendly', 'helpful', 'good breakfast', 'great breakfast', 'nice room', 'nice hotel', 'good value', 'reasonable price', 'walking distance', 'close to', 'convenient', 'quiet', 'modern', 'beautiful', 'lovely', 'enjoyed', 'recommend', 'worth']\n    neg = ['dirty', 'broken', 'noisy', 'uncomfortable', 'rude', 'disappointing', 'terrible', 'worst', 'small', 'cramped', 'outdated', 'worn', 'overpriced', 'not clean', 'not working', 'bad service', 'stained', 'smelled']\n    pos_count = sum(len(re.findall(r'\\b' + re.escape(p) + r'\\b', t)) for p in pos)\n    neg_count = sum(len(re.findall(r'\\b' + re.escape(p) + r'\\b', t)) for p in neg)\n    if pos_count >= 2 and pos_count >= neg_count * 1.25:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_positive_tail_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "长点评后半段正面总结加权，覆盖整体好评。",
+      "code": "def lf_positive_tail_balance(text):\n    import re\n    t = text.lower()\n    pos = ['great', 'excellent', 'wonderful', 'loved', 'perfect', 'amazing', 'fantastic', 'enjoyed', 'recommend', 'best', 'beautiful', 'paradise', 'relaxing', 'happy', 'pleasant', 'worth', 'will return', 'would return', 'highly recommend']\n    neg = ['worst', 'terrible', 'horrible', 'dirty', 'disappointing', 'disappointed', 'rude', 'broken', 'uncomfortable', 'not recommend', 'never again', 'avoid', 'bad experience', 'waste', 'refused', 'unacceptable', 'misleading', 'nightmare']\n    tail = t[int(len(t) * 0.5):]\n    pos_all = sum(len(re.findall(r'\\b' + re.escape(p) + r'\\b', t)) for p in pos)\n    neg_all = sum(len(re.findall(r'\\b' + re.escape(p) + r'\\b', t)) for p in neg)\n    pos_tail = sum(len(re.findall(r'\\b' + re.escape(p) + r'\\b', tail)) for p in pos)\n    neg_tail = sum(len(re.findall(r'\\b' + re.escape(p) + r'\\b', tail)) for p in neg)\n    if (pos_tail >= 2 and pos_tail > neg_tail and pos_all > neg_all) or (pos_all >= 3 and pos_all >= neg_all * 1.5):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_negative_avoid_or_reject",
+      "paradigm": "surgery",
+      "rationale": "排除can't recommend highly及非酒店宾语，保留明确拒住。",
+      "code": "def lf_negative_avoid_or_reject(text):\n    import re\n    t = text.lower().replace('’', chr(39)).replace('`', chr(39))\n    t = re.sub(r'\\b(?:can.?t|ca\\s+n.?t|cannot)\\s+recommend\\b[^.]{0,30}\\b(?:highly|enough)\\b', ' ', t)\n    p = r'\\b(?:stay away|avoid (?:this )?(?:hotel|resort|place|property)|never (?:stay here|return|go back|again)|(?:would not|wouldn.?t|do not|don.?t|(?:not|n.?t)) recommend (?:this |the )?(?:hotel|resort|place|property|staying|stay)|(?:do not|don.?t|never) stay (?:here|at this (?:hotel|resort))|worst (?:hotel|resort|vacation|stay|place) ever)\\b'\n    if re.search(p, t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_positive_helpful_staff",
+      "paradigm": "surgery",
+      "rationale": "加入整体强负面守卫，避免局部夸员工误判整体好评。",
+      "code": "def lf_positive_helpful_staff(text):\n    import re\n    t = text.lower().replace('’', chr(39))\n    if re.search(r'\\b(?:not recommend|never again|worst|terrible|horrible|disgusting|dirty|unacceptable|avoid this|bad experience|let-down|not good|no hot water|no air|broken|did not work|didn.?t work|not working)\\b', t):\n        return -1\n    pattern = r'\\b((?:not|never|hardly|n.?t|wasn.?t|weren.?t)(?:\\s+\\w+){0,2}\\s+)?(?:(?:friendly|helpful|attentive) staff|staff (?:very |really )?(?:friendly|helpful|attentive))\\b'\n    if any(m.group(1) is None for m in re.finditer(pattern, t)):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_positive_recommend_or_return",
+      "paradigm": "surgery",
+      "rationale": "加入强负面语境守卫，减少推荐他处或反讽误报。",
+      "code": "def lf_positive_recommend_or_return(text):\n    import re\n    t = text.lower().replace('’', chr(39))\n    if re.search(r'\\b(?:bad experience|not impressed|disappointed|disappointing|terrible|horrible|worst|dirty|disgusting|not recommend|never again|avoid this|waste of money|would not return|wouldn.?t return|do not stay|past (?:its|their) prime)\\b', t):\n        return -1\n    pattern = r'\\b((?:not|never|n.?t|wouldn.?t|don.?t)(?:\\s+\\w+){0,2}\\s+)?(?:(?:highly|strongly|definitely) recommend|definitely (?:stay(?! away)|return|come back))\\b'\n    if any(m.group(1) is None for m in re.finditer(pattern, t)):\n        return 1\n    return -1\n"
+    }
+  ]
+}

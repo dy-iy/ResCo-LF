@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "聚焦ham残差：占位符、闲聊粒子、第一人称、know请求、问候语，严控垃圾词门槛"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ph_placeholder_ham",
+      "paradigm": "pattern",
+      "rationale": "含&lt;#&gt;占位符且无推广词，补ham占位簇",
+      "code": "def lf_ph_placeholder_ham(text):\n    import re\n    t = text.lower()\n    if not re.search(r'&lt;#&gt;|<#\\d*>|&lt;\\d+&gt;', t):\n        return -1\n    if re.search(r'www\\.|https?://|\\.com|\\.uk|\\.net|\\b\\d{5,}\\b|\\b(free|prize|winner|won|claim|ringtone|urgent|offer|billing|charged|txt|sms|reply|stop|call now|text now|shortcode|voucher|discount)\\b', t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_casual_lex_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "语篇净分：闲聊词≥2且无垃圾词，补大残差簇",
+      "code": "def lf_casual_lex_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'www\\.|https?://|\\.com|\\.uk|\\.net|\\b\\d{5,}\\b', t):\n        return -1\n    spam_words = [\"free\",\"prize\",\"winner\",\"won\",\"claim\",\"ringtone\",\"urgent\",\"offer\",\"billing\",\"charged\",\"txt\",\"sms\",\"reply\",\"stop\",\"shortcode\",\"voucher\",\"discount\",\"selected\",\"guaranteed\",\"call now\",\"text now\"]\n    for w in spam_words:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', t):\n            return -1\n    ham_words = [\"i'm\",\"i am\",\"im\",\"just\",\"gonna\",\"gotta\",\"ok\",\"okay\",\"got\",\"da\",\"like\",\"know\",\"knows\",\"yeah\",\"yep\",\"sorry\",\"sory\",\"pls\",\"please\",\"awesome\",\"nvm\",\"ish\",\"happening\",\"checking\",\"meeting\",\"lunch\",\"home\",\"tonight\",\"tomorrow\",\"good\",\"love\"]\n    score = 0\n    for w in ham_words:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', t):\n            score += 1\n    if score >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_first_person_no_promo_ham",
+      "paradigm": "structural",
+      "rationale": "第一人称+生活事件且无链接短码，补闲聊簇",
+      "code": "def lf_first_person_no_promo_ham(text):\n    import re\n    t = text.lower()\n    if len(t) > 220:\n        return -1\n    if re.search(r'www\\.|https?://|\\.com|\\.uk|\\.net|\\b\\d{5,}\\b', t):\n        return -1\n    if re.search(r'\\b(free|prize|winner|won|claim|ringtone|urgent|offer|billing|charged|txt|sms|reply|stop|shortcode|voucher|discount|selected|guaranteed)\\b', t):\n        return -1\n    if not re.search(r\"\\b(i'm|i am|im|i'll|i will|we're|we are|we'll|let's|gonna|gotta)\\b\", t):\n        return -1\n    if not re.search(r'\\b(meeting|met|sorry|sory|checking|happening|home|lunch|dinner|tonight|tomorrow|back|open|eldest|know|knows|da)\\b', t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_know_particle_ham",
+      "paradigm": "pattern",
+      "rationale": "know/let know+pls/da，补知识交互ham簇",
+      "code": "def lf_know_particle_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'www\\.|https?://|\\.com|\\.uk|\\.net|\\b\\d{5,}\\b', t):\n        return -1\n    if re.search(r'\\b(free|prize|winner|won|claim|ringtone|urgent|offer|billing|charged|txt|sms|reply|stop|shortcode|voucher|discount|selected|guaranteed|call now|text now)\\b', t):\n        return -1\n    if not re.search(r'\\b(know|knows|known|let me know|let know)\\b', t):\n        return -1\n    if not re.search(r'\\b(pls|please|da|awesome|eldest|lunch|menu|back|open|sure|ok|okay|yeah|cool|fine)\\b', t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_warm_greeting_ham",
+      "paradigm": "pattern",
+      "rationale": "温暖问候且无推广/号码，补good morning簇",
+      "code": "def lf_warm_greeting_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'www\\.|https?://|\\.com|\\.uk|\\.net|\\b\\d{5,}\\b', t):\n        return -1\n    if re.search(r'\\b(free|prize|winner|won|claim|ringtone|urgent|offer|billing|charged|txt|sms|reply|stop|shortcode|voucher|discount|dear|selected|guaranteed|call|text)\\b', t):\n        return -1\n    if re.search(r'\\b(good morning|good night|good afternoon|good evening|how are you|how r u|hope you|take care|miss you|see you soon|have a nice|have a good|sweet dreams|sleep well|good luck|love you|happy birthday|good day)\\b', t):\n        return 0\n    return -1\n"
+    }
+  ]
+}

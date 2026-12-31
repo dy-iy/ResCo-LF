@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF (Joint Agent)",
+  "action": "add",
+  "summary": "JointAgent: 新增3条非垃圾（时间戳/笑声/粗口玩笑）和2条垃圾（折扣码/混淆域名）规则。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_obfuscated_domain_bait",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "混淆(dot)域名、短链或裸域名加诱导词，覆盖垃圾。"
+    },
+    {
+      "action": "add",
+      "target": "lf_laughter_chat_lex",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "笑声/情绪闲聊词加对话框架，排除推广，覆盖非垃圾。"
+    },
+    {
+      "action": "add",
+      "target": "lf_discount_code_offer",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "折扣码/限时优惠/免费竞拍，覆盖垃圾广告。"
+    },
+    {
+      "action": "add",
+      "target": "lf_timestamp_commentary",
+      "source_agent": "JointAgent",
+      "paradigm": "structural",
+      "reason": "含时间戳并带评论/反应词，排除推广链接，覆盖非垃圾。"
+    }
+  ]
+}

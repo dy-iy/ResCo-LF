@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 覆盖非性别歧视的中性讨论/脏话无性别指向，及女性群体贬损、道德规训等子簇。；PrecisionSurgeon: 收紧社区词触发、暴力语境守卫与URL误判排除",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_rs_not_sexist_profanity_nogender",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "脏话但无性别词，覆盖非性别歧视的脏话噪声簇。"
+    },
+    {
+      "action": "add",
+      "target": "lf_rs_sexist_female_morality_policing",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "女性道德角色规训或贬低女性存在，覆盖角色道德子簇。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_not_sexist_url_gender_no_insult",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "扩展侮辱与刻板模式，避免仅凭女性词判0"
+    },
+    {
+      "action": "add",
+      "target": "lf_rs_sexist_women_group_generalization",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "女性群体本质化贬损或男性优越比较，覆盖性别歧视概括子簇。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_sexist_ideology_objectification",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "社区词不再单独判正，需与贬损/物化搭配"
+    }
+  ]
+}

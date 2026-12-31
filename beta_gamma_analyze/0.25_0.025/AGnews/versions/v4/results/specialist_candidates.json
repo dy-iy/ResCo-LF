@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补Business并购/宏观/FDA与SciTech游戏网络、World灾难，提升落后类召回",
+    "PrecisionSurgeon": "收紧计算/体育/科学边界，加入商业与政治语境守卫"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_deal_activity",
+      "paradigm": "pattern",
+      "rationale": "Business并购交易：收购合并+金额/公司线索",
+      "code": "def lf_business_deal_activity(text):\n    import re\n    t = text.lower()\n    deal = r'\\b(acquir(?:e|ed|ing|es)|acquisition|merger|buyout|takeover|stake|to buy|purchase|joint venture|divest|sell off|bidding)\\b'\n    money = r'\\b(billion|million|company|corp|inc|ltd|shares|shareholders|investors|pipeline|unit|firm|deal|reuters)\\b'\n    if re.search(deal, t) and re.search(money, t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_macro_energy_cues",
+      "paradigm": "lexicon_balance",
+      "rationale": "Business宏观/房贷/能源/航空双线索规则",
+      "code": "def lf_business_macro_energy_cues(text):\n    import re\n    t = text.lower()\n    cues = ['mortgage', 'mortgages', 'home sales', 'housing', 'refinanc', 'interest rate', 'federal reserve', 'inflation', 'crude oil', 'oil prices', 'barrel', 'refinery', 'airline', 'airways', 'jet fuel', 'unemployment', 'layoffs', 'retail sales', 'consumer confidence', 'trade deficit', 'economic growth', 'bankruptcy', 'securities', 'regulators']\n    count = 0\n    for c in cues:\n        if c in t:\n            count += 1\n    if count >= 2:\n        return 2\n    if re.search(r'\\b(oil|crude|airline|airways|mortgage|inflation|unemployment|bankruptcy)\\b', t) and re.search(r'\\b(prices?|rates?|fell|rose|grew|declined|economy|market|financial|billion|million)\\b', t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_fda_regulatory",
+      "paradigm": "pattern",
+      "rationale": "Business医药监管：FDA/药安/药企审批线索",
+      "code": "def lf_business_fda_regulatory(text):\n    import re\n    t = text.lower()\n    strong = r'(food and drug administration|drug safety|drug approval|prescription drug|clinical trial|drugmaker|pharmaceutical|antitrust|consumer product safety)'\n    if re.search(strong, t):\n        return 2\n    weak = 0\n    for c in ['fda', 'drug', 'regulator', 'regulators', 'safety', 'agency', 'monitor', 'approval', 'medicine', 'medical']:\n        if c in t:\n            weak += 1\n    if weak >= 3:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scitech_gaming_network",
+      "paradigm": "pattern",
+      "rationale": "SciTech游戏主机及电信网络/3G线索",
+      "code": "def lf_scitech_gaming_network(text):\n    import re\n    t = text.lower()\n    gaming = r'(video[- ]?game|video games|gaming|game console|console maker|playstation|xbox|nintendo|handheld game|game title|game industry|game developer)'\n    network = r'(3g|third generation|mobile network|wireless network|broadband|telecom|telecommunications|network operator|handset|next-generation network|high-speed network|mobile phone maker)'\n    if re.search(gaming, t) or re.search(network, t):\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_disaster_casualties",
+      "paradigm": "pattern",
+      "rationale": "World灾难伤亡：爆炸/矿难/洪水+官方救援",
+      "code": "def lf_world_disaster_casualties(text):\n    import re\n    t = text.lower()\n    disaster = r'\\b(killed|death toll|blast|explosion|flood|floods|typhoon|earthquake|mine|miners|rescuers|bodies|decapitated|casualties|wounded|injured|landslide|derailment)\\b'\n    hits = set(re.findall(disaster, t))\n    if len(hits) >= 2:\n        return 0\n    if re.search(r'\\b(killed|blast|explosion|flood|typhoon|earthquake|rescuers|bodies)\\b', t) and re.search(r'\\b(police|officials|military|forces|government|minister|rescue|province|region)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "paradigm": "surgery",
+      "rationale": "商业金融语境下弃权，保留强技术词",
+      "code": "def lf_technology_computing(text):\n    import re\n    t = text.lower()\n    computing = re.search(r'\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|semiconductor)\\b', t)\n    if not computing:\n        return ABSTAIN\n    business = re.search(r'\\b(?:shares|stock|stocks|takeover|bid|acquisition|merger|ipo|initial public offering|revenue|profit|earnings|analyst|investor|market|tax|taxing|ban|court|antitrust|company|companies|corp|inc|giant|billion|million)\\b', t)\n    strong = re.search(r'\\b(?:cybersecurity|operating system|microchip|semiconductor|computer virus|internet security|open source|software application|web browser)\\b', t)\n    if business and not strong:\n        return ABSTAIN\n    return 3\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_game_report",
+      "paradigm": "surgery",
+      "rationale": "要求体育语境，排除金融点数与泛化胜负词",
+      "code": "def lf_sports_game_report(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(?:video game|computer game|video-game|palm os|playstation|xbox|nintendo|game console)\\b', t):\n        return ABSTAIN\n    league = re.search(r'\\b(?:nfl|nba|mlb|nhl|football|basketball|baseball|hockey|tennis|golf|soccer|cricket|rugby|boxing)\\b', t)\n    team = re.search(r'\\b(?:team|teams|game|games|coach|coaches|season|league|roster|playoff|playoffs|athlete|athletes|scores|scoring|mets|yankees|red sox|cubs|dodgers|lakers|knicks)\\b', t)\n    specific = re.search(r'\\b(?:touchdown|home run|rebounds|assists|quarterback|pitcher|inning|innings|game-winning|goal|goals)\\b', t)\n    outcome = re.search(r'\\b(?:points|scored|victory|win|won|winning|defeated|beat)\\b', t)\n    if specific and (league or team or re.search(r'\\b\\d+\\s+(?:points|goals|runs|touchdowns|rebounds|assists)\\b', t)):\n        return 1\n    if league and outcome:\n        return 1\n    if team and outcome:\n        return 1\n    if re.search(r'\\b\\d+\\s+(?:points|goals|runs|touchdowns|rebounds|assists)\\b', t) and not re.search(r'\\b(?:dow|nasdaq|stock|stocks|shares|index|average|market|oil|price|prices)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_science",
+      "paradigm": "surgery",
+      "rationale": "限制泛化科学家/卫星，排除商业与政治语境",
+      "code": "def lf_technology_science(text):\n    import re\n    t = text.lower()\n    hard = re.search(r'\\b(?:nasa|spacecraft|astronomers|genome|mars rover|stem cells|space station|telescope)\\b', t)\n    sat = re.search(r'\\b(?:satellite|satellites)\\b', t)\n    sci_domain = re.search(r'\\b(?:astronomy|astrophysics|biology|biotech|genetics|physics|chemistry|neuroscience|ecology|geology|dna|protein|vaccine|virus|climate)\\b', t)\n    generic_sci = re.search(r'\\b(?:scientists|researchers)\\b', t)\n    politics = re.search(r'\\b(?:election|presidential|ballot|vote|voting|senate|house of representatives|congress|white house|administration|sanctions|parliament|government)\\b', t)\n    business = re.search(r'\\b(?:shares|stock|stocks|takeover|bid|acquisition|merger|ipo|analyst|revenue|profit|earnings|company|companies|corp|inc|ltd|operator|radio|percent|market|investor|billion|million)\\b', t)\n    if sat:\n        if business and not hard:\n            return ABSTAIN\n        if re.search(r'\\b(?:orbit|launch|space|nasa|communications satellite|weather satellite|spacecraft)\\b', t) and not politics:\n            return 3\n        return ABSTAIN\n    if hard:\n        if politics and not re.search(r'\\b(?:spacecraft|astronomers|genome|mars rover|stem cells|telescope)\\b', t):\n            return ABSTAIN\n        return 3\n    if generic_sci and sci_domain and not politics and not business:\n        return 3\n    return ABSTAIN\n"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准Business主残差与Sci/Tech社媒/科学簇，词表计分与双证模式互补",
+    "PrecisionSurgeon": "三个高精度LF均不宜删除，统一加政治/商业/科技语境守卫并收紧触发条件"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_core_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "商业核心词组合计分，补足商业残差主簇并控制误投",
+      "code": "def lf_business_core_lex(text):\n    import re\n    t = text.lower()\n    strong = [r\"business(es|man|woman|men|women)?\", r\"compan(y|ies)\", r\"corporat(e|ion|ions)\", r\"marketing\", r\"customer(s)?\", r\"industr(y|ies)\", r\"financial\", r\"econom(y|ic|ies)\", r\"startup(s)?\", r\"start-up(s)?\", r\"entrepreneur(s|ial)?\", r\"retail(er|ers)?\", r\"investor(s)?\", r\"shareholder(s)?\", r\"profit(s|able)?\", r\"revenue(s)?\", r\"merger(s)?\", r\"acquisition(s)?\", r\"wall st(reet)?\"]\n    weak = [r\"worker(s)?\", r\"job(s)?\", r\"employee(s)?\", r\"hiring\", r\"sales\", r\"tax(es|ation)?\", r\"lenders?\", r\"debt\", r\"loan(s)?\", r\"salary\", r\"wages?\", r\"earnings\", r\"funding\", r\"stocks?\"]\n    s_hits = 0\n    for p in strong:\n        if re.search(r\"\\b\" + p + r\"\\b\", t):\n            s_hits += 1\n    w_hits = 0\n    for p in weak:\n        if re.search(r\"\\b\" + p + r\"\\b\", t):\n            w_hits += 1\n    if s_hits >= 2:\n        return 2\n    if s_hits >= 1 and w_hits >= 2:\n        return 2\n    if s_hits == 0 and w_hits >= 3:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_advice_owner_pattern",
+      "paradigm": "pattern",
+      "rationale": "创业/小店/职场建议短语，覆盖Women in Business子簇",
+      "code": "def lf_business_advice_owner_pattern(text):\n    import re\n    t = text.lower()\n    core = [r\"your business\", r\"small business(es)?\", r\"business owner(s)?\", r\"business plan\", r\"cash flow\", r\"side hustle\", r\"entrepreneurship\", r\"freelanc(e|er|ers|ing)\", r\"sole[- ]owner\", r\"managing director\", r\"women in business\", r\"self[- ]employed\", r\"sales funnel\", r\"b2b\", r\"lead generation\", r\"social media marketing\"]\n    support = [r\"founder(s)?\", r\"co-founder(s)?\", r\"startup(s)?\", r\"start-up(s)?\", r\"clients?\", r\"customers?\", r\"marketing\", r\"revenue\", r\"hiring\", r\"employee(s)?\", r\"workplace\", r\"career\", r\"productivity\"]\n    c_hits = 0\n    for p in core:\n        if re.search(r\"\\b\" + p + r\"\\b\", t):\n            c_hits += 1\n    s_hits = 0\n    for p in support:\n        if re.search(r\"\\b\" + p + r\"\\b\", t):\n            s_hits += 1\n    if c_hits >= 1:\n        return 2\n    if s_hits >= 2:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_platform_digital",
+      "paradigm": "pattern",
+      "rationale": "平台品牌+数字技术词双证→Sci/Tech，覆盖社媒子簇",
+      "code": "def lf_tech_platform_digital(text):\n    import re\n    t = text.lower()\n    brands = [r\"facebook\", r\"google\", r\"apple\", r\"microsoft\", r\"twitter\", r\"instagram\", r\"snapchat\", r\"youtube\", r\"netflix\", r\"whatsapp\", r\"amazon\", r\"uber\", r\"android\", r\"ios\", r\"gmail\", r\"reddit\", r\"tiktok\", r\"linkedin\"]\n    tech = [r\"app\", r\"apps\", r\"software\", r\"smartphone(s)?\", r\"algorithm(s)?\", r\"social media\", r\"social network(s)?\", r\"internet\", r\"website(s)?\", r\"streaming\", r\"technolog(y|ies|ical)?\", r\"tech\", r\"digital\", r\"cyber\\w*\", r\"hacker(s)?\", r\"device(s)?\", r\"gadget(s)?\", r\"platform(s)?\", r\"online\", r\"web\"]\n    b_hits = 0\n    for p in brands:\n        if re.search(r\"\\b\" + p + r\"\\b\", t):\n            b_hits += 1\n    t_hits = 0\n    for p in tech:\n        if re.search(r\"\\b\" + p + r\"\\b\", t):\n            t_hits += 1\n    if b_hits >= 1 and t_hits >= 1:\n        return 3\n    if b_hits >= 2:\n        return 3\n    if t_hits >= 2:\n        core_tech = [r\"app\", r\"apps\", r\"software\", r\"smartphone\", r\"algorithm\", r\"cyber\", r\"digital\", r\"social media\", r\"internet\"]\n        for p in core_tech:\n            if re.search(r\"\\b\" + p + r\"\\b\", t):\n                return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_science_study_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "科学强信号或≥3软线索→Sci/Tech，覆盖研究/考古子簇",
+      "code": "def lf_science_study_lex(text):\n    import re\n    t = text.lower()\n    top = [r\"science\", r\"scientist(s)?\", r\"scientific\", r\"nasa\", r\"archaeolog\\w*\", r\"fossil(s)?\", r\"quantum\", r\"physics\", r\"dna\", r\"genome(s)?\", r\"telescope(s)?\", r\"paleontolog\\w*\", r\"neanderthal(s)?\", r\"species\"]\n    for p in top:\n        if re.search(r\"\\b\" + p + r\"\\b\", t):\n            return 3\n    soft = [r\"study\", r\"studies\", r\"discover(y|ies|ed)\", r\"ancient\", r\"brain\", r\"human(s)?\", r\"research\", r\"suggests?\", r\"evidence\", r\"remains\", r\"museum\", r\"planet(s)?\", r\"universe\", r\"galaxy\", r\"earth\", r\"space\", r\"climate\", r\"experiment(s)?\", r\"animals?\", r\"cells?\", r\"protein(s)?\", r\"evolution(ary)?\", r\"molecule(s)?\", r\"astronomer(s)?\", r\"chemistry\"]\n    hits = 0\n    for p in soft:\n        if re.search(r\"\\b\" + p + r\"\\b\", t):\n            hits += 1\n    if hits >= 3:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_incident_casualty",
+      "paradigm": "lexicon_balance",
+      "rationale": "伤亡事件词+官方权威词→World，覆盖突发事件残差簇",
+      "code": "def lf_world_incident_casualty(text):\n    import re\n    t = text.lower()\n    casualty = [r\"killed\", r\"injured\", r\"dead\", r\"death(s)?\", r\"died\", r\"murder(s|ed|ing)?\", r\"shooting(s)?\", r\"attack(s|ed|ers?)?\", r\"bombing(s)?\", r\"blast(s)?\", r\"explosion(s)?\", r\"wounded\", r\"casualt(y|ies)\", r\"hostage(s)?\", r\"stabbing(s)?\", r\"massacre(s)?\", r\"deadly\"]\n    authority = [r\"authorities\", r\"official(s)?\", r\"police\", r\"government\", r\"military\", r\"troops?\", r\"minister(s)?\", r\"president\", r\"protesters?\", r\"activists?\", r\"refugee(s)?\", r\"militants?\", r\"rebel(s)?\", r\"parliament\", r\"prosecutors?\", r\"prime minister\", r\"civilians?\", r\"witnesses?\"]\n    c_hits = 0\n    for p in casualty:\n        if re.search(r\"\\b\" + p + r\"\\b\", t):\n            c_hits += 1\n    a_hits = 0\n    for p in authority:\n        if re.search(r\"\\b\" + p + r\"\\b\", t):\n            a_hits += 1\n    if c_hits >= 1 and a_hits >= 1:\n        return 0\n    if c_hits >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_events",
+      "paradigm": "surgery",
+      "rationale": "赛事词遇政治劳工难民疫情等世界议题语境时弃权",
+      "code": "def lf_sports_events(text):\n    \"\"\"职业联赛和大型赛事；世界政治/ humanitarian 语境下弃权。\"\"\"\n    import re\n\n    t = text.lower()\n    if not re.search(r\"\\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|\"\n                     r\"world series|grand slam|playoffs)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:politics?|political|president|parliament|government|\"\n                 r\"labor|labour|workers?|migrant|refugees?|sanctions|diplomats?|\"\n                 r\"delegations?|earthquake|human rights|covid|coronavirus|pandemic)\\b\", t):\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_play",
+      "paradigm": "surgery",
+      "rationale": "需真实体育语境词，遇商业科技政治修辞则弃权",
+      "code": "def lf_sports_play(text):\n    \"\"\"运动项目及场上角色；仅隐喻或商业科技政治框架下弃权。\"\"\"\n    import re\n\n    t = text.lower()\n    if not re.search(r\"\\b(?:football|soccer|baseball|basketball|tennis|hockey|\"\n                     r\"quarterbacks?|goalkeepers?|touchdowns?|home runs?)\\b\", t):\n        return ABSTAIN\n    # 必须有真实体育语境，排除纯比喻用法\n    if not re.search(r\"\\b(?:players?|teams?|coach(?:es)?|leagues?|games?|match(?:es)?|\"\n                     r\"scores?|season|championships?|tournaments?|fans?|goals?|\"\n                     r\"referees?|athletes?|roster|stadiums?)\\b\", t):\n        return ABSTAIN\n    # 商业/科技/政治框架下弃权\n    if re.search(r\"\\b(?:president|presidential|prime minister|parliament|election|\"\n                 r\"government|econom(?:y|ic|ist|ics)|business(?:es)?|invest(?:ment|ors?|ing)|\"\n                 r\"markets?|compan(?:y|ies)|data|servers?|space|nasa|climat(?:e|ic))\\b\", t):\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_diplomacy",
+      "paradigm": "surgery",
+      "rationale": "遇商业金融、数字科技或体育主题语境时弃权",
+      "code": "def lf_world_diplomacy(text):\n    \"\"\"政府首脑、国际组织和外交活动；商业化/科技化/体育化表述弃权。\"\"\"\n    import re\n\n    t = text.lower()\n    if not re.search(r\"\\b(?:prime minister|foreign minister|parliament|presidential election|\"\n                     r\"united nations|ambassadors?|diplomats?|peace talks)\\b\", t):\n        return ABSTAIN\n    # 商业金融语境\n    if re.search(r\"\\b(?:business(?:es)?|chief executive|\\bceo\\b|net worth|bailout|\"\n                 r\"econom(?:y|ic|ist|ics)|unemploy\\w*|bank(?:s|ing)?|debt|budget|\"\n                 r\"financ(?:e|ial|ing)|markets?|stocks?|invest(?:ment|ors?)|euro|currency)\\b\", t):\n        return ABSTAIN\n    # 数字科技语境\n    if re.search(r\"\\b(?:digital|online|internet|social media|app|platforms?|algorithms?)\\b\", t):\n        return ABSTAIN\n    # 体育主题语境（外交词仅为背景）\n    if re.search(r\"\\b(?:olympics?|olympian|athletes?|soccer|football|basketball|\"\n                 r\"baseball|coach(?:es)?|teams?|championships?)\\b\", t):\n        return ABSTAIN\n    return 0\n"
+    }
+  ]
+}

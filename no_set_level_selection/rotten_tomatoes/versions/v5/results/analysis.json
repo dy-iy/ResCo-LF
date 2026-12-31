@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准负类残差与正类短评：正负语篇极性加权、否定翻转、明确否定措辞与推荐祈使；PrecisionSurgeon: 删低精度LF；褒义词LF加转折/对冲/否定守卫；短句LF给修改与删除候选",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_discourse_net_v3",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正类：净极性+末段加权+否定翻转，提高召回"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_discourse_net_v3",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类：净极性+转折后加权+否定翻转，减少误报"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_recommend_imperative",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "正类：go see/must-see/推荐祈使等强背书短语"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_negated_merit",
+      "source_agent": "MicroRepair",
+      "paradigm": "micro_repair",
+      "reason": "增加比较级、让步转折及前文肯定/if让步守卫，避免否定优点误判"
+    },
+    {
+      "action": "delete",
+      "target": "lf_positive_audience_appeal",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "删除：删后涨分，精度低且覆盖小，修复易过拟合"
+    }
+  ]
+}

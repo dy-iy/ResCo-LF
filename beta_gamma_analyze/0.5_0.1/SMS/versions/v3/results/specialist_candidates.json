@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准ham残差：占位对话、道歉、个人计划、da/know；补一条www账单spam"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_placeholder_convo_ham",
+      "paradigm": "structural",
+      "rationale": "占位符&lt;#&gt;配合对话词，排除推广，投ham",
+      "code": "def lf_placeholder_convo_ham(text):\n    t = text.lower()\n    if ('&lt;' in t and '&gt;' in t) or 'lt gt' in t or '&lt;#' in t:\n        for w in ('free','prize','win','txt','text','reply','www','http','ringtone','chat','urgent','cash','babe','wanna'):\n            if w in t:\n                return -1\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_apology_personal_ham",
+      "paradigm": "pattern",
+      "rationale": "道歉/自责表达且无推广词，投ham",
+      "code": "def lf_apology_personal_ham(text):\n    t = text.lower()\n    if any(w in t for w in ('sorry','sory','apologize','apologise','my bad','didnt mean',\"didn't mean\",'frm heart')):\n        if not any(s in t for s in ('www','http','free','prize','win','txt','ringtone','chat','urgent','cash','babe')):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_firstperson_plan_ham",
+      "paradigm": "structural",
+      "rationale": "第一人称+个人计划词且无数字链接推广，投ham",
+      "code": "def lf_firstperson_plan_ham(text):\n    import re\n    t = text.lower()\n    if len(t) > 130:\n        return -1\n    if re.search(r\"\\d\", t) or 'http' in t or 'www' in t:\n        return -1\n    if not re.search(r\"\\b(i|im|i'm|i'll|we|we're|my|me)\\b\", t):\n        return -1\n    plan_words = ('meet','meeting','come','coming','pick','bring','lunch','dinner','breakfast','coffee','movie','home','school','work','class','gym','tonight','tomorrow','weekend','later','upstairs','downstairs','ready','waiting','arrived','outside','room','house','ride')\n    if any(w in t for w in plan_words):\n        spam = ('free','prize','win','txt','text','reply','ringtone','chat','urgent','cash','offer','claim','babe','sexy','cum','wanna','www','http')\n        if not any(s in t for s in spam):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_da_know_ham",
+      "paradigm": "pattern",
+      "rationale": "let know/i know或da伴随确认词，投ham",
+      "code": "def lf_da_know_ham(text):\n    import re\n    t = ' ' + text.lower() + ' '\n    spam = ('www','http','free','prize','win','txt','call','chat','ringtone','urgent','cash','babe','sexy','cum','wanna')\n    if re.search(r\"\\b(let me know|let know|i know|you know)\\b\", t):\n        if not any(s in t for s in spam):\n            return 0\n    if re.search(r\"\\bda\\b\", t) and any(k in t for k in ('ok','know','oh','la','can','pls','please','lt','gt')):\n        if not any(s in t for s in spam):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_www_billing_spam",
+      "paradigm": "pattern",
+      "rationale": "www/链接伴随账单/续费/铃声词，投spam",
+      "code": "def lf_www_billing_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r\"(www\\.|https?://)\", t) and any(w in t for w in ('billing','charged','charge','renewed','renew','ringtone','txt','text','msg')):\n        return 1\n    return -1\n"
+    }
+  ]
+}

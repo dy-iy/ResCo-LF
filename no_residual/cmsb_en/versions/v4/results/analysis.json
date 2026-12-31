@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Residual Guidance)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 新增3条性别歧视模式与2条非歧视结构/权利词规则，覆盖落后两类召回。；PrecisionSurgeon: 三LF删不如修：补性别角色/贬损守卫，收紧否认转折与纪念日标签放行条件",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_nonsexist_no_gender_cues",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "无性别群体/贬损/刻板线索的中性对话，判为非歧视。"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_gender_neg_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "性别群体词叠加否定/贬义线索，排除平权与跨性别比较语境。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_nonsexist_no_women_day_tags",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "加性别角色、否认歧视和反女权守卫；遇到贬损语境时改为弃权"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_callme_disclaimer",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "‘Call me sexist/抱歉女士但’等伪装免责后的性别贬损。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_nonsexist_womens_day",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "取消无条件标签放行，扩充贬损与角色守卫词"
+    }
+  ]
+}

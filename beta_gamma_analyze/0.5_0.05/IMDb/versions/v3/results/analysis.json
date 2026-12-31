@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 覆盖负类低质、弃看与期望反转难例及正类辩护残差，采用净极性平衡与结构模式；PrecisionSurgeon: 删除过宽推荐LF，收紧净尾与判词LF的否定/负面结尾守卫",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_lowquality_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "瞄准负类：综合质量贬义词并尾段加权，净负达阈值投0"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_quality_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "瞄准正类：多用强褒义质量词并尾段加权，净正投1"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_abandon_viewing",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "瞄准负类行为弃看结构：未能看完、关掉、睡着、劝退等"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_expectation_reversal",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "瞄准负类期望反转：有潜力/想喜欢但转折后出现贬义词"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_net_tail",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "增加否定短语与尾部负面净分守卫，减少负评误触"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "summary": "收紧三类LF的词边界与业务/财经守卫，保留高覆盖并消除子串误触。",
+  "candidates": [
+    {
+      "action": "modify",
+      "target": "lf_sports_scoring_narrative",
+      "rationale": "改词边界匹配并加财经/案件守卫，消除 colleague、overnight 等子串误触。",
+      "code": "def lf_sports_scoring_narrative(text):\n    import re\n    t = text.lower()\n    strong_terms = r'\\b(?:scored|points|victory|coach|overtime|touchdown|rebound|home run|homer|goal|league|cup|tournament|innings|pitcher|quarterback|basket|free throw)\\b'\n    weak_terms = r'\\b(?:game|night|season|team|playing|against|host|visit|friday|saturday|sunday|monday|thursday)\\b'\n    strong_hits = set(re.findall(strong_terms, t))\n    weak_hits = set(re.findall(weak_terms, t))\n    s = len(strong_hits)\n    k = len(weak_hits)\n    if re.search(r'\\bwin(?:s|ning)?\\b', t):\n        s += 1\n    if re.search(r'\\bmatch\\b', t):\n        s += 1\n    specific = set(re.findall(r'\\b(?:scored|victory|overtime|touchdown|rebound|home run|homer|innings|pitcher|quarterback|free throw|goal|match|coach)\\b', t))\n    fin = re.search(r'\\b(?:shares?|stocks?|market|markets|index|investors?|earnings|profit|revenue|economy|percent|dollar|cents)\\b', t)\n    news = re.search(r'\\b(?:police|court|sentenced|killed|dead|died|shooting|shot|journalists?|minister|government)\\b', t)\n    if fin and not specific:\n        return -1\n    if news and not specific:\n        return -1\n    if 'video game' in t and s == 0:\n        return -1\n    if s >= 2 or (s >= 1 and k >= 1):\n        return 1\n    return -1\n"
+    },
+    {
+      "action": "modify",
+      "target": "lf_tech_online_services",
+      "rationale": "加业务/体育语境守卫，排除手机销售、制造商及赛事网络误判。",
+      "code": "def lf_tech_online_services(text):\n    import re\n    t = text.lower()\n    hi = set(re.findall(r'\\b(?:spam|mp3|ipod\\w*|browser\\w*|search engine\\w*|semiconductor\\w*|microchip\\w*|broadband|wireless|telco\\w*|telecom\\w*|wi-?fi|bluetooth|podcast\\w*|blog\\w*|domain name\\w*|streaming|gadget\\w*|pda|handset\\w*|router\\w*|encryption|virus|hacker\\w*|open source|linux|xbox|playstation|game console\\w*)\\b', t))\n    mid = set(re.findall(r'\\b(?:online|web|website\\w*|users?|mobile|cell ?phone\\w*|video|music|download\\w*|technology|digital|devices?|platform\\w*|network\\w*|e-?mail|high-speed|chip\\w*|applications?)\\b', t))\n    fin = set(re.findall(r'\\b(?:shares|stock|stocks|earnings|profit\\w*|revenue\\w*|merger|acquisition|investor\\w*|sales|economy|mortgage)\\b', t))\n    service = re.search(r'\\b(?:online|website\\w*|web|internet|e-?mail|search engine\\w*|browser\\w*|spam|download\\w*|streaming|blog\\w*|domain name\\w*|encryption|virus|hacker\\w*|podcast\\w*|social network\\w*)\\b', t)\n    biz = re.search(r'\\b(?:shares?|stocks?|earnings|profit\\w*|revenue\\w*|merger|acquisition|investor\\w*|sales|salesman|retail|store|stores|manufacturer\\w*|manufacturing|company|companies|corp|inc|ltd|price|prices|consumer\\w*|customers?|market|markets|deal|payout|carrier\\w*)\\b', t)\n    sports = re.search(r'\\b(?:sports?|olympic\\w*|game|match|team|coach|medal\\w*|player\\w*|league|tournament|championship)\\b', t)\n    if biz and not service:\n        return -1\n    if len(hi) >= 2:\n        return 3\n    if len(hi) >= 1 and len(fin) == 0 and len(mid) >= 1:\n        if sports and not service:\n            return -1\n        return 3\n    if len(mid) >= 2 and len(fin) == 0:\n        if sports and not service:\n            return -1\n        return 3\n    return -1\n"
+    },
+    {
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "rationale": "加业务财经守卫，仅保留技术开发/产品语境，降低半导体销售误判。",
+      "code": "def lf_technology_computing(text):\n    import re\n    t = text.lower()\n    core = set(re.findall(r'\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|semiconductor)\\b', t))\n    if not core:\n        return -1\n    biz = re.search(r'\\b(?:shares?|stocks?|earnings|profit\\w*|revenue\\w*|merger|acquisition|investor\\w*|sales|market|markets|economy|financial|forecast\\w*|manufacturer\\w*|company|companies|corp|inc|ltd|stake|payout|jobs?|cut|layoff\\w*|projections?|consumers?|cable|providers?)\\b', t)\n    dev = re.search(r'\\b(?:release\\w*|launch\\w*|introduc\\w*|develop\\w*|design\\w*|version|update\\w*|upgrade\\w*|software|operating system|search engine|search tool|security|cybersecurity|browser\\w*|application\\w*|program\\w*|platform\\w*|system\\w*|computing|animators?|animation|tool\\w*|technology)\\b', t)\n    if biz and not dev:\n        return -1\n    return 3\n"
+    }
+  ]
+}

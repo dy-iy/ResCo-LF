@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准non-spam残差，新增净极性、首人称拥有、转折评价、参数陈述与短反应候选；PrecisionSurgeon: lf_channel_promotion 验证精度为0且删除增益为正，误伤两类非推广语境，建议删除。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_opinion_netpolarity_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "产品语境内正负评价净极性，排除广告链接与赠品"
+    },
+    {
+      "action": "add",
+      "target": "lf_first_person_ownership",
+      "source_agent": "MicroRepair",
+      "paradigm": "micro_repair",
+      "reason": "新增通用域名/网址守卫，屏蔽含站外链接的虚假获赠话术"
+    },
+    {
+      "action": "add",
+      "target": "lf_short_product_reaction",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "短文本中产品赞叹或喜好反应，排除广告提问"
+    },
+    {
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "验证精度0，delete_delta_q>0；错例为反讽辩解与正常分享，难以通用收紧。"
+    }
+  ]
+}

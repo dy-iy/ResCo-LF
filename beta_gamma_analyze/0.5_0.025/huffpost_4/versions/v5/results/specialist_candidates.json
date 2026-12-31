@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "覆盖World灾难与领导人、Business管理消费、Sports球迷赛事、Sci/Tech平台与动物残差。",
+    "PrecisionSurgeon": "三LF均保留并收紧边界：科学需强科学词与研究语境，体育需赛事加比赛语境，商业限制泛公司词并加技术/地缘守卫。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_disaster_casualty_lex",
+      "paradigm": "pattern",
+      "rationale": "World：伤亡/灾害多词共现，覆盖地震、枪击、火灾残差。",
+      "code": "def lf_world_disaster_casualty_lex(text):\n    import re\n    t = text.lower()\n    terms = [\"killed\", \"death toll\", \"dead\", \"died\", \"survivors\", \"wounded\", \"injured\", \"casualties\", \"rescue\", \"disaster\", \"earthquake\", \"flood\", \"wildfire\", \"hurricane\", \"typhoon\", \"explosion\", \"bombing\", \"shooting\", \"mosque\", \"cathedral\", \"refugees\", \"famine\", \"drought\"]\n    hits = 0\n    for w in terms:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', t):\n            hits += 1\n    if hits >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_leader_reputation_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "World：国际领导人/国家声誉词组合，补外交残差。",
+      "code": "def lf_world_leader_reputation_lex(text):\n    import re\n    t = text.lower()\n    terms = [\"president\", \"prime minister\", \"minister\", \"leader\", \"government\", \"countries\", \"nations\", \"global\", \"foreign\", \"diplomatic\", \"diplomacy\", \"embassy\", \"summit\", \"sanctions\", \"treaty\", \"united nations\", \"parliament\", \"reputation\", \"international\", \"coalition\", \"ambassador\", \"state department\"]\n    hits = 0\n    for w in terms:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', t):\n            hits += 1\n    context = [\"global\", \"countries\", \"nations\", \"foreign\", \"international\", \"leader\", \"reputation\", \"summit\", \"embassy\", \"diplomatic\", \"ambassador\", \"united nations\", \"parliament\"]\n    ctx_hit = False\n    for w in context:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', t):\n            ctx_hit = True\n    if hits >= 2 and ctx_hit:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_management_consumer_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "Business：管理/工会/消费/法律/打车多词，补企业残差。",
+      "code": "def lf_business_management_consumer_lex(text):\n    import re\n    t = text.lower()\n    terms = [\"company\", \"companies\", \"business\", \"businesses\", \"management\", \"manager\", \"union\", \"workers\", \"employees\", \"jobs\", \"stores\", \"retail\", \"marketing\", \"advertising\", \"industry\", \"corporate\", \"corporation\", \"consumer\", \"consumers\", \"customers\", \"money\", \"tax\", \"taxes\", \"law\", \"laws\", \"regulation\", \"profit\", \"profits\", \"sales\", \"revenue\", \"market\", \"markets\", \"economy\", \"economic\", \"uber\", \"taxi\", \"taxis\", \"startup\", \"entrepreneur\", \"wages\", \"salary\", \"hiring\", \"layoffs\"]\n    hits = 0\n    for w in terms:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', t):\n            hits += 1\n    context = [\"management\", \"union\", \"workers\", \"employees\", \"jobs\", \"stores\", \"retail\", \"marketing\", \"industry\", \"consumer\", \"consumers\", \"customers\", \"tax\", \"taxes\", \"law\", \"laws\", \"regulation\", \"uber\", \"taxi\", \"taxis\", \"wages\", \"salary\", \"hiring\", \"layoffs\", \"corporate\"]\n    ctx_hit = False\n    for w in context:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', t):\n            ctx_hit = True\n    if hits >= 2 and ctx_hit:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_game_fan_context",
+      "paradigm": "pattern",
+      "rationale": "Sports：比赛/球队/球迷/球员多词共现，补观赛与球迷残差。",
+      "code": "def lf_sports_game_fan_context(text):\n    import re\n    t = text.lower()\n    terms = [\"game\", \"games\", \"fans\", \"fan\", \"team\", \"teams\", \"player\", \"players\", \"coach\", \"coaches\", \"win\", \"wins\", \"won\", \"season\", \"championship\", \"athletes\", \"athlete\", \"score\", \"scored\", \"playoffs\", \"stadium\", \"roster\", \"match\", \"tournament\", \"league\", \"referee\", \"touchdown\", \"home run\", \"pitching\", \"inning\", \"preseason\"]\n    hits = 0\n    for w in terms:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', t):\n            hits += 1\n    context = [\"game\", \"games\", \"fans\", \"fan\", \"team\", \"teams\", \"player\", \"players\", \"coach\", \"coaches\", \"season\", \"championship\", \"athletes\", \"athlete\", \"playoffs\", \"stadium\", \"roster\", \"match\", \"tournament\", \"league\", \"referee\", \"touchdown\", \"home run\", \"pitching\", \"inning\", \"preseason\"]\n    ctx_hit = False\n    for w in context:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', t):\n            ctx_hit = True\n    if hits >= 2 and ctx_hit:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_digital_platform_animal_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "Sci/Tech：平台应用或动物二词共现，补科技与动物残差。",
+      "code": "def lf_tech_digital_platform_animal_lex(text):\n    import re\n    t = text.lower()\n    digital = [\"facebook\", \"apple\", \"google\", \"microsoft\", \"twitter\", \"snapchat\", \"instagram\", \"app\", \"apps\", \"online\", \"internet\", \"website\", \"software\", \"smartphone\", \"iphone\", \"android\", \"cyber\", \"hack\", \"hacked\", \"privacy\", \"algorithm\", \"robot\", \"artificial intelligence\", \"tech\", \"technology\", \"digital\", \"platform\", \"device\", \"gadget\"]\n    animal = [\"monkey\", \"animal\", \"animals\", \"species\", \"wildlife\", \"creature\", \"zoo\", \"dinosaur\", \"fossil\"]\n    strong_digital = [\"facebook\", \"google\", \"cyber\", \"hack\", \"hacked\", \"smartphone\", \"iphone\", \"android\", \"software\", \"algorithm\", \"robot\", \"artificial intelligence\"]\n    strong_animal = [\"monkey\", \"species\", \"wildlife\", \"dinosaur\", \"fossil\"]\n    for w in strong_digital:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', t):\n            return 3\n    for w in strong_animal:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', t):\n            return 3\n    dh = 0\n    for w in digital:\n        dh += len(re.findall(r'\\b' + re.escape(w) + r'\\b', t))\n    ah = 0\n    for w in animal:\n        ah += len(re.findall(r'\\b' + re.escape(w) + r'\\b', t))\n    if dh >= 2 or ah >= 2:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_science_biology_ancient",
+      "paradigm": "surgery",
+      "rationale": "去除气候、博物馆、手术等单触发，要求强科学词与研究语境。",
+      "code": "def lf_science_biology_ancient(text):\n    import re\n    t = text.lower()\n    strong = set(re.findall(r\"\\b(dna|genome|genetic|genes|fossil|fossils|skeleton|skull|neanderthal|archaeology|archaeologists|species|evolution|bacteria|virus|physics|chemistry|telescope|universe|nasa|biology|biological|organs|tissue|cells|infection)\\b\", t))\n    research = set(re.findall(r\"\\b(study|studies|research|researchers|scientists|scientific|science|experiment|experiments|findings|suggests|discovery|discovered|remains|bones|bone|ancient)\\b\", t))\n    medical = set(re.findall(r\"\\b(medicine|medical|surgery|patients|disease|brain)\\b\", t))\n    if len(strong) >= 2 and (research or medical or len(strong) >= 3):\n        return 3\n    if strong and research:\n        return 3\n    if len(strong) == 1 and re.search(r\"\\b(dna|genome|fossil|fossils|skeleton|skull|neanderthal|archaeology|archaeologists|telescope|universe|nasa|bacteria|virus|physics|chemistry)\\b\", t):\n        return 3\n    if medical and research and (strong or re.search(r\"\\b(brain|patients|disease)\\b\", t)):\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_events",
+      "paradigm": "surgery",
+      "rationale": "赛事词需搭配比赛/运动员，广告、劳工、地缘灾难框架弃权。",
+      "code": "def lf_sports_events(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|world series|grand slam|playoffs)\\b\", t):\n        return -1\n    gameplay = set(re.findall(r\"\\b(?:athletes?|players?|teams?|games?|match(?:es)?|coaches?|medals?|champions?|championships?|tournaments?|competitions?|compete|scores?|touchdowns?|goals?|seasons?|wins?|won|loses?|lost|roster|weightlifter|swimmer|runner|boxer|league)\\b\", t))\n    if not gameplay:\n        return -1\n    strong_game = set(re.findall(r\"\\b(?:match(?:es)?|tournaments?|competitions?|compete|scores?|touchdowns?|goals?|seasons?|coaches?|teams?|championships?|roster)\\b\", t))\n    non_sport = set(re.findall(r\"\\b(?:ads|advertising|marketers?|marketing|audience|viewers|tv|television|network|tweeting|texting|smartphone|union|workers?|employees?|wages?|companies|company|business|corporate|sales|revenue|sanctions?|human rights|president|government|vaccines?|earthquake|victims|relief|humanitarian|china|russia)\\b\", t))\n    if non_sport and not strong_game:\n        return -1\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_business_workplace_lex",
+      "paradigm": "surgery",
+      "rationale": "限制泛公司词，技术语境与贸易战/银行跨国调查守卫。",
+      "code": "def lf_business_workplace_lex(text):\n    import re\n    t = text.lower()\n    generic = set(re.findall(r\"\\b(business|company|companies|corporate|jobs|workers|employees|customers|firm|firms|client|clients|consumer|consumers)\\b\", t))\n    finance = set(re.findall(r\"\\b(revenue|profit|profits|investment|investors|shares|stocks|shareholders|bank|banks|retail|sales|merger|acquisition|bankruptcy|layoffs|hiring|wages|salary|trade|tariffs|manufacturing|industry|tax|taxes|economy|financial|marketing|startup|entrepreneur|founder|co-founder|small business|wall st|market)\\b\", t))\n    workplace = set(re.findall(r\"\\b(jobs|workers|employees|hiring|workplace|career|salary|wages|layoffs|managing director|sole-owner)\\b\", t))\n    tech = set(re.findall(r\"\\b(tech|technology|technologies|software|app|apps|platform|social media|internet|online|gadget|gadgets|device|devices|algorithm|data|digital|electric|motorcycle|auto|robots?|artificial intelligence|ai)\\b\", t))\n    geopolitics = re.search(r\"\\b(trade war|tariff hikes?|retaliation|sanctions?|china|russia|iran|sudan|u\\.s\\.|united states|global economy|world leaders)\\b\", t)\n    if re.search(r\"\\b(bank|banks)\\b\", t) and geopolitics and re.search(r\"\\b(probe|probed|investigat\\w*|alleged|ties|sanctions?)\\b\", t) and not re.search(r\"\\b(profit|revenue|earnings|mortgage|loans?|interest rates?|stock|shares|retail)\\b\", t):\n        return -1\n    if re.search(r\"\\b(trade war|tariff hikes?|retaliation)\\b\", t) and geopolitics and not re.search(r\"\\b(company|companies|corporate|revenue|profit|earnings|sales|merger|acquisition|bankruptcy|layoffs|startup|retail|shares|stocks)\\b\", t):\n        return -1\n    if tech and (generic or finance) and not re.search(r\"\\b(revenue|profit|profits|earnings|sales|merger|acquisition|bankruptcy|layoffs|tariffs|trade|market share|valuation)\\b\", t):\n        return -1\n    if generic and re.search(r\"\\b(shareholders|stocks?|shares)\\b\", t) and not re.search(r\"\\b(revenue|profit|profits|earnings|sales|merger|acquisition|bankruptcy|layoffs|tariffs|trade|retail|bank|manufacturing|economy|market|investment)\\b\", t):\n        return -1\n    if len(generic | finance) >= 2 and (finance or workplace):\n        return 2\n    if (workplace or finance) and re.search(r\"\\b(company|business|firm|ltd|inc|llc|market|money|pay|work|hired|fired|customers|clients|sales|revenue|profit|tax|investors|shares|banks)\\b\", t):\n        return 2\n    return -1\n"
+    }
+  ]
+}

@@ -1,0 +1,311 @@
+"""Rotten Tomatoes 短影评冷启动规则。关注影评人的简短评价和观影建议。"""
+
+ABSTAIN = -1
+
+
+def lf_positive_critical_praise(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    pattern = (
+        r"\b((?:not|never|hardly|isn't|no)(?:\s+\w+){0,2}\s+)?"
+        r"(?:brilliant|excellent|superb|wonderful|masterpiece|outstanding)\b"
+    )
+    if any(m.group(1) is None for m in re.finditer(pattern, text)):
+        return 1
+    return ABSTAIN
+
+
+def lf_positive_audience_appeal(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    pattern = (
+        r"\b((?:not|never|hardly|isn't|less than)(?:\s+\w+){0,2}\s+)?"
+        r"(?:delightful|hilarious|engaging|charming|entertaining|heartwarming)\b"
+    )
+    if any(m.group(1) is None for m in re.finditer(pattern, text)):
+        return 1
+    return ABSTAIN
+
+
+def lf_positive_worth_seeing(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    pattern = (
+        r"\b((?:not|hardly|isn't|never)(?:\s+\w+){0,2}\s+)?"
+        r"(?:worth (?:seeing|watching|a look)|must(?:\s*-\s*|\s+)see|one of the (?:year's )?best)\b"
+    )
+    if any(m.group(1) is None for m in re.finditer(pattern, text)):
+        return 1
+    return ABSTAIN
+
+
+def lf_negative_dull_or_stale(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    pattern = (
+        r"\b((?:not|never|hardly|isn't|anything but)(?:\s+\w+){0,2}\s+)?"
+        r"(?:dull|boring|tedious|plodding|predictable|forgettable)\b"
+    )
+    if any(m.group(1) is None for m in re.finditer(pattern, text)):
+        return 0
+    return ABSTAIN
+
+
+def lf_negative_critical_pan(text):
+    import re
+    text = text.lower().replace("’", "'")
+    terms = r"(?:awful|terrible|dreadful|lousy|disappointing|a mess|waste of (?:time|talent))"
+    neg = r"(?:not|never|hardly|isn't|no)"
+    film_nouns = {"movie", "film", "picture", "story", "plot", "script", "direction", "acting", "sequel", "remake", "comedy", "drama", "thriller", "horror", "show", "flick", "piece", "work", "cinema", "version", "effort", "time"}
+    stop_next = {"in", "at", "to", "for", "with", "and", "or", "but", "is", "was", "are", "as", "like", "than", "on", "by", "of", "that"}
+    for m in re.finditer(r"\b" + terms + r"\b", text):
+        prefix = text[max(0, m.start() - 30):m.start()]
+        if re.search(r"\b" + neg + r"(?:\s+\w+){0,2}\s+$", prefix):
+            continue
+        word = m.group(0)
+        after = text[m.end():m.end() + 25]
+        if word in ("awful", "terrible", "dreadful"):
+            nxt = re.match(r"\s+(\w+)", after)
+            if nxt and nxt.group(1) not in film_nouns and nxt.group(1) not in stop_next:
+                continue
+        return 0
+    return ABSTAIN
+
+
+def lf_negative_falls_short(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    if re.search(
+        r"\b(?:(?:not|isn't|never) (?:very |particularly )?(?:funny|interesting|entertaining|worth seeing)"
+        r"|fails to (?:deliver|engage|entertain|convince)|falls flat|doesn't work)\b",
+        text,
+    ):
+        return 0
+    return ABSTAIN
+
+
+
+
+def lf_pos_lexicon_balance(text):
+    import re
+    t = " " + text.lower() + " "
+    pos = ["funny","hilarious","enjoyable","delightful","charming","wonderful","brilliant","witty","smart","moving","touching","beautiful","gorgeous","thrilling","riveting","absorbing","compelling","refreshing","superb","excellent","great","lovely","insightful","engaging","entertaining","amusing","intoxicating","exhilarating","rapturous","heartwarming","pleasure","treat","gem","marvelous","impressive","affecting","magical","captivating","stunning","sweet"]
+    neg = ["bland","dull","dreary","forgettable","generic","tedious","lifeless","pointless","nonsense","mess","clich","predictable","uninspired","mediocre","stale","flat","derivative","contrived","lackluster","tepid","muddled","plodding","boring","lazy","shallow","sloppy","unfunny","embarrassing","unnecessary","forced","hollow","disappointing","tiresome","charmless","witless","miserable","horrible","worst","terrible","awful","abysmal","disaster","waste","failure","tragedy","tragedies"]
+    m = -1
+    for c in [" but "," however"," though"," yet "," although "," still "]:
+        i = t.rfind(c)
+        if i > m:
+            m = i
+    ps = 0.0
+    for w in pos:
+        for mm in re.finditer(r"\b" + w, t):
+            ps += 2.0 if (m > -1 and mm.start() > m) else 1.0
+    ns = 0.0
+    for w in neg:
+        for mm in re.finditer(r"\b" + w, t):
+            ns += 2.0 if (m > -1 and mm.start() > m) else 1.0
+    if re.search(r"(?:n't|not(?!\s+only)|never|hardly|barely|no|without)\s+(?:\w+\s+){0,4}?(?:funny|hilarious|enjoyable|delightful|charming|wonderful|moving|touching|smart|witty|good|great|interesting|original|memorable|compelling|amusing|entertaining|fun|fresh)\b", t):
+        ps = ps * 0.3
+    if re.search(r"\b(?:mildly|faintly|somewhat|moderately|only|just)\s+(?:\w+\s+){0,2}?(?:amusing|funny|entertaining|enjoyable|interesting|watchable|pleasant|good)\b", t):
+        ps = ps * 0.25
+    if re.search(r"\b(?:not\s+much\s+else|nothing\s+else|not\s+much\s+more|little\s+else)\b", t):
+        ps = ps * 0.3
+    if re.search(r"\b(?:is|are|remains|seems)\s+(?:debatable|questionable|unclear|doubtful|arguable)\b|\bwhether\b.{0,80}\b(?:debatable|questionable|unclear|doubtful)\b", t):
+        ps = ps * 0.2
+    if re.search(r"\bwithout being\b|\bmore interested in\b|\bmight as well\b|\bso \w+\b.{0,20}\bthat\b", t):
+        ps = ps * 0.4
+    if ps >= 1.0 and ps > ns * 1.5:
+        return 1
+    return -1
+
+def lf_neg_lexicon_balance(text):
+    import re
+    t = " " + text.lower() + " "
+    neg = ["bland","dull","dreary","forgettable","generic","tedious","lifeless","pointless","nonsense","mess","clich","predictable","uninspired","mediocre","stale","flat","derivative","contrived","lackluster","tepid","muddled","plodding","boring","lazy","shallow","sloppy","unfunny","embarrassing","unnecessary","forced","hollow","disappointing","tiresome","charmless","witless","miserable","overlong","schmaltzy","cheap","nothing new","nowhere"]
+    pos = ["funny","hilarious","enjoyable","delightful","charming","wonderful","brilliant","smart","witty","moving","touching","beautiful","thrilling","riveting","absorbing","compelling","refreshing","superb","excellent","great","lovely","insightful","engaging","entertaining","amusing","intoxicating","exhilarating","heartwarming","pleasure","gem","marvelous","impressive"]
+    m = -1
+    for c in [" but "," however"," though"," yet "," although "," still "," unfortunately"]:
+        i = t.rfind(c)
+        if i > m:
+            m = i
+    NS = 0.0
+    for w in neg:
+        pat = re.escape(w) if " " in w else r"\b" + w
+        for mm in re.finditer(pat, t):
+            wd = 2.0 if mm.start() > m else 1.0
+            if re.search(r"(?:very|utterly|so|such|completely|entirely|too|rather|quite|totally|spectacularly|resolutely|amazingly|mostly|largely|fairly|incredibly)\s+$", t[max(0, mm.start() - 14):mm.start()]):
+                wd += 1.0
+            NS += wd
+    PS = 0.0
+    for w in pos:
+        for mm in re.finditer(r"\b" + w, t):
+            PS += 2.0 if (m > -1 and mm.start() > m) else 1.0
+    if re.search(r"(?:n't|not|never|no|hardly|barely|without)\s+(?:\w+\s+){0,2}?(?:funny|enjoyable|delightful|charming|wonderful|moving|touching|smart|witty|good|great|interesting|original|memorable|compelling|amusing|entertaining|fun)\b", t):
+        NS += 2.0
+    if NS >= 1.5 and NS > 0.75 * PS:
+        return 0
+    return -1
+
+def lf_neg_negation_deflation(text):
+    import re
+    t = text.lower()
+    if re.search(r"\b(?:enjoyable|delightful|charming|wonderful|hilarious|superb|excellent|brilliant|masterpiece|gem|must-see)\b", t):
+        return -1
+    pats = [
+        r"\bwithout being\b",
+        r"\bmore interested in\b",
+        r"\bmight (?:as well|just as well)\b",
+        r"\bgoes nowhere\b",
+        r"\bisn'?t\b.{0,30}\b(?:original|funny|interesting|good|new|any good)\b",
+        r"\bwhat\b.{0,30}\bisn'?t\b",
+        r"\bnot\b.{0,20}\b(?:funny|original|interesting|convincing|as good|enough)\b",
+        r"\btoo (?:much|hard|long|late|familiar|safe|easy)\b",
+        r"\bthe (?:only )?problem (?:is|with)\b",
+        r"\bnever\b.{0,25}\b(?:quite|really|truly)\b",
+        r"\bno (?:more|better|different) than\b",
+        r"\bdoes ?n'?t (?:work|add up|deliver|hold)\b",
+    ]
+    for p in pats:
+        if re.search(p, t):
+            return 0
+    return -1
+
+def lf_pos_pattern_endorsement(text):
+    import re
+    t = text.lower()
+    pats = [
+        r"\bone of the (?:best|greatest|finest|most \w+)\b",
+        r"\beven (?:better|funnier|sharper|more enjoyable|more fun)\b",
+        r"\bin its own right\b",
+        r"\b(?:a )?must[- ]see\b",
+        r"\bhighly recommend",
+        r"\bdon'?t miss\b",
+        r"\ba (?:real|genuine|true) (?:gem|treat|delight|pleasure)\b",
+        r"\b(?:doesn'?t|does not) (?:transcend|just|merely)\b.{0,40}\b(?:embrac|energiz|lov)",
+        r"\bsuccessfully\b",
+        r"\bworks? (?:beautifully|wonderfully|perfectly|well)\b",
+        r"\bstands? as one of\b",
+        r"\ba joy to (?:watch|behold)\b",
+    ]
+    if re.search(r"\bnot (?:one of the|a must|worth|successfully)\b", t):
+        return -1
+    for p in pats:
+        if re.search(p, t):
+            return 1
+    return -1
+
+
+
+def lf_new_pos_praise_tail(text):
+    import re
+    t = text.lower()
+    pos = [r"\bcharming\b", r"\bdelightful\b", r"\bdelights?\b", r"\bdazzling\b", r"\bhilarious\b", r"\bfunny\b", r"\bwitty\b", r"\bclever\b", r"\bsmart\b", r"\bengaging\b", r"\bentertaining\b", r"\benjoyable\b", r"\bfun\b", r"\bmoving\b", r"\btouching\b", r"\bheartwarming\b", r"\bthrilling\b", r"\briveting\b", r"\bgripping\b", r"\bcompelling\b", r"\bsuperb\b", r"\bterrific\b", r"\bexcellent\b", r"\bwonderful\b", r"\bgreat\b", r"\bbest\b", r"\bremarkable\b", r"\bbrilliant\b", r"\bmasterful\b", r"\bmasterpiece\b", r"\bimpressive\b", r"\brefreshing\b", r"\blovely\b", r"\bpleasant\b", r"\bsatisfying\b", r"\bspirited\b", r"\bmust-see\b", r"\bworth (seeing|watching|a look)\b", r"\brecommend\b"]
+    neg = [r"\bdull\b", r"\bboring\b", r"\bflat\b", r"\bstale\b", r"\btedious\b", r"\bslow\b", r"\bmess\b", r"\bmessy\b", r"\bweak\b", r"\bforgettable\b", r"\buninspired\b", r"\bdisappointing\b", r"\bdisappointment\b", r"\bfails?\b", r"\bwaste\b", r"\bwasted\b", r"\bpointless\b", r"\bcontrived\b", r"\bpredictable\b", r"\bcliche\b", r"\bcliched\b", r"\bwooden\b", r"\bstiff\b", r"\bmediocre\b", r"\bannoying\b", r"\bobnoxious\b"]
+    cut = -1
+    for w in [" but ", " however", ", though", " though ", " although", " yet "]:
+        idx = t.rfind(w)
+        if idx > cut:
+            cut = idx
+    if cut == -1:
+        cut = int(len(t) * 0.65)
+    guard = r"\b(not|never|no|hardly|without|isn'?t|aren'?t|wasn'?t|doesn'?t|don'?t|can'?t|won'?t)(\s+\w+){0,2}\s+$"
+    ps = 0
+    for p in pos:
+        for m in re.finditer(p, t):
+            pre = t[max(0, m.start() - 16):m.start()]
+            if re.search(guard, pre):
+                continue
+            ps += 2 if m.start() >= cut else 1
+    ns = 0
+    for p in neg:
+        for m in re.finditer(p, t):
+            pre = t[max(0, m.start() - 16):m.start()]
+            if re.search(guard, pre):
+                continue
+            ns += 2 if m.start() >= cut else 1
+    if ps >= 2 and ps > ns:
+        return 1
+    if len(t) <= 80 and ps >= 1 and ns == 0 and not re.search(r"\b(but|though|however|unfortunately|not|never|no|isn'?t|aren'?t|wasn'?t|doesn'?t|don'?t|can'?t|won'?t)\b", t):
+        return 1
+    return -1
+
+def lf_new_pos_craft_praise(text):
+    import re
+    t = text.lower()
+    craft = [r"\bskilled actors?\b", r"\bspot on\b", r"\bclever (script|writing|dialogue)\b", r"\bsmart (script|writing|dialogue)\b", r"\bwell[ -](acted|written|crafted|made|directed|paced)\b", r"\bbeautifully (shot|made|crafted|filmed|directed)\b", r"\b(strong|great|superb|excellent|wonderful|best|fine|terrific) (performance|performances|acting|cast|script|directing|direction)\b", r"\b(performance|performances|acting|cast) (is|are|was|were) (strong|great|superb|excellent|wonderful|terrific|spot on|first-rate)\b", r"\b(dazzle|dazzles|dazzling)\b", r"\b(delight|delights)\b", r"\bworks? (beautifully|wonderfully|well)\b", r"\bbrings? .{0,25} to life\b", r"\bfirst-rate\b", r"\btop-notch\b", r"\bmasterful\b", r"\btour de force\b", r"\ba triumph\b", r"\blifts? (the film|it|this|the movie) (high )?above\b"]
+    neg_words = [r"\bweak\b", r"\bdull\b", r"\bboring\b", r"\bflat\b", r"\bwooden\b", r"\bstiff\b", r"\bmiscast\b", r"\bwasted\b", r"\bmess\b", r"\bfails?\b", r"\buninspired\b", r"\bforgettable\b", r"\bdisappointing\b", r"\bdisappointment\b"]
+    guard = r"\b(not|never|no|hardly|without|isn'?t|aren'?t|wasn'?t|doesn'?t|don'?t|can'?t|won'?t)(\s+\w+){0,2}\s+$"
+    hits = 0
+    for p in craft:
+        for m in re.finditer(p, t):
+            pre = t[max(0, m.start() - 18):m.start()]
+            if re.search(guard, pre):
+                continue
+            hits += 1
+    neg_hits = 0
+    for p in neg_words:
+        for m in re.finditer(p, t):
+            pre = t[max(0, m.start() - 18):m.start()]
+            if re.search(guard, pre):
+                continue
+            neg_hits += 1
+    if hits >= 1 and hits > neg_hits:
+        return 1
+    return -1
+
+def lf_new_neg_faint_contrast(text):
+    import re
+    t = text.lower()
+    explicit = r"\bwishy-washy\b|\bi doubt\b|\bisn'?t (one|a single) (moment|scene|second)\b|\bnever (surprises|delights|engages|excites|moves|inspires)\b|\bwithout being (fun|funny|entertaining|engaging|interesting|moving|compelling|enjoyable)\b|\bat best\b|\bnothing more than\b|\blittle more than\b|\bunlikely to (inspire|please|appeal|delight|satisfy|win)\b"
+    if re.search(explicit, t):
+        return 0
+    faint = [r"\bacceptable\b", r"\bwatchable\b", r"\bpassable\b", r"\bserviceable\b", r"\btolerable\b", r"\bdecent\b", r"\bcompetent\b", r"\badequate\b", r"\bamiable\b", r"\bmildly\b", r"\bso-so\b", r"\blukewarm\b", r"\bfleetingly\b", r"\bplayful\b"]
+    limit = [r"\bunlikely\b", r"\bnothing\b", r"\bnever\b", r"\bwithout\b", r"\bhardly\b", r"\bfails?\b", r"\blacks?\b", r"\bmissing\b", r"\bweak\b", r"\bmediocre\b", r"\bmediocrity\b", r"\bmess\b", r"\bmishmash\b", r"\bgeneric\b", r"\bflat\b", r"\bdull\b", r"\bboring\b", r"\bpredictable\b", r"\bcontrived\b", r"\buninspired\b", r"\bdisappointing\b", r"\bdisappointment\b", r"\bforgettable\b"]
+    has_faint = any(re.search(p, t) for p in faint)
+    neg_hits = 0
+    for p in limit:
+        for m in re.finditer(p, t):
+            pre = t[max(0, m.start() - 14):m.start()]
+            if re.search(r"\b(not|never|no|hardly|without|doesn'?t|isn'?t)(\s+\w+){0,2}\s+$", pre):
+                continue
+            neg_hits += 1
+    if has_faint and neg_hits >= 2:
+        return 0
+    if has_faint and neg_hits >= 1 and re.search(r"\b(but|though|however|yet|unfortunately)\b", t):
+        return 0
+    return -1
+
+def lf_new_neg_craft_fail(text):
+    import re
+    t = text.lower()
+    if re.search(r"\bfails? to disappoint\b", t):
+        return -1
+    neg_pats = [r"\bfails?\b", r"\bfailed\b", r"\bfalls? flat\b", r"\bfalls? short\b", r"\bmisses the mark\b", r"\bcomes up short\b", r"\bwears thin\b", r"\bruns out of steam\b", r"\bloses its way\b", r"\bwasted?\b", r"\bwaste of\b", r"\buninspired\b", r"\bforgettable\b", r"\blifeless\b", r"\bmisguided\b", r"\bderivative\b", r"\bpointless\b", r"\bcontrived\b", r"\bincoherent\b", r"\bsloppy\b", r"\bshallow\b", r"\btedious\b", r"\bplodding\b", r"\bstale\b", r"\bformulaic\b", r"\bpredictable\b", r"\bclumsy\b", r"\bamateurish\b"]
+    pos_pats = [r"\bbest\b", r"\bgreat\b", r"\bexcellent\b", r"\bsuperb\b", r"\bterrific\b", r"\bwonderful\b", r"\bmasterpiece\b", r"\bbrilliant\b", r"\bremarkable\b", r"\bcompelling\b", r"\bdelightful\b", r"\bcharming\b", r"\bhilarious\b", r"\bmoving\b", r"\briveting\b", r"\bdazzling\b", r"\btriumph\b"]
+    guard = r"\b(not|never|no|hardly|without|isn'?t|aren'?t|wasn'?t|doesn'?t|don'?t|can'?t|won'?t)(\s+\w+){0,2}\s+$"
+    neg_hits = 0
+    for p in neg_pats:
+        for m in re.finditer(p, t):
+            pre = t[max(0, m.start() - 14):m.start()]
+            if re.search(guard, pre):
+                continue
+            neg_hits += 1
+    pos_hits = 0
+    for p in pos_pats:
+        for m in re.finditer(p, t):
+            pre = t[max(0, m.start() - 14):m.start()]
+            if re.search(guard, pre):
+                continue
+            pos_hits += 1
+    if neg_hits >= 2 and pos_hits <= 1:
+        return 0
+    if neg_hits >= 1 and pos_hits == 0 and re.search(r"\b(but|however|though|unfortunately|yet)\b", t):
+        return 0
+    return -1
+
+LFS = [lf_positive_critical_praise, lf_positive_audience_appeal, lf_positive_worth_seeing, lf_negative_dull_or_stale, lf_negative_critical_pan, lf_negative_falls_short, lf_pos_lexicon_balance, lf_neg_lexicon_balance, lf_neg_negation_deflation, lf_pos_pattern_endorsement, lf_new_pos_praise_tail, lf_new_pos_craft_praise, lf_new_neg_faint_contrast, lf_new_neg_craft_fail]

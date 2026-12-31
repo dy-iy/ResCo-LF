@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "重点补Business个人理财、宏观贸易与商业分析子簇，兼顾World灾情与Sci/Tech研究报道",
+    "PrecisionSurgeon": "收紧三个LF的语境守卫：平台词需技术信号、赛事名排除政治科技、商业词汇排除体育与科技公司"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_personal_finance_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "个人理财核心词汇获取净线索，补齐Business较小残差簇",
+      "code": "def lf_biz_personal_finance_lex(text):\n    import re\n    t = text.lower()\n    terms = (\"savings\", \"debt\", \"mortgage\", \"credit card\", \"student loan\", \"loans\", \"loan\", \"retirement\", \"pension\", \"income\", \"salary\", \"wages\", \"paycheck\", \"budget\", \"bills\", \"insurance\", \"tuition\", \"refund\", \"cost of living\", \"middle class\", \"interest rate\", \"afford\", \"affordability\")\n    core = (\"savings\", \"debt\", \"mortgage\", \"retirement\", \"pension\", \"paycheck\", \"budget\", \"cost of living\", \"middle class\", \"salary\", \"income\", \"loans\", \"loan\", \"student loan\", \"tuition\", \"refund\")\n    hits = 0\n    for w in terms:\n        if re.search(r\"\\b\" + re.escape(w) + r\"\\b\", t):\n            hits += 1\n    if hits >= 2 and any(re.search(r\"\\b\" + re.escape(c) + r\"\\b\", t) for c in core):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_economy_trade_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "宏观贸易、关税和就业线索，需强词校验，补Business召回",
+      "code": "def lf_biz_economy_trade_lex(text):\n    import re\n    t = text.lower()\n    terms = (\"economy\", \"economic\", \"tariff\", \"tariffs\", \"trade war\", \"exports\", \"imports\", \"unemployment\", \"inflation\", \"recession\", \"federal reserve\", \"gdp\", \"manufacturing\", \"fiscal\", \"deficit\", \"subsidies\", \"stimulus\", \"jobs report\", \"labor market\", \"wages\", \"workers\", \"corporate\", \"regulations\", \"deregulation\", \"small business\", \"job growth\")\n    strong = (\"economy\", \"economic\", \"tariff\", \"tariffs\", \"trade war\", \"unemployment\", \"inflation\", \"recession\", \"federal reserve\", \"gdp\", \"exports\", \"imports\", \"jobs report\", \"labor market\", \"fiscal\", \"deficit\", \"subsidies\", \"stimulus\")\n    hits = 0\n    for w in terms:\n        if re.search(r\"\\b\" + re.escape(w) + r\"\\b\", t):\n            hits += 1\n    if hits >= 2 and any(re.search(r\"\\b\" + re.escape(s) + r\"\\b\", t) for s in strong):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_market_consumer_struct",
+      "paradigm": "structural",
+      "rationale": "长文含多个商业词，并有提问或第二人称，属商业分析文体",
+      "code": "def lf_biz_market_consumer_struct(text):\n    import re\n    t = text.lower()\n    if len(text) < 150:\n        return -1\n    terms = (\"company\", \"companies\", \"firm\", \"firms\", \"business\", \"businesses\", \"startup\", \"startups\", \"industry\", \"corporate\", \"investors\", \"investment\", \"revenue\", \"profit\", \"profits\", \"sales\", \"customers\", \"consumers\", \"market\", \"hiring\", \"layoffs\", \"merger\", \"acquisition\", \"brand\", \"brands\", \"small business\", \"entrepreneur\", \"retail\", \"employers\", \"employees\", \"workplace\", \"career\", \"careers\", \"interview\", \"resume\", \"salary\", \"marketing\")\n    hits = 0\n    for w in terms:\n        if re.search(r\"\\b\" + re.escape(w) + r\"\\b\", t):\n            hits += 1\n    if hits < 2:\n        return -1\n    if \"?\" in text or \"how to\" in t or \" you \" in t or \"your \" in t:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_casualty_disaster_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "伤亡、灾难和官方元素的强词组合，补World灾情类召回",
+      "code": "def lf_world_casualty_disaster_lex(text):\n    import re\n    t = text.lower()\n    strong = (\"killed\", \"died\", \"death toll\", \"dead\", \"wounded\", \"shooting\", \"gunman\", \"shooter\", \"blast\", \"explosion\", \"bomb\", \"collapse\", \"collapsed\", \"fatalities\", \"casualties\", \"flood\", \"typhoon\", \"landslide\", \"wildfire\", \"refugees\", \"survivors\")\n    weak = (\"injured\", \"attack\", \"missing\", \"rescue\", \"rescuers\", \"evacuated\", \"evacuation\", \"authorities\", \"police\", \"officials\", \"mosque\", \"ambulance\")\n    s_hits = 0\n    for w in strong:\n        if re.search(r\"\\b\" + re.escape(w) + r\"\\b\", t):\n            s_hits += 1\n    w_hits = 0\n    for w in weak:\n        if re.search(r\"\\b\" + re.escape(w) + r\"\\b\", t):\n            w_hits += 1\n    if s_hits >= 2:\n        return 0\n    if s_hits >= 1 and w_hits >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scitech_study_effect_pattern",
+      "paradigm": "pattern",
+      "rationale": "研究报道的显式句式与科学词双线索，补Sci/Tech研究小簇",
+      "code": "def lf_scitech_study_effect_pattern(text):\n    import re\n    t = text.lower()\n    study = r\"(new study|study (shows|finds|suggests|reveals|says)|research (shows|suggests|finds|reveals)|scientists (found|say|discovered|have found)|according to a (new )?study|a new study|clinical trial|experiment|experiments)\"\n    if re.search(r\"\\b\" + study + r\"\\b\", t):\n        return 3\n    sci = (\"scientists\", \"psychology\", \"psychologists\", \"behavioral\", \"behavioural\", \"brain\", \"brains\", \"species\", \"evolution\", \"asteroid\", \"telescope\", \"quantum\", \"fossil\", \"fossils\", \"laboratory\", \"molecule\", \"molecules\", \"microbes\", \"bacteria\", \"neuroscience\")\n    hits = 0\n    for w in sci:\n        if re.search(r\"\\b\" + re.escape(w) + r\"\\b\", t):\n            hits += 1\n    if hits >= 2:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_scitech_internet_platforms",
+      "paradigm": "surgery",
+      "rationale": "加商业/国际语境守卫，平台名不再单独触发",
+      "code": "def lf_scitech_internet_platforms(text):\n    import re\n    t = text.lower()\n    biz = re.search(r\"\\b(?:business(?:es)?|ceo|c\\.e\\.o|company|company's|companies|shareholders?|stock|shares|market|marketing|brands?|sales|revenue|profits?|customers?|management|strategy|valuation|merger|acquisition|bank|banks|financial|commerce|retail|advertisers?)\\b\", t)\n    tech_feature = re.search(r\"\\b(?:software|algorithm(?:s)?|artificial intelligence|virtual reality|smartphone(?:s)?|apps?|streaming|cybersecurity|cyberattack|encryption|data breach|operating system|devices?|gadgets?|update|feature|product|platform's features?)\\b\", t)\n    if re.search(r\"\\b(?:china|chinese government|dalai lama|separatist|election|senate|congress|white house|kremlin|refugees?|earthquake|pandemic|covid(?:-19)?)\\b\", t):\n        if not tech_feature:\n            return -1\n    strong = [r\"\\bfacebook\\b\", r\"\\bgoogle\\b\", r\"\\btwitter\\b\", r\"\\byoutube\\b\", r\"\\binstagram\\b\", r\"\\bsnapchat\\b\", r\"\\bnetflix\\b\", r\"\\bsocial media\\b\", r\"\\bartificial intelligence\\b\", r\"\\bvirtual reality\\b\", r\"\\balgorithm(s)?\\b\", r\"\\bcyber\\b\", r\"\\bsoftware\\b\", r\"\\bsmartphone(s)?\\b\", r\"\\bwebsite(s)?\\b\", r\"\\bapp\\b\", r\"\\bapps\\b\", r\"\\bstreaming\\b\", r\"\\brobots?\\b\", r\"\\bdrone(s)?\\b\", r\"\\bhack(ers|ing)?\\b\", r\"\\bpassword(s)?\\b\", r\"\\bmobile (payments?|apps?)\\b\", r\"\\btech (scene|industry|companies|company|startup|firm)\\b\"]\n    weak = [r\"\\binternet\\b\", r\"\\bonline\\b\", r\"\\bdigital\\b\", r\"\\bdata\\b\", r\"\\bplatform(s)?\\b\", r\"\\btech\\b\", r\"\\btechnology\\b\", r\"\\bapple\\b\", r\"\\bamazon\\b\", r\"\\bmicrosoft\\b\", r\"\\bdevice(s)?\\b\", r\"\\bgadget(s)?\\b\", r\"\\bcomputers?\\b\", r\"\\bnetwork\\b\"]\n    hs = sum(len(re.findall(p, t)) for p in strong)\n    hw = sum(len(re.findall(p, t)) for p in weak)\n    if re.search(r\"\\b(nfl|nba|mlb|quarterback|touchdown|playoffs?|coach|roster|dunk)\\b\", t):\n        return -1\n    if biz and not tech_feature and hs < 3:\n        return -1\n    if hs >= 2:\n        return 3\n    if hs >= 1 and hw >= 1:\n        return 3\n    if re.search(r\"\\b(?:facebook|google|twitter|youtube|instagram|snapchat|netflix|social media|artificial intelligence|virtual reality|smartphone|cyber|algorithm)\\b\", t) and not biz:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_events",
+      "paradigm": "surgery",
+      "rationale": "加政治、科技、商业语境排除，赛事名不再孤立判定",
+      "code": "def lf_sports_events(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|world series|grand slam|playoffs)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:refugees?|earthquake|victims?|coronavirus|covid(?:-19)?|pandemic|separatist|exiled|demonstrators?|protest(?:s|ers?)?|government|political|asylum|sanctions|war|invasion)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:cyberattack|cyber|network|internet|tweeting|twitter|texting|smartphone|streaming|technology|data|systems?)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:ceo|company|companies|sales|revenue|profits?|business|market|advertisers?|sponsors?|shares?|stock)\\b\", t):\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_biz_workplace_lex",
+      "paradigm": "surgery",
+      "rationale": "加体育与科技公司/专利守卫，避免跨主题误伤",
+      "code": "def lf_biz_workplace_lex(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:nfl|nba|mlb|nhl|super bowl|world cup|playoffs?|quarterback|touchdown|coach|player|players|league|roster|dunk)\\b\", t):\n        return -1\n    if re.search(r\"\\b(?:twitter|facebook|google|amazon|apple|microsoft|instagram|youtube|netflix|snapchat|patent|patents|innovation|software|algorithm|apps?|smartphone|devices?|internet|online|digital|platform|technology|tech|social media)\\b\", t):\n        if not re.search(r\"\\b(?:employee|employees|manager|managers|workplace|career|productivity|leadership|hiring|recruiter|resume|promotion|salary|wages|layoffs|office)\\b\", t):\n            return -1\n    words = set(re.findall(r\"[a-z]+\", t))\n    strong = {\"business\",\"company\",\"companies\",\"corporate\",\"customer\",\"customers\",\"client\",\"clients\",\"employee\",\"employees\",\"manager\",\"managers\",\"boss\",\"bosses\",\"workplace\",\"career\",\"productivity\",\"leadership\",\"marketing\",\"sales\",\"revenue\",\"profit\",\"profits\",\"financial\",\"finance\",\"economy\",\"economic\",\"industry\",\"startup\",\"startups\",\"firm\",\"firms\",\"investor\",\"investors\",\"tax\",\"taxes\",\"retail\",\"brand\",\"brands\",\"budget\",\"hiring\",\"recruiter\",\"resume\",\"promotion\",\"deadline\",\"deadlines\",\"salary\",\"wages\",\"shareholder\",\"shareholders\",\"valuation\",\"earnings\",\"layoffs\"}\n    soft = {\"success\",\"successful\",\"attitude\",\"mindset\",\"habit\",\"habits\",\"motivation\",\"motivated\",\"goal\",\"goals\",\"professional\",\"office\",\"job\",\"jobs\",\"work\",\"project\",\"projects\",\"strategy\",\"interview\",\"coworker\",\"coworkers\",\"meeting\",\"meetings\",\"team\",\"teams\",\"productive\",\"consultant\",\"consulting\",\"entrepreneur\",\"client\",\"clients\",\"customer\",\"customers\",\"manager\",\"boss\"}\n    other = {\"game\",\"games\",\"nfl\",\"nba\",\"playoffs\",\"touchdown\",\"coach\",\"player\",\"players\",\"sports\",\"apple\",\"iphone\",\"google\",\"space\",\"mars\",\"nasa\",\"pope\",\"refugee\",\"refugees\",\"trump\",\"police\",\"election\",\"senate\"}\n    s = len(words & strong)\n    w = len(words & soft)\n    o = len(words & other)\n    if s == 0:\n        return -1\n    if o > 0 and s < 2:\n        return -1\n    score = 2 * s + w\n    if score >= 4 and (s >= 2 or w >= 2):\n        return 2\n    return -1\n"
+    }
+  ]
+}

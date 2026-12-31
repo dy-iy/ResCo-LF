@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准负面长评残差与正面结论子簇，3条负面+2条正面，主用净极性词库与结论/警示模式。；PrecisionSurgeon: 对正向推荐加否定/假设/转折与结尾强负守卫，并设删除候选；净尾与结论LF改双向加权和负结尾拦截。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_lexicon_long",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负面长评净极性词库，尾段加权，覆盖有亮点但整体差评"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_lexicon_long",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正面长评净极性词库，尾段加权，覆盖优秀表演等"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_net_tail",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "词频改双向尾权重，补否定窗口与强负结尾"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_endorse_emotion",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "正面情感结语句式，覆盖喜爱/惊喜/必看"
+    },
+    {
+      "action": "delete",
+      "target": "lf_positive_recommendation",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "删除收益为正且误伤多，直接删除"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准ham的ok、个人对话、占位符残差与spam链接促销、短码收费，多范式补召回"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_placeholder",
+      "paradigm": "structural",
+      "rationale": "含&lt;占位符且无强推广词，多为ham模板闲聊",
+      "code": "def lf_ham_placeholder(text):\n    t = text.lower()\n    if '&lt;' in t or '<#' in t or 'lt gt' in t:\n        spam = ('www', 'http', '.com', 'free', 'prize', 'cash', 'urgent', 'txt', 'sms', 'win')\n        if not any(w in t for w in spam):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ok_ack",
+      "paradigm": "pattern",
+      "rationale": "整条仅ok/ok lor/okcan等确认语，高精度覆盖ham",
+      "code": "def lf_ok_ack(text):\n    import re\n    s = re.sub(r'[^a-z ]+', ' ', text.lower()).strip()\n    s = re.sub(r'\\s+', ' ', s)\n    if not s:\n        return -1\n    if s in ('ok', 'okay', 'k', 'kk', 'ok lor', 'ok can', 'ok loh', 'ok lah', 'okok', 'ok ok', 'lol ok', 'ok lol'):\n        return 0\n    if re.fullmatch(r'(ok\\s*){1,4}', s):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_personal_convo",
+      "paradigm": "structural",
+      "rationale": "无URL长数字推广词且有第一人称/私人对话线索，投ham",
+      "code": "def lf_ham_personal_convo(text):\n    import re\n    t = text.lower()\n    spam_terms = ('www', 'http', '.com', 'free', 'prize', 'cash', 'urgent', 'txt', 'sms', 'reply', 'stop', 'ringtone', 'wallpaper', 'ppm', 'po box', '16+', 'cost', 'win ')\n    if any(w in t for w in spam_terms):\n        return -1\n    if re.search(r'\\d{4,}', t):\n        return -1\n    first = (\"i'm\", 'i am', \"i'll\", \"i've\", 'i just', 'i got', 'my ', ' me ')\n    convo = ('you', 'we', 'our', 'know', 'come', 'going', 'tomorrow', 'today', 'sorry', 'good', 'fine', 'ready', 'tonight', 'later')\n    if any(w in t for w in first):\n        return 0\n    if sum(1 for w in convo if w in t) >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_link_promo",
+      "paradigm": "structural",
+      "rationale": "链接/下载语与免费铃声壁纸游戏等促销CTA共现，投spam",
+      "code": "def lf_spam_link_promo(text):\n    t = text.lower()\n    link_ctx = any(w in t for w in ('www.', 'http', '.com', 'link', 'click', 'open', 'download', 'visit', 'web'))\n    promo = any(w in t for w in ('free', 'ringtone', 'wallpaper', 'game', 'premium', 'hot ', 'win', 'prize', 'cash', 'offer', 'gift', 'download'))\n    cta = any(w in t for w in ('reply', 'send', 'txt', 'text ', 'click', 'open', 'call ', 'go to'))\n    if link_ctx and (promo or cta):\n        return 1\n    if ('ringtone' in t or 'wallpaper' in t) and promo and cta:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_premium_shortcode",
+      "paradigm": "pattern",
+      "rationale": "高费率/PO Box/16+或退订短码发送结构，投spam",
+      "code": "def lf_spam_premium_shortcode(text):\n    import re\n    t = text.lower()\n    strong_premium = ('ppm', 'p/day', 'p per', '150p', 'po box', '16+', '18+', 'tsandcs', 't&cs', 'customer services', 'landline')\n    has_premium = any(w in t for w in strong_premium)\n    send_code = re.search(r'\\b(?:send|txt|text|reply|go|call)\\b[^.\\n]{0,60}?\\b\\d{4,6}\\b', t)\n    stop_code = re.search(r'\\b(?:stop|unsubscribe|remove|removal)\\b[^.\\n]{0,50}?\\b\\d{4,6}\\b', t)\n    spam_ctx = any(w in t for w in ('win', 'cash', 'free', 'prize', 'stop', 'txt', 'sms', 'cost', 'premium', 'ringtone', 'www', 'link', 'reply', 'remove', 'removal'))\n    if stop_code:\n        return 1\n    if send_code and spam_ctx:\n        return 1\n    if has_premium and re.search(r'\\b\\d{4,}\\b', t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

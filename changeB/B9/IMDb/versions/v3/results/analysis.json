@@ -1,0 +1,49 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准负类长评失望/续集对比及正类强情感、喜爱赞美；混合词典平衡与模式。；PrecisionSurgeon: 收紧三个正类LF的否定/条件推荐/负面语境守卫；低增益推荐LF另附删除候选",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_disappointed_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类长评：失望/枯燥词净负分，转折与尾部加权。"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_impact_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正类：强情感/质量词净正分，尾部加权并压制负面词。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_net_tail",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "扩展否定词距至4词，屏蔽“how not”类非评价搭配，要求尾段净分正"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_verdict_phrase",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "为判定短语加前置否定与强负面邻域守卫，防“not worth seeing”误触发"
+    },
+    {
+      "action": "delete",
+      "target": "lf_positive_recommendation",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "delete_delta_q>0，覆盖率低且难以干净修复"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_contrast_tail",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类：定位末次转折后的消极总结，覆盖先扬后抑。"
+    }
+  ]
+}

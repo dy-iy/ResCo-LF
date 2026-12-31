@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准World落后类(国际机构/官方处置/权利社会)与科技互联网、商业就业残差子簇，采用词表门槛与精准模式。",
+    "PrecisionSurgeon": "三例均负删除收益，采用边界守卫收紧：排除政治/商业/体育/教育等偶然语境。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_intl_orgs",
+      "paradigm": "pattern",
+      "rationale": "国际组织、人道卫生危机加国家标记，覆盖World国际新闻",
+      "code": "def lf_world_intl_orgs(text):\n    import re\n    t = text.lower()\n    org = re.search(r'\\b(united nations|u\\.n\\.|unesco|unicef|nato|european union|e\\.u\\.|world bank|red cross|human rights watch|amnesty international|world health organization)\\b', t)\n    crisis = re.search(r'\\b(refugees?|humanitarian|outbreak|epidemic|measles|ebola|famine|malnutrition|relief|death toll|displaced|migrants?|asylum)\\b', t)\n    geo = re.search(r'\\b(congo|syria|yemen|africa|asia|europe|latin america|middle east|ukraine|myanmar|rohingya|korea|india|turkey|iran|iraq|afghanistan|pakistan|israel|palestine|sri lanka|south africa)\\b', t)\n    if (org and (crisis or geo)) or (crisis and geo and re.search(r'\\b(killed|died|deaths?|officials?|authorities|government|ministry|banned|ban)\\b', t)):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_officials_safety",
+      "paradigm": "pattern",
+      "rationale": "官员/当局加禁令伤亡抗议加国家地区，瞄准官方处置类World",
+      "code": "def lf_world_officials_safety(text):\n    import re\n    t = text.lower()\n    official = re.search(r'\\b(officials?|authorities|government|ministry|police|president|prime minister|minister|lawmakers?|parliament|court)\\b', t)\n    action = re.search(r'\\b(banned|ban|curfew|arrested|detained|rights|protest(?:ers|s)?|crackdown|death toll|killed|died|deaths?|election|vote|public safety|security)\\b', t)\n    geo = re.search(r'\\b(capital|country|nation|turkey|sri lanka|congo|india|china|russia|france|germany|britain|uk|south africa|nigeria|kenya|egypt|brazil|mexico|japan|australia|indonesia|pakistan|afghanistan|iran|iraq|syria|ukraine|israel|palestine|korea)\\b', t)\n    if official and action and geo:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_global_society",
+      "paradigm": "lexicon_balance",
+      "rationale": "权利、选举、抗议、难民等社会线索加国别词，覆盖World社会议题",
+      "code": "def lf_world_global_society(text):\n    import re\n    t = text.lower()\n    cues = 0\n    for w in ('rights','activist','activists','protesters','protest','election','voters','ballot','opposition','parliament','lawmakers','crackdown','curfew','ban','banned','lgbt','gay','refugees','migrants','asylum','humanitarian','death toll','killed','died','officials','authorities','court','constitution'):\n        if re.search(r'\\b' + w + r'\\b', t):\n            cues += 1\n    geo = re.search(r'\\b(africa|congo|turkey|sri lanka|india|china|russia|ukraine|syria|iran|iraq|israel|palestine|egypt|kenya|nigeria|south africa|korea|japan|brazil|mexico|france|germany|britain|london|paris|moscow|beijing|ankara|delhi)\\b', t)\n    if cues >= 2 and geo:\n        return 0\n    if cues >= 3 and re.search(r'\\b(country|nation|government|international|foreign)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scitech_internet_media",
+      "paradigm": "lexicon_balance",
+      "rationale": "社交平台、互联网隐私、设备软件多线索叠加，覆盖科技残差",
+      "code": "def lf_scitech_internet_media(text):\n    import re\n    t = text.lower()\n    cues = 0\n    for w in ('facebook','google','apple','twitter','youtube','instagram','snapchat','internet','online','app','apps','website','web','social media','digital','privacy','hackers','hacking','cyber','cybersecurity','data','algorithm','software','smartphone','device','streaming','platform','technology','tech','startup','startups','robot','robots','drone','virtual reality'):\n        if re.search(r'\\b' + w + r'\\b', t):\n            cues += 1\n    if cues >= 2 and not re.search(r'\\b(coach|touchdown|quarterback|playoffs?|roster|dunk|scoreless)\\b', t):\n        return 3\n    if cues >= 1 and re.search(r'\\b(tech|technology|digital|internet|social media|software|app)\\b', t) and re.search(r'\\b(launch|launched|update|users?|company|companies|feature|features)\\b', t):\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_jobs_pay",
+      "paradigm": "lexicon_balance",
+      "rationale": "招聘裁员薪资雇员与雇主/企业线索共现，覆盖商业就业子簇",
+      "code": "def lf_business_jobs_pay(text):\n    import re\n    t = text.lower()\n    job = re.search(r'\\b(jobs?|hiring|hire|layoffs?|laid off|unemployment|salary|salaries|wages?|pay|paying|income|workers?|employees?|employers?|workforce|career|careers|resume|interview|promotion|benefits|compensation|minimum wage|freelance|professionals?)\\b', t)\n    org = re.search(r'\\b(companies|company|firms?|employers?|industry|industries|workplace|office|recruit(?:er|ing|ment)?|cuts?|cutting)\\b', t)\n    if job and org:\n        return 2\n    if re.search(r'\\b(jobs?|hiring|layoffs?|unemployment|salary|salaries|wages?|minimum wage|workers?|employees?)\\b', t) and re.search(r'\\b(cut|cuts|cutting|worst|best|paying|pay|wage|salary|career|work|report|study)\\b', t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_events",
+      "paradigm": "surgery",
+      "rationale": "遇广告商业或地缘政治、劳工、疫情等语境时弃权",
+      "code": "def lf_sports_events(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|world series|grand slam|playoffs?)\\b\", t):\n        if re.search(r\"\\b(?:ads?|advertising|commercials?|marketing|brand|sponsor(?:s|ship)?|earnings|revenue|merger|acquisition|business)\\b\", t):\n            return ABSTAIN\n        if re.search(r\"\\b(?:political|politics|diplomat(?:ic|s)?|sanctions?|government|labor|labour|workers?|migrant|human rights|refugees?|earthquake|victims?|covid|coronavirus|pandemic|doping|boycott)\\b\", t):\n            return ABSTAIN\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_scitech_research_lex",
+      "paradigm": "surgery",
+      "rationale": "体育语境弃权，删除歧义词fossil/evolution/space agency误触发",
+      "code": "def lf_scitech_research_lex(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:touchdown|nba|nfl|playoffs?|dunk|championship|quarterback|home run|world series|super bowl|olympics?|medal(?:ist)?|skiing|snowboarding|football|soccer|basketball|hockey|athlete|athletes|coach|tournament)\\b\", t):\n        return ABSTAIN\n    if 'evolution' in t and re.search(r\"\\b(?:species|biology|biological|genetic|genome|fossils?|darwin|natural selection|ape|ancestor|ancestors)\\b\", t):\n        return 3\n    strong = ['nasa','scientists','scientific','science','brain','neanderthal','fossils','fossil record','fossilized','genome','dna','telescope','galaxy','universe','asteroid','spacecraft','rocket launch','space exploration','outer space','space station','space program','artificial intelligence','machine learning','algorithm','robot','robots','smartphone','virtual reality','self-driving','cyber attack','cybersecurity','dinosaur','prehistoric']\n    for s in strong:\n        if s in t:\n            return 3\n    terms = ['space','planet','earth','humans','ancient','million years','years ago','bones','archaeology','virus','vaccine','cells','technology','tech','internet','online','digital','computer','computers','device','devices','app','apps','facebook','google','apple','microsoft','twitter','amazon','data','engineers','engineer','software','study','research']\n    hits = 0\n    for s in terms:\n        if s in t:\n            hits += 1\n    if hits < 3:\n        return ABSTAIN\n    if any(x in t for x in ['touchdown','nba','nfl','playoff','dunk','championship','quarterback','home run','world series','super bowl','olympics','football','soccer','hockey','skiing','snowboarding']):\n        return ABSTAIN\n    if any(x in t for x in ['merger','acquisition','ipo','earnings','revenue','profit','stocks','shareholders','wall st','layoffs','job cuts','marketing','advertising','sales','ceo','companies']):\n        return ABSTAIN\n    return 3\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_play",
+      "paradigm": "surgery",
+      "rationale": "补齐疫情、太空、商业经济、政治及丑闻守卫",
+      "code": "def lf_sports_play(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:football|soccer|baseball|basketball|tennis|hockey|quarterbacks?|goalkeepers?|touchdowns?|home runs?)\\b\", t):\n        if re.search(r\"\\b(?:covid|coronavirus|pandemic|drone strike|airstrike|military|killed|diplomatic|sanctions?|government|election|president|minister|labor|workers?|migrant)\\b\", t):\n            return ABSTAIN\n        if re.search(r\"\\b(?:ceo|corp|company|business|economic|economy|revenue|profit|investment|energy|servers?|advertising|marketing|merger|acquisition|stocks?)\\b\", t):\n            return ABSTAIN\n        if re.search(r\"\\b(?:space|astronaut|zero gravity|nasa|satellite|orbit)\\b\", t):\n            return ABSTAIN\n        if re.search(r\"\\b(?:scandal|rape|sexual assault|resigns?|chancellor|university president)\\b\", t):\n            return ABSTAIN\n        return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

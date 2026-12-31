@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 正类残差集中于概括贬损、性别辱称与物化暴力；0类需尊重支持与个人经历。3条正类pattern+2条0类lexicon/structural互补。；PrecisionSurgeon: 收紧URL与引用语境LF的误放行，删除零覆盖角色LF。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_sexist_slur_targeted_gender",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "针对女性或第二人称的性别辱称，排除批评或引用语境"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_women_derog_generalization",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "女性概括贬损（shallow/objects/只想要等），带否定与引用护栏"
+    },
+    {
+      "action": "modify",
+      "target": "lf_not_sexist_url_gender_no_insult",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "补全复数贬称与负面谓语，冲突时弃权"
+    },
+    {
+      "action": "add",
+      "target": "lf_not_sexist_personal_gender_stance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "第一人称女性经历或尊重女性立场，短回应式赞同"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_dehumanize_violence",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "物化非人化或暴力威胁女性，含套索等表述，排除否定句"
+    }
+  ]
+}

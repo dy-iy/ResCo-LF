@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "残差ham三簇：第一人称叙事、问候闲聊、社交事件、反思情绪；另补数字付费聊天垃圾。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_first_person_narrative",
+      "paradigm": "structural",
+      "rationale": "第一人称叙事+无网址/长数字/促销词，覆盖ham残差簇0",
+      "code": "def lf_ham_first_person_narrative(text):\n    import re\n    t = text.lower().strip()\n    if len(t) < 15 or len(t) > 260:\n        return ABSTAIN\n    if re.search(r'www|http|\\.com|\\.net|\\d{5,}', t):\n        return ABSTAIN\n    if re.search(r'\\b(free|prize|claim|winner|won|urgent|txt|subscribe|reply|ringtone|offer|cash)\\b', t):\n        return ABSTAIN\n    if not re.search(r\"\\b(i'm|im|i've|i am|i was|i just|i got|i dont|i don't|my|me)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(i'm|im|i've|i just|i got|i think|i dont|i don't|sorry|hope|think|feel|thought|like|please|thanks|ok|okay|got|just|lor|da|gud)\\b\", t) or '?' in t or '!' in t:\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_smalltalk_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "问候/祝福/闲聊正向词且零营销词，覆盖问候ham簇",
+      "code": "def lf_ham_smalltalk_lexicon(text):\n    import re\n    t = text.lower().strip()\n    if len(t) < 8 or len(t) > 300:\n        return ABSTAIN\n    if re.search(r'www|http|\\.com|\\.net|\\d{5,}', t):\n        return ABSTAIN\n    ham_pat = r'\\b(good morning|good evening|good night|good afternoon|how are you|hope you|take care|see you|best wishes|thank you|thanks|happy|nice|lovely|great|good|smile|cheers|enjoy|beautiful|sweet|dear|love|miss you|lol|haha|dont|just|like|ok|gud|lor)\\b'\n    spam_pat = r'\\b(free|prize|claim|winner|offer|discount|call now|text now|txt|text|urgent|cash|loan|ringtone|selected|award|reward|bonus|lottery|subscription|adult|chat now|reply stop|opt out|customer|msg|reply)\\b'\n    if re.search(spam_pat, t):\n        return ABSTAIN\n    if not re.search(ham_pat, t):\n        return ABSTAIN\n    return HAM\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_social_event_chat",
+      "paradigm": "structural",
+      "rationale": "社交称呼/约会/活动词且无推广信号，覆盖ham聊天簇",
+      "code": "def lf_ham_social_event_chat(text):\n    import re\n    t = text.lower().strip()\n    if len(t) < 6 or len(t) > 220:\n        return ABSTAIN\n    if re.search(r'www|http|\\.com|\\.net|\\d{5,}', t):\n        return ABSTAIN\n    if re.search(r'\\b(free|prize|claim|winner|urgent|txt|subscribe|offer|cash|ringtone|adult|chat now|call now|reply stop|selected|text|msg)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(dude|yo|mate|buddy|fella|guess who|arrested|party|pub|drink|drinks|lunch|dinner|movie|cinema|catch up|how was|wassup|whats up|haha|lol|cheers|see you|meeting|meet|football|game)\\b', t):\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_reflective_feeling",
+      "paradigm": "lexicon_balance",
+      "rationale": "第一人称+情绪/思绪词且无推广，覆盖ham反思簇",
+      "code": "def lf_ham_reflective_feeling(text):\n    import re\n    t = text.lower().strip()\n    if len(t) < 20 or len(t) > 300:\n        return ABSTAIN\n    if re.search(r'www|http|\\.com|\\.net|\\d{5,}', t):\n        return ABSTAIN\n    if re.search(r'\\b(free|prize|claim|winner|urgent|txt|subscribe|offer|cash|ringtone|call now|reply|text|msg|chat now)\\b', t):\n        return ABSTAIN\n    if not re.search(r\"\\b(i'm|im|i've|i am|i was|i think|i thought|i feel|i hope|i wish|i just|i got|my)\\b\", t):\n        return ABSTAIN\n    if re.search(r'\\b(sorry|hope|feel|feeling|thought|think|wish|miss|stressed|depressed|worried|tired|hurt|sad|happy|trying|tried|late|watching|talk|listen|understand|guess|remember|promise|told|said|please)\\b', t):\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_premium_chatline",
+      "paradigm": "pattern",
+      "rationale": "长数字码+多个成人聊天/约见关键词，覆盖spam残差簇",
+      "code": "def lf_spam_premium_chatline(text):\n    import re\n    t = text.lower().strip()\n    if not re.search(r'\\d{8,}', t):\n        return ABSTAIN\n    hits = 0\n    for w in ['chat', 'wanna', 'cum', 'babe', 'luv', '2nite', '2moro', 'xx', 'calls', '/min', '1/min', 'txt', 'text', 'meet', 'alone']:\n        if w in t:\n            hits += 1\n    if hits >= 2:\n        return SPAM\n    return ABSTAIN\n"
+    }
+  ]
+}

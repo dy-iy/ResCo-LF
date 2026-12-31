@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "覆盖Business零售消费与WTO、Sports球队教练与冲突事件、World官方伤亡、Sci/Tech网络服务与游戏。",
+    "PrecisionSurgeon": "收紧科技/政治/交易LF的业务与科技边界，避免误触发"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_retail_consumer_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准Business零售消费残差，用零售/消费多词共现判别。",
+      "code": "def lf_biz_retail_consumer_lex(text):\n    t = text.lower()\n    strong = ['retail', 'retailer', 'shopper', 'shoppers', 'consumer confidence', 'merchandise', 'holiday shopping', 'chain store', 'same-store', 'discount', 'stores', 'spending']\n    hits = sum(1 for w in strong if w in t)\n    if hits >= 2:\n        return 2\n    if 'consumer' in t and ('spending' in t or 'confidence' in t or 'sales' in t):\n        return 2\n    if 'retail' in t and ('sales' in t or 'store' in t or 'shoppers' in t or 'holiday' in t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_team_coach_lex",
+      "paradigm": "pattern",
+      "rationale": "瞄准Sports球队/教练残差，要求球队角色与赛果词共现。",
+      "code": "def lf_sports_team_coach_lex(text):\n    import re\n    t = text.lower()\n    if 'stock' in t or 'earnings' in t or 'revenue' in t:\n        return -1\n    team_terms = re.findall(r'\\b(coach|team|roster|quarterback|pitcher|goalkeeper|striker|midfielder|franchise|squad|lineup)\\b', t)\n    result_terms = re.findall(r'\\b(win|won|wins|beat|beats|defeated|scored|scoring|points|victory|game|season|league|cup|tournament|match)\\b', t)\n    if len(team_terms) >= 1 and len(result_terms) >= 2:\n        return 1\n    if len(team_terms) >= 2 and len(result_terms) >= 1:\n        return 1\n    if 'coach' in t and any(x in t for x in ['win', 'won', 'beat', 'victory', 'season', 'game']):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_incident_league",
+      "paradigm": "pattern",
+      "rationale": "瞄准Sports冲突/禁赛残差，排除军事战争语境。",
+      "code": "def lf_sports_incident_league(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(war|military|troops|insurgent|bomb|attack)\\b', t):\n        return -1\n    incident = re.search(r'\\b(brawl|fight|fighting|suspended|suspension|ejected|ejection|fined|misconduct|altercation|scuffle)\\b', t)\n    league = re.search(r'\\b(nba|nfl|nhl|mlb|league|players|fans|arena|stadium|court|pitch|game|team|coach|commissioner)\\b', t)\n    if incident and league:\n        return 1\n    if re.search(r'\\b(brawl|altercation|scuffle)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_officials_casualties",
+      "paradigm": "pattern",
+      "rationale": "瞄准World官方伤亡残差，要求伤亡/军事词与政府官方词共现。",
+      "code": "def lf_world_officials_casualties(text):\n    import re\n    t = text.lower()\n    casualty = re.search(r'\\b(killed|killing|dead|deaths|died|wounded|injured|casualties|bomb|explosion|attack|troops|forces|military|militants|insurgents)\\b', t)\n    official = re.search(r'\\b(government|official|officials|minister|ministry|police|security|foreign|diplomat|leader|president|prime minister|authorities|united nations)\\b', t)\n    if casualty and official:\n        return 0\n    if re.search(r'\\b(fallujah|baghdad|afghanistan|iraq|sudan|palestinian|israeli)\\b', t) and re.search(r'\\b(said|killed|attack|military|forces)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scitech_web_online_game",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准Sci/Tech网络服务与游戏残差，避免与体育game混淆。",
+      "code": "def lf_scitech_web_online_game(text):\n    import re\n    t = text.lower()\n    web_terms = re.findall(r'\\b(web|website|web-based|online|users|service|services|blog|blogs|blogging|network|wireless|broadband|mobile|application|applications|platform|download|downloads|browser|server|email|e-mail|search engine|portal|social network)\\b', t)\n    company_terms = re.findall(r'\\b(microsoft|google|yahoo|aol|amazon|ebay|apple|nokia|motorola|samsung|sony|company|corp)\\b', t)\n    if len(web_terms) >= 2:\n        return 3\n    if len(web_terms) >= 1 and len(company_terms) >= 1:\n        return 3\n    if re.search(r'\\b(web|online)\\b', t) and re.search(r'\\b(service|users|blog|network|shopping|publish|track)\\b', t):\n        return 3\n    if re.search(r'\\b(video game|video games|nintendo|xbox|playstation|game console|handheld|game maker|gaming)\\b', t):\n        if not re.search(r'\\b(team|coach|league|match|cup|tournament)\\b', t):\n            return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "paradigm": "surgery",
+      "rationale": "增加财务/政策语境守卫，避免科技公司商业报道误判",
+      "code": "def lf_technology_computing(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|semiconductor)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:shares?|stocks?|takeover|acquisition|merger|buyout|earnings|profits?|revenue|sales|prices?|ipo|initial public offering|investors?|shareholders?|bid|bidding|tender offer|nasdaq|nyse|ticker|chief executive|ceo|board|tax(?:es|ing)?|legislation|bill|congress|senate|house of representatives)\\b', t):\n        if not re.search(r'\\b(?:vulnerabilit|malware|virus|patch|update|upgrade|release|launch|version|security flaw|gadget|device|processor|chip|encryption|firewall|spyware|adware|phishing|hacker|hacking)\\w*', t):\n            return ABSTAIN\n    return 3\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_politics",
+      "paradigm": "surgery",
+      "rationale": "排除游戏/市场/商业事件，收紧总统等宽泛触发",
+      "code": "def lf_world_politics(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(?:president|prime minister|parliament|elections?|diplomats?|united nations)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:video game|online game|computer game|gaming)\\b', t):\n        if not re.search(r'\\b(?:election|vote|parliament|diplomat|united nations|war|conflict|military|sanctions|treaty|summit|senate|congress)\\b', t):\n            return ABSTAIN\n    if re.search(r'\\b(?:stock market|dow jones|nasdaq|s&p|wall street|shares? (?:rose|fell|closed)|market (?:closed|hit))\\b', t):\n        if not re.search(r'\\b(?:war|conflict|military|sanctions|treaty|summit|diplomat|united nations)\\b', t):\n            return ABSTAIN\n    if re.search(r'\\b(?:internet|online|web|computer|software)\\b', t) and re.search(r'\\b(?:fund ?raising|campaign|election)\\b', t):\n        if not re.search(r'\\b(?:war|conflict|military|sanctions|treaty|summit|diplomat|parliament|senate|congress|white house)\\b', t):\n            return ABSTAIN\n    if re.search(r'\\b(?:budget|tax(?:es|ing)?|trade agreement|free trade|deficit|welfare|shares?|stocks?|earnings|revenue|profits?|company|corp|inc\\.|ceo|chief executive|contract|acquir(?:ed|es|ing|sition)|merger|investors?|shareholders?|corporate|governance|retirement|pension|economic|commerce department|treasury|federal reserve|bank|coach|basketball|baseball|football)\\b', t):\n        if not re.search(r'\\b(?:election|diplomat|united nations|war|conflict|military|sanctions|treaty|summit)\\b', t):\n            return ABSTAIN\n    return 0\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_biz_deal_announcement",
+      "paradigm": "surgery",
+      "rationale": "要求明确宣布/交易动词，排除科技收购与泛提并购",
+      "code": "def lf_biz_deal_announcement(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(acquir|acquisi|merger|takeover|buyout|stake|shares of|deal worth|plans? to buy|plans? to sell|up for sale|initial public offering|tender offer)\\w*\", t):\n        return -1\n    if not re.search(r\"\\b(announc|said|agreed|plans?|will|launch|signed|completed|closing|offer|bid|tender|deal|merger agreement|to acquire|to buy|to sell|is acquiring|is buying)\\w*\", t):\n        return -1\n    if re.search(r\"\\b(scored|touchdown|victory over|coach|pitcher|quarterback|playoffs?)\\b\", t):\n        return -1\n    if re.search(r\"\\b(acquir|acquisi|merger|takeover|buyout)\\w*\", t):\n        if re.search(r\"\\b(software|internet|computer|network|digital|wireless|semiconductor|microchip|hardware|device|gadget|security equipment|technology)\\b\", t):\n            if not re.search(r\"\\b(bank|retail|airline|oil|energy|manufacturing|healthcare|pharmaceutical|real estate|insurance|financial|auto|steel|construction|food|beverage|apparel)\\b\", t):\n                return -1\n    if re.search(r\"[\\$\\u00a3\\u20ac]\\s?\\d|\\d+(\\.\\d+)?\\s?(billion|million|bn)\\b\", t):\n        return 2\n    if re.search(r\"\\b(company|corp\\.?|inc\\.?|ltd\\.?|holdings|group|bank|investors|shareholders|chief executive)\\b\", t):\n        return 2\n    return -1\n"
+    }
+  ]
+}

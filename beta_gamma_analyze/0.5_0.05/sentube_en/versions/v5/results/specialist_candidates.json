@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准non-spam残差：泛产品/车辆锚词、短问句、纯YouTube链接，配强促销护栏。",
+    "PrecisionSurgeon": "收紧频道推广边界：排除辩解、转述、自指语境，并要求明确对外推广邀约；同时给出删除候选。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_product_anchor_nonpromo",
+      "paradigm": "structural",
+      "rationale": "泛指产品/车辆锚词覆盖abstain主体，强护栏防spam误伤",
+      "code": "def lf_product_anchor_nonpromo(text):\n    import re\n    t = text.strip()\n    low = t.lower()\n    if len(t) < 6 or len(t) > 400:\n        return -1\n    spam = ['http', 'www', '.com', '.net', '.org', 'price', '$', '€', '£', 'discount', 'promo', 'coupon', 'voucher', 'code', 'giveaway', 'give away', 'free', 'subscribe', 'website', 'search', 'google', 'click', 'download', 'install', 'earn', 'money', 'cash', 'offer', 'deal', 'sale', 'order', 'buy now', 'buy it', 'order now', 'shop', 'link', 'channel', 'visit', 'register', 'sign up', 'bonus', 'lottery', 'winner', 'claim', 'redeem', 'gift', 'reward', 'limited', 'hurry', 'today only', 'contact', 'whatsapp', 'telegram', 'check out', 'sub to', 'my video', 'my channel', 'paypal', 'bitcoin', 'crypto', 'loan', 'investment', 'purchase', 'cheap', 'bargain', 'auction', 'seller', 'vendor', 'amazon', 'ebay', 'aliexpress', 'affiliate', 'referral', 'sponsor', 'inbox', 'message me', 'dm me', 'app store', 'play store', 'work from home']\n    for s in spam:\n        if s in low:\n            return -1\n    anchor = r'\\b(?:ipad|iphone|ipod|imac|macbook|galaxy|nexus|kindle|tablet|phone|laptop|computer|pc|android|apple|samsung|xbox|playstation|nintendo|camera|tv|screen|display|monitor|car|cars|vehicle|engine|wheels?|drive|driving|drivers?|sedan|coupe|suv|bmw|mercedes|audi|toyota|honda|nissan|ford|ferrari|porsche|lamborghini|volkswagen|chevrolet|chevy|mazda|subaru|mustang|corvette|camaro|speaker|headphones|battery|charger|software|model|version)\\b'\n    if re.search(anchor, low):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_product_question_nonspam",
+      "paradigm": "pattern",
+      "rationale": "短句含产品锚词+疑问词，覆盖机型提问与if假设",
+      "code": "def lf_short_product_question_nonspam(text):\n    import re\n    t = text.strip()\n    low = t.lower()\n    if len(t) < 5 or len(t) > 110:\n        return -1\n    if '?' not in t and not re.search(r'\\b(?:who|what|which|does|do|did|how|why|if)\\b', low):\n        return -1\n    spam = ['http', 'www', '.com', '.net', '.org', 'price', '$', '€', '£', 'discount', 'promo', 'coupon', 'voucher', 'code', 'giveaway', 'give away', 'free', 'subscribe', 'website', 'search', 'google', 'click', 'download', 'install', 'earn', 'money', 'cash', 'offer', 'deal', 'sale', 'order', 'buy now', 'buy it', 'order now', 'shop', 'link', 'channel', 'visit', 'register', 'sign up', 'bonus', 'lottery', 'winner', 'claim', 'redeem', 'gift', 'reward', 'limited', 'hurry', 'today only', 'contact', 'whatsapp', 'telegram', 'check out', 'sub to', 'my video', 'my channel', 'paypal', 'bitcoin', 'crypto', 'loan', 'investment', 'purchase', 'cheap', 'bargain', 'auction', 'seller', 'vendor', 'amazon', 'ebay', 'aliexpress', 'affiliate', 'referral', 'sponsor', 'inbox', 'message me', 'dm me', 'app store', 'play store', 'work from home']\n    for s in spam:\n        if s in low:\n            return -1\n    anchor = r'\\b(?:ipad|iphone|ipod|imac|macbook|galaxy|nexus|kindle|tablet|phone|laptop|computer|pc|android|apple|samsung|xbox|playstation|nintendo|camera|tv|screen|display|monitor|car|cars|vehicle|engine|wheels?|drive|driving|drivers?|sedan|coupe|suv|bmw|mercedes|audi|toyota|honda|nissan|ford|ferrari|porsche|lamborghini|volkswagen|chevrolet|chevy|mazda|subaru|mustang|corvette|camaro|speaker|headphones|battery|charger|model|version)\\b'\n    if re.search(anchor, low):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_bare_watch_link_nonspam",
+      "paradigm": "structural",
+      "rationale": "裸YouTube观看链接且无推广词，正常分享非垃圾",
+      "code": "def lf_bare_watch_link_nonspam(text):\n    import re\n    t = text.strip()\n    if not t:\n        return -1\n    low = t.lower()\n    m = re.search(r'(?:youtube\\.com/watch\\?v=|youtu\\.be/|/watch\\?v=)([\\w-]{6,})', low)\n    if not m:\n        return -1\n    rest = (low[:m.start()] + ' ' + low[m.end():]).strip()\n    rest = re.sub(r'[^a-z0-9]+', ' ', rest).strip()\n    if len(rest) > 30:\n        return -1\n    bad = ['buy', 'price', 'discount', 'code', 'free', 'giveaway', 'subscribe', 'http', 'www', 'visit', 'earn', 'money', 'offer', 'sale', 'cheap', 'order', 'promo', 'coupon', 'link', 'channel']\n    for b in bad:\n        if b in rest:\n            return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_personal_ownership_device_nonspam",
+      "paradigm": "pattern",
+      "rationale": "第一人称拥有设备/车辆，无促销信号",
+      "code": "def lf_personal_ownership_device_nonspam(text):\n    import re\n    t = text.strip()\n    low = t.lower()\n    if len(t) < 6 or len(t) > 200:\n        return -1\n    spam = ['http', 'www', '.com', '.net', '.org', 'price', '$', '€', '£', 'discount', 'promo', 'coupon', 'voucher', 'code', 'giveaway', 'free', 'subscribe', 'website', 'search', 'google', 'click', 'earn', 'money', 'offer', 'sale', 'buy now', 'buy it', 'shop', 'link', 'channel', 'visit', 'register', 'sign up', 'bonus', 'claim', 'redeem', 'gift', 'contact', 'whatsapp', 'telegram', 'check out', 'cheap', 'order', 'amazon', 'ebay', 'affiliate', 'referral', 'sponsor', 'install', 'download']\n    for s in spam:\n        if s in low:\n            return -1\n    dev = (r'ipad|iphone|ipod|imac|macbook|galaxy|nexus|kindle|tablet|laptop|'\n           r'bmw|mercedes|audi|toyota|honda|nissan|ford|ferrari|porsche|lamborghini|'\n           r'vw|volkswagen|chevrolet|chevy|mazda|subaru|mustang|corvette|camaro|sedan|coupe|suv|car\\b|cars\\b')\n    own = (r'(?:\\bi|\\bwe)\\s+(?:have|has|own|got|use|drive|bought|am using|are using|had)'\n           r'\\s+(?:a|an|the|my|our|this|that|one)?\\s*(?:[\\w-]+\\s+){0,2}?')\n    if re.search(own + r'(?:' + dev + r')\\b', low):\n        return 0\n    if re.search(r'\\b(?:my|our)\\s+(?:' + dev + r')\\b', low):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_casual_commentary_nonspam",
+      "paradigm": "lexicon_balance",
+      "rationale": "含多个泛化口语/观点词且无促销，补无锚词闲聊",
+      "code": "def lf_casual_commentary_nonspam(text):\n    import re\n    t = text.strip()\n    low = t.lower()\n    if len(t) < 8 or len(t) > 300:\n        return -1\n    spam = ['http', 'www', '.com', '.net', '.org', 'price', '$', '€', '£', 'discount', 'promo', 'coupon', 'voucher', 'code', 'giveaway', 'give away', 'free', 'subscribe', 'website', 'search', 'google', 'click', 'download', 'install', 'earn', 'money', 'cash', 'offer', 'deal', 'sale', 'order', 'buy now', 'buy it', 'order now', 'shop', 'link', 'channel', 'visit', 'register', 'sign up', 'bonus', 'lottery', 'winner', 'claim', 'redeem', 'gift', 'reward', 'limited', 'hurry', 'today only', 'contact', 'whatsapp', 'telegram', 'check out', 'sub to', 'my video', 'my channel', 'paypal', 'bitcoin', 'crypto', 'loan', 'investment', 'purchase', 'cheap', 'bargain', 'auction', 'seller', 'vendor', 'amazon', 'ebay', 'aliexpress', 'affiliate', 'referral', 'sponsor', 'inbox', 'message me', 'dm me', 'app store', 'play store', 'work from home']\n    for s in spam:\n        if s in low:\n            return -1\n    words = [r'\\blike\\b', r'\\bjust\\b', r\"\\bit's\\b\", r'\\bbetter\\b', r'\\bpeople\\b', r'\\bknow\\b', r'\\bmake\\b', r'\\bmakes\\b', r'\\bnew\\b', r'\\bthink\\b', r'\\bwant\\b', r'\\buse\\b', r'\\busing\\b', r'\\breally\\b', r'\\bpretty\\b', r'\\bactually\\b', r'\\bhonestly\\b', r'\\bgood\\b', r'\\bgreat\\b', r'\\bawesome\\b', r'\\blove\\b', r'\\bhate\\b', r\"\\bdon't\\b\", r'\\bwould\\b', r'\\bgonna\\b', r'\\bgot\\b', r'\\bcar\\b', r'\\bcars\\b', r'\\bdrive\\b', r'\\bdriving\\b', r'\\bdrivers?\\b', r'\\bipad\\b', r'\\biphone\\b', r'\\btablet\\b', r'\\bphone\\b', r'\\blaptop\\b']\n    score = 0\n    for p in words:\n        if re.search(p, low):\n            score += 1\n    if score >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "排除辩解、转述语境的误伤，仅保留带明确对外邀约的真实引流。",
+      "code": "def lf_channel_promotion(text):\n    \"\"\"引导他人订阅或查看自己的频道。\"\"\"\n    import re\n    text = text.lower().replace(\"\\ufeff\", \"\")\n    # 辩解/转述语境：谈论“告诉别人去看”而非在本处引流\n    if re.search(r\"\\b(?:for|about|because|of|after)\\s+(?:telling|saying|showing|asking|mentioning|posting)\\b\", text):\n        return ABSTAIN\n    if re.search(r\"\\b(?:someone|somebody|people)\\s+(?:else\\s+)?(?:interested|who)\\b\", text):\n        return ABSTAIN\n    if re.search(r\"\\b(?:im|i'm|i am)\\b[^.]{0,30}\\b(?:douchebag|idiot|stupid|dumb|sorry|wrong|jerk)\\b\", text):\n        return ABSTAIN\n    if re.search(r\"\\b(?:check out|visit|subscribe to|watch)\\s+(?:my|our)\\s+(?:new )?(?:channel|videos?)\\b\", text):\n        # 需伴随面向他人的明确推广邀约，避免单纯自述发布内容\n        if re.search(r\"\\b(?:please|pls|plz|go and|be sure to|subscribe|like this comment|help me|check (?:it|them) out|too)\\b|https?://|www\\.\", text):\n            return 1\n        return ABSTAIN\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "delete_delta_q>0 且覆盖极低，误伤画面/对话类评论。",
+      "code": ""
+    }
+  ]
+}

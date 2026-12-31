@@ -1,0 +1,139 @@
+{
+  "lf_version": "v1",
+  "aggregator": "simple_vote",
+  "model": "tfidf_logistic_regression",
+  "train": {
+    "total": 12815,
+    "used": 10225,
+    "abstained_removed": 2590,
+    "negative": 1087,
+    "positive": 9138
+  },
+  "input_sha256": {
+    "versions/v1/simple_vote/weak_labels.csv": "f01a83f3702bcb5d6de00260fbd8514c94771792024e5ffc7e4f52a423607f4d",
+    "versions/v1/simple_vote/metrics.json": "66165345e4df2dc14151ad3be1a42c6f686cc40b37f05dc60c95f0de5c799ddb",
+    "versions/v1/lfs.py": "e475bb3ae916a162a1b31e3168b194eb09dbf8c96b82fbb5df9b4cd259d4eae1",
+    "data/tripadvisor/train_unlabeled.csv": "2a7f36967225ca1c47824187266b3dab6d917fd8f342ffc8da88a3fb01ecaf88",
+    "data/tripadvisor/valid.csv": "a9579a3d9b3ea3c6e43ca8cd25bed28e9af7e284fc2471c436882e7752a665c2",
+    "data/tripadvisor/test.csv": "8e0f41b178009de9bdadbdc5825ce31b8c7b4ae4f670a969ed34e5d511af512c"
+  },
+  "status": "completed",
+  "tuning": [
+    {
+      "C": 0.1,
+      "selection_score": 0.903863432165319,
+      "macro_f1": 0.4519317160826595,
+      "accuracy": 0.8245901639344262,
+      "positive_f1": 0.903863432165319
+    },
+    {
+      "C": 1.0,
+      "selection_score": 0.922089825847846,
+      "macro_f1": 0.6315875485828377,
+      "accuracy": 0.860655737704918,
+      "positive_f1": 0.922089825847846
+    },
+    {
+      "C": 10.0,
+      "selection_score": 0.9436443331246086,
+      "macro_f1": 0.7786891193520038,
+      "accuracy": 0.9016393442622951,
+      "positive_f1": 0.9436443331246086
+    }
+  ],
+  "config": {
+    "sklearn_version": "1.7.2",
+    "vectorizer": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 100000,
+      "sublinear_tf": true,
+      "vocabulary_size": 100000
+    },
+    "logistic_regression": {
+      "C": 10.0,
+      "solver": "liblinear",
+      "max_iter": 2000,
+      "random_state": 42,
+      "class_weight": null
+    },
+    "training_target": "non-abstained train hard weak_label",
+    "selection": "valid positive F1, ties use first C",
+    "prediction": "argmax, no abstention",
+    "class_order": [
+      "negative",
+      "positive"
+    ],
+    "upstream_label_model": {
+      "library": "simple_vote",
+      "fit_split": null,
+      "class_balance_source": "not_used",
+      "validation_gold_usage": "evaluation_only",
+      "tie_break_policy": "abstain",
+      "all_abstain_policy": "abstain",
+      "train_gold_used_for_fit": false,
+      "test_gold_used_for_fit": false,
+      "probability_class_order": [
+        "negative",
+        "positive"
+      ]
+    }
+  },
+  "valid": {
+    "n_samples": 1830,
+    "accuracy": 0.9016393442622951,
+    "negative": {
+      "support": 321,
+      "precision": 0.9862068965517241,
+      "recall": 0.4454828660436137,
+      "f1": 0.6137339055793991
+    },
+    "positive": {
+      "support": 1509,
+      "precision": 0.8943620178041543,
+      "recall": 0.998674618952949,
+      "f1": 0.9436443331246086
+    },
+    "macro_f1": 0.7786891193520038,
+    "confusion_matrix": [
+      [
+        143,
+        178
+      ],
+      [
+        2,
+        1507
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 3662,
+    "accuracy": 0.9044238121245222,
+    "negative": {
+      "support": 643,
+      "precision": 0.9621451104100947,
+      "recall": 0.47433903576982894,
+      "f1": 0.6354166666666666
+    },
+    "positive": {
+      "support": 3019,
+      "precision": 0.8989536621823617,
+      "recall": 0.996025173898642,
+      "f1": 0.9450031426775612
+    },
+    "macro_f1": 0.7902099046721139,
+    "confusion_matrix": [
+      [
+        305,
+        338
+      ],
+      [
+        12,
+        3007
+      ]
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准Neg服务/期待落空与Pos暖评短评子簇，采用尾部加权词典、多线索累积与短文本多面向范式。；PrecisionSurgeon: 收紧三个LF的正负边界，补充否定、转折与整体负向守卫",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_warm_lexicon_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "Pos暖评词典净正分，覆盖友好服务、美味与回访意愿。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_multi_cue_cumulative",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "Neg多线索累积：回访拒绝、服务摩擦、质量/价格抱怨并现即判负。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_tail_lexicon_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "Neg长文本尾部加权净负分，覆盖褒贬混合与转折后抱怨。"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_short_multi_aspect",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "Pos短评多面向：短文本中至少三个正面词且无负面词。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_return",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "排除过去/未竟/怀疑与反讽条件式好评触发"
+    }
+  ]
+}

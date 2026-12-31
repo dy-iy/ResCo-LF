@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补足非性别歧视（新闻链接、节日庆祝、赞美女性的语境）与性别歧视（厌女评论、泛化贬低）两类残差覆盖，同时覆盖这两类。",
+    "PrecisionSurgeon": "收紧否认式转折规则，仅匹配针对女性群体的刻板评论，避免个体提及误伤。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_nonsexist_url_report",
+      "paradigm": "structural",
+      "rationale": "包含链接的性别中性新闻或纪念文本，没有辱骂词，判为非歧视",
+      "code": "def lf_nonsexist_url_report(text):\n    import re\n    t = text.lower()\n    if 'http' not in t:\n        return -1\n    if not re.search(r'\\b(women|woman|girls|girl|female|feminist|womensday|adaywithoutwomen)\\b', t):\n        return -1\n    if re.search(r'\\b(bitch|slut|whore|stupid|idiot|shut up|hate|kill|rape|disgusting|vile|pathetic)\\b', t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_nonsexist_womensday_tag",
+      "paradigm": "pattern",
+      "rationale": "妇女节或女性权利话题标签且无贬损词，判为非歧视",
+      "code": "def lf_nonsexist_womensday_tag(text):\n    import re\n    t = text.lower()\n    if not re.search(r'#\\s?(womensday|internationalwomensday|adaywithoutwomen|womensrights|girlpower|iwd|dayofthegirl|womenofimpact)', t):\n        return -1\n    if re.search(r'\\b(bitch|slut|whore|stupid|idiot|hate|kill|rape|disgusting|vile|kitchen|sandwich|shut up)\\b', t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_nonsexist_woman_appreciation",
+      "paradigm": "pattern",
+      "rationale": "明确赞美女性品质或肯定女性贡献的表达，判为非歧视",
+      "code": "def lf_nonsexist_woman_appreciation(text):\n    import re\n    t = text.lower()\n    pat = r'(love of a woman|love of women|love women|women are (beautiful|powerful|strong|amazing|inspiring|wonderful|brave)|women are (beautiful|powerful)[^.]{0,30}women are (beautiful|powerful)|(beautiful|powerful|strong|amazing) (women|woman|girls)|respect women|celebrat\\w* (women|woman|girls)|women (can|do) (achieve|lead|anything))'\n    if re.search(pat, t):\n        if re.search(r'\\b(bitch|slut|whore|stupid|hate)\\b', t):\n            return -1\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sexist_dislike_female_role",
+      "paradigm": "pattern",
+      "rationale": "第一人称排斥女性担任体育解说或主持等具体角色，判为歧视",
+      "code": "def lf_sexist_dislike_female_role(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(women|woman|female|females|girls|girl|lady|ladies)\\b', t):\n        return -1\n    role = r'\\b(commentators?|sportscasters?|anchors?|referees?|umpires?|drivers?|footballers?|players?|bosses?|managers?|leaders?|politicians?|president|scientists?|engineers?|doctors?|coverage|sports?|playing)\\b'\n    dislike = r'\\b(don\\'t|dont|do not|cannot|can\\'t|can\\'t stand|dislike|hate|sick of|tired of|bug me|bugs me|annoy(s|ing)? me)\\b'\n    if re.search(r'\\b(i|i\\'m|im|we)\\b[^.!?]{0,45}' + dislike, t) and re.search(role, t):\n        return 1\n    if re.search(dislike + r'[^.!?]{0,20}\\b(women|woman|female|females|girls)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sexist_generalized_inability",
+      "paradigm": "pattern",
+      "rationale": "归因整个性别群体能力不足、情绪化或不能胜任领导，判为歧视",
+      "code": "def lf_sexist_generalized_inability(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(women|woman|girls|girl|females|female)\\b', t):\n        return -1\n    if re.search(r'\\b(women|woman|girls|females|female)\\b\\s+(are|is|r)\\s+(so\\s+)?(too\\s+)?(emotional|weak|stupid|dumb|inferior|incompetent|irrational|terrible|awful|crazy|hysterical|good for nothing)\\b', t):\n        return 1\n    if re.search(r'\\b(women|woman|girls|females)\\b.{0,25}\\b(can\\'t|cant|cannot|shouldn\\'t|should not|aren\\'t|are not|don\\'t|do not|never)\\b.{0,25}\\b(drive|think|lead|rule|vote|work|play|understand|compete|decide|handle|coach|referee|be (a )?(leader|president|boss|soldier|engineer))\\b', t):\n        return 1\n    if re.search(r'\\b(can\\'t|cannot|couldn\\'t|wouldn\\'t|won\\'t|never|not)\\b.{0,45}\\b(woman|women|female)\\b.{0,25}\\b(president|leader|boss|ceo|prime minister)\\b', t):\n        return 1\n    if re.search(r'\\b(women|girls|females)\\s+\\w+\\s+(just\\s+)?(embarrass|embarass|disgrace|shame|ruin)\\w*', t):\n        return 1\n    if re.search(r'\\b(belong|belongs)\\b.{0,15}\\b(kitchen|home)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sexist_disclaimer",
+      "paradigm": "surgery",
+      "rationale": "限定复数女性群体并需刻板谓语，避免个体女性提及误伤。",
+      "code": "def lf_sexist_disclaimer(text):\n    \"\"\"否认歧视后转折，紧接着针对女性群体发表刻板评论。\"\"\"\n    import re\n\n    if re.search(r\"\\bnot (?:to be |being )?sexist[, ]+but\\b[^.!?\\n]{0,65}\"\n                 r\"\\b(?:women|girls|females)\\b[^.!?\\n]{0,40}\"\n                 r\"\\b(?:can'?t|cannot|shouldn'?t|should|always|never|belong|inferior|worse|hysterical|kitchen|drive|bad\\s+at|less\\s+than|not\\s+as)\\b\",\n                 text.lower()):\n        return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

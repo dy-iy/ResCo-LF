@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 覆盖spam搜索引流、裸链接、订阅催粉、watch分享与多线索密度；辅以歌曲情感ham",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_subscribe_solicit_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "subscrib/suscrib加催粉线索，排除已订阅陈述"
+    },
+    {
+      "action": "add",
+      "target": "lf_song_emotion_comment_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "含歌曲或音乐且带情感回忆表达、无引流线索则判ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_search_directive_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "命令式搜索他人名字或频道，典型站外引流"
+    }
+  ]
+}

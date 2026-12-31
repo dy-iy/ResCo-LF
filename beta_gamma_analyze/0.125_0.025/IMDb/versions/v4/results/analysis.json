@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补负类召回：警示语、失望/乏味语篇净分；正类补罕见佳作与尾部净分；PrecisionSurgeon: 收紧正向推荐/表演赞美LF的否定与对比守卫，加严尾部净情感；推荐LF另附删除候选",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_lexicon_disappointment",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类：失望落差语义词表，尾部与整体加权净负才投票"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_lexicon_boring_craft",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类：乏味/制作粗糙词表，尾部加权净负覆盖长评"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_net_tail",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "扩否定窗口，加禁租/禁看守卫与尾部净负面过滤"
+    },
+    {
+      "action": "delete",
+      "target": "lf_positive_recommendation",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "delete_delta_q>0，误伤集中且修复收益有限"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_underrated_gem",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "正类：被低估/小众佳作与力荐句式，覆盖正类残差簇"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "重点补ham召回：按首人称计划、占位符语境、协调请求、短确认分簇，另设网页行动spam"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_firstperson_plan",
+      "paradigm": "pattern",
+      "rationale": "首人称+疑问计划，排除链接/长数字/促销词，覆盖ham主簇",
+      "code": "def lf_ham_firstperson_plan(text):\n    import re\n    t = text.lower()\n    if not t:\n        return -1\n    if re.search(r'https?://|www\\.|\\bwww\\b|\\b(prize|claim|winner|unsubscribe|ringtone|cash|txt|stop|billing|premium)\\b', t):\n        return -1\n    if re.search(r'\\d{5,}', t):\n        return -1\n    if re.search(r\"\\b(i'm|i am|i'll|i will|i've|i have|i was|i can|i need|i just)\\b\", t) and ('?' in t or re.search(r'\\b(are we|r we|can you|could you|let me|shall we|do you|did you|think you)\\b', t)):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_placeholder_context",
+      "paradigm": "structural",
+      "rationale": "占位符&lt;#&gt;配合人称/疑问，覆盖匿名号码类ham",
+      "code": "def lf_ham_placeholder_context(text):\n    import re\n    t = text.lower()\n    if not t:\n        return -1\n    if not re.search(r'&lt;[^&]{1,20}&gt;', t):\n        return -1\n    if re.search(r'https?://|www\\.|\\b(prize|claim|winner|unsubscribe|ringtone|cash|txt|stop|billing|premium)\\b', t):\n        return -1\n    if re.search(r'\\d{5,}', t):\n        return -1\n    if '?' in t or re.search(r'\\b(i|you|we|my|your|our|me|us)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_request_coordination",
+      "paradigm": "pattern",
+      "rationale": "let me know/need to等协调请求，覆盖ham协调簇",
+      "code": "def lf_ham_request_coordination(text):\n    import re\n    t = text.lower()\n    if not t:\n        return -1\n    if re.search(r'https?://|www\\.|\\b(prize|claim|winner|unsubscribe|ringtone|cash|txt|stop|billing|premium|urgent)\\b', t):\n        return -1\n    if re.search(r'\\d{5,}', t):\n        return -1\n    if re.search(r\"\\b(let me know|let know|just got|got to|need to|you need|i need|can you|could you|will you|are you|did you|think you)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_ok_ack",
+      "paradigm": "pattern",
+      "rationale": "纯短确认ok/ok lor变体，覆盖短回复ham簇",
+      "code": "def lf_ham_ok_ack(text):\n    import re\n    t = text.strip().lower()\n    if not t:\n        return -1\n    if re.fullmatch(r'(ok|okay|k|oh|alright|fine|sure|yes|yeah|yep|no|nope)[ .!?]*(lor|la|ah)?[ .!?]*', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_web_action",
+      "paradigm": "structural",
+      "rationale": "URL/域名配合点击下载等行动词，补足网页类spam",
+      "code": "def lf_spam_web_action(text):\n    import re\n    t = text.lower()\n    if not t:\n        return -1\n    if not re.search(r'(https?://|www\\.|[a-z0-9-]+\\.(?:com|co\\.uk|net|org|info)\\b)', t):\n        return -1\n    if re.search(r'\\b(click|download|visit|join|free|offer|win|prize|review|link|reply|chat|ring|order|choose|billing|charged|msg|txt|web page|profile)\\b', t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补足负面混合失望与劝退簇，正面工艺与辩护簇；3负2正，尾部加权净极性。；PrecisionSurgeon: 收紧推荐/判定短语的否定与反转守卫，尾部净情感需为正",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_confusion_cheated_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负面簇1：困惑、无意义、被骗感与负面质量词尾部加权。"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_underrated_defense",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正面簇2：被低估/忽视、为差评辩护，偏尾部积极词。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_warning_advice",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "负面劝退/止损模式：别浪费时间、避开、不值得看。"
+    },
+    {
+      "action": "delete",
+      "target": "lf_positive_recommendation",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "delete_delta_q>0且短语误伤偏高，直接删除"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_craft_praise_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正面工艺簇：表演/编剧/导演夸赞，尾部加权并抑负面。"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "覆盖负面残差：极性词尾段加权、服务投诉、卫生条件、性价比欺骗、结论判定模式",
+    "PrecisionSurgeon": "正类LF加负面语境守卫并可删；修复词典匹配边界与否定计分。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_verdict_tail_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "对长评论的负面词做尾段与转折后加权，覆盖多簇负面残余",
+      "code": "def lf_neg_verdict_tail_lex(text):\n    t = text.lower()\n    neg = ['disappoint', 'horrible', 'terrible', 'awful', 'dirty', 'filthy', 'worst', 'rude', 'unacceptable', 'not worth', 'never again', 'miserable', 'refused', 'unhelpful', 'misleading', 'dump', 'complaint', 'mold', 'mildew', 'stain', 'smell', 'no hot water', 'broken', 'overpriced', 'rip off', 'waste of money', 'do not stay', 'would not recommend', 'not recommend', 'poor service', 'bad service', 'rundown', 'run down', 'nasty', 'gross']\n    pos = ['great', 'excellent', 'wonderful', 'amazing', 'lovely', 'perfect', 'best', 'friendly', 'helpful', 'clean', 'beautiful', 'nice', 'good', 'recommend', 'enjoyed', 'loved', 'comfortable', 'fantastic', 'superb', 'charming', 'pleasant', 'delicious', 'convenient']\n    tail_start = int(len(t) * 0.62)\n    contrast_pos = -1\n    for cw in ['but', 'however', 'unfortunately', 'overall', 'in the end', 'to sum up', 'conclusion', 'sadly']:\n        idx = t.rfind(cw)\n        if idx > contrast_pos:\n            contrast_pos = idx\n    effective = max(tail_start, contrast_pos)\n    if effective >= len(t):\n        effective = tail_start\n    hit_neg = 0\n    score = 0.0\n    for w in neg:\n        c = t.count(w)\n        if c:\n            tail_cnt = t[effective:].count(w)\n            score -= c + tail_cnt * 1.5\n            hit_neg += c\n    for w in pos:\n        c = t.count(w)\n        if c:\n            tail_cnt = t[effective:].count(w)\n            score += c * 0.8 + tail_cnt * 0.4\n    if hit_neg >= 2 and score <= -2.0:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_service_complaint_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "聚焦服务态度、投诉与拒绝帮助类负面词，覆盖服务残差簇",
+      "code": "def lf_neg_service_complaint_lex(text):\n    t = text.lower()\n    neg = ['rude', 'unhelpful', 'unfriendly', 'indifferent', 'unaccommodating', 'unprofessional', 'ignored', 'refused', 'no help', 'poor service', 'bad service', 'terrible service', 'awful service', 'horrible service', 'no service', 'complaint', 'attitude', 'not helpful', 'not friendly', 'never again', 'did not care', 'could not care', 'shrugged', 'disinterested', 'dismissive', 'arrogant', 'poorly trained', 'unwilling', 'unresponsive']\n    pos = ['helpful', 'friendly', 'attentive', 'accommodating', 'excellent service', 'great service', 'good service', 'wonderful staff', 'pleasant', 'welcoming', 'caring', 'professional', 'efficient', 'warm']\n    neg_hits = 0\n    distinct = 0\n    for w in neg:\n        c = t.count(w)\n        if c:\n            neg_hits += c\n            distinct += 1\n    pos_hits = 0\n    for w in pos:\n        pos_hits += t.count(w)\n    score = neg_hits - pos_hits * 0.7\n    if distinct >= 2 and neg_hits >= 2 and score >= 1.2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_hygiene_condition_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "卫生、异味、设施损坏词净负面判断，瞄准房间条件残差簇",
+      "code": "def lf_neg_hygiene_condition_lex(text):\n    t = text.lower()\n    neg = ['dirty', 'filthy', 'mold', 'mildew', 'stain', 'smell', 'odor', 'cockroach', 'roach', 'bedbug', 'bed bug', 'unclean', 'not clean', 'no hot water', 'cold water', 'leak', 'broken', 'outdated', 'run down', 'rundown', 'shabby', 'worn', 'damaged', 'bugs', 'insects', 'ants', 'noise', 'noisy', 'thin walls', 'paper thin', 'dusty', 'grimy', 'grime', 'hair']\n    pos = ['clean', 'spotless', 'immaculate', 'newly renovated', 'modern', 'spacious', 'comfortable', 'fresh', 'pristine', 'beautiful']\n    neg_hits = 0\n    distinct = 0\n    for w in neg:\n        c = t.count(w)\n        if c:\n            neg_hits += c\n            distinct += 1\n    pos_hits = 0\n    for w in pos:\n        pos_hits += t.count(w)\n    score = neg_hits - pos_hits * 0.6\n    if distinct >= 2 and neg_hits >= 2 and score >= 2.0:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_value_deception_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "识别不值和误导宣传类负面词，覆盖价格与期望落空残差",
+      "code": "def lf_neg_value_deception_lex(text):\n    t = text.lower()\n    neg = ['not worth', 'waste of money', 'overpriced', 'rip off', 'ripped off', 'rip-off', 'over priced', 'scam', 'misleading', 'deceptive', 'false advertising', 'not as advertised', 'did not match', 'bait and switch', 'hidden charge', 'hidden fee', 'poor value', 'expensive for', 'poor quality', 'shabby', 'not a 4 star', 'not a 5 star', 'not what we expected', 'misrepresented', 'cheap quality', 'not worth the money', 'do not stay', 'would not recommend', 'never again', 'pricey for']\n    pos = ['great value', 'good value', 'worth the money', 'reasonable', 'affordable', 'bargain', 'excellent', 'perfect', 'great', 'amazing']\n    neg_hits = 0\n    distinct = 0\n    for w in neg:\n        c = t.count(w)\n        if c:\n            neg_hits += c\n            distinct += 1\n    pos_hits = 0\n    for w in pos:\n        pos_hits += t.count(w)\n    score = neg_hits * 1.5 - pos_hits * 0.5\n    if distinct >= 2 and neg_hits >= 2 and score >= 2.0:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_conclusion_verdict_pattern",
+      "paradigm": "pattern",
+      "rationale": "匹配文末明确否定结论短语并排除反讽例外，精准补负面结论",
+      "code": "def lf_neg_conclusion_verdict_pattern(text):\n    import re\n    t = text.lower()\n    tail = t[-500:] if len(t) > 500 else t\n    if re.search(r'(can.{0,2}t|couldn.{0,2}t|cannot|can not)\\s+recommend\\s+(it\\s+)?(enough|more|highly)', t):\n        return -1\n    pats = [r'would not recommend', r'wouldn.{0,1}t recommend', r'do not recommend', r'don.{0,1}t recommend', r'would never stay', r'would not stay again', r'will not be back', r'won.{0,1}t be back', r'do not stay', r'don.{0,1}t stay', r'never again', r'not worth the money', r'not worth it', r'save your money', r'avoid this hotel', r'avoid at all costs', r'do not book', r'don.{0,1}t book', r'would not return', r'won.{0,1}t return', r'would not go back', r'never return', r'never coming back', r'will never return', r'would never recommend']\n    for p in pats:\n        if re.search(p, tail):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_helpful_staff",
+      "paradigm": "surgery",
+      "rationale": "增加整体负面信号守卫，避免员工好评翻转负评",
+      "code": "def lf_positive_helpful_staff(text):\n    import re\n    text = text.lower().replace(\"’\", \"'\")\n    neg_context = r\"\\b(?:horrible|worst|terrible|awful|disappointed|disappointing|disgusting|unacceptable|let[- ]?down|not recommend|would not recommend|do not stay|never again|avoid|overpriced|smelly|filthy|rude)\\b\"\n    neg_before = r\"(?:not|never|no|hardly|n't|without)(?:\\s+(?:very|really|too|so|at all|a|an|the)){0,2}\\s*$\"\n    for m in re.finditer(neg_context, text):\n        prefix = text[max(0, m.start() - 24):m.start()]\n        if not re.search(neg_before, prefix):\n            return ABSTAIN\n    pattern = (\n        r\"\\b((?:not|never|hardly|n't|wasn't|weren't)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:(?:friendly|helpful|attentive) staff|staff (?:very |really )?(?:friendly|helpful|attentive))\\b\"\n    )\n    if any(m.group(1) is None for m in re.finditer(pattern, text)):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_positive_helpful_staff",
+      "paradigm": "surgery",
+      "rationale": "delete_delta_q>0，负面语境误伤难穷尽",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_recommend_or_return",
+      "paradigm": "surgery",
+      "rationale": "增加强烈负面与否定推荐守卫，排除对比他店推荐",
+      "code": "def lf_positive_recommend_or_return(text):\n    import re\n    text = text.lower().replace(\"’\", \"'\").replace(\"`\", \"'\")\n    neg_context = r\"\\b(?:terrible|horrible|worst|awful|disappointed|disappointing|mediocre|not impressed|poor rating|poor experience|past (?:its )?prime|not stay|not stayed|would not stay|do not stay|never again|not recommend|would not recommend|avoid|unacceptable)\\b\"\n    neg_before = r\"(?:not|never|no|hardly|n't|without)(?:\\s+(?:very|really|too|so|at all|a|an|the)){0,2}\\s*$\"\n    for m in re.finditer(neg_context, text):\n        prefix = text[max(0, m.start() - 24):m.start()]\n        if not re.search(neg_before, prefix):\n            return ABSTAIN\n    pattern = (\n        r\"\\b((?:not|never|n't|wouldn't|don't)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:(?:highly|strongly|definitely) recommend|definitely (?:stay(?! away)|return|come back))\\b\"\n    )\n    if any(m.group(1) is None for m in re.finditer(pattern, text)):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_positive_recommend_or_return",
+      "paradigm": "surgery",
+      "rationale": "删除可即时涨分，误伤源于对比/否定语境",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_lexicon_net",
+      "paradigm": "surgery",
+      "rationale": "改词边界匹配、否定前缀、重叠词计分并降低尾部权重",
+      "code": "def lf_pos_lexicon_net(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\").replace(\"`\", \"'\")\n    pos_terms = ['great', 'excellent', 'clean', 'comfortable', 'friendly', 'helpful', 'wonderful', 'loved', 'love', 'best', 'perfect', 'beautiful', 'amazing', 'superb', 'enjoyed', 'lovely', 'recommend', 'spacious', 'good value', 'value for money', 'well located', 'great location', 'pleasant', 'fantastic', 'delightful', 'impeccable', 'spotless', 'attentive', 'courteous']\n    neg_terms = ['dirty', 'horrible', 'worst', 'terrible', 'broken', 'uncomfortable', 'disappointing', 'disappointed', 'disappointment', 'disgusting', 'unacceptable', 'rude', 'overpriced', 'smell', 'smelly', 'noisy', 'noise', 'loud', 'avoid', 'not worth', 'not value', 'never again', 'poor', 'mediocre', 'shabby', 'stained', 'filthy', 'problem', 'complaint', 'unhelpful']\n    pos_alt = '|'.join(re.escape(w) for w in sorted(pos_terms, key=len, reverse=True))\n    neg_alt = '|'.join(re.escape(w) for w in sorted(neg_terms, key=len, reverse=True))\n    neg_before = r\"(?:not|never|no|hardly|n't|without)(?:\\s+(?:very|really|too|so|at all|a|an|the)){0,2}\\s*$\"\n    tail_start = int(len(t) * 0.65)\n    score = 0\n    p = 0\n    for m in re.finditer(r'\\b(?:' + pos_alt + r')\\b', t):\n        prefix = t[max(0, m.start() - 24):m.start()]\n        weight = 2 if m.start() >= tail_start else 1\n        if re.search(neg_before, prefix):\n            score -= weight\n        else:\n            p += 1\n            score += weight\n    for m in re.finditer(r'\\b(?:' + neg_alt + r')\\b', t):\n        prefix = t[max(0, m.start() - 24):m.start()]\n        if re.search(neg_before, prefix):\n            continue\n        score -= 2 if m.start() >= tail_start else 1\n    if p < 2:\n        return -1\n    strong_pat = r'\\b(?:not recommend|would not recommend|do not recommend|would not stay|do not stay|never again|worst|horrible|terrible|disgusting|disappointed|disappointing|let[- ]?down|avoid|noise|noisy|loud|overpriced|uncomfortable|dirty|smelly|rude)\\b'\n    for m in re.finditer(strong_pat, t):\n        prefix = t[max(0, m.start() - 24):m.start()]\n        if not re.search(neg_before, prefix):\n            if score < 6:\n                return -1\n            break\n    if score >= 3:\n        return 1\n    return -1\n"
+    }
+  ]
+}

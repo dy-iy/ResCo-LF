@@ -1,0 +1,986 @@
+{
+  "distiller_enabled": true,
+  "is_cjk": false,
+  "is_long_text": false,
+  "avg_chars": 81.5,
+  "parent_q": 0.705848623853211,
+  "priority_target_classes": [
+    "0:ham"
+  ],
+  "trigger_surgeon": true,
+  "surgeon_targets": [
+    "lf_media_promo_spam"
+  ],
+  "synthesizer_payload": {
+    "version": "v4",
+    "dataset_profile": {
+      "is_cjk": false,
+      "is_long_text": false,
+      "avg_chars": 81.5,
+      "n_valid": 500,
+      "n_train": 4571,
+      "train_uncovered_count": 1968,
+      "valid_abstained_count": 204
+    },
+    "global_metrics": {
+      "parent_valid_q": 0.70585,
+      "valid_coverage": 0.592,
+      "valid_covered_acc": 0.9899,
+      "train_lf_coverage": 0.5695,
+      "train_conflict_rate": 0.0039
+    },
+    "class_status": [
+      {
+        "class_id": 0,
+        "class_title": "ham",
+        "support": 436,
+        "correct": 237,
+        "wrong": 3,
+        "abstain": 196,
+        "recall": 0.5436,
+        "net_q": 0.5367,
+        "per_sample_q_gain": 0.00115
+      },
+      {
+        "class_id": 1,
+        "class_title": "spam",
+        "support": 64,
+        "correct": 56,
+        "wrong": 0,
+        "abstain": 8,
+        "recall": 0.875,
+        "net_q": 0.875,
+        "per_sample_q_gain": 0.00781
+      }
+    ],
+    "priority_target_classes": [
+      "0:ham"
+    ],
+    "shared_module_header": "ABSTAIN = -1\nHAM = 0\nSPAM = 1",
+    "existing_lf_manifest": [
+      {
+        "name": "lf_prize",
+        "valid_votes": 7,
+        "valid_acc": 1.0,
+        "train_cov": 0.0081,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "1:spam": 7
+        },
+        "note": "出现奖品和领取动作，投 spam。"
+      },
+      {
+        "name": "lf_free_offer",
+        "valid_votes": 12,
+        "valid_acc": 0.917,
+        "train_cov": 0.0276,
+        "train_conflict": 0.0011,
+        "valid_vote_classes": {
+          "1:spam": 12
+        },
+        "note": "免费宣传，同时要求拨打或发短信，投 spam。"
+      },
+      {
+        "name": "lf_stop",
+        "valid_votes": 0,
+        "valid_acc": null,
+        "train_cov": 0.007,
+        "train_conflict": 0.0002,
+        "valid_vote_classes": {},
+        "note": "出现发送 STOP 退订的指令，投 spam。"
+      },
+      {
+        "name": "lf_short_reply",
+        "valid_votes": 0,
+        "valid_acc": null,
+        "train_cov": 0.0013,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {},
+        "note": "简短确认或感谢，投 ham。"
+      },
+      {
+        "name": "lf_family",
+        "valid_votes": 4,
+        "valid_acc": 1.0,
+        "train_cov": 0.0055,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "0:ham": 4
+        },
+        "note": "提到自己的家人，投 ham。"
+      },
+      {
+        "name": "lf_meeting",
+        "valid_votes": 7,
+        "valid_acc": 1.0,
+        "train_cov": 0.0116,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "0:ham": 7
+        },
+        "note": "个人见面或出行安排，投 ham。"
+      },
+      {
+        "name": "lf_premium_shortcode_spam",
+        "valid_votes": 49,
+        "valid_acc": 1.0,
+        "train_cov": 0.0989,
+        "train_conflict": 0.0026,
+        "valid_vote_classes": {
+          "1:spam": 49
+        }
+      },
+      {
+        "name": "lf_logistics_question_ham",
+        "valid_votes": 75,
+        "valid_acc": 0.987,
+        "train_cov": 0.121,
+        "train_conflict": 0.0022,
+        "valid_vote_classes": {
+          "0:ham": 75
+        }
+      },
+      {
+        "name": "lf_chatty_balance_ham",
+        "valid_votes": 73,
+        "valid_acc": 1.0,
+        "train_cov": 0.1534,
+        "train_conflict": 0.0022,
+        "valid_vote_classes": {
+          "0:ham": 73
+        }
+      },
+      {
+        "name": "lf_link_invite_spam",
+        "valid_votes": 9,
+        "valid_acc": 1.0,
+        "train_cov": 0.0149,
+        "train_conflict": 0.0002,
+        "valid_vote_classes": {
+          "1:spam": 9
+        }
+      },
+      {
+        "name": "lf_ack_short_ham",
+        "valid_votes": 5,
+        "valid_acc": 1.0,
+        "train_cov": 0.0048,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "0:ham": 5
+        }
+      },
+      {
+        "name": "lf_placeholder_convo_ham",
+        "valid_votes": 20,
+        "valid_acc": 1.0,
+        "train_cov": 0.0376,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "0:ham": 20
+        }
+      },
+      {
+        "name": "lf_firstperson_plan_ham",
+        "valid_votes": 41,
+        "valid_acc": 1.0,
+        "train_cov": 0.091,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "0:ham": 41
+        }
+      },
+      {
+        "name": "lf_apology_personal_ham",
+        "valid_votes": 18,
+        "valid_acc": 1.0,
+        "train_cov": 0.0265,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "0:ham": 18
+        }
+      },
+      {
+        "name": "lf_da_know_ham",
+        "valid_votes": 21,
+        "valid_acc": 1.0,
+        "train_cov": 0.0269,
+        "train_conflict": 0.0002,
+        "valid_vote_classes": {
+          "0:ham": 21
+        }
+      },
+      {
+        "name": "lf_www_billing_spam",
+        "valid_votes": 4,
+        "valid_acc": 1.0,
+        "train_cov": 0.0112,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "1:spam": 4
+        }
+      },
+      {
+        "name": "lf_warm_social_ham",
+        "valid_votes": 71,
+        "valid_acc": 1.0,
+        "train_cov": 0.1652,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "0:ham": 71
+        }
+      },
+      {
+        "name": "lf_textspeak_warm_ham",
+        "valid_votes": 50,
+        "valid_acc": 1.0,
+        "train_cov": 0.0901,
+        "train_conflict": 0.0007,
+        "valid_vote_classes": {
+          "0:ham": 50
+        }
+      },
+      {
+        "name": "lf_informal_future_ham",
+        "valid_votes": 18,
+        "valid_acc": 1.0,
+        "train_cov": 0.0234,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "0:ham": 18
+        }
+      },
+      {
+        "name": "lf_media_promo_spam",
+        "valid_votes": 10,
+        "valid_acc": 0.7,
+        "train_cov": 0.0147,
+        "train_conflict": 0.0007,
+        "valid_vote_classes": {
+          "1:spam": 10
+        }
+      }
+    ],
+    "class_residual_clusters": {
+      "0:ham": [
+        {
+          "cluster_id": 1,
+          "size": 190,
+          "top_terms": [
+            "got",
+            "ok",
+            "yeah",
+            "just",
+            "i'm",
+            "time"
+          ],
+          "examples": [
+            {
+              "id": "sms_valid_13",
+              "text": "yeah that's the impression i got",
+              "gold": 0
+            },
+            {
+              "id": "sms_valid_272",
+              "text": "yo dude guess who just got arrested the other day",
+              "gold": 0
+            },
+            {
+              "id": "sms_valid_282",
+              "text": "oooh i got plenty of those!",
+              "gold": 0
+            }
+          ]
+        },
+        {
+          "cluster_id": 2,
+          "size": 4,
+          "top_terms": [
+            "sure",
+            "gt",
+            "txt",
+            "happening",
+            "babe",
+            "i'm"
+          ],
+          "examples": [
+            {
+              "id": "sms_valid_179",
+              "text": "er yep sure. props?",
+              "gold": 0
+            },
+            {
+              "id": "sms_valid_124",
+              "text": "sure, whenever you show the fuck up &gt;:(",
+              "gold": 0
+            },
+            {
+              "id": "sms_valid_445",
+              "text": "i love u 2 babe! r u sure everything is alrite. is he being an idiot? txt bak girlie",
+              "gold": 0
+            }
+          ]
+        },
+        {
+          "cluster_id": 0,
+          "size": 2,
+          "top_terms": [
+            "reading",
+            "gud",
+            "message",
+            "just"
+          ],
+          "examples": [
+            {
+              "id": "sms_valid_138",
+              "text": "purity of friendship between two is not about smiling after reading the forwarded message..its about smiling just by seeing the name. gud evng",
+              "gold": 0
+            },
+            {
+              "id": "sms_valid_310",
+              "text": "reading gud habit.. nan bari hudgi yorge pataistha ertini kano:-)",
+              "gold": 0
+            }
+          ]
+        }
+      ],
+      "1:spam": [
+        {
+          "cluster_id": 0,
+          "size": 6,
+          "top_terms": [
+            "xx calls",
+            "xx",
+            "wanna",
+            "luv",
+            "cum",
+            "chat"
+          ],
+          "examples": [
+            {
+              "id": "sms_valid_497",
+              "text": "claire here am havin borin time & am now alone u wanna cum over 2nite? chat now 09099725823 hope 2 c u luv claire xx calls??1/minmoremobsemspobox45po139wa",
+              "gold": 1
+            },
+            {
+              "id": "sms_valid_347",
+              "text": "can u get 2 phone now? i wanna chat 2 set up meet call me now on 09096102316 u can cum here 2moro luv jane xx calls??1/minmoremobsemspobox45po139wa",
+              "votes": {
+                "lf_premium_shortcode_spam": 1,
+                "lf_logistics_question_ham": 0
+              },
+              "gold": 1
+            },
+            {
+              "id": "sms_valid_305",
+              "text": "want explicit sex in 30 secs? ring 02073162414 now! costs 20p/min gsex pobox 2667 wc1n 3xx",
+              "gold": 1
+            }
+          ]
+        },
+        {
+          "cluster_id": 1,
+          "size": 2,
+          "top_terms": [
+            "babe"
+          ],
+          "examples": [
+            {
+              "id": "sms_valid_244",
+              "text": "hi ya babe x u 4goten bout me?' scammers getting smart..though this is a regular vodafone no, if you respond you get further prem rate msg/subscription. other nos used also. beware!",
+              "gold": 1
+            },
+            {
+              "id": "sms_valid_110",
+              "text": "check out choose your babe videos @ sms.shsex.netun fgkslpopw fgkslpo",
+              "gold": 1
+            }
+          ]
+        }
+      ]
+    },
+    "train_uncovered_clusters": [
+      {
+        "cluster_id": 0,
+        "size": 1939,
+        "top_terms": [
+          "ok",
+          "just",
+          "i'm",
+          "like",
+          "got",
+          "lor"
+        ],
+        "examples": [
+          {
+            "id": "sms_train_3412",
+            "text": "waaaat?? lololo ok next time then!"
+          },
+          {
+            "id": "sms_train_1012",
+            "text": "it???s ??6 to get in, is that ok?"
+          }
+        ]
+      },
+      {
+        "cluster_id": 1,
+        "size": 29,
+        "top_terms": [
+          "tell",
+          "pa",
+          "dont",
+          "ok",
+          "company",
+          "talk"
+        ],
+        "examples": [
+          {
+            "id": "sms_train_2326",
+            "text": "tell rob to mack his gf in the theater"
+          },
+          {
+            "id": "sms_train_365",
+            "text": "you call him and tell now infront of them. call him now."
+          }
+        ]
+      }
+    ],
+    "generalizable_signal_cards": {
+      "0:ham": [
+        {
+          "term": "ok",
+          "valid_res_hits": 10,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.943,
+          "train_uncov_hits": 90,
+          "train_uncov_rate": 0.0457
+        },
+        {
+          "term": "got",
+          "valid_res_hits": 10,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.928,
+          "train_uncov_hits": 78,
+          "train_uncov_rate": 0.0396
+        },
+        {
+          "term": "i'm",
+          "valid_res_hits": 8,
+          "valid_prec": 0.968,
+          "wilson_lb": 0.898,
+          "train_uncov_hits": 91,
+          "train_uncov_rate": 0.0462
+        },
+        {
+          "term": "good",
+          "valid_res_hits": 6,
+          "valid_prec": 0.957,
+          "wilson_lb": 0.865,
+          "train_uncov_hits": 59,
+          "train_uncov_rate": 0.03
+        },
+        {
+          "term": "like",
+          "valid_res_hits": 5,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.917,
+          "train_uncov_hits": 65,
+          "train_uncov_rate": 0.033
+        },
+        {
+          "term": "yeah",
+          "valid_res_hits": 8,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.888,
+          "train_uncov_hits": 32,
+          "train_uncov_rate": 0.0163
+        },
+        {
+          "term": "dont",
+          "valid_res_hits": 6,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.83,
+          "train_uncov_hits": 55,
+          "train_uncov_rate": 0.0279
+        },
+        {
+          "term": "oh",
+          "valid_res_hits": 5,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.846,
+          "train_uncov_hits": 48,
+          "train_uncov_rate": 0.0244
+        },
+        {
+          "term": "it's",
+          "valid_res_hits": 5,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.87,
+          "train_uncov_hits": 37,
+          "train_uncov_rate": 0.0188
+        },
+        {
+          "term": "lor",
+          "valid_res_hits": 4,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.846,
+          "train_uncov_hits": 52,
+          "train_uncov_rate": 0.0264
+        },
+        {
+          "term": "i'll",
+          "valid_res_hits": 5,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.917,
+          "train_uncov_hits": 24,
+          "train_uncov_rate": 0.0122
+        },
+        {
+          "term": "da",
+          "valid_res_hits": 4,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.902,
+          "train_uncov_hits": 35,
+          "train_uncov_rate": 0.0178
+        }
+      ],
+      "1:spam": [
+        {
+          "term": "www",
+          "valid_res_hits": 1,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.83,
+          "train_uncov_hits": 11,
+          "train_uncov_rate": 0.0056
+        },
+        {
+          "term": "sms",
+          "valid_res_hits": 1,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.709,
+          "train_uncov_hits": 15,
+          "train_uncov_rate": 0.0076
+        },
+        {
+          "term": "urgent",
+          "valid_res_hits": 1,
+          "valid_prec": 0.889,
+          "wilson_lb": 0.692,
+          "train_uncov_hits": 10,
+          "train_uncov_rate": 0.0051
+        },
+        {
+          "term": "cash",
+          "valid_res_hits": 1,
+          "valid_prec": 0.769,
+          "wilson_lb": 0.595,
+          "train_uncov_hits": 12,
+          "train_uncov_rate": 0.0061
+        },
+        {
+          "term": "min",
+          "valid_res_hits": 1,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.55,
+          "train_uncov_hits": 13,
+          "train_uncov_rate": 0.0066
+        },
+        {
+          "term": "com",
+          "valid_res_hits": 1,
+          "valid_prec": 0.714,
+          "wilson_lb": 0.473,
+          "train_uncov_hits": 17,
+          "train_uncov_rate": 0.0086
+        },
+        {
+          "term": "calls",
+          "valid_res_hits": 2,
+          "valid_prec": 0.75,
+          "wilson_lb": 0.433,
+          "train_uncov_hits": 5,
+          "train_uncov_rate": 0.0025
+        },
+        {
+          "term": "user",
+          "valid_res_hits": 1,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.55,
+          "train_uncov_hits": 6,
+          "train_uncov_rate": 0.003
+        },
+        {
+          "term": "choose",
+          "valid_res_hits": 1,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.647,
+          "train_uncov_hits": 4,
+          "train_uncov_rate": 0.002
+        },
+        {
+          "term": "orange",
+          "valid_res_hits": 1,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.647,
+          "train_uncov_hits": 3,
+          "train_uncov_rate": 0.0015
+        },
+        {
+          "term": "rate",
+          "valid_res_hits": 1,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.55,
+          "train_uncov_hits": 3,
+          "train_uncov_rate": 0.0015
+        }
+      ]
+    },
+    "overfit_warning_terms": {
+      "0:ham": [
+        "just got",
+        "tonight",
+        "bak",
+        "download",
+        "felt",
+        "grins",
+        "gud mrng",
+        "lift"
+      ],
+      "1:spam": [
+        "landline",
+        "collection",
+        "pobox",
+        "smart",
+        "subscription",
+        "xx calls"
+      ]
+    },
+    "structural_profile_by_class": {
+      "0:ham": {
+        "n_samples": 196,
+        "avg_chars": 61.7,
+        "p90_chars": 129,
+        "rate_exclaim": 0.097,
+        "rate_question": 0.153,
+        "rate_hashtag": 0.005,
+        "rate_mention": 0.0,
+        "rate_url": 0.0,
+        "rate_digits": 0.026,
+        "rate_quotes": 0.046,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.0,
+        "rate_first_person": 0.449
+      },
+      "1:spam": {
+        "n_samples": 8,
+        "avg_chars": 128.0,
+        "p90_chars": 168,
+        "rate_exclaim": 0.5,
+        "rate_question": 0.625,
+        "rate_hashtag": 0.0,
+        "rate_mention": 0.125,
+        "rate_url": 0.125,
+        "rate_digits": 0.625,
+        "rate_quotes": 0.0,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.5,
+        "rate_first_person": 0.25
+      }
+    },
+    "recent_rejections": []
+  },
+  "surgeon_payload": {
+    "version": "v4",
+    "parent_valid_q": 0.70585,
+    "shared_module_header": "ABSTAIN = -1\nHAM = 0\nSPAM = 1",
+    "n_existing_lfs": 20,
+    "existing_lf_names": [
+      "lf_prize",
+      "lf_free_offer",
+      "lf_stop",
+      "lf_short_reply",
+      "lf_family",
+      "lf_meeting",
+      "lf_premium_shortcode_spam",
+      "lf_logistics_question_ham",
+      "lf_chatty_balance_ham",
+      "lf_link_invite_spam",
+      "lf_ack_short_ham",
+      "lf_placeholder_convo_ham",
+      "lf_firstperson_plan_ham",
+      "lf_apology_personal_ham",
+      "lf_da_know_ham",
+      "lf_www_billing_spam",
+      "lf_warm_social_ham",
+      "lf_textspeak_warm_ham",
+      "lf_informal_future_ham",
+      "lf_media_promo_spam"
+    ],
+    "problematic_lfs": [
+      {
+        "lf_name": "lf_media_promo_spam",
+        "stats": {
+          "valid_votes": 10,
+          "valid_wrong": 3,
+          "valid_precision": 0.7,
+          "train_coverage": 0.0147,
+          "train_conflict_rate": 0.0007,
+          "delete_delta_q": -0.004372
+        },
+        "source_code": "def lf_media_promo_spam(text):\n    import re\n    t = text.lower()\n    media = re.findall(r'\\b(ringtone|ringtones|polyphonic|wallpaper|wallpapers|screensaver|logo|logos|tone|tones|horoscope|download|downloads)\\b', t)\n    if not media:\n        return -1\n    if re.search(r'\\b(reply|txt|sms|www|choose|send|order|click|download|get|free)\\b', t):\n        return 1\n    return -1",
+        "wrong_examples": [
+          {
+            "id": "sms_valid_355",
+            "text": "hello which the site to download songs its urgent pls",
+            "gold": "0:ham",
+            "lf_vote": "1:spam",
+            "agg_pred": "1:spam"
+          },
+          {
+            "id": "sms_valid_486",
+            "text": "where can download clear movies. dvd copies.",
+            "gold": "0:ham",
+            "lf_vote": "1:spam",
+            "agg_pred": "abstain"
+          },
+          {
+            "id": "sms_valid_265",
+            "text": "the evo. i just had to download flash. jealous?",
+            "gold": "0:ham",
+            "lf_vote": "1:spam",
+            "agg_pred": "1:spam"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "sms_train_208",
+            "text": "hey sweet, i was wondering when you had a moment if you might come to me ? i want to send a file [...] to someone but it won't go over yahoo for them because their connection sucks, reme [...] files ? because they can download stuff directly from the internet. any help would be great, my prey ... *teasing kiss*",
+            "votes": {
+              "lf_da_know_ham": 0,
+              "lf_media_promo_spam": 1
+            }
+          },
+          {
+            "id": "sms_train_2863",
+            "text": "bangbabes ur order is on the way. u should receive a service msg 2 download ur content. if u do not, goto wap. bangb. tv on ur mobile internet/service menu",
+            "votes": {
+              "lf_textspeak_warm_ham": 0,
+              "lf_media_promo_spam": 1
+            }
+          },
+          {
+            "id": "sms_train_4490",
+            "text": "pls help me tell sura that i'm expecting a battery from hont. and that if should pls send me a message about how to download movies. thanks",
+            "votes": {
+              "lf_textspeak_warm_ham": 0,
+              "lf_media_promo_spam": 1
+            }
+          }
+        ]
+      }
+    ],
+    "recent_rejections": []
+  },
+  "all_lf_diagnostics": [
+    {
+      "lf_name": "lf_media_promo_spam",
+      "valid_votes": 10,
+      "valid_wrong": 3,
+      "valid_precision": 0.7,
+      "train_coverage": 0.0147,
+      "train_conflict_rate": 0.0007,
+      "delete_delta_q": -0.004372,
+      "severity": 1.2477
+    },
+    {
+      "lf_name": "lf_prize",
+      "valid_votes": 7,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0081,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.007812,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_free_offer",
+      "valid_votes": 12,
+      "valid_wrong": 1,
+      "valid_precision": 0.9167,
+      "train_coverage": 0.0276,
+      "train_conflict_rate": 0.0011,
+      "delete_delta_q": -0.006666,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_stop",
+      "valid_votes": 0,
+      "valid_wrong": 0,
+      "valid_precision": null,
+      "train_coverage": 0.007,
+      "train_conflict_rate": 0.0002,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_short_reply",
+      "valid_votes": 0,
+      "valid_wrong": 0,
+      "valid_precision": null,
+      "train_coverage": 0.0013,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_family",
+      "valid_votes": 4,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0055,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.001147,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_meeting",
+      "valid_votes": 7,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0116,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.001147,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_premium_shortcode_spam",
+      "valid_votes": 49,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0989,
+      "train_conflict_rate": 0.0026,
+      "delete_delta_q": -0.234375,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_logistics_question_ham",
+      "valid_votes": 75,
+      "valid_wrong": 1,
+      "valid_precision": 0.9867,
+      "train_coverage": 0.121,
+      "train_conflict_rate": 0.0022,
+      "delete_delta_q": -0.020857,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_chatty_balance_ham",
+      "valid_votes": 73,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.1534,
+      "train_conflict_rate": 0.0022,
+      "delete_delta_q": -0.024083,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_link_invite_spam",
+      "valid_votes": 9,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0149,
+      "train_conflict_rate": 0.0002,
+      "delete_delta_q": -0.015625,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_ack_short_ham",
+      "valid_votes": 5,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0048,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.005734,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_placeholder_convo_ham",
+      "valid_votes": 20,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0376,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.014908,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_firstperson_plan_ham",
+      "valid_votes": 41,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.091,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.010321,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_apology_personal_ham",
+      "valid_votes": 18,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0265,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.004587,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_da_know_ham",
+      "valid_votes": 21,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0269,
+      "train_conflict_rate": 0.0002,
+      "delete_delta_q": -0.008028,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_www_billing_spam",
+      "valid_votes": 4,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0112,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.007812,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_warm_social_ham",
+      "valid_votes": 71,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.1652,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.017202,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_textspeak_warm_ham",
+      "valid_votes": 50,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0901,
+      "train_conflict_rate": 0.0007,
+      "delete_delta_q": -0.014908,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_informal_future_ham",
+      "valid_votes": 18,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0234,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.014908,
+      "severity": 0.0
+    }
+  ]
+}

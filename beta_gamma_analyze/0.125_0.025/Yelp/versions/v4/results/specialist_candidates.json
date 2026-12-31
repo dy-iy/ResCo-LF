@@ -1,0 +1,81 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "负类召回低：覆盖终段否定退货、服务投诉升级、价格期望落差、抵制拒付及正向食服价值。",
+    "PrecisionSurgeon": "三LF均保留主体：尾部/全文正向LF补否定与转折守卫，弃词LF防星数误伤；仅对删后涨分的词典LF追加删除候选。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_final_verdict_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准混合好评但终段否定退货的负类残差",
+      "code": "def lf_neg_final_verdict_lex(text):\n    import re\n    if not isinstance(text, str):\n        return -1\n    t = text.lower()\n    if len(t) < 120:\n        return -1\n    tail = t[-max(200, int(len(t) * 0.35)):]\n    neg_pats = [r\"\\bnever\\b[^.!?]{0,45}\\b(?:back|return|again|recommend|go)\\b\", r\"\\bwon't\\b[^.!?]{0,45}\\b(?:back|return|again|recommend|go)\\b\", r\"\\bwill not\\b[^.!?]{0,45}\\b(?:back|return|again|recommend|go)\\b\", r\"\\bnot (?:coming|going) back\\b\", r\"\\bnot worth\\b\", r\"\\bsave (?:your|my) money\\b\", r\"\\bwaste of (?:money|time)\\b\", r\"\\bdon'?t (?:bother|waste|go)\\b\", r\"\\bwould(?:n't| not) recommend\\b\", r\"\\bskip (?:this|it|the)\\b\", r\"\\bavoid (?:this|it|the)\\b\", r\"\\bdisappoint(?:ed|ing|ment)\\b\", r\"\\bunderwhelm(?:ed|ing)\\b\", r\"\\bnot impressed\\b\", r\"\\bnothing special\\b\", r\"\\bno thanks\\b\", r\"\\bnever again\\b\"]\n    neg = 0\n    for p in neg_pats:\n        if re.search(p, tail):\n            neg += 1\n    pos_pats = [r\"\\bgood\\b\", r\"\\bgreat\\b\", r\"\\blove\\b\", r\"\\bloved\\b\", r\"\\bdelicious\\b\", r\"\\bfriendly\\b\", r\"\\bamazing\\b\", r\"\\bawesome\\b\", r\"\\bexcellent\\b\", r\"\\benjoyed\\b\", r\"\\bperfect\\b\", r\"\\bbest\\b\", r\"\\bnice\\b\"]\n    pos = 0\n    for p in pos_pats:\n        if re.search(p, tail):\n            pos += 1\n    if neg >= 2 and neg >= pos:\n        return 0\n    if neg >= 1 and pos <= 1:\n        return 0\n    if neg >= 1 and re.search(r\"\\b(?:will|would|going|come|be)\\b[^.!?]{0,20}\\bnot\\b|\\bnever\\b\", tail) and pos <= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_escalation_complaint_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "服务投诉升级：告知/电话/无回应等负类叙事",
+      "code": "def lf_neg_escalation_complaint_lex(text):\n    import re\n    if not isinstance(text, str):\n        return -1\n    t = text.lower()\n    if len(t) < 90:\n        return -1\n    ctx = 0\n    for p in [r\"\\b(?:customer )?service\\b\", r\"\\bmanager\\b\", r\"\\bemployee\\b\", r\"\\bstaff\\b\", r\"\\bappointment\\b\", r\"\\bcalled\\b\", r\"\\btold\\b\", r\"\\basked\\b\", r\"\\bcompany\\b\", r\"\\bcustomer\\b\"]:\n        if re.search(p, t):\n            ctx += 1\n    neg_terms = [r\"\\brude\\b\", r\"\\bunprofessional\\b\", r\"\\bignored\\b\", r\"\\bunhelpful\\b\", r\"\\battitude\\b\", r\"\\bno (?:one|response|call|help)\\b\", r\"\\bnever (?:got|received|responded|called|helped)\\b\", r\"\\bforgot\\b\", r\"\\bovercharg(?:ed|ing)\\b\", r\"\\bwrong\\b\", r\"\\bhung up\\b\", r\"\\bwaited\\b\", r\"\\bwaiting\\b\", r\"\\bnot helpful\\b\", r\"\\bwouldn'?t help\\b\", r\"\\bdidn'?t (?:help|call|respond|show|care)\\b\", r\"\\bwaste of time\\b\", r\"\\bcomplaint\\b\", r\"\\brefund\\b\", r\"\\bnot (?:return|coming back|going back)\\b\", r\"\\bwill not\\b\", r\"\\bwon'?t\\b\"]\n    neg = 0\n    for p in neg_terms:\n        if re.search(p, t):\n            neg += 1\n    generic = 0\n    for p in [r\"\\btold\\b\", r\"\\bsaid\\b\", r\"\\basked\\b\", r\"\\bcalled\\b\"]:\n        if re.search(p, t):\n            generic += 1\n    pos_terms = [r\"\\bfriendly\\b\", r\"\\bhelpful\\b\", r\"\\bpolite\\b\", r\"\\bprofessional\\b\", r\"\\bgreat service\\b\", r\"\\bgood service\\b\", r\"\\bquick\\b\", r\"\\bfast\\b\", r\"\\battentive\\b\", r\"\\bwelcoming\\b\", r\"\\bexcellent service\\b\", r\"\\bamazing\\b\"]\n    pos = 0\n    for p in pos_terms:\n        if re.search(p, t):\n            pos += 1\n    score = neg * 2 + generic * 0.4 - pos * 1.5\n    if ctx >= 2 and neg >= 2 and score >= 2.5:\n        return 0\n    if ctx >= 2 and re.search(r\"\\b(?:rude|unprofessional|hung up|no response|never got|ignored)\\b\", t) and pos <= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_value_expectation_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "价格/hype落差与期待落空类负类",
+      "code": "def lf_neg_value_expectation_lex(text):\n    import re\n    if not isinstance(text, str):\n        return -1\n    t = text.lower()\n    if len(t) < 70:\n        return -1\n    neg_pats = [r\"\\bnot worth\\b\", r\"\\boverpriced\\b\", r\"\\btoo expensive\\b\", r\"\\bwaste of (?:money|time)\\b\", r\"\\bsave your money\\b\", r\"\\bdon'?t get the hype\\b\", r\"\\bnot impressed\\b\", r\"\\bnothing special\\b\", r\"\\bnot that good\\b\", r\"\\bnot as good\\b\", r\"\\bdisappoint(?:ed|ing|ment)\\b\", r\"\\blet down\\b\", r\"\\bexpected more\\b\", r\"\\bhigh expectations\\b\", r\"\\bunderwhelm(?:ed|ing)\\b\", r\"\\binconsistent\\b\", r\"\\bwouldn'?t recommend\\b\", r\"\\bwould not recommend\\b\", r\"\\bnever (?:again|return)\\b\", r\"\\bwon'?t be (?:back|going back)\\b\", r\"\\bnot (?:coming|going) back\\b\", r\"\\bonly okay\\b\", r\"\\bjust okay\\b\", r\"\\bpretty much okay\\b\"]\n    neg = 0\n    for p in neg_pats:\n        if re.search(p, t):\n            neg += 1\n    pos_pats = [r\"\\bgood\\b\", r\"\\bgreat\\b\", r\"\\blove\\b\", r\"\\bloved\\b\", r\"\\bdelicious\\b\", r\"\\bfriendly\\b\", r\"\\bamazing\\b\", r\"\\bawesome\\b\", r\"\\bexcellent\\b\", r\"\\benjoyed\\b\", r\"\\bbest\\b\", r\"\\bnice\\b\", r\"\\bworth it\\b\"]\n    pos = 0\n    for p in pos_pats:\n        if re.search(p, t):\n            pos += 1\n    strong = 0\n    for p in [r\"\\bnot worth\\b\", r\"\\bwaste of money\\b\", r\"\\bsave your money\\b\", r\"\\bdon'?t get the hype\\b\", r\"\\boverpriced\\b\", r\"\\bwouldn'?t recommend\\b\", r\"\\bwould not recommend\\b\", r\"\\bnot (?:coming|going) back\\b\", r\"\\bwon'?t be back\\b\"]:\n        if re.search(p, t):\n            strong += 1\n    if neg >= 2 and neg >= pos:\n        return 0\n    if strong >= 1 and neg >= 1 and pos <= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_boycott_money_pattern",
+      "paradigm": "pattern",
+      "rationale": "明确抵制消费/永不再来的强负面意图",
+      "code": "def lf_neg_boycott_money_pattern(text):\n    import re\n    if not isinstance(text, str):\n        return -1\n    t = text.lower()\n    if len(t) < 40:\n        return -1\n    pats = [r\"\\btake my business elsewhere\\b\", r\"\\bnever (?:receive|get|see) a (?:cent|dollar)\\b\", r\"\\bwill not (?:receive|get|see) (?:a cent|my money|my business)\\b\", r\"\\bwon'?t (?:receive|get|see) (?:a cent|my money|my business)\\b\", r\"\\b(?:done|finished) with (?:this|them|this place|this company|this business)\\b\", r\"\\bnever (?:again|return|come back|going back|shop here|eat here|come here)\\b\", r\"\\bwon'?t (?:be back|return|come back|go back|recommend)\\b\", r\"\\bwill not (?:be back|return|come back|go back|recommend)\\b\", r\"\\bnot coming back\\b\", r\"\\bnot going back\\b\", r\"\\bnever spend (?:another|a) (?:dollar|cent)\\b\", r\"\\bnot a cent\\b\"]\n    for p in pats:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_food_service_value_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "补正向食服价值与短评肯定，提升正类覆盖",
+      "code": "def lf_pos_food_service_value_lex(text):\n    import re\n    if not isinstance(text, str):\n        return -1\n    t = text.lower()\n    if len(t) < 10:\n        return -1\n    pos_pats = [r\"\\bgood (?:food|service|prices?|value|decor|atmosphere|experience|time|place|spot|restaurant|meal|coffee|beer|sushi|pizza)\\b\", r\"\\bgreat (?:food|service|prices?|value|decor|atmosphere|experience|place|spot|restaurant|meal)\\b\", r\"\\bfriendly (?:service|staff|people|employees)\\b\", r\"\\bfair prices?\\b\", r\"\\baffordable\\b\", r\"\\breasonable prices?\\b\", r\"\\bdelicious\\b\", r\"\\bfresh\\b\", r\"\\bquick\\b\", r\"\\bfast\\b\", r\"\\bwill definitely (?:come back|return|be back)\\b\", r\"\\bdefinitely (?:come back|return|be back)\\b\", r\"\\bhighly recommend\\b\", r\"\\brecommend\\b\", r\"\\blove this place\\b\", r\"\\bnew favorite\\b\", r\"\\benjoyed\\b\", r\"\\bgreat experience\\b\", r\"\\bnice decor\\b\", r\"\\bgood vibes?\\b\"]\n    neg_pats = [r\"\\bbad\\b\", r\"\\brude\\b\", r\"\\bslow\\b\", r\"\\bdirty\\b\", r\"\\boverpriced\\b\", r\"\\bdisappointed\\b\", r\"\\bhorrible\\b\", r\"\\bterrible\\b\", r\"\\bawful\\b\", r\"\\bworst\\b\", r\"\\bnever\\b\", r\"\\bwon'?t\\b\", r\"\\bnot worth\\b\", r\"\\bwaiting\\b\", r\"\\bwaited\\b\", r\"\\bnot good\\b\"]\n    pos = 0\n    for p in pos_pats:\n        if re.search(p, t):\n            pos += 1\n    neg = 0\n    for p in neg_pats:\n        if re.search(p, t):\n            neg += 1\n    if pos >= 2 and pos >= neg + 2:\n        return 1\n    if len(t) <= 140 and pos >= 1 and neg == 0 and re.search(r\"\\b(?:good|great|delicious|friendly|nice|fresh)\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:highly recommend|will definitely (?:come back|return|be back)|new favorite|love this place)\\b\", t) and neg == 0:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_tail_glow",
+      "paradigm": "surgery",
+      "rationale": "删除会使分数下降，因此保留；补充否定词前缀过滤和尾部负面对比拦截。",
+      "code": "def lf_pos_tail_glow(text):\n    import re\n    t = text.lower()\n    if len(t) < 120:\n        return -1\n    pos_w = r\"\\b(?:great|good|delicious|amazing|awesome|excellent|friendly|love[ds]?|loving|best|favorite|favourite|perfect|perfectly|tasty|wonderful|fantastic|recommend\\w*|fresh|cozy|clean|fun|nice|pleasant|attentive|generous|yum\\w*|glad|happy|definitely|worth|superb|phenomenal|stellar)\\b\"\n    neg_w = r\"\\b(?:rude|worst|horrible|terrible|awful|disappoint\\w*|bland|dry|overpriced|slow|dirty|mediocre|underwhelm\\w*|meh|unacceptable|stale|soggy|incompetent|ignored|bad|poor|not that good|not good|not special|not worth|expensiv\\w*|never (?:receive|return|come back|go back|be back))\\b\"\n    pre = re.compile(r\"(?:\\bnot\\b|\\bno\\b|\\bnever\\b|n't\\b|\\bnothing\\b|\\bhardly\\b|\\bbarely\\b)[^.!?]{0,22}$\")\n    cut = int(len(t) * 0.6)\n    head = t[:cut]\n    tail = t[cut:]\n    hp = 0\n    for m in re.finditer(pos_w, head):\n        if not pre.search(head[max(0, m.start() - 28):m.start()]):\n            hp += 1\n    tp = 0\n    for m in re.finditer(pos_w, tail):\n        if not pre.search(tail[max(0, m.start() - 28):m.start()]):\n            tp += 1\n    hn = len(re.findall(neg_w, head))\n    tn = len(re.findall(neg_w, tail))\n    score = (tp * 3 + hp) - (tn * 3 + hn)\n    if tp >= 1 and score >= 4 and (tp + hp) >= 2:\n        if tn >= 1 and (tn + hn) >= tp:\n            return -1\n        if re.search(r\"\\b(?:unfortunately|but|however|yet|though)\\b[^.!?]{0,40}\\b(?:not|no|never|n't)\\b\", tail):\n            return -1\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_lexicon_weighted",
+      "paradigm": "surgery",
+      "rationale": "补充否定词前缀过滤与尾部负面词拦截，收紧触发条件。",
+      "code": "def lf_pos_lexicon_weighted(text):\n    import re\n    t = text.lower()\n    pos = [\"delicious\", \"amazing\", \"friendly\", \"love\", \"loved\", \"excellent\", \"fantastic\", \"perfect\", \"awesome\", \"fresh\", \"tasty\", \"helpful\", \"best\", \"wonderful\", \"attentive\", \"recommend\", \"favorite\", \"impressed\", \"generous\", \"great\", \"good\", \"enjoyed\", \"pleasant\", \"accommodating\", \"knowledgeable\"]\n    neg = [\"worst\", \"terrible\", \"awful\", \"rude\", \"disgusting\", \"horrible\", \"inedible\", \"never again\", \"not worth\", \"overpriced\", \"bland\", \"soggy\", \"disappoint\", \"gross\", \"nasty\", \"unacceptable\", \"refund\", \"not that good\", \"not great\", \"not good\", \"not overly impressed\", \"not impressed\", \"won't be back\", \"will not be back\", \"not coming back\", \"if only\", \"unfortunately\"]\n    pre = re.compile(r\"(?:\\bnot\\b|\\bno\\b|\\bnever\\b|n't\\b|\\bnothing\\b|\\bhardly\\b|\\bbarely\\b)[^.!?]{0,22}$\")\n    pos_hits = 0\n    for w in pos:\n        for m in re.finditer(r\"\\b\" + re.escape(w) + r\"\\b\", t):\n            if not pre.search(t[max(0, m.start() - 26):m.start()]):\n                pos_hits += 1\n    neg_hits = 0\n    for w in neg:\n        neg_hits += len(re.findall(r\"\\b\" + re.escape(w), t))\n    tail = t[int(len(t) * 0.62):]\n    tp = 0\n    for w in pos:\n        for m in re.finditer(r\"\\b\" + re.escape(w) + r\"\\b\", tail):\n            if not pre.search(tail[max(0, m.start() - 26):m.start()]):\n                tp += 1\n    tn = 0\n    for w in neg:\n        tn += len(re.findall(r\"\\b\" + re.escape(w), tail))\n    score = (pos_hits - neg_hits) + (tp - tn)\n    if pos_hits >= 3 and neg_hits <= 1 and score >= 5 and tn == 0:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_pos_lexicon_weighted",
+      "paradigm": "surgery",
+      "rationale": "delete_delta_q>0，误报集中在混合评论，删除后立即涨分。",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_neg_dismissal_pattern",
+      "paradigm": "surgery",
+      "rationale": "补充星数否定与结尾正向支持判断，避免误判正向评论。",
+      "code": "def lf_neg_dismissal_pattern(text):\n    import re\n    t = text.lower()\n    p = r\"(never again|never coming back|not coming back|won'?t be (?:back|returning)|will not be back|would not (?:go back|return)|wouldn'?t (?:go back|return|recommend)|(?:do not|don'?t) recommend|don'?t waste (?:your )?(?:money|time)|save (?:your )?(?:money|time)|stay away|steer clear|avoid (?:this place|at all costs)|not worth (?:the |it|your |my )|worst (?:experience|service|meal|food|place|restaurant|burger|pizza)|go somewhere else|eat elsewhere|find (?:a )?better|zero stars|0 stars|one star|waste of (?:money|time)|can'?t recommend)\"\n    matches = list(re.finditer(p, t))\n    if not matches:\n        return -1\n    if re.search(r\"\\b(?:not|no|isn'?t|wasn'?t|aren'?t|never|hardly)\\b[^.!?]{0,15}\\b(?:one|1|zero|0)\\s+stars?\\b\", t):\n        return -1\n    for mm in matches:\n        pre = t[max(0, mm.start() - 24):mm.start()]\n        if re.search(r\"(?:\\bnot\\b|\\bno\\b|\\bnever\\b|n't\\b|\\bhardly\\b)\\s*$\", pre):\n            return -1\n    strong = re.search(r\"\\b(?:best possible(?: way)?|definitely worth|worth checking out|check them out|check (?:this|it) out|will definitely be back|highly recommend|i do recommend|great place|love this place)\\b\", t)\n    if strong:\n        weak_only = True\n        last_end = 0\n        for mm in matches:\n            if not re.fullmatch(r\"(?:one star|zero stars|0 stars|save (?:your )?(?:money|time))\", mm.group(0)):\n                weak_only = False\n            if mm.end() > last_end:\n                last_end = mm.end()\n        if weak_only:\n            return -1\n        if strong.start() >= last_end:\n            return -1\n    return 0\n"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准negative残差：星级与预期落差、地段好但房间差、睡眠舒适度、餐饮与预订服务；以词典净极性+对比模式提升负类召回。；PrecisionSurgeon: 价值词加否定/边际语境过滤并移除过宽强触发；正负词典加否定守卫与词界；期望失败加词界与正负比守卫。",
+  "operations": [
+    {
+      "action": "modify",
+      "target": "lf_pos_lexicon_balance_net",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "补充否定式负面判定与正向词被否定跳过，避免假正向"
+    },
+    {
+      "action": "modify",
+      "target": "lf_neg_expectation_failure_lex",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "加词界与否定跳过，than/as expected不算违约，正向主导则弃权"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_sleep_discomfort_lex",
+      "source_agent": "MicroRepair",
+      "paradigm": "micro_repair",
+      "reason": "增加否定词前置守卫、嘈杂缓解语境及正向词阈值，过滤正评误伤"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_food_dining_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类：餐饮负面净极性，覆盖食物差、冷餐、选择少。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_star_mismatch",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "负类：星级/价值不匹配短语，覆盖“不配四星、不值”残差。"
+    }
+  ]
+}

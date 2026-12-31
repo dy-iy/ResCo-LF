@@ -1,0 +1,103 @@
+"""TripAdvisor 酒店点评冷启动规则。关注开头总评、服务、客房和入住意向。"""
+
+ABSTAIN = -1
+
+
+def lf_positive_hotel_headline(text):
+    import re
+
+    text = text.lower().strip()
+    if re.match(
+        r"(?:great|wonderful|excellent|fantastic|amazing|lovely|perfect|fabulous) "
+        r"(?:hotel|resort|stay|experience|place to stay|place stay)\b",
+        text,
+    ):
+        return 1
+    return ABSTAIN
+
+
+def lf_positive_helpful_staff(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    pattern = (
+        r"\b((?:not|never|hardly|n't|wasn't|weren't)(?:\s+\w+){0,2}\s+)?"
+        r"(?:(?:friendly|helpful|attentive) staff|staff (?:very |really )?(?:friendly|helpful|attentive))\b"
+    )
+    if any(m.group(1) is None for m in re.finditer(pattern, text)):
+        return 1
+    return ABSTAIN
+
+
+def lf_positive_recommend_or_return(text):
+    import re
+
+    text = text.lower().replace("’", "'").replace("`", "'")
+    pattern = (
+        r"\b((?:not|never|n't|wouldn't|don't)(?:\s+\w+){0,2}\s+)?"
+        r"(?:(?:highly|strongly|definitely) recommend|definitely (?:stay(?! away)|return|come back))\b"
+    )
+    if any(m.group(1) is None for m in re.finditer(pattern, text)):
+        return 1
+    return ABSTAIN
+
+
+def lf_negative_hotel_headline(text):
+    import re
+
+    text = text.lower().strip()
+    if re.match(
+        r"(?:worst|terrible|horrible|awful|disgusting|disappointing|overpriced|nightmare)\b"
+        r"|(?:bad|poor) (?:hotel|resort|stay|experience|service)\b",
+        text,
+    ):
+        return 0
+    return ABSTAIN
+
+
+def lf_negative_room_condition(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    pattern = (
+        r"\b((?:not|never|wasn't|weren't|no)(?:\s+\w+){0,2}\s+)?"
+        r"(?:(?:dirty|filthy|smelly) (?:rooms?|bathrooms?|sheets|carpet)"
+        r"|(?:rooms?|bathrooms?|sheets|carpet) (?:very )?(?:dirty|filthy|smelly)|bed bugs)\b"
+    )
+    if any(m.group(1) is None for m in re.finditer(pattern, text)):
+        return 0
+    return ABSTAIN
+
+
+def lf_negative_avoid_or_reject(text):
+    import re
+
+    text = text.lower().replace("’", "'").replace("`", "'")
+    if re.search(
+        r"\b(?:(?:not|n't|don't|wouldn't|never) (?:recommend|stay here|return)"
+        r"|stay away|avoid (?:this )?(?:hotel|resort|place)|never again)\b",
+        text,
+    ):
+        return 0
+    return ABSTAIN
+
+
+
+
+def lf_pos_lexicon_net(text):
+    t = text.lower()
+    pos = ['great', 'excellent', 'clean', 'comfortable', 'friendly', 'helpful', 'wonderful', 'loved', 'best', 'perfect', 'beautiful', 'amazing', 'superb', 'enjoyed', 'lovely', 'recommend', 'spacious', 'good value', 'value for money', 'well located', 'great location', 'pleasant', 'fantastic', 'delightful', 'impeccable', 'spotless', 'attentive', 'courteous']
+    neg = ['dirty', 'horrible', 'worst', 'terrible', 'broken', 'uncomfortable', 'disappointing', 'disgusting', 'unacceptable', 'rude', 'overpriced', 'smell', 'noisy', 'avoid', 'not worth', 'never again', 'poor', 'mediocre', 'shabby', 'stained', 'filthy', 'problem', 'complaint', 'unhelpful']
+    p = sum(t.count(w) for w in pos)
+    n = sum(t.count(w) for w in neg)
+    if p < 2:
+        return -1
+    tail = t[int(len(t) * 0.65):]
+    p_tail = sum(tail.count(w) for w in pos)
+    n_tail = sum(tail.count(w) for w in neg)
+    score = p + p_tail * 2 - (n + n_tail * 2)
+    if score >= 3:
+        return 1
+    return -1
+
+LFS = [lf_positive_hotel_headline, lf_positive_helpful_staff, lf_positive_recommend_or_return, lf_negative_hotel_headline, lf_negative_room_condition, lf_negative_avoid_or_reject, lf_pos_lexicon_net]

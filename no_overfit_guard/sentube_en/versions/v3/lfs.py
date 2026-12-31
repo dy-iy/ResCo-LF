@@ -1,0 +1,202 @@
+"""SenTube 英文评论的初始规则。正常评论为 0，垃圾评论为 1。"""
+
+ABSTAIN = -1
+
+
+def lf_device_giveaway(text):
+    """声称可以免费获得电子设备或参加抽奖。"""
+    import re
+    text = text.lower().replace("\ufeff", "")
+    if re.search(r"\b(?:ipad|iphone|tablet|laptop|phone)\b", text) and re.search(
+        r"\b(?:giveaway|for free|win an?|get a free|free ipad|free iphone)\b", text
+    ):
+        return 1
+    return ABSTAIN
+
+
+def lf_promotional_link(text):
+    """贴出网址，同时引导访问、检索或领取奖励。"""
+    import re
+    text = text.lower().replace("\ufeff", "")
+    link = re.search(r"https?://|www\.|\b[\w-]+\.(?:com|net|info|org)\b", text)
+    if link and re.search(r"\b(?:visit|go to|click|google|search for|claim|sign up)\b", text):
+        return 1
+    return ABSTAIN
+
+
+def lf_channel_promotion(text):
+    """引导他人订阅或查看自己的频道。"""
+    import re
+    text = text.lower().replace("\ufeff", "")
+    if re.search(r"\b(?:check out|visit|subscribe to|watch)\s+(?:my|our)\s+(?:new )?(?:channel|videos?)\b", text):
+        return 1
+    return ABSTAIN
+
+
+def lf_review_feedback(text):
+    """直接评价视频或感谢作者的评测。"""
+    import re
+    text = text.lower().replace("\ufeff", "")
+    if re.search(r"\b(?:great|nice|awesome|good|helpful|thanks for the)\s+(?:review|video|comparison)\b", text):
+        return 0
+    return ABSTAIN
+
+
+def lf_product_opinion(text):
+    """对车辆或设备表达喜好，排除赠品和链接。"""
+    import re
+    text = text.lower().replace("\ufeff", "")
+    if re.search(r"https?://|www\.|\b(?:free|giveaway|win)\b", text):
+        return ABSTAIN
+    if re.search(r"\b(?:love|hate|like|favorite|best|worst)\b.{0,30}"
+                 r"\b(?:car|bike|engine|ferrari|harley|ipad|tablet|phone|camera)\b", text):
+        return 0
+    return ABSTAIN
+
+
+def lf_feature_question(text):
+    import re
+    text = text.lower().replace("\ufeff", "")
+    if re.search(r"https?://|www\.|bit\.ly|\b(?:google|giveaway|free|subscribe|channel|site)\b|\bcheck out\b", text):
+        return ABSTAIN
+    if "?" not in text:
+        return ABSTAIN
+    if re.search(r"\b(?:what|how|which|does|do|is|are|can|could|will|would|any)\b[^?.!]{0,40}\b(?:battery|screen|camera|storage|engine|speed|mileage|price)\b", text):
+        return 0
+    if re.search(r"\b(?:battery|screen|camera|storage|engine|speed|mileage|price)\b[^?.!]{0,15}\?", text):
+        return 0
+    return ABSTAIN
+
+
+
+
+def lf_reward_code_scam(text):
+    import re
+    t = text.lower()
+    reward = re.search(r'\b(?:itunes|psn|amazon|starbucks|gift\s?cards?|gift\s?vouchers?|vouchers?|microsoft points|giftcards?|redeem code|paypal)\b', t)
+    if not reward:
+        return -1
+    if re.search(r'\b(?:bonus\s?code|special\s?code|promo\s?code|activation code|enter (?:the )?code|enter (?:a )?code|type in|sign\s?up|download (?:the )?app|app store|sponsor|refer|invite friends|claim|redeem)\b', t):
+        return 1
+    if re.search(r'\bcode\b', t) and re.search(r'free|bonus|gift|limited time', t):
+        return 1
+    return -1
+
+def lf_shortlink_referral(text):
+    import re
+    t = text.lower()
+    link = re.search(r'bit\.ly/|tinyurl\.com/|goo\.gl/|ow\.ly/|adf\.ly/|is\.gd/|t\.co/\w|cutt\.ly/|>\s*->', t)
+    if not link:
+        return -1
+    if re.search(r'\b(?:site|website|link|sign\s?up|signup|free|try|offer|gift|download|kit|win|take a look|check this)\b', t):
+        return 1
+    return -1
+
+def lf_short_product_question(text):
+    import re
+    t = text.strip().lower()
+    if len(t) > 220 or len(t) < 3:
+        return -1
+    if re.search(r'https?://|www\.|bit\.ly|tinyurl|free|gift|bonus|voucher|giveaway|redeem|claim|promo code|subscribe|my channel', t):
+        return -1
+    prod = re.search(r'\b(?:car|cars|vehicle|ipad|iphone|android|tablet|phone|laptop|engine|battery|camera|screen|display|review|app store|android market|apps?|youtube|console|gpu)\b', t)
+    if not prod:
+        return -1
+    if '?' in t or re.search(r'\b(?:do you|did you|does it|do they|is it|are they|would you|what about|how about|can you|have you|anyone|anybody|how old|how much|how fast|how big)\b', t):
+        return 0
+    if re.search(r"\b(?:i would|i'd|i love|i like|i think|i know|my fav|my favorite|i never|i want|i gotta|i can't|i wish|i agree|for me)\b", t):
+        return 0
+    return -1
+
+def lf_banter_insult_short(text):
+    import re
+    t = text.strip().lower()
+    if len(t) > 200:
+        return -1
+    if re.search(r'https?://|www\.|bit\.ly|tinyurl|free|gift|bonus|voucher|giveaway|redeem|claim|subscribe|my channel|check out', t):
+        return -1
+    if re.search(r'\b(?:retarded|stupid|dumb|idiot|moron|wtf|nonsense|understatement|ridiculous|pathetic|lame|joke|moronic)\b', t):
+        return 0
+    return -1
+
+
+
+def lf_vehicle_opinion_thread(text):
+    import re
+    t = text.lower()
+    if re.search(r'(https?://|www\.|\.com\b|\.net\b|\.info\b|bit\.ly|subscribe|giveaway|free ipad|promo code|discount)', t):
+        return -1
+    if not re.search(r'\b(volvo|audi|bmw|mercedes|porsche|ferrari|mazda|dodge|viper|honda|toyota|lexus|mustang|corvette|car|cars|engine|v8|turbo|horsepower|sedan|coupe|suspension|exhaust|transmission|driving|drove|drive)\b', t):
+        return -1
+    if not re.search(r'\b(better|worse|best|worst|prefer|like|love|hate|overrated|underrated|impressive|impressed|slow|fast|reliable|comfortable|choose|compare|comparison|versus|vs|instead|sucks|great|good|nice)\b', t):
+        return -1
+    if len(t) >= 25 and re.search(r'\b(i|my|me|we|you|he|she|they)\b', t):
+        return 0
+    return -1
+
+def lf_search_money_scheme(text):
+    import re
+    t = text.lower()
+    if re.search(r'(google (search|for)|search (it|this|for)|search on google|look (it |this )?up|do a search)', t):
+        if re.search(r'\b(money|cash|income|profit|earn|earnings|fortune|rich|wealth|dollars)\b', t) and re.search(r'\b(made|make|making|earn|earned|got|receive|received)\b', t):
+            return 1
+        if re.search(r'(free\s?ipad|giveaway|free gift|\bprize\b)', t):
+            return 1
+    return -1
+
+def lf_free_device_testimonial(text):
+    import re
+    t = text.lower()
+    if not re.search(r'\b(got|get|receive|received|scored|grabbed|claimed)\b', t):
+        return -1
+    if not re.search(r'\b(ipad|tablet|macbook|laptop|iphone|gift card|giftcard|kindle)\b', t):
+        return -1
+    if not re.search(r'\b(free|giveaway|no cost)\b', t):
+        return -1
+    if re.search(r'(\.[a-z]{2,4}\b|site|website|link|here|online|offer|skeptical|worked|works|minutes|questions)', t):
+        return 1
+    return -1
+
+def lf_first_person_product_balance(text):
+    import re
+    t = text.lower().strip()
+    if re.search(r'(https?://|www\.|\.com\b|\.net\b|\.info\b|\.us\b|\.mn\b|\.ms\b|bit\.ly|subscribe|giveaway|free ipad|click here|google search|earn money|discount code)', t):
+        return -1
+    if len(t) < 30 or not re.search(r'\b(i|my|me|we|our)\b', t):
+        return -1
+    pos = ('good','great','awesome','love','like','nice','better','best','reliable','comfortable','impressive','recommend','fantastic','smooth','solid','worth','powerful','cool','amazing','favorite','prefer','excellent','happy','glad')
+    neg = ('bad','slow','worse','worst','boring','ugly','hate','dislike','overrated','underrated','broken','loose','problem','issue','returned','cheap','poor','terrible','awful','annoying','sucks','disappointed','regret')
+    negpre = re.compile(r"(?:not|n't|never|no)\s*$")
+    p = 0
+    n = 0
+    for w in pos:
+        m = re.search(r'\b' + w + r'\b', t)
+        if m:
+            pre = t[max(0, m.start() - 10):m.start()]
+            if negpre.search(pre):
+                n += 1
+            else:
+                p += 1
+    for w in neg:
+        if re.search(r'\b' + w + r'\b', t):
+            n += 1
+    if p >= 1 and p >= n:
+        return 0
+    if n >= 2 and p == 0:
+        return 0
+    return -1
+
+def lf_laughter_conversational(text):
+    import re
+    t = text.lower().strip()
+    if len(t) < 10 or len(t) > 260:
+        return -1
+    if re.search(r'(https?://|www\.|\.com\b|\.net\b|\.info\b|bit\.ly|subscribe|giveaway|free ipad|promo|discount|check out my)', t):
+        return -1
+    if not re.search(r'\b(lol|lmao|rofl|haha+|hehe|omg)\b|:p\b|:\)|:d\b', t):
+        return -1
+    if re.search(r'\b(i|my|me|you|your|it|this|that|he|she|they|car|video|review|tablet|phone|ipad|looks|seems|think|know)\b', t):
+        return 0
+    return -1
+
+LFS = [lf_device_giveaway, lf_promotional_link, lf_channel_promotion, lf_review_feedback, lf_product_opinion, lf_feature_question, lf_reward_code_scam, lf_shortlink_referral, lf_short_product_question, lf_banter_insult_short, lf_vehicle_opinion_thread, lf_search_money_scheme, lf_free_device_testimonial, lf_first_person_product_balance, lf_laughter_conversational]

@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准ham残差闲聊/情绪/问候子簇，用笑声、第一人称叙事、亲昵祝福、道歉改期四类互补规则；另加促销密度spam。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_informal_laughter_ham",
+      "paradigm": "pattern",
+      "rationale": "笑声与语气词且无商业词，覆盖闲聊ham",
+      "code": "def lf_informal_laughter_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r\"(www\\.|http|\\.com\\b|\\.co\\.uk|\\bringtone\\b|\\bprize\\b|\\bcash\\b|\\bclaim\\b|\\bwinner\\b|\\burgent\\b|\\bpremium\\b)\", t):\n        return -1\n    if re.search(r\"(lol|lmao|rofl|haha+|hehe+|loo+l\\b|:\\)|:d\\b|\\*grins?\\*|\\bahh+)\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_personal_narrative_ham",
+      "paradigm": "structural",
+      "rationale": "第一人称+情绪反思叙述，无推广词投ham",
+      "code": "def lf_personal_narrative_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r\"(www\\.|http|\\.com\\b|\\.co\\.uk|\\bringtone\\b|\\bclaim\\b|\\bprize\\b|\\bcash\\b|\\bwinner\\b|\\burgent\\b)\", t):\n        return -1\n    if re.search(r\"\\d{5,}\", t) and re.search(r\"\\b(free|win|won|offer|deal|discount)\\b\", t):\n        return -1\n    m = 0\n    if re.search(r\"\\bi\\b|\\bi'?m\\b|\\bi'?ve\\b|\\bi'?ll\\b|\\bi'?d\\b\", t):\n        m += 1\n    if re.search(r\"\\b(feel|feeling|felt|sorry|upset|mad|happy|miss|love|hate|worry|wish|hope|thought|think|know|remember)\\b\", t):\n        m += 1\n    if re.search(r\"\\b(you|u|ur|your|ya)\\b\", t):\n        m += 1\n    if re.search(r\"\\b(just|really|actually|so|very|too)\\b\", t):\n        m += 1\n    if len(t) >= 35:\n        m += 1\n    if m >= 4:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_affection_greeting_ham",
+      "paradigm": "pattern",
+      "rationale": "亲昵问候/祝福语且无促销词，投ham",
+      "code": "def lf_affection_greeting_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r\"(www\\.|http|\\.com\\b|\\.co\\.uk|\\bringtone\\b|\\bprize\\b|\\bclaim\\b|\\bcash\\b|\\bwinner\\b|\\bpremium\\b|\\bsubscri|\\bbeware\\b|\\bscam\\b)\", t):\n        return -1\n    if re.search(r\"\\b(free|win|wins|offer|discount|urgent|guaranteed)\\b\", t):\n        return -1\n    if re.search(r\"\\bdear\\s+(customer|user|member|sir|valued)\\b\", t):\n        return -1\n    if re.search(r\"\\b(dear|lots of love|love you|miss you|babe|hun|honey|sweetheart|mate|buddy|pal|take care|cheers)\\b\", t):\n        return 0\n    if re.search(r\"\\b(happy birthday|congrat\\w*|good luck|well done|get well|anniversary)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_apology_plan_ham",
+      "paradigm": "structural",
+      "rationale": "道歉改期+个人时间安排，非商业投ham",
+      "code": "def lf_apology_plan_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r\"(www\\.|http|\\.com\\b|\\.co\\.uk|\\bringtone\\b|\\bprize\\b|\\bclaim\\b|\\bcash\\b|\\bwinner\\b|\\bpremium\\b)\", t):\n        return -1\n    if re.search(r\"\\b(sorry|cant|can't|cannot|apologis\\w*|apologiz\\w*|won't be able)\\b\", t) and re.search(r\"\\b(call|meet|meeting|come|coming|tomorrow|tonight|friday|monday|week|later|until|til|time|late|busy|work|pick)\\b\", t):\n        return 0\n    if re.search(r\"\\b(give me til|get back to you|will call|i'll call|see you|on my way|running late|catch you later)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_promo_density_spam",
+      "paradigm": "lexicon_balance",
+      "rationale": "多促销词叠加且含链接/长号码，投spam",
+      "code": "def lf_promo_density_spam(text):\n    import re\n    t = text.lower()\n    pats = [r\"\\bfree\\b\", r\"\\bwin\\b\", r\"\\bwon\\b\", r\"\\bprize\\b\", r\"\\bcash\\b\", r\"\\bclaim\\b\", r\"\\burgent\\b\", r\"\\boffer\\b\", r\"\\bdiscount\\b\", r\"\\bguaranteed\\b\", r\"\\bringtone\\b\", r\"\\bwallpaper\\b\", r\"\\bhoroscope\\b\", r\"\\bunsubscribe\\b\", r\"\\bstop\\s+to\\b\", r\"\\bcall now\\b\", r\"\\breply now\\b\", r\"\\bact now\\b\", r\"\\blimited time\\b\", r\"\\bwinner\\b\", r\"\\blucky\\b\", r\"\\bcongratulations\\b\", r\"\\bcomplimentary\\b\", r\"\\bexclusive\\b\", r\"\\bspecial offer\\b\", r\"\\btext\\s+\\w+\\s+to\\b\", r\"\\banswer\\s+now\\b\"]\n    score = 0\n    for p in pats:\n        if re.search(p, t):\n            score += 1\n    if re.search(r\"(http|www\\.|\\.com\\b|\\.co\\.uk)\", t):\n        score += 1\n    if re.search(r\"\\d{5,}\", t):\n        score += 1\n    if re.search(r\"[a-z]\", t) and score >= 3:\n        return 1\n    return -1\n"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准World与Business残差子簇，辅以SciTech，用词典净分和人物结构拓宽覆盖。",
+    "PrecisionSurgeon": "收紧三项边界：赛事排除商业/政治语境，运动排除科技财经政治语境，外交排除财经与比喻大使。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_geopolitics_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "World：韩国/核武/军事等词典净分，补外交冲突缺口。",
+      "code": "def lf_world_geopolitics_lex(text):\n    low = text.lower()\n    strong = 0\n    for w in ['korea', 'north korea', 'south korea', 'nuclear', 'kim jong', 'missile', 'missiles', 'rohingya', 'ceasefire', 'airstrike', 'militants', 'extremist', 'extremists', 'human rights', 'united nations', 'security council', 'refugee', 'refugees', 'myanmar', 'killed', 'protesters', 'troops', 'diplomatic', 'sanctions', 'insurgents', 'gunmen', 'suicide bombing', 'government forces', 'military coup']:\n        if w in low:\n            strong += 1\n    if strong == 0:\n        return -1\n    medium = 0\n    for w in ['authorities', 'officials', 'president', 'government', 'military', 'border', 'summit', 'protest', 'protests', 'rights', 'war', 'conflict', 'attack', 'bombing', 'leader', 'minister', 'police', 'arrested', 'court', 'election', 'violence', 'crisis', 'foreign', 'diplomacy', 'soldiers', 'army', 'rebel', 'rebels']:\n        if w in low:\n            medium += 1\n    if strong * 2 + medium >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_justice_protest_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "World：抗议/恐袭/司法/疫情线索，覆盖国际刑案与动荡。",
+      "code": "def lf_world_justice_protest_lex(text):\n    low = text.lower()\n    strong = 0\n    for w in ['terrorism', 'terrorist', 'terror attack', 'suicide bombing', 'gunmen', 'militants', 'extremists', 'insurgents', 'rohingya', 'refugees', 'ceasefire', 'airstrike', 'protesters', 'demonstrators', 'protests', 'protests erupt', 'human rights', 'kidnapped', 'abducted', 'arrested under', 'detained', 'jailed', 'sentenced', 'military coup', 'government forces', 'north korea', 'south korea', 'nuclear', 'myanmar', 'rape', 'raped', 'murdered', 'outbreak', 'measles', 'quarantine', 'virus', 'epidemic']:\n        if w in low:\n            strong += 1\n    if strong == 0:\n        return -1\n    medium = 0\n    for w in ['killed', 'died', 'death', 'police', 'authorities', 'officials', 'court', 'trial', 'investigation', 'government', 'president', 'minister', 'border', 'war', 'conflict', 'violence', 'crisis', 'health', 'disease', 'cases', 'attack', 'bombing', 'armed', 'responsible', 'claimed', 'journalist', 'activist', 'witnesses']:\n        if w in low:\n            medium += 1\n    if strong * 2 + medium >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_workforce_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "Business：就业/企业/市场词典，带科技护栏防跨类。",
+      "code": "def lf_business_workforce_lex(text):\n    low = text.lower()\n    strong = 0\n    for w in ['business', 'jobs', 'job cuts', 'layoffs', 'workers', 'employees', 'unemployment', 'wages', 'minimum wage', 'workforce', 'hiring', 'marketing', 'customers', 'corporate', 'wall street', 'wall st', 'stock market', 'investors', 'revenue', 'profit', 'retail', 'tariffs', 'merger', 'acquisition', 'small business', 'entrepreneur', 'startup']:\n        if w in low:\n            strong += 1\n    if strong == 0:\n        return -1\n    medium = 0\n    for w in ['company', 'companies', 'economy', 'economic', 'financial', 'bank', 'banks', 'tax', 'taxes', 'market', 'sales', 'industry', 'trade', 'firm', 'executive', 'consumer', 'consumers', 'prices', 'costs', 'budget', 'debt', 'loan', 'loans', 'investment']:\n        if w in low:\n            medium += 1\n    tech_guard = 0\n    for w in ['apple', 'google', 'facebook', 'microsoft', 'smartphone', 'software', 'app', 'apps', 'internet', 'social media', 'nasa', 'space', 'brain', 'science', 'scientists']:\n        if w in low:\n            tech_guard += 1\n    if strong * 2 + medium >= 3:\n        if tech_guard >= 2 and strong < 2:\n            return -1\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_founder_profile",
+      "paradigm": "structural",
+      "rationale": "Business：创始人/女性商业访谈结构，补人物专访残差。",
+      "code": "def lf_business_founder_profile(text):\n    low = text.lower()\n    if 'women in business' in low:\n        return 2\n    founders = 0\n    for w in ['founder', 'entrepreneur', 'startup', 'start-up', 'managing director', 'sole-owner', 'small business owner']:\n        if w in low:\n            founders += 1\n    business_terms = 0\n    for w in ['business', 'company', 'ltd', ' inc', ' q&a', 'interview', 'marketing', 'customers', 'brand', 'launched', 'founded', 'firm']:\n        if w in low:\n            business_terms += 1\n    if founders >= 1 and business_terms >= 2:\n        return 2\n    if founders >= 2:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_platform_research_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "SciTech：平台/科研/古人类词典，带商业护栏。",
+      "code": "def lf_tech_platform_research_lex(text):\n    low = text.lower()\n    score = 0\n    for w in ['facebook', 'google', 'twitter', 'instagram', 'social media', 'cyber', 'hacker', 'hacking', 'nasa', 'spacex', 'neanderthal', 'dna', 'fossil', 'archaeologists', 'astronomers', 'telescope', 'neuroscience', 'artificial intelligence', 'virtual reality', 'smartphone', 'software', 'algorithm', 'data breach', 'microsoft', 'youtube', 'netflix', 'smartwatch']:\n        if w in low:\n            score += 3\n    for w in ['technology', 'tech', 'internet', 'online', 'app', 'apps', 'website', 'digital', 'computer', 'laptop', 'robot', 'robots', 'science', 'scientists', 'study', 'studies', 'research', 'brain', 'brain surgery', 'ancient', 'species', 'evolution', 'museum', 'planet', 'mars', 'moon', 'humans', 'device', 'devices', 'apple', 'gadget', 'gadgets', 'streaming']:\n        if w in low:\n            score += 2\n    for w in ['data', 'privacy', 'security', 'discovery', 'suggests', 'universe', 'galaxy', 'climate', 'ocean', 'biology', 'physics', 'laboratory', 'experiment', 'space', 'meds', 'medicine', 'medication']:\n        if w in low:\n            score += 1\n    biz = 0\n    for w in ['revenue', 'profit', 'stocks', 'stock', 'shares', 'earnings', 'investors', 'quarterly', 'sales', 'merger', 'acquisition', 'wall street', 'ipo', 'valuation']:\n        if w in low:\n            biz += 1\n    if biz >= 2:\n        return -1\n    if biz >= 1 and score < 6:\n        return -1\n    if score >= 3:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_events",
+      "paradigm": "surgery",
+      "rationale": "补充商业广告与政治外交保护条件，减少误判",
+      "code": "def lf_sports_events(text):\n    \"\"\"职业联赛和大型赛事。\"\"\"\n    import re\n\n    t = text.lower()\n    if not re.search(r\"\\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|world series|grand slam|playoffs)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:ads?|advertising|marketers?|marketing|brands?|commercials?|entrepreneurs?|startups?|investors?|venture|silicon valley)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:delegation|propaganda|demonstrators?|protest(?:s|ers?)?|minister|government|parliament|senate|senado|politics|political|election|responsibility for)\\b\", t):\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_play",
+      "paradigm": "surgery",
+      "rationale": "排除科技经济政治科学语境，保留实体体育",
+      "code": "def lf_sports_play(text):\n    \"\"\"运动项目、场上角色和得分方式。\"\"\"\n    import re\n\n    t = text.lower()\n    if not re.search(r\"\\b(?:football|soccer|baseball|basketball|tennis|hockey|quarterbacks?|goalkeepers?|touchdowns?|home runs?)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:servers?|data centers?|space|astronauts?|nasa|economic|economy|markets?|investors?|stocks?|pandemic|coronavirus|covid|scientists?|research|presidential|election|parliament|minister|ceo|corp)\\b\", t):\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_diplomacy",
+      "paradigm": "surgery",
+      "rationale": "排除财经与比喻性大使，保留外交",
+      "code": "def lf_world_diplomacy(text):\n    \"\"\"政府首脑、国际组织和外交活动。\"\"\"\n    import re\n\n    t = text.lower()\n    if not re.search(r\"\\b(?:prime minister|foreign minister|parliament|presidential election|united nations|ambassadors?|diplomats?|peace talks)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:bailout|budget|tax cuts?|taxes|debt|deficit|euro-?zone|euro|net worth|investors?|stocks?|markets?|economy|economic|currency|inflation|hiring|expensive)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:sports?|team|network|company|corp|ceo|brand)\\b\", t) and re.search(r\"\\bambassadors?\\b\", t):\n        return ABSTAIN\n    return 0\n"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "覆盖spam搜索引流、裸链接、订阅催粉、watch分享与多线索密度；辅以歌曲情感ham"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_search_directive_spam",
+      "paradigm": "pattern",
+      "rationale": "命令式搜索他人名字或频道，典型站外引流",
+      "code": "def lf_search_directive_spam(text):\n    import re\n    t = text.lower()\n    if not t:\n        return -1\n    pats = [\n        r'\\b(search|look)\\s+(it|him|her|them|this|that|these)\\s+up\\b',\n        r'\\bjust\\s+search\\b',\n        r'\\bsearch\\s+up\\b',\n        r'\\bsearch\\s+(for\\s+)?(the\\s+)?(name|song|video|channel|cover|remix|girl)\\b',\n        r'\\bgoogle\\s+(it|him|her|them|this|that|the\\s+name)\\b',\n        r'\\btype\\s+[^.]{0,30}(in|on)\\s+(the\\s+)?(search|youtube|google)\\b',\n    ]\n    for p in pats:\n        if re.search(p, t):\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_bare_link_only_spam",
+      "paradigm": "structural",
+      "rationale": "正文几乎只有链接，覆盖训练集裸URL垃圾簇",
+      "code": "def lf_bare_link_only_spam(text):\n    import re\n    t = text.strip()\n    if len(t) < 10:\n        return -1\n    low = t.lower()\n    if not re.search(r'(https?://|www\\.|/watch\\?v=|youtu\\.be/|[a-z0-9\\-]{3,}\\.(com|net|org|co|uk|info|tv|me)\\b)', low):\n        return -1\n    body = re.sub(r'<[^>]*>', ' ', low)\n    body = re.sub(r'https?://\\S+', ' ', body)\n    body = re.sub(r'www\\.\\S+', ' ', body)\n    body = re.sub(r'[a-z0-9\\-]{2,}\\.(com|net|org|co|uk|info|tv|me)(/\\S*)?', ' ', body)\n    body = re.sub(r'/watch\\?v=\\S+', ' ', body)\n    body = re.sub(r'youtu\\.be/\\S+', ' ', body)\n    words = re.findall(r'[a-z]{2,}', body)\n    if len(words) <= 3:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_subscribe_solicit_spam",
+      "paradigm": "pattern",
+      "rationale": "subscrib/suscrib加催粉线索，排除已订阅陈述",
+      "code": "def lf_subscribe_solicit_spam(text):\n    import re\n    t = text.lower()\n    if not re.search(r'subs?crib|suscrib', t):\n        return -1\n    if re.search(r\"\\b(i|we)\\s+(already\\s+|have\\s+|just\\s+)?subscrib\", t) or re.search(r\"\\bi'?ve\\s+(already\\s+|just\\s+)?subscrib\", t):\n        return -1\n    cue = r\"(\\bplease\\b|\\bkindly\\b|\\bguys\\b|\\bmy channel\\b|\\bmy page\\b|\\bmy video\\b|\\bmy song\\b|don'?t forget|\\bmake sure\\b|\\bbe sure\\b|\\bcome on\\b|\\bwatch\\b|\\bshare\\b|\\bcomment\\b|\\bcheck\\b|\\bbelow\\b|\\bdescription\\b|\\blink\\b|like\\s*&\\s*sub|subscribe\\s+you)\"\n    if re.search(cue, t):\n        return 1\n    if re.search(r'\\bSUBSCRIBE\\b', text):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_watch_link_farm_spam",
+      "paradigm": "structural",
+      "rationale": "/watch?v=分享链接叠加点赞订阅互推话术",
+      "code": "def lf_watch_link_farm_spam(text):\n    import re\n    t = text.lower()\n    if not re.search(r'(/watch\\?v=|youtu\\.be/|watch\\?v=)', t):\n        return -1\n    if re.search(r'\\b(like|subscribe|sub4sub|share|comment|click|channel|views|playlist)\\b', t) or re.search(r'like\\s*&\\s*sub|sub\\s*4\\s*sub', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_song_emotion_comment_ham",
+      "paradigm": "structural",
+      "rationale": "含歌曲或音乐且带情感回忆表达、无引流线索则判ham",
+      "code": "def lf_song_emotion_comment_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'(https?://|www\\.|/watch\\?v=|youtu\\.be/|subs?crib|suscrib|my channel|my page|my video|\\bcheck\\b|search up|just search|click|link below|description|giveaway|follow me)', t):\n        return -1\n    if not re.search(r'\\bsongs?\\b|\\bmusic\\b|\\bsinger\\b|\\bmelody\\b|\\bvoice\\b|\\bcover\\b', t):\n        return -1\n    if re.search(r'\\b(sad|miss|memories|memory|remember|think about|feeling|feel|nostalgia|childhood|goosebumps|cry|cried|tears|emotional|heart|love|loved|beautiful|amazing|underrated|happy|favourite|favorite|best)\\b', t):\n        return 0\n    return -1\n"
+    }
+  ]
+}

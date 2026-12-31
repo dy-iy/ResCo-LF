@@ -1,0 +1,139 @@
+{
+  "lf_version": "v1",
+  "aggregator": "simple_vote",
+  "model": "tfidf_logistic_regression",
+  "train": {
+    "total": 1686,
+    "used": 437,
+    "abstained_removed": 1249,
+    "ham": 280,
+    "spam": 157
+  },
+  "input_sha256": {
+    "versions/v1/simple_vote/weak_labels.csv": "d2a7eded785cb3288774f201fc5213f89042a3ca068046fb6f33af8ff3b5dc00",
+    "versions/v1/simple_vote/metrics.json": "55a490b6b1039457cd6a1de6fc21328ca28f7b4e066fe9632b83d385e8067779",
+    "versions/v1/lfs.py": "b5a6ad43c265dcfe69d2bc2c1ea4f16331977db401fe3046416a02f272442516",
+    "data/YouTube/train.csv": "a5f18c66c9e16034e4c65c8635f0b02488a44938e5bcea21d7dab315bcbebdb7",
+    "data/YouTube/valid.csv": "19be4ba450cdaa734701e4501b2765deb0d5c802499713c6adff96f55acda58d",
+    "data/YouTube/test.csv": "0f9cf4f3c86f406a49a17a48fd6ac55009369337bdffb61a8784e1e488caf598"
+  },
+  "status": "completed",
+  "tuning": [
+    {
+      "C": 0.1,
+      "selection_score": 0.16393442622950818,
+      "macro_f1": 0.43950911255609487,
+      "accuracy": 0.575,
+      "spam_f1": 0.16393442622950818
+    },
+    {
+      "C": 1.0,
+      "selection_score": 0.6172839506172839,
+      "macro_f1": 0.7111576985790822,
+      "accuracy": 0.7416666666666667,
+      "spam_f1": 0.6172839506172839
+    },
+    {
+      "C": 10.0,
+      "selection_score": 0.7126436781609196,
+      "macro_f1": 0.774622492675231,
+      "accuracy": 0.7916666666666666,
+      "spam_f1": 0.7126436781609196
+    }
+  ],
+  "config": {
+    "sklearn_version": "1.7.2",
+    "vectorizer": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 100000,
+      "sublinear_tf": true,
+      "vocabulary_size": 7174
+    },
+    "logistic_regression": {
+      "C": 10.0,
+      "solver": "liblinear",
+      "max_iter": 2000,
+      "random_state": 42,
+      "class_weight": null
+    },
+    "training_target": "non-abstained train hard weak_label",
+    "selection": "valid spam F1, ties use first C",
+    "prediction": "argmax, no abstention",
+    "class_order": [
+      "ham",
+      "spam"
+    ],
+    "upstream_label_model": {
+      "library": "simple_vote",
+      "fit_split": null,
+      "class_balance_source": "not_used",
+      "validation_gold_usage": "evaluation_only",
+      "tie_break_policy": "abstain",
+      "all_abstain_policy": "abstain",
+      "train_gold_used_for_fit": false,
+      "test_gold_used_for_fit": false,
+      "probability_class_order": [
+        "ham",
+        "spam"
+      ]
+    }
+  },
+  "valid": {
+    "n_samples": 120,
+    "accuracy": 0.7916666666666666,
+    "ham": {
+      "support": 64,
+      "precision": 0.7191011235955056,
+      "recall": 1.0,
+      "f1": 0.8366013071895425
+    },
+    "spam": {
+      "support": 56,
+      "precision": 1.0,
+      "recall": 0.5535714285714286,
+      "f1": 0.7126436781609196
+    },
+    "macro_f1": 0.774622492675231,
+    "confusion_matrix": [
+      [
+        64,
+        0
+      ],
+      [
+        25,
+        31
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 250,
+    "accuracy": 0.832,
+    "ham": {
+      "support": 132,
+      "precision": 0.7586206896551724,
+      "recall": 1.0,
+      "f1": 0.8627450980392157
+    },
+    "spam": {
+      "support": 118,
+      "precision": 1.0,
+      "recall": 0.6440677966101694,
+      "f1": 0.7835051546391752
+    },
+    "macro_f1": 0.8231251263391954,
+    "confusion_matrix": [
+      [
+        132,
+        0
+      ],
+      [
+        42,
+        76
+      ]
+    ]
+  }
+}

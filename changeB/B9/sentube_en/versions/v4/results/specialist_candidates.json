@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准non-spam残差：短赞、设备权衡、升级对比、自用分享、长解释，五范式互补覆盖"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_praise_no_promo",
+      "paradigm": "pattern",
+      "rationale": "短文本赞赏且无促销链接，补正常短评",
+      "code": "def lf_short_praise_no_promo(text):\n    import re\n    t = text.lower().strip()\n    if not t or len(t) > 140:\n        return -1\n    if re.search(r'https?://|www\\.|\\.com\\b|\\b(free|giveaway|subscribe|click|link|promo|discount|coupon|code|win|prize|download|visit|website|earn|cash|money|buy now|order|sale|offer)\\b', t):\n        return -1\n    if re.search(r'[$£€]|\\b\\d{2,}\\b', t):\n        return -1\n    praise = re.compile(r'\\b(awesome|great|nice|cool|amazing|fantastic|wonderful|beautiful|gorgeous|excellent|brilliant|perfect|sweet|superb|impressive|love|lovely|best|good|rules|wow|yay|epic|legendary)\\b')\n    if praise.search(t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_hedged_device_sentiment",
+      "paradigm": "lexicon_balance",
+      "rationale": "设备语境下含权衡词的净正面评价，补长评",
+      "code": "def lf_hedged_device_sentiment(text):\n    import re\n    t = text.lower()\n    if not t or len(t) < 15:\n        return -1\n    if re.search(r'https?://|www\\.|\\.com\\b|\\b(free|giveaway|subscribe|click here|promo|discount|coupon|promo code|win a|prize|earn money|make money|fast cash|website is|buy now|order now)\\b', t):\n        return -1\n    if re.search(r'[$£€]', t):\n        return -1\n    device = re.compile(r'\\b(device|tablet|phone|smartphone|screen|display|battery|camera|sound|audio|speaker|keyboard|performance|speed|storage|memory|design|build|car|engine|ride|handling|system|model|version|app|browsing|emailing|software|hardware|laptop|computer|tv|monitor)\\b')\n    if not device.search(t):\n        return -1\n    pos = re.compile(r'\\b(good|nice|better|best|like|love|great|awesome|amazing|smooth|fast|responsive|clear|crisp|easy|useful|helpful|solid|reliable|impressive|decent|fine|okay|works|working|comfortable|bright|sharp|pleasurable|immense|upgrade)\\b')\n    neg = re.compile(r'\\b(not good enough|could be better|bad|worse|worst|poor|slow|laggy|disappointed|disappointing|problem|issue|downside|flimsy|cheap|meh|average|not worth|overpriced|buggy|unresponsive)\\b')\n    hedges = re.compile(r'\\b(but|just|only|however|though|although|even though|actually|pretty|quite|maybe|probably|i think|i guess|imo|honestly)\\b')\n    pos_hits = len(pos.findall(t))\n    neg_hits = len(neg.findall(t))\n    hedge_hits = len(hedges.findall(t))\n    if hedge_hits == 0:\n        return -1\n    if pos_hits < 2:\n        return -1\n    if pos_hits <= neg_hits:\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_comparative_upgrade_talk",
+      "paradigm": "structural",
+      "rationale": "升级/对比表述且无促销，补对比讨论",
+      "code": "def lf_comparative_upgrade_talk(text):\n    import re\n    t = text.lower()\n    if not t or len(t) < 25:\n        return -1\n    if re.search(r'https?://|www\\.|\\.com\\b|\\b(free|giveaway|subscribe|click|link|promo|discount|coupon|code|win|prize|download|visit|website|earn|cash|money|buy now|order|sale|offer|price|cheap|deal)\\b', t):\n        return -1\n    if re.search(r'[$£€]|\\b\\d{2,}\\b', t):\n        return -1\n    comp = re.compile(r'\\b(better than|worse than|compared to|compared with|vs\\.?|versus|upgrade|upgraded|upgrading|newer|older|previous|last one|next one|not much better|not good enough|same as|difference between|switched from|used to have|had the|previous version|generation|not worth the upgrade)\\b')\n    if comp.search(t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ownership_use_share",
+      "paradigm": "pattern",
+      "rationale": "第一人称自用/拥有表述，排除促销",
+      "code": "def lf_ownership_use_share(text):\n    import re\n    t = text.lower()\n    if not t or len(t) < 8:\n        return -1\n    if re.search(r\"https?://|www\\.|\\.com\\b|\\b(free|giveaway|subscribe|click|link|promo|discount|coupon|code|win|prize|download|visit|website|earn|cash|money|buy now|order|sale|offer|price)\\b\", t):\n        return -1\n    if re.search(r\"[$£€]\", t):\n        return -1\n    own = re.compile(r\"\\b(i have|i've had|i have had|i got|i bought|i own|i use|i've been using|i have been using|we have|we own|we use|we got|my (car|phone|tablet|device|laptop|tv|computer|model|version|unit|system)|mine is|mine has)\\b\")\n    if own.search(t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_explanatory_causal_comment",
+      "paradigm": "structural",
+      "rationale": "长解释含因果连接且无引流，补说明评论",
+      "code": "def lf_explanatory_causal_comment(text):\n    import re\n    t = text.lower()\n    if not t or len(t) < 80:\n        return -1\n    if len(t) > 700:\n        return -1\n    if re.search(r'https?://|www\\.|\\.com\\b|\\b(free|giveaway|subscribe|click|link|promo|discount|coupon|code|win|prize|download|visit|website|earn money|make money|fast cash|cash|buy now|order|sale|offer|price|check out|get educated)\\b', t):\n        return -1\n    if re.search(r'[$£€]', t):\n        return -1\n    causal = re.compile(r'\\b(because|since|so that|therefore|thus|which means|this means|the reason|in fact|actually|basically|technically|if (you|he|she|they|it|we|i)|when you|as a result|due to|explains|explain|means that|leads to|causes|in order to|would|could|should|said that|knows that|think that|believes that|so he|so they|so it|than if)\\b')\n    if causal.search(t):\n        return 0\n    return -1\n"
+    }
+  ]
+}

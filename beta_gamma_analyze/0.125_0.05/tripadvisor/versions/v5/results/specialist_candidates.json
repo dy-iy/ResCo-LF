@@ -1,0 +1,81 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "聚焦负面残差：失望/噪声设施/预订收费；3条净极性+模式+结构警告。",
+    "PrecisionSurgeon": "价值抱怨LF加语境守卫；正词典去重并加入尾段否定感知；推荐LF补staying away与整体负向守卫，另附删除候选。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_lb_neg_disappointment_tail",
+      "paradigm": "lexicon_balance",
+      "rationale": "负面长文本：失望与性价比词，转折后加权",
+      "code": "def lf_lb_neg_disappointment_tail(text):\n    t = text.lower()\n    neg = ['disappointed', 'disappointing', 'disappointment', 'not worth', 'waste of money', 'overpriced', 'not good value', 'poor value', 'expected much more', 'expected better', 'mediocre', 'terrible', 'horrible', 'awful', 'uncomfortable', 'noisy', 'broken', 'unacceptable', 'rude', 'refused', 'worst', 'not recommend', 'would not return', 'never again', 'poor service']\n    pos = ['great', 'excellent', 'wonderful', 'lovely', 'perfect', 'amazing', 'friendly', 'helpful', 'enjoyed', 'fantastic', 'best']\n    n = 0\n    for w in neg:\n        if w in t:\n            n += 1\n    p = 0\n    for w in pos:\n        if w in t:\n            p += 1\n    tail = t[int(len(t) * 0.65):]\n    tn = 0\n    for w in neg:\n        if w in tail:\n            tn += 1\n    tp = 0\n    for w in pos:\n        if w in tail:\n            tp += 1\n    score = (n - p) + (tn - tp) * 1.5\n    if (n + tn) >= 2 and score >= 2.5:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_lb_neg_booking_value_tail",
+      "paradigm": "lexicon_balance",
+      "rationale": "负面：重复预订/收费/补偿/不诚实，尾部加权",
+      "code": "def lf_lb_neg_booking_value_tail(text):\n    t = text.lower()\n    strong = ['double booked', 'overbooked', 'overbooking', 'booking error', 'reservation error', 'not what we booked', 'not the room we booked', 'moved to another hotel', 'walked to another hotel', 'downgraded', 'dishonest', 'stolen', 'rip off', 'rip-off', 'hidden charge', 'extra charge']\n    neg = ['charged', 'refund', 'compensation', 'overpriced', 'expensive', 'not value', 'poor value', 'disappointed', 'disappointing', 'terrible', 'worst', 'mistake', 'unacceptable', 'rude', 'refused', 'no apology', 'no help']\n    pos = ['great', 'excellent', 'wonderful', 'lovely', 'perfect', 'amazing', 'friendly', 'helpful', 'enjoyed', 'fantastic', 'best']\n    s = 0\n    for w in strong:\n        if w in t:\n            s += 2\n    for w in neg:\n        if w in t:\n            s += 1\n    for w in pos:\n        if w in t:\n            s -= 1\n    tail = t[int(len(t) * 0.65):]\n    ts = 0\n    for w in strong:\n        if w in tail:\n            ts += 2\n    for w in neg:\n        if w in tail:\n            ts += 1\n    for w in pos:\n        if w in tail:\n            ts -= 1\n    if s >= 3 and (s + ts) >= 4:\n        return 0\n    if ts >= 3 and s >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_lb_neg_noise_facility_tail",
+      "paradigm": "lexicon_balance",
+      "rationale": "负面：噪声、房间设施损坏与不适，尾部加权",
+      "code": "def lf_lb_neg_noise_facility_tail(text):\n    t = text.lower()\n    neg = ['noisy', 'noise', 'thin walls', 'paper thin', 'street noise', 'tram noise', 'woken', 'could not sleep', 'uncomfortable', 'lumpy', 'broken', 'shabby', 'outdated', 'tired', 'worn out', 'cramped', 'tiny bathroom', 'small bathroom', 'no hot water', 'cold water', 'smell', 'musty', 'stained', 'air conditioning did not work', 'a/c did not work', 'leak', 'plumbing', 'mold']\n    pos = ['great', 'excellent', 'wonderful', 'lovely', 'perfect', 'amazing', 'spacious', 'friendly', 'helpful', 'enjoyed', 'fantastic', 'best', 'beautiful']\n    n = 0\n    for w in neg:\n        if w in t:\n            n += 1\n    p = 0\n    for w in pos:\n        if w in t:\n            p += 1\n    tail = t[int(len(t) * 0.65):]\n    tn = 0\n    for w in neg:\n        if w in tail:\n            tn += 1\n    tp = 0\n    for w in pos:\n        if w in tail:\n            tp += 1\n    score = (n - p) + (tn - tp) * 1.5\n    if (n + tn) >= 3 and score >= 2.5:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_pattern_expectation_mismatch",
+      "paradigm": "pattern",
+      "rationale": "负面：期望落差与不值短语模式",
+      "code": "def lf_neg_pattern_expectation_mismatch(text):\n    import re\n    t = text.lower()\n    pats = ['not what (we|i) expected', 'not what it (says|said|claims)', 'not up to (our|my)? ?expectations', 'did not meet (our|my)? ?expectations', 'did not meet expectations', 'expected much more', 'expected better', 'waste of money', 'not worth the money', 'poor value', 'not value for money', 'think twice', 'big mistake', 'worst hotel', 'not as described', 'misleading', 'false advertising', 'nothing like the (photos|pictures)', 'not like the (photos|pictures)']\n    for p in pats:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_structural_negative_warning",
+      "paradigm": "structural",
+      "rationale": "负面：劝退警告与后悔改订的结构信号",
+      "code": "def lf_structural_negative_warning(text):\n    import re\n    t = text.lower()\n    strong = ['wish we (had|would have) (stayed|booked) (elsewhere|somewhere else|at)', 'wish we had not', 'should have (stayed|booked) (elsewhere|somewhere else)', 'save yourself', 'steer clear', 'stay away', 'look elsewhere', 'avoid (this|the) (hotel|place|resort)', 'do not make the same mistake', 'you have been warned']\n    warn = ['be careful', 'beware', 'watch out', 'spend (a little )?more', 'pay (a little )?more', 'check your bill', 'check your reservation']\n    neg = ['disappointed', 'disappointing', 'terrible', 'horrible', 'awful', 'worst', 'uncomfortable', 'noisy', 'broken', 'rude', 'refused', 'overpriced', 'not worth', 'waste of money', 'poor', 'mediocre', 'unacceptable', 'mistake', 'charged', 'no apology']\n    for p in strong:\n        if re.search(p, t):\n            return 0\n    cnt = 0\n    for w in neg:\n        if w in t:\n            cnt += 1\n    if cnt >= 1:\n        for p in warn:\n            if re.search(p, t):\n                return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_neg_value_star_rating",
+      "paradigm": "surgery",
+      "rationale": "'not worth much'与餐饮类overpriced、星级指餐饮属误伤；单一价值抱怨+整体正评应弃权",
+      "code": "def lf_neg_value_star_rating(text):\n    import re\n    t = text.lower()\n    hits = 0\n    strong = [r'\\bnot value for money\\b', r'\\bpoor value\\b', r'\\brip[- ]?off\\b', r'\\bwaste of money\\b', r'\\bmoney (?:was )?wasted\\b', r'\\bnot what we paid for\\b', r'\\bdoes(?:n\\'t| not) warrant\\b', r'\\bnot worth (?:it\\b|the\\b|this\\b|paying|spending|money|price|what\\b|of\\b|a\\b)']\n    for p in strong:\n        if re.search(p, t):\n            hits += 1\n    for m in re.finditer(r'\\bover[- ]?priced\\b', t):\n        pre = t[max(0, m.start() - 25):m.start()]\n        post = t[m.end():m.end() + 28]\n        if re.search(r'\\b(?:slightly|somewhat|bit|little|tad|fairly)\\b', pre):\n            continue\n        if re.search(r'\\b(?:restaurant|food|meal|dinner|lunch|drink|drinks|bar|wine|cocktail|breakfast)\\b', post):\n            continue\n        if re.search(r'\\b(?:compared|other hotels?|better hotels?|elsewhere|upmarket)\\b', t[max(0, m.start() - 35):m.end() + 35]):\n            continue\n        hits += 1\n    for m in re.finditer(r'\\bnot (?:a )?(?:5|4|3|five|four|three)[- ]star\\b', t):\n        ctx = t[max(0, m.start() - 40):m.end() + 40]\n        if re.search(r'\\b(?:breakfast|food|restaurant|bar|buffet|detergent|spa|gym|pool|shuttle|service)\\b', ctx):\n            continue\n        hits += 1\n    if hits == 0:\n        return -1\n    pos_c = len(re.findall(r'\\b(?:great|excellent|wonderful|fantastic|lovely|perfect|amazing|superb|enjoyed|loved|best|comfortable|clean|helpful|courteous|friendly|spacious|impeccable|spotless|recommend|pleasant|delightful)\\b', t))\n    neg_c = len(re.findall(r'\\b(?:terrible|awful|worst|horrible|dirty|rude|disgusting|unacceptable|avoid|never again|disappointing|disappointed|filthy|stolen|unsafe|nightmare|unhelpful|shabby|problems?|complaints?)\\b', t))\n    if pos_c >= 2 and neg_c == 0 and hits <= 1:\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_lexicon_net",
+      "paradigm": "surgery",
+      "rationale": "去掉repeated great location计分，尾段做否定感知，recommend avoiding计负，补musty/tired等房间负面",
+      "code": "def lf_pos_lexicon_net(text):\n    import re\n    t = text.lower().replace('\\u2019', \"'\").replace('`', \"'\")\n    tl = len(t)\n    tail_cut = tl * 0.65\n    pos = ['great', 'excellent', 'clean', 'comfortable', 'friendly', 'helpful', 'wonderful', 'loved', 'best', 'perfect', 'beautiful', 'amazing', 'superb', 'enjoyed', 'lovely', 'recommend', 'spacious', 'good value', 'value for money', 'well located', 'pleasant', 'fantastic', 'delightful', 'impeccable', 'spotless', 'attentive', 'courteous']\n    neg = ['dirty', 'horrible', 'worst', 'terrible', 'awful', 'bad', 'broken', 'uncomfortable', 'disappointing', 'disappointed', 'disgusting', 'unacceptable', 'rude', 'unfriendly', 'overpriced', 'smell', 'smelly', 'noisy', 'avoid', 'not worth', 'never again', 'poor', 'mediocre', 'shabby', 'stained', 'filthy', 'problem', 'complaint', 'unhelpful', 'unsafe', 'not recommend', 'not impressed', 'limited', 'cut short', 'stolen', 'theft', 'robbed', 'beware', 'vulgar', 'fading', 'dated', 'outdated', 'worn', 'rundown', 'run down', 'needs updating', 'dangerous', 'crime', 'musty', 'mold', 'mould', 'damp', 'stale', 'windowless', 'no window', 'no windows', 'avoiding']\n    strong = ['worst', 'horrible', 'terrible', 'awful', 'disgusting', 'unacceptable', 'rude', 'never again', 'not recommend', 'not impressed', 'stolen', 'theft', 'robbed', 'vulgar', 'unsafe', 'dangerous', 'disappointed', 'disappointing', 'filthy', 'avoiding']\n    p = 0.0\n    pc = 0\n    n = 0.0\n    for w in pos:\n        for m in re.finditer(r'\\b' + re.escape(w) + r'\\b', t):\n            prefix = t[max(0, m.start() - 22):m.start()]\n            suffix = t[m.end():m.end() + 24]\n            mult = 3.0 if m.start() >= tail_cut else 1.0\n            if re.search(r'(?:not|never|n\\'t|no|hardly|without)\\s+(?:\\w+\\s+){0,2}$', prefix):\n                n += 2.0 if mult > 1.0 else 1.0\n                continue\n            if w == 'recommend' and re.match(r'\\s+(?:to\\s+)?(?:avoid|against|elsewhere|another|other)\\b', suffix):\n                n += 4.0\n                continue\n            p += mult\n            pc += 1\n    for m in re.finditer(r'\\btired\\b', t):\n        ctx = t[max(0, m.start() - 45):m.end() + 45]\n        if re.search(r'\\b(?:room|rooms|pool|decor|furniture|bathroom|carpet|hotel|bed|beds|building|lobby|grounds|beach|gym|lounge|hallway)\\b', ctx):\n            n += 2.0 if m.start() >= tail_cut else 1.0\n    for w in neg:\n        for m in re.finditer(r'\\b' + re.escape(w) + r'\\b', t):\n            before = t[max(0, m.start() - 12):m.start()]\n            if re.search(r'(?:not|never|no|hardly)\\s+$', before):\n                continue\n            mult = 2.0 if m.start() >= tail_cut else 1.0\n            n += mult * (2.0 if w in strong else 1.0)\n    if pc < 2:\n        return -1\n    score = p - n\n    if score < 3:\n        return -1\n    if re.search(r'\\b(?:stolen|theft|robbed|burglary|vulgar|unsafe|dangerous|crime)\\b', t) and pc < 5 and not re.search(r'\\b(?:highly|strongly|definitely)\\s+(?:recommend|return)\\b', t):\n        return -1\n    if re.search(r'\\b(?:disappointed|disappointing)\\b', t) and pc <= 3 and not re.search(r'\\b(?:highly|strongly|definitely)\\s+(?:recommend|return)\\b', t):\n        return -1\n    if re.search(r'\\b(?:fading|dated|outdated|worn|rundown|run down|needs updating)\\b', t) and score < 5:\n        return -1\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_recommend_or_return",
+      "paradigm": "surgery",
+      "rationale": "补'staying away/elsewhere'等后置否定，并加整体负向守卫防负评中推荐句误触",
+      "code": "def lf_positive_recommend_or_return(text):\n    import re\n    t = text.lower().replace('\\u2019', \"'\").replace('`', \"'\")\n    neg_c = len(re.findall(r'\\b(?:worst|terrible|awful|horrible|rude|dirty|disgusting|disappointing|disappointed|unacceptable|never again|not worth|waste of money|bad experience|poor|unhelpful|filthy|stolen|nightmare)\\b', t))\n    neg_c += len(re.findall(r'(?:not|never|wouldn\\'t|won\\'t|didn\\'t|don\\'t|n\\'t)\\s+(?:\\w+\\s+){0,2}(?:stay|stayed|staying|return|recommend|come back)\\b', t))\n    pos_c = len(re.findall(r'\\b(?:great|excellent|wonderful|lovely|perfect|fantastic|amazing|best|enjoyed|loved|comfortable|clean|friendly|helpful|superb|pleasant|beautiful|good|nice)\\b', t))\n    pattern = r'\\b((?:not|never|n\\'t|wouldn\\'t|don\\'t|cannot|can\\'t)(?:\\s+\\w+){0,2}\\s+)?(?:(?:highly|strongly|definitely|fully|totally|wholeheartedly)\\s+recommend|(?:definitely|highly|strongly)\\s+(?:stay(?! away)|return|come back|go back)|recommend\\s+(?:it|this hotel|this place|this resort|staying here))(\\s+(?:not|n\\'t|avoid|against|elsewhere|staying away|stay away|staying elsewhere|somewhere else|another hotel|a different hotel))?\\b'\n    for m in re.finditer(pattern, t):\n        if m.group(1) is not None:\n            continue\n        if m.group(2) is not None:\n            continue\n        after = t[m.end():m.end() + 25]\n        if re.search(r'\\b(?:away|elsewhere|against|avoid|not|never|n\\'t)\\b', after):\n            continue\n        if neg_c >= 1 and neg_c > pos_c:\n            continue\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_positive_recommend_or_return",
+      "paradigm": "surgery",
+      "rationale": "delete_delta_q>0，删除候选供本地编译器择优",
+      "code": ""
+    }
+  ]
+}

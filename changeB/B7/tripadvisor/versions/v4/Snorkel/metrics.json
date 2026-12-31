@@ -1,0 +1,148 @@
+{
+  "schema_version": 2,
+  "lf_version": "v4",
+  "aggregator": "Snorkel",
+  "n_lfs": 17,
+  "data_split": {
+    "dataset": "tripadvisor",
+    "scheme": "preserve_local_source_split_v1",
+    "counts": {
+      "train": 12815,
+      "valid": 1830,
+      "test": 3662
+    },
+    "csv_sha256": {
+      "train": "2a7f36967225ca1c47824187266b3dab6d917fd8f342ffc8da88a3fb01ecaf88",
+      "valid": "91e51b9da0ea83d7b1d481ec1e95dd99c1e673cb64869b30b24dc1aed9e90476",
+      "test": "34fbbef83dbfc4824fe193a999b75f8b7d27567e49f9a1270d1d06b95c84ecf8"
+    },
+    "label_mapping": {
+      "0": "negative",
+      "1": "positive"
+    }
+  },
+  "task": {
+    "dataset": "tripadvisor",
+    "label_mapping": {
+      "0": "negative",
+      "1": "positive"
+    },
+    "input_fields": [
+      "text"
+    ]
+  },
+  "label_model": {
+    "library": "snorkel",
+    "version": "0.10.0",
+    "device": "cpu",
+    "n_epochs": 500,
+    "seed": 42,
+    "fit_split": "train",
+    "gold_used_for_fit": true,
+    "train_gold_used_for_fit": false,
+    "test_gold_used_for_fit": false,
+    "validation_gold_usage": "class_balance_only",
+    "class_balance_source": "valid",
+    "class_balance_sample_count": 1830,
+    "class_balance_class_counts": {
+      "0": 321,
+      "1": 1509
+    },
+    "class_balance": [
+      0.17540983606557378,
+      0.8245901639344262
+    ],
+    "probability_class_order": [
+      "0",
+      "1"
+    ]
+  },
+  "train": {
+    "n_samples": 12815,
+    "n_labeled": 11276,
+    "n_abstained": 1539,
+    "lf_coverage": 0.8799063597346859,
+    "coverage": 0.8799063597346859,
+    "conflict_rate": 0.10386266094420601
+  },
+  "valid": {
+    "n_samples": 1830,
+    "n_labeled": 1654,
+    "n_abstained": 176,
+    "correct": 1521,
+    "incorrect_labeled": 133,
+    "lf_coverage": 0.9038251366120219,
+    "coverage": 0.9038251366120219,
+    "conflict_rate": 0.10765027322404372,
+    "all_samples": {
+      "accuracy": 0.8311475409836065,
+      "macro_f1": 0.818698749929522,
+      "0": {
+        "precision": 0.7516339869281046,
+        "recall": 0.7165109034267912,
+        "f1": 0.733652312599681
+      },
+      "1": {
+        "precision": 0.9577151335311572,
+        "recall": 0.8555334658714381,
+        "f1": 0.9037451872593629
+      }
+    },
+    "covered_only": {
+      "accuracy": 0.9195888754534461,
+      "macro_f1": 0.8633647930583636
+    },
+    "confusion": {
+      "0": {
+        "0": 230,
+        "1": 57,
+        "abstain": 34
+      },
+      "1": {
+        "0": 76,
+        "1": 1291,
+        "abstain": 142
+      }
+    }
+  },
+  "test": {
+    "n_samples": 3662,
+    "n_labeled": 3247,
+    "n_abstained": 415,
+    "correct": 3041,
+    "incorrect_labeled": 206,
+    "lf_coverage": 0.8866739486619334,
+    "coverage": 0.8866739486619334,
+    "conflict_rate": 0.09967231021299836,
+    "all_samples": {
+      "accuracy": 0.8304205352266522,
+      "macro_f1": 0.8297812241868132,
+      "0": {
+        "precision": 0.8137432188065099,
+        "recall": 0.6998444790046656,
+        "f1": 0.7525083612040134
+      },
+      "1": {
+        "precision": 0.9617668893838159,
+        "recall": 0.8582312023848957,
+        "f1": 0.9070540871696131
+      }
+    },
+    "covered_only": {
+      "accuracy": 0.9365568216815522,
+      "macro_f1": 0.8877550540951629
+    },
+    "confusion": {
+      "0": {
+        "0": 450,
+        "1": 103,
+        "abstain": 90
+      },
+      "1": {
+        "0": 103,
+        "1": 2591,
+        "abstain": 325
+      }
+    }
+  }
+}

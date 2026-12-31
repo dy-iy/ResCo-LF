@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补覆盖负面残差：否定失效、降格类比、轻度贬义净分；正面补娱乐与质感词簇",
+    "PrecisionSurgeon": "三 LF 均保留，补否定/让步/弱化守卫并扩充通用贬义词表。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_not_working_negation",
+      "paradigm": "pattern",
+      "rationale": "否定+失效词模式，专攻负面“不好看/不推荐”残差",
+      "code": "def lf_neg_not_working_negation(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    patterns = [\n        r\"\\b(isn'?t|is not|aren'?t|wasn'?t|weren'?t|doesn'?t|does not|don'?t|do not|can'?t|cannot|never)\\s+(really\\s+|quite\\s+|very\\s+|even\\s+|that\\s+)?(funny|scary|good|great|worth|entertaining|fun|interesting|convincing|believable|works?|work|scare|excite|engaging|charming|moving)\\b\",\n        r\"\\bnot (worth|recommended|recommendable|very good|much fun|interesting|funny|scary)\\b\",\n        r\"\\b(can'?t|cannot|won'?t) recommend\\b\",\n        r\"\\bnever (really |quite |fully )?works?\\b\",\n        r\"\\b(don'?t|do not) (bother|waste)\\b\",\n        r\"\\bno reason to (see|watch|rent|bother)\\b\"\n    ]\n    for p in patterns:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_dismissive_compare",
+      "paradigm": "pattern",
+      "rationale": "降格类比/电视电影化，覆盖负面残差中的贬低表达",
+      "code": "def lf_neg_dismissive_compare(text):\n    import re\n    t = text.lower()\n    patterns = [\n        r\"\\b(feels?|looks?|plays?|is|more|better)\\s+(like\\s+)?(a|an)\\s+(tv|television|sitcom|infomercial|travelogue|commercial|extended short|student film|b-movie|soap opera|music video|long episode|tv special)\\b\",\n        r\"\\b(better|works? better|more effective)\\s+(as|like)\\s+(a|an)?\\s*\\w+\\s+than\\s+(a|an)?\\s*(movie|film)\\b\",\n        r\"\\b(made[- ]for[- ]tv|made for television)\\b\",\n        r\"\\b(a|an)\\s+(extended short|overlong episode|glorified (tv|television|music video|commercial))\\b\",\n        r\"\\b(like|resembles?)\\s+(a|an)\\s+(tv movie|television movie|sitcom|soap opera)\\b\"\n    ]\n    for p in patterns:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_mild_dismissive_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "轻度贬义词净分+转折后加权，覆盖slight/shaky类负面",
+      "code": "def lf_neg_mild_dismissive_lex(text):\n    import re\n    t = text.lower()\n    neg_words = ['slight','thin','shallow','hollow','flat','bland','forgettable','predictable','formulaic','routine','generic','derivative','uneven','disjointed','muddled','sluggish','plodding','tedious','clumsy','heavy-handed','preachy','contrived','pointless','uninspired','mediocre','disappointing','lackluster','half-baked','rambling','meandering','superficial','trite','hackneyed','weak','lifeless','stiff','vague','shaky','uncertain','disposable']\n    pos_words = ['charming','warm','funny','delightful','fresh','energetic','smart','clever','moving','satisfying','engaging','memorable','original','hilarious','enjoyable','fun','touching','heartfelt','inventive','lively']\n    contrast = re.search(r\"\\b(but|however|yet|though|although|still|overall|ultimately)\\b\", t)\n    neg_count = sum(1 for w in neg_words if re.search(r\"\\b\" + w + r\"\\b\", t))\n    pos_count = sum(1 for w in pos_words if re.search(r\"\\b\" + w + r\"\\b\", t))\n    if contrast:\n        tail = t[contrast.end():]\n        neg_count += sum(1 for w in neg_words if re.search(r\"\\b\" + w + r\"\\b\", tail))\n        pos_count += sum(1 for w in pos_words if re.search(r\"\\b\" + w + r\"\\b\", tail))\n    if neg_count >= 2 and neg_count >= pos_count + 1:\n        return 0\n    if neg_count >= 3 and pos_count == 0:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_fun_entertainment",
+      "paradigm": "lexicon_balance",
+      "rationale": "正面fun/entertaining/thriller娱乐词簇，带负面反证守门",
+      "code": "def lf_pos_fun_entertainment(text):\n    import re\n    t = text.lower()\n    strong = [\n        r\"\\b(pure|so much|a lot of|good|great|big)\\s+fun\\b\",\n        r\"\\bfun to watch\\b\",\n        r\"\\bhighly entertaining\\b\",\n        r\"\\bthoroughly entertaining\\b\",\n        r\"\\bcrowd[- ]pleaser\\b\",\n        r\"\\bfeel[- ]good\\b\",\n        r\"\\ba good time\\b\",\n        r\"\\blots of laughs\\b\",\n        r\"\\bthrilling (ride|experience)\\b\"\n    ]\n    for p in strong:\n        if re.search(p, t):\n            return 1\n    pos_words = ['fun','funny','entertaining','enjoyable','delightful','delight','charming','clever','witty','lively','refreshing','thrilling','suspenseful','exciting','riveting','engaging','satisfying','treat','blast','joy','laughs','pleasure','crowd-pleaser']\n    neg_words = ['boring','dull','tedious','stupid','lame','terrible','horrible','mess','disaster','waste','fails','pointless','unfunny','lifeless','bland']\n    pos_count = sum(1 for w in pos_words if re.search(r\"\\b\" + w + r\"\\b\", t))\n    neg_count = sum(1 for w in neg_words if re.search(r\"\\b\" + w + r\"\\b\", t))\n    if pos_count >= 2 and neg_count == 0:\n        return 1\n    if pos_count >= 3 and neg_count <= 1 and pos_count > neg_count:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_warmth_quality",
+      "paradigm": "lexicon_balance",
+      "rationale": "正面warmth/humor/style等质感名词词簇，带反证守门",
+      "code": "def lf_pos_warmth_quality(text):\n    import re\n    t = text.lower()\n    quality = ['warmth','humor','humour','intelligence','charm','grace','wit','energy','style','heart','honesty','insight','humanity','passion','sophistication','elegance','tenderness','compassion','empathy','joy','spirit','freshness','originality','craft','artistry','beauty','sincerity','vitality','resonance']\n    negative = ['cold','coldness','mean-spirited','cynicism','cynical','pretentious','smug','shallow','muddled','incoherent','clumsy','tedious','dull','lifeless','bland','stale','empty','hollow','predictable','formulaic','contrived','preachy','heavy-handed','sloppy','cheap']\n    pos_count = sum(1 for w in quality if re.search(r\"\\b\" + w + r\"\\b\", t))\n    neg_count = sum(1 for w in negative if re.search(r\"\\b\" + w + r\"\\b\", t))\n    if pos_count >= 2 and neg_count == 0:\n        return 1\n    if pos_count >= 3 and neg_count <= 1 and pos_count > neg_count:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_lexicon_balance",
+      "paradigm": "surgery",
+      "rationale": "加入否定窗口、否定计负和通用贬义词，修复转折与反问误报。",
+      "code": "def lf_pos_lexicon_balance(text):\n    import re\n    t = text.lower().replace('’', \"'\")\n    pos = ['good', 'great', 'wonderful', 'charming', 'funny', 'entertaining', 'enjoyable', 'engaging', 'compelling', 'moving', 'brilliant', 'superb', 'delightful', 'refreshing', 'impressive', 'solid', 'beautiful', 'exceptional', 'admirable', 'memorable', 'touching', 'hilarious', 'witty', 'insightful', 'fascinating', 'gorgeous', 'sparkling', 'masterpiece', 'heart', 'winning', 'uplifting', 'best', 'lovely', 'sharp', 'smart', 'inventive', 'original', 'powerful', 'vivid', 'rich']\n    neg = ['dull', 'boring', 'tedious', 'bland', 'predictable', 'cliche', 'contrived', 'messy', 'disjointed', 'shallow', 'lifeless', 'plodding', 'unfunny', 'trite', 'derivative', 'pretentious', 'miscast', 'wooden', 'weak', 'annoying', 'overlong', 'incoherent', 'disappointing', 'wasted', 'fails', 'failure', 'stale', 'tiresome', 'forgettable', 'worst', 'cheap', 'junk', 'crap', 'insult', 'shame', 'mess', 'nonsense']\n    toks = re.findall(r\"[a-z']+\", t)\n    negators = {'not', 'never', 'no', 'hardly', 'barely', \"isn't\", \"aren't\", \"wasn't\", \"weren't\", \"couldn't\", 'neither', 'nor', 'rarely'}\n    pos_set = set(pos)\n    neg_set = set(neg)\n    p = 0\n    q = 0\n    n = 0\n    for i, w in enumerate(toks):\n        if w in pos_set:\n            prev = toks[max(0, i - 4):i]\n            if any(x in negators for x in prev):\n                q += 1\n            else:\n                p += 1\n        elif w in neg_set:\n            n += 1\n    if p == 0:\n        return -1\n    score = p - n - q\n    if score >= 2 and p >= 2:\n        return 1\n    if score >= 1 and p >= 1 and n + q == 0:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_craft_praise_lexicon",
+      "paradigm": "surgery",
+      "rationale": "补否定窗口并扩充 empty/debatable/stymied 等通用贬义词，压低混合评价。",
+      "code": "def lf_pos_craft_praise_lexicon(text):\n    import re\n    t = text.lower().replace('’', \"'\")\n    pos = ('beautiful', 'beautifully', 'gorgeous', 'stunning', 'exquisite', 'remarkable', 'masterful', 'assured', 'graceful', 'delicate', 'tender', 'poignant', 'moving', 'touching', 'compelling', 'absorbing', 'gripping', 'riveting', 'hilarious', 'charming', 'delightful', 'enjoyable', 'satisfying', 'rewarding', 'insightful', 'intelligent', 'smart', 'sensitive', 'vivid', 'powerful', 'haunting', 'captivating', 'memorable', 'superb', 'excellent', 'wonderful', 'terrific', 'brilliant', 'refreshing', 'inventive', 'original', 'bold', 'daring', 'audacious', 'electric', 'seductive')\n    neg = ('dull', 'boring', 'tedious', 'lifeless', 'stale', 'predictable', 'cliched', 'shallow', 'contrived', 'plodding', 'forgettable', 'pointless', 'unfunny', 'hollow', 'meandering', 'disappointing', 'wasted', 'tiresome', 'overlong', 'formulaic', 'bland', 'wooden', 'incoherent', 'muddled', 'bloated', 'dreary', 'lacks', 'weak', 'mess', 'disaster', 'terrible', 'awful', 'bad', 'worst', 'worse', 'empty', 'debatable', 'stymied', 'affectation', 'fail', 'fails', 'failed', 'failing', 'shame', 'junk', 'cheap', 'insult')\n    toks = re.findall(r\"[a-z']+\", t)\n    negators = {'not', 'never', 'no', 'hardly', 'barely', \"isn't\", \"aren't\", \"wasn't\", \"weren't\", \"couldn't\", 'neither', 'nor', 'rarely'}\n    pos_set = set(pos)\n    neg_set = set(neg)\n    p = 0\n    q = 0\n    n = 0\n    for i, w in enumerate(toks):\n        if w in pos_set:\n            prev = toks[max(0, i - 4):i]\n            if any(x in negators for x in prev):\n                q += 1\n            else:\n                p += 1\n        elif w in neg_set:\n            n += 1\n    if p == 0:\n        return -1\n    score = p - n - q\n    if score >= 1:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_audience_appeal",
+      "paradigm": "surgery",
+      "rationale": "加入弱化副词、neither/nor/rarely 否定窗口、强负面覆盖与条件句守卫。",
+      "code": "def lf_positive_audience_appeal(text):\n    import re\n    text = text.lower().replace('’', \"'\")\n    if re.search(r\"\\b(?:mess|shame|incoherent|jumble|slapdash|disaster|awful|terrible|dull|boring|tedious|wasted|pointless|unfunny)\\b\", text):\n        return -1\n    if re.search(r\"\\bif\\b.+\\bwould\\b\", text):\n        return -1\n    toks = re.findall(r\"[a-z']+\", text)\n    adj = {'delightful', 'hilarious', 'engaging', 'charming', 'entertaining', 'heartwarming'}\n    negators = {'not', 'never', 'no', 'hardly', 'barely', \"isn't\", \"aren't\", \"wasn't\", \"weren't\", 'neither', 'nor', 'rarely', 'seldom', 'less', 'without'}\n    hedges = {'mildly', 'somewhat', 'fairly', 'slightly', 'moderately', 'rather', 'almost'}\n    for i, w in enumerate(toks):\n        if w not in adj:\n            continue\n        prev = toks[max(0, i - 5):i]\n        if any(x in negators for x in prev):\n            continue\n        if any(x in hedges for x in prev):\n            continue\n        if i + 1 < len(toks) and toks[i + 1] == 'enough':\n            continue\n        return 1\n    return -1\n"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准World落后类3条、Business与Sci/Tech各1条，采用多信号组合与净词频模式。",
+    "PrecisionSurgeon": "三项均收紧边界守卫，保留覆盖不删除。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_geopol_broad",
+      "paradigm": "pattern",
+      "rationale": "World：地缘政治/核军/领导人多信号组合，兼顾朝韩与外交。",
+      "code": "def lf_world_geopol_broad(text):\n    import re\n    t = text.lower()\n    terms = [\n        r'\\bnorth korea\\b', r'\\bsouth korea\\b', r'\\bkorea\\b', r'\\bnuclear\\b',\n        r'\\bmilitary\\b', r'\\bunited nations\\b', r'\\bsecurity council\\b',\n        r'\\bprime minister\\b', r'\\bpresident\\b', r'\\bgovernment\\b',\n        r'\\bminister\\b', r'\\bdiplomat\\w*\\b', r'\\bsummit\\b', r'\\btreaty\\b',\n        r'\\bsanctions?\\b', r'\\bmissile\\b', r'\\bleader\\b'\n    ]\n    hits = sum(1 for p in terms if re.search(p, t))\n    if hits >= 2:\n        if re.search(r'\\b(game|team|player|coach|championship|touchdown|dunk)\\b', t):\n            if not re.search(r'\\b(korea|nuclear|military|united nations|minister)\\b', t):\n                return -1\n        if re.search(r'\\b(stock|shares|earnings|revenue|company|corporate|profit)\\b', t):\n            if not re.search(r'\\b(korea|nuclear|military|united nations|minister)\\b', t):\n                return -1\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_protest_rights",
+      "paradigm": "pattern",
+      "rationale": "World：抗议/人权/当局与伤亡多信号，覆盖巴基斯坦等事件。",
+      "code": "def lf_world_protest_rights(text):\n    import re\n    t = text.lower()\n    terms = [\n        r'\\bprotesters?\\b', r'\\bprotest\\b', r'\\bprotests\\b', r'\\bhuman rights\\b',\n        r'\\brights\\b', r'\\bauthorities\\b', r'\\bofficials\\b', r'\\barrested\\b',\n        r'\\bkilled\\b', r'\\bmurdered\\b', r'\\brohingya\\b', r'\\bmyanmar\\b',\n        r'\\brefugees?\\b', r'\\bterrorism\\b', r'\\bpolice said\\b', r'\\bcourt\\b'\n    ]\n    hits = sum(1 for p in terms if re.search(p, t))\n    if hits >= 2:\n        if re.search(r'\\b(game|team|player|coach|ncaa|championship|dunk)\\b', t):\n            return -1\n        if re.search(r'\\b(stock|shares|earnings|revenue|company|corporate|profit)\\b', t):\n            return -1\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_conflict_event",
+      "paradigm": "pattern",
+      "rationale": "World：冲突袭击/伤亡与强世界信号组合，过滤体育误触。",
+      "code": "def lf_world_conflict_event(text):\n    import re\n    t = text.lower()\n    terms = [\n        r'\\bkilled\\b', r'\\bdead\\b', r'\\battack\\b', r'\\bbomb\\b', r'\\bbombing\\b',\n        r'\\bmilitants?\\b', r'\\bmilitary\\b', r'\\bnuclear\\b', r'\\bmissile\\b',\n        r'\\bwar\\b', r'\\bconflict\\b', r'\\bprotesters?\\b', r'\\bviolence\\b',\n        r'\\bsoldiers?\\b', r'\\bairstrike\\b', r'\\bsecurity forces\\b', r'\\bamid\\b'\n    ]\n    hits = sum(1 for p in terms if re.search(p, t))\n    if hits >= 2:\n        if re.search(r'\\b(korea|military|nuclear|protesters|authorities|officials|soldiers|militants|airstrike|security forces|myanmar|rohingya)\\b', t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_enterprise_lex",
+      "paradigm": "pattern",
+      "rationale": "Business：企业/就业/财务多词共现，排除体育与世界冲突语境。",
+      "code": "def lf_business_enterprise_lex(text):\n    import re\n    t = text.lower()\n    terms = [\n        r'\\bbusiness\\b', r'\\bcompany\\b', r'\\bcompanies\\b', r'\\bmarketing\\b',\n        r'\\bjobs?\\b', r'\\bfinancial\\b', r'\\beconomy\\b', r'\\beconomic\\b',\n        r'\\bcorporate\\b', r'\\bworkers?\\b', r'\\bcustomers?\\b', r'\\bwall st\\b',\n        r'\\btax(es)?\\b', r'\\bemployees?\\b', r'\\bstartup\\b', r'\\brevenue\\b',\n        r'\\bhiring\\b', r'\\blayoffs?\\b', r'\\bsales\\b', r'\\binvestors?\\b',\n        r'\\bprofit\\b', r'\\bmanagement\\b', r'\\bemployer\\b', r'\\bindustry\\b'\n    ]\n    hits = sum(1 for p in terms if re.search(p, t))\n    if hits >= 2:\n        if re.search(r'\\b(game|team|player|coach|championship|ncaa|touchdown|dunk|korea|nuclear|protesters|authorities)\\b', t):\n            if not re.search(r'\\b(business|company|corporate|financial|revenue|profit)\\b', t):\n                return -1\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_science_cluster",
+      "paradigm": "pattern",
+      "rationale": "Sci/Tech：科技品牌与科学词共现，覆盖古人类/大脑及网络平台。",
+      "code": "def lf_tech_science_cluster(text):\n    import re\n    t = text.lower()\n    tech = [\n        r'\\bfacebook\\b', r'\\bapple\\b', r'\\bgoogle\\b', r'\\bmicrosoft\\b',\n        r'\\bamazon\\b', r'\\btwitter\\b', r'\\bnetflix\\b', r'\\bsmartphone\\b',\n        r'\\bsoftware\\b', r'\\bcomputer\\b', r'\\binternet\\b', r'\\bcyber\\b',\n        r'\\brobot\\b', r'\\bai\\b', r'\\bdigital\\b', r'\\bdevice\\b', r'\\bapp\\b'\n    ]\n    sci = [\n        r'\\bscience\\b', r'\\bspace\\b', r'\\bstudy\\b', r'\\bhumans?\\b',\n        r'\\bbrain\\b', r'\\bancient\\b', r'\\bearth\\b', r'\\bsuggests?\\b',\n        r'\\bresearch\\b', r'\\bscientists?\\b', r'\\bdiscovery\\b',\n        r'\\bexperiment\\b', r'\\buniverse\\b', r'\\bplanet\\b', r'\\bspecies\\b',\n        r'\\bdna\\b', r'\\bgenetic\\b', r'\\bfossil\\b', r'\\bneanderthal\\b'\n    ]\n    th = sum(1 for p in tech if re.search(p, t))\n    sh = sum(1 for p in sci if re.search(p, t))\n    if (th >= 1 and sh >= 1) or th >= 2 or sh >= 2:\n        if re.search(r'\\b(game|team|player|coach|championship|ncaa|touchdown|dunk)\\b', t):\n            if not re.search(r'\\b(tech|science|study|brain|space|software|computer|internet|cyber|robot|ai)\\b', t):\n                return -1\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_events",
+      "paradigm": "surgery",
+      "rationale": "排除抗议/政治/商业主导语境，保留赛事本体",
+      "code": "def lf_sports_events(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|world series|grand slam|playoffs)\\b\", t):\n        return ABSTAIN\n    detail = re.search(r\"\\b(?:teams?|athletes?|players?|coach(?:es)?|match(?:es)?|medals?|tournament|championship|final(?:s)?|scores?|scored|stadium|roster|season|qualif(?:y|ied|ication)|gold|silver|bronze|victory|defeat|win(?:s|ning)?|beat|opening ceremony|host city)\\b\", t)\n    strong = re.search(r\"\\b(?:teams?|athletes?|players?|coach(?:es)?|match(?:es)?|scores?|scored|stadium|roster|season|qualif(?:y|ied|ication)|medals?|opening ceremony|host city|victory|defeat|beat|beats|won|lost)\\b\", t)\n    protest = re.search(r\"\\b(?:protest(?:ers?|s)?|demonstrat(?:ors?|ion|ions)|activists?|riots?|invasion|human rights|dissidents?|crackdown|propaganda)\\b\", t)\n    politics = re.search(r\"\\b(?:president|prime minister|minister|government|parliament|senate|election|delegation|diplomat(?:ic|s)?|political|politician|sanctions?|regime|summit|treaty|embassy)\\b\", t)\n    business = re.search(r\"\\b(?:advertis(?:ing|ers?|ement)|ads?|marketers?|brands?|revenue|profits?|ceo|compan(?:y|ies)|market(?:ing)?|econom(?:y|ic)|financ(?:e|ial)|investors?|stocks?|bailout|tax(?:es)?|budget|entrepreneurs?|startups?|venture capital)\\b\", t)\n    if protest:\n        return ABSTAIN\n    if politics and not detail:\n        return ABSTAIN\n    if business and not strong:\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_play",
+      "paradigm": "surgery",
+      "rationale": "排除经济/科技/政治主导及隐喻用法，保留赛场语境",
+      "code": "def lf_sports_play(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(?:football|soccer|baseball|basketball|tennis|hockey|quarterbacks?|goalkeepers?|touchdowns?|home runs?)\\b\", t):\n        return ABSTAIN\n    play_ctx = re.search(r\"\\b(?:match(?:es)?|scores?|scored|teams?|coach(?:es)?|season|leagues?|championship|playoffs?|stadium|roster|touchdowns?|goals?|tournament|world cup|olympics?)\\b\", t)\n    if re.search(r\"\\b(?:econom(?:y|ic|ist|ists)|business(?:es)?|investment|investors?|stocks?|markets?|revenue|profits?|ceo|corporate|compan(?:y|ies)|energy|servers?|data centers?|bailout|tax(?:es)?|budget|entrepreneurs?|startups?|net worth)\\b\", t) and not play_ctx:\n        return ABSTAIN\n    if re.search(r\"\\b(?:space|nasa|satellites?|orbit|astronauts?|robots?|artificial intelligence|algorithm|software|devices?|vaccines?|virus|covid|coronavirus|pandemic|scientists?|researchers?|stud(?:y|ies)|scientific)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:president|prime minister|parliament|senate|election|government|minister|diplomat(?:ic|s)?|embassy|sanctions?)\\b\", t) and not play_ctx:\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_diplomacy",
+      "paradigm": "surgery",
+      "rationale": "经济财政语境优先排除，收窄ambassador的泛化触发",
+      "code": "def lf_world_diplomacy(text):\n    import re\n    t = text.lower()\n    core = re.search(r\"\\b(?:prime minister|foreign minister|parliament|presidential election|united nations|diplomats?|peace talks)\\b\", t)\n    if not core:\n        if not (re.search(r\"\\bambassadors?\\b\", t) and re.search(r\"\\b(?:government|nation|country|foreign|embassy|treaty|summit|president|minister|united nations|state department)\\b\", t)):\n            return ABSTAIN\n    econ = re.search(r\"\\b(?:bailout|budget|tax(?:es| cuts)?|net worth|wealth|fortune|hiring|jobs?|econom(?:y|ic)|markets?|investors?|stocks?|debt|deficit|currency|euro-?zone|eurozone|expensive|costs?|salary|revenue|profits?|business(?:es)?|trade)\\b\", t)\n    strong = re.search(r\"\\b(?:united nations|foreign minister|diplomats?|peace talks|embassy|treaty|foreign policy|sanctions?|ceasefire|ambassador to)\\b\", t)\n    if econ and not strong:\n        return ABSTAIN\n    return 0\n"
+    }
+  ]
+}

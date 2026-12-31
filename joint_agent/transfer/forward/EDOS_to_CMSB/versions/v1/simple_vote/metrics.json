@@ -1,0 +1,185 @@
+{
+  "schema_version": 2,
+  "lf_version": "v1",
+  "aggregator": "simple_vote",
+  "n_lfs": 21,
+  "transfer": {
+    "arm": "joint_agent",
+    "experiment": "EDOS_to_CMSB",
+    "direction": "EDOS → CMSB",
+    "source_dataset": "EDOS",
+    "source_version": "v5",
+    "attempts": 4,
+    "source_lfs": "../../../EDOS/versions/v5/lfs.py",
+    "source_lf_quality": "../../../EDOS/versions/v5/results/lf_quality.csv",
+    "transfer_version": "v1",
+    "target_dataset": "cmsb_en",
+    "labels": {
+      "0": "non-sexist",
+      "1": "sexist"
+    },
+    "aggregators": [
+      "simple_vote",
+      "Snorkel"
+    ],
+    "source_path": "../../../EDOS/versions/v5/lfs.py",
+    "source_exists": true,
+    "source_sha256": "07d5708bf5670ed58b3988863da50d5751fb17d80799736d97fdd4c4a81c2004",
+    "target_lfs_path": "versions/v1/lfs.py",
+    "target_lfs_sha256": "07d5708bf5670ed58b3988863da50d5751fb17d80799736d97fdd4c4a81c2004",
+    "matches_source": true
+  },
+  "weak_labels_sha256": "da8a5d78f86aed0b69c3e312bee6d52a93265377053fc269c03e61787a5ea993",
+  "data_split": {
+    "dataset": "cmsb_en",
+    "counts": {
+      "train": 1823,
+      "valid": 260,
+      "test": 521
+    },
+    "files": {
+      "train": "train_unlabeled.csv",
+      "valid": "valid.csv",
+      "test": "test.csv"
+    },
+    "csv_sha256": {
+      "train": "dd2ce78a52c9f93345db4323fdbd22e8d45ce81ce839cc0660e032578b27b88c",
+      "valid": "0e635f4fe962c66aa87529b0398235aa68ef16aece75c169e0415e91c13e9ed2",
+      "test": "215e3d0568461517b0ca215671a036ff316ccd3e492bdb139c9f4c294fc35e87"
+    }
+  },
+  "label_model": {
+    "library": "simple_vote",
+    "fit_split": null,
+    "class_balance_source": "not_used",
+    "validation_gold_usage": "evaluation_only",
+    "tie_break_policy": "abstain",
+    "all_abstain_policy": "abstain",
+    "train_gold_used_for_fit": false,
+    "test_gold_used_for_fit": false,
+    "probability_class_order": [
+      "non-sexist",
+      "sexist"
+    ]
+  },
+  "train": {
+    "n_samples": 1823,
+    "n_labeled": 1250,
+    "n_abstained": 573,
+    "lf_coverage": 0.6911684037301152,
+    "coverage": 0.6856829402084477,
+    "conflict_rate": 0.00877674163466813
+  },
+  "valid": {
+    "n_samples": 260,
+    "n_labeled": 172,
+    "n_abstained": 88,
+    "lf_coverage": 0.6653846153846154,
+    "coverage": 0.6615384615384615,
+    "conflict_rate": 0.0038461538461538464,
+    "correct": 88,
+    "incorrect_labeled": 84,
+    "all_samples": {
+      "n_samples": 260,
+      "accuracy": 0.3384615384615385,
+      "non-sexist": {
+        "support": 138,
+        "precision": 0.5117647058823529,
+        "recall": 0.6304347826086957,
+        "f1": 0.564935064935065
+      },
+      "sexist": {
+        "support": 122,
+        "precision": 0.5,
+        "recall": 0.00819672131147541,
+        "f1": 0.016129032258064516
+      },
+      "macro_f1": 0.29053204859656473
+    },
+    "covered_only": {
+      "n_samples": 172,
+      "accuracy": 0.5116279069767442,
+      "non-sexist": {
+        "support": 88,
+        "precision": 0.5117647058823529,
+        "recall": 0.9886363636363636,
+        "f1": 0.6744186046511628
+      },
+      "sexist": {
+        "support": 84,
+        "precision": 0.5,
+        "recall": 0.011904761904761904,
+        "f1": 0.023255813953488372
+      },
+      "macro_f1": 0.3488372093023256
+    },
+    "confusion": {
+      "non-sexist": {
+        "non-sexist": 87,
+        "sexist": 1,
+        "abstain": 50
+      },
+      "sexist": {
+        "non-sexist": 83,
+        "sexist": 1,
+        "abstain": 38
+      }
+    }
+  },
+  "test": {
+    "n_samples": 521,
+    "n_labeled": 350,
+    "n_abstained": 171,
+    "lf_coverage": 0.6775431861804223,
+    "coverage": 0.6717850287907869,
+    "conflict_rate": 0.007677543186180422,
+    "correct": 196,
+    "incorrect_labeled": 154,
+    "all_samples": {
+      "n_samples": 521,
+      "accuracy": 0.3761996161228407,
+      "non-sexist": {
+        "support": 277,
+        "precision": 0.5565476190476191,
+        "recall": 0.6750902527075813,
+        "f1": 0.6101141924959217
+      },
+      "sexist": {
+        "support": 244,
+        "precision": 0.6428571428571429,
+        "recall": 0.036885245901639344,
+        "f1": 0.06976744186046512
+      },
+      "macro_f1": 0.3399408171781934
+    },
+    "covered_only": {
+      "n_samples": 350,
+      "accuracy": 0.56,
+      "non-sexist": {
+        "support": 192,
+        "precision": 0.5565476190476191,
+        "recall": 0.9739583333333334,
+        "f1": 0.7083333333333334
+      },
+      "sexist": {
+        "support": 158,
+        "precision": 0.6428571428571429,
+        "recall": 0.056962025316455694,
+        "f1": 0.10465116279069768
+      },
+      "macro_f1": 0.4064922480620155
+    },
+    "confusion": {
+      "non-sexist": {
+        "non-sexist": 187,
+        "sexist": 5,
+        "abstain": 85
+      },
+      "sexist": {
+        "non-sexist": 149,
+        "sexist": 9,
+        "abstain": 86
+      }
+    }
+  }
+}

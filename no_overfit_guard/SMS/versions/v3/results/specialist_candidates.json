@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补ham日常闲聊/活动短句与spam账户积分、长数字推广",
+    "PrecisionSurgeon": "收紧链接推广LF：要求显式URL/短码与明确促销或CTA组合，去除过宽单词触发。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_casual_short",
+      "paradigm": "pattern",
+      "rationale": "短篇含闲聊词+人称且无推广词，判ham",
+      "code": "def lf_ham_casual_short(text):\n    import re\n    t = text.lower().strip()\n    if len(t) > 110:\n        return -1\n    if re.search(r'(http|www\\.|\\.co\\.uk|\\.com|call\\s+\\d|text\\s+\\w+\\s+to|reply\\s+[a-z0-9]|txt\\s+|freemsg|free\\s+msg|prize|claim|winner|award|subscri|premium|opt\\s+out|stop\\s+\\d)', t):\n        return -1\n    chat = re.findall(r'\\b(ok|okay|lol|haha|hehe|cheers|cool|nice|great|sure|fine|alright|sorted|gonna|wanna|dude|mate|yo|hi|hey|thanks|thx|see ya|night|nites|good luck|take care)\\b', t)\n    people = re.findall(r'\\b(i|im|me|my|u|ur|you|your|we|us|our)\\b', t)\n    if len(chat) >= 1 and len(people) >= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_everyday_activity",
+      "paradigm": "pattern",
+      "rationale": "日常去向/刚做某事且无推广线索，判ham",
+      "code": "def lf_ham_everyday_activity(text):\n    import re\n    t = text.lower()\n    if len(t) > 140:\n        return -1\n    if re.search(r'(http|www\\.|call\\s+\\d|text\\s+to|reply\\s+|freemsg|prize|claim|winner|award|subscri|premium|opt\\s+out|stop\\s+\\d|account\\s+statement|identifier|expires|points)', t):\n        return -1\n    if re.search(r'\\b(just got|got out|gonna|going to|gotta|on my way|coming home|heading to|off to|at (work|school|class|gym|home|the)|back home|see you|meet you)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_chat_markers",
+      "paradigm": "structural",
+      "rationale": "短信体缩写与聊天标记≥2且无推广，判ham",
+      "code": "def lf_ham_chat_markers(text):\n    import re\n    t = text.lower()\n    if len(t) > 160:\n        return -1\n    if re.search(r'(http|www\\.|\\.co\\.uk|\\.com|call\\s+\\d|freemsg|prize|award|claim|winner|subscri|premium|opt\\s+out|stop\\s+\\d|account\\s+statement|identifier|expires|points|billing|charged)', t):\n        return -1\n    marks = re.findall(r'\\b(u|ur|im|coz|cuz|lol|haha|hehe|xx|da|wat|wot|lor|gud|pls|plz|thanx|thx|r u|2|dont|doesnt|wanna|gonna)\\b', t)\n    if len(marks) >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_account_billing",
+      "paradigm": "pattern",
+      "rationale": "账户积分/账单续费/退订短码等付费推广，判spam",
+      "code": "def lf_spam_account_billing(text):\n    import re\n    t = text.lower()\n    if re.search(r'(account\\s+statement|un[\\s-]?redeemed|redeemed\\s+points|s\\.\\s*i\\.\\s*m\\.\\s*points|identifier\\s+code|expires\\s+\\d|premium\\s+rate|p/wk|billing\\s+msg|subscription\\s+has|charged\\s+[\\d?£$]|opt[\\s-]?out|stop\\s+\\d{4,})', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_long_numeric_call",
+      "paradigm": "structural",
+      "rationale": "长文多数字含拨打回复领取指令，判spam",
+      "code": "def lf_spam_long_numeric_call(text):\n    import re\n    t = text.lower().strip()\n    if len(t) < 110:\n        return -1\n    digits = len(re.findall(r'\\d', t))\n    if digits < 8:\n        return -1\n    if re.search(r'\\b(call|reply|claim|collect|choose|text|txt|stop|opt\\s+out|subscribe|send|enter)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_spam_link_promo",
+      "paradigm": "surgery",
+      "rationale": "原版将open/download/send/web等日常词当链接或CTA，误伤私人短信；改为显式链接+强促销/明确CTA。",
+      "code": "def lf_spam_link_promo(text):\n    import re\n    t = text.lower()\n    link_ctx = bool(re.search(r'(?:www\\.|https?://|\\.com\\b|\\.net\\b|\\.co\\b|\\b(?:txt|text)\\s+\\d{4,}\\b)', t))\n    strong_promo = any(w in t for w in ('ringtone', 'wallpaper', 'premium', 'prize', 'cash', 'voucher', 'gift', 'subscription', 'hot girls', 'meet singles', 'free offer', 'special offer'))\n    cta = bool(re.search(r'\\b(?:reply|send|txt|text)\\s+(?:yes|stop|now|to|on|ur|your|me|us)\\b|\\bclick\\b|\\bvisit\\s+(?:our|the|this|us)\\b|\\bdownload\\s+(?:now|free|the app|our)\\b|\\bcall\\s+\\d{5,}', t))\n    if link_ctx and (strong_promo or cta):\n        return 1\n    if ('ringtone' in t or 'wallpaper' in t) and cta:\n        return 1\n    if re.search(r'\\b(?:txt|text)\\s+\\d{4,}\\b', t) and strong_promo:\n        return 1\n    return -1\n"
+    }
+  ]
+}

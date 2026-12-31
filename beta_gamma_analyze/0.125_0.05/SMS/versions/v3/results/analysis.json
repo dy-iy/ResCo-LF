@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 聚焦ham残差：占位符、闲聊粒子、第一人称、know请求、问候语，严控垃圾词门槛",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_casual_lex_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "语篇净分：闲聊词≥2且无垃圾词，补大残差簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_ph_placeholder_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "含&lt;#&gt;占位符且无推广词，补ham占位簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_warm_greeting_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "温暖问候且无推广/号码，补good morning簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_first_person_no_promo_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "第一人称+生活事件且无链接短码，补闲聊簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_know_particle_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "know/let know+pls/da，补知识交互ham簇"
+    }
+  ]
+}

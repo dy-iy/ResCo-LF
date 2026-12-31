@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "残差覆盖：3条休闲评论非垃圾（设备/对话/视频内容），2条引流推广垃圾。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_auto_opinion_non_spam",
+      "paradigm": "pattern",
+      "rationale": "设备或汽车词与观点或疑问词组合、无推广词，判非垃圾",
+      "code": "def lf_tech_auto_opinion_non_spam(text):\n    import re\n    t = text.lower()\n    dev = re.search(r'\\b(tablet|ipad|android|iphone|laptop|netbook|phone|screen|device|gadget|car|vehicle|engine|drive)\\b', t)\n    op = re.search(r'\\b(like|love|hate|think|better|worse|best|worst|prefer|does|why|how|really|actually|would|should|never|want|good)\\b', t)\n    bad = re.search(r'(http|www\\.|\\.com|\\.net|free|gift|giveaway|money|cash|prize|join|sign up|click|visit|winner|earn|bids)', t)\n    if dev and op and not bad:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_dialogue_pronoun_non_spam",
+      "paradigm": "structural",
+      "rationale": "第一人称与对话疑问结构、不含推广线索，判非垃圾",
+      "code": "def lf_dialogue_pronoun_non_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r\"(http|www\\.|\\.com|free|gift|giveaway|money|cash|prize|bonus|sign up|click here|\\bjoin\\b)\", t):\n        return -1\n    if re.search(r\"(am i the only|who else|anyone else|you can't|you cant|you want to|you know|i know|i think|i thought|i don't know|i dont know|i mean|i just|i've|i'm not|i'm just|why does|why do|how does|does it|i was)\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_video_comment_non_spam",
+      "paradigm": "pattern",
+      "rationale": "谈论视频、评论或频道内容且无链接，判非垃圾",
+      "code": "def lf_video_comment_non_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r\"(http|www\\.|\\.com|\\.net|free|money|cash|prize|gift|join|sign|click|visit|site)\", t):\n        return -1\n    if re.search(r\"(this video|the video|your video|this clip|the clip|great video|good video|nice video|best video|in this video|the review|this review|great review|good review|rubbish review|bad review|the channel|this channel|the intro|the music)\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_offer_join_money_spam",
+      "paradigm": "pattern",
+      "rationale": "免费竞拍或快速赚钱加行动号召，判为垃圾推广",
+      "code": "def lf_offer_join_money_spam(text):\n    import re\n    t = text.lower()\n    strong = re.search(r'(free bids|free money|make money|earn money|earn cash|quick cash|fast cash|easy money|penny auction|free trial|claim your|limited time offer|passive income|work from home)', t)\n    act = re.search(r'(join|sign up|register|click|visit|claim|grab|check (it|this) out|search|website|site)', t)\n    if strong and act:\n        return 1\n    if re.search(r'(click here|sign up now|join now|act now|limited time)', t) and re.search(r'(free|money|cash|\\$|bids|bonus|reward)', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_search_promo_spam",
+      "paradigm": "structural",
+      "rationale": "借搜索或网站引流，并用收益诱饵，判为垃圾推广",
+      "code": "def lf_search_promo_spam(text):\n    import re\n    t = text.lower()\n    promo = re.search(r'(do a google search|google search|search for it|search it|look it up|check out this site|on their website|website you can|visit this site|visit the site)', t)\n    bait = re.search(r'(money|cash|earn|buddy|friend made|super fast|maximum|potential|tricks|tips|unlimited|system|program)', t)\n    if promo and bait:\n        return 1\n    if re.search(r'(anyone heard about|have you considered|have you heard about|anyone tried)', t) and re.search(r'(google search|website|money|cash|earn|program|system)', t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

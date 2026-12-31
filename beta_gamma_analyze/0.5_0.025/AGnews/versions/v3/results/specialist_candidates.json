@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准Business零售/交易/宏观残差，兼顾Sports赛况与Sci/Tech数码终端。",
+    "PrecisionSurgeon": "收紧三处科技/商业LF边界：剔除冲突词并加语境守卫，均保留(删除均降分)"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_retail_consumer",
+      "paradigm": "pattern",
+      "rationale": "瞄准Business零售消费子簇，零售词+金额/销售词互补。",
+      "code": "def lf_biz_retail_consumer(text):\n    import re\n    t = text.lower()\n    retail = re.findall(r'\\b(retail|retailer|retailers|shopping|consumer|consumers|merchandise|store|stores|department store|holiday season|commerce|shopper|shoppers)\\b', t)\n    money = re.findall(r'\\b(sales|revenue|profit|profits|prices?|billion|million|percent|market|spending|earnings?|costs?)\\b', t)\n    if len(retail) >= 2:\n        return 2\n    if len(retail) >= 1 and len(money) >= 1:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_deal_scale",
+      "paradigm": "pattern",
+      "rationale": "瞄准Business交易规模子簇，并购/出售+金额+公司词。",
+      "code": "def lf_biz_deal_scale(text):\n    import re\n    t = text.lower()\n    deal = re.search(r'\\b(acquir\\w*|acquisition|acquisitions|merger|mergers|buyout|bid|bids|deal|deals|sell|sells|sold|sale|purchase|purchas\\w*)\\b', t)\n    scale = re.search(r'\\b(billion|million|shares?|stock|equity|valuation|valued|worth|cash|percent|market value)\\b', t)\n    company = re.search(r'\\b(company|companies|corp|corporation|inc|ltd|group|firm|business|bank|investors?|chief executive)\\b', t)\n    if deal and scale and company:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_labor_macro",
+      "paradigm": "pattern",
+      "rationale": "瞄准Business宏观就业子簇，就业/制造词+经济语境。",
+      "code": "def lf_biz_labor_macro(text):\n    import re\n    t = text.lower()\n    macro = re.findall(r'\\b(unemployment|layoffs?|payrolls|wages|inflation|economic growth|gdp|manufacturing|factory|factories|trade deficit|workers?|employ\\w*|hiring|job cuts|job growth|jobs)\\b', t)\n    ctx = re.findall(r'\\b(economy|economic|economist|percent|market|company|companies|industry|report|bank|prices|costs|government|data)\\b', t)\n    if len(macro) >= 2:\n        return 2\n    if len(macro) >= 1 and len(ctx) >= 1:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_team_match",
+      "paradigm": "pattern",
+      "rationale": "瞄准Sports赛况子簇，比赛/球队/得分词并排除视频游戏。",
+      "code": "def lf_sports_team_match(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(video game|video games|game console|computer game|game maker)\\b', t):\n        return -1\n    sports = re.findall(r'\\b(game|games|points|team|teams|coach|victory|win|wins|scored|scoring|league|cup|football|basketball|baseball|hockey|quarterback|innings|goal|goals|player|players|match|matches|tournament)\\b', t)\n    strong = re.findall(r'\\b(points|victory|coach|scored|league|cup|football|basketball|baseball|hockey|quarterback|innings|goals?|tournament)\\b', t)\n    if len(sports) >= 2 and len(strong) >= 1:\n        return 1\n    if len(sports) >= 3:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_digital_device",
+      "paradigm": "pattern",
+      "rationale": "瞄准Sci/Tech终端与网络服务子簇，设备/网络词+技术语境。",
+      "code": "def lf_tech_digital_device(text):\n    import re\n    t = text.lower()\n    tech = re.findall(r'\\b(mobile|phones?|handheld|devices?|wireless|broadband|online|web|website|websites|email|browser|download\\w*|digital|gadget\\w*|chips?|processors?|servers?|networks?|consoles?|cameras?|video|music|windows|linux|microsoft|hd dvd|blu-ray|high-definition)\\b', t)\n    ctx = re.findall(r'\\b(technology|tech|users?|service|services|product|products|launch\\w*|version|standard|system|systems|feature|features|device|devices|platform|online)\\b', t)\n    if len(tech) >= 2:\n        return 3\n    if len(tech) >= 1 and len(ctx) >= 1:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_business_corporate_action",
+      "paradigm": "surgery",
+      "rationale": "去sales/nasdaq裸触发与军事takeover误伤，补市场语境",
+      "code": "def lf_business_corporate_action(text):\n    import re\n    t = text.lower()\n    terms = ['shares', 'profit', 'revenue', 'earnings', 'acquisition', 'merger', 'buyout', 'stake', 'quarterly', 'dividend', 'analyst', 'ipo', 'chief executive', 'board of directors', 'stock', 'stocks', 'investors', 'trading', 'wall street']\n    strong = ['acquisition', 'merger', 'buyout', 'dividend', 'ipo', 'quarterly', 'board of directors']\n    n = 0\n    for w in terms:\n        if w in t:\n            n += 1\n    s = 0\n    for w in strong:\n        if w in t:\n            s += 1\n    if re.search(r'\\btakeover\\b', t) and re.search(r'\\b(?:shares|stock|bid|hostile|board|stake|corp|inc|ltd)\\b', t):\n        s += 1\n    if re.search(r'\\b(?:nasdaq|nyse)\\b', t) and re.search(r'\\b(?:shares|stock|stocks|trading|investors|analyst|profit|revenue|earnings)\\b', t):\n        s += 1\n    if s >= 1 or n >= 3:\n        return 2\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "paradigm": "surgery",
+      "rationale": "加金融市场守卫与互联网税收法案排除，财务新闻弃权",
+      "code": "def lf_technology_computing(text):\n    import re\n    text = text.lower()\n    if not re.search(r'\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|semiconductor|chips)\\b', text):\n        return ABSTAIN\n    market = re.search(r'\\b(?:shares|stock|stocks|revenue forecast|price target|profit|profits|earnings|analyst|analysts|downgrade|rally|trading|investors|dividend|hostile|takeover|acquisition|merger|billion)\\b', text)\n    product = re.search(r'\\b(?:launch|launches|launched|unveil|unveiled|release|released|version|update|upgrade|develop|develops|developing|technology|feature|featured|bug|virus|security fixes|patch|browser|download|users)\\b', text)\n    if market and not product:\n        return ABSTAIN\n    if re.search(r'\\binternet\\b', text) and re.search(r'\\b(?:tax|taxing|taxes|bill|congress|congressional|ban|bans|regulate|regulation)\\b', text) and not re.search(r'\\b(?:software|cybersecurity|operating system|search engine|microchip|semiconductor)\\b', text):\n        return ABSTAIN\n    return 3\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_science",
+      "paradigm": "surgery",
+      "rationale": "satellite/scientists须联合空间科研语境，排除电台金融会议",
+      "code": "def lf_technology_science(text):\n    import re\n    text = text.lower()\n    if re.search(r'\\b(?:nasa|spacecraft|astronomers|genome|mars rover|stem cells|telescope|observatory)\\b', text):\n        return 3\n    if re.search(r'\\bsatellites?\\b', text):\n        if re.search(r'\\b(?:space|orbit|orbiting|nasa|telescope|observatory|weather|earth observation)\\b', text) and not re.search(r'\\b(?:radio|shares|stock|analyst|chief executive|conference|company|inc|corp)\\b', text):\n            return 3\n    if re.search(r'\\bscientists?\\b', text):\n        if re.search(r'\\b(?:study|research|researchers|experiment|discover|discovered|discovers|journal|university|laboratory|dna|genes?|cells?|protein|climate|species)\\b', text):\n            return 3\n    return ABSTAIN\n"
+    }
+  ]
+}

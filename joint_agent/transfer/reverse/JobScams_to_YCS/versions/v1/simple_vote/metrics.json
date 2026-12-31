@@ -1,0 +1,185 @@
+{
+  "schema_version": 2,
+  "lf_version": "v1",
+  "aggregator": "simple_vote",
+  "n_lfs": 16,
+  "transfer": {
+    "arm": "joint_agent",
+    "experiment": "JobScams_to_YCS",
+    "direction": "JobScams → YCS",
+    "source_dataset": "job_scams",
+    "source_version": "v5",
+    "attempts": 4,
+    "source_lfs": "../../../job_scams/versions/v5/lfs.py",
+    "source_lf_quality": "../../../job_scams/versions/v5/results/lf_quality.csv",
+    "transfer_version": "v1",
+    "target_dataset": "Youtube_Collusion_Scam",
+    "labels": {
+      "0": "no collusion scam",
+      "1": "collusion scam"
+    },
+    "aggregators": [
+      "simple_vote",
+      "Snorkel"
+    ],
+    "source_path": "../../../job_scams/versions/v5/lfs.py",
+    "source_exists": true,
+    "source_sha256": "827616968d8b15829da35bdd7efb968579f8afe0b5c59c2e3c896268299c6884",
+    "target_lfs_path": "versions/v1/lfs.py",
+    "target_lfs_sha256": "827616968d8b15829da35bdd7efb968579f8afe0b5c59c2e3c896268299c6884",
+    "matches_source": true
+  },
+  "weak_labels_sha256": "3c0b68c6de0a0f5e6d4444f98065d440b59bcc49216a19341345b7a5f0a1eac4",
+  "data_split": {
+    "dataset": "Youtube_Collusion_Scam",
+    "counts": {
+      "train": 1256,
+      "valid": 308,
+      "test": 639
+    },
+    "csv_sha256": {
+      "train": "eaa3df77fde1bc5f161f34884f69732f579886333619c7cf001eb5a46cfa71f7",
+      "valid": "acc832c1abd681904c656be2e748441c2f927d87ba856d9b235d371b7ef2f947",
+      "test": "14623d89e761965d0c4c231ac882561a62f0e6e6267fc3dc71ed3d525e7879ea"
+    },
+    "files": {
+      "train": "train.csv",
+      "valid": "validation.csv",
+      "test": "test.csv"
+    }
+  },
+  "label_model": {
+    "library": "simple_vote",
+    "fit_split": null,
+    "class_balance_source": "not_used",
+    "validation_gold_usage": "evaluation_only",
+    "tie_break_policy": "abstain",
+    "all_abstain_policy": "abstain",
+    "train_gold_used_for_fit": false,
+    "test_gold_used_for_fit": false,
+    "probability_class_order": [
+      "no collusion scam",
+      "collusion scam"
+    ]
+  },
+  "train": {
+    "n_samples": 1256,
+    "n_labeled": 30,
+    "n_abstained": 1226,
+    "lf_coverage": 0.024681528662420384,
+    "coverage": 0.02388535031847134,
+    "conflict_rate": 0.0007961783439490446
+  },
+  "valid": {
+    "n_samples": 308,
+    "n_labeled": 9,
+    "n_abstained": 299,
+    "lf_coverage": 0.02922077922077922,
+    "coverage": 0.02922077922077922,
+    "conflict_rate": 0.0,
+    "correct": 2,
+    "incorrect_labeled": 7,
+    "all_samples": {
+      "n_samples": 308,
+      "accuracy": 0.006493506493506494,
+      "no collusion scam": {
+        "support": 173,
+        "precision": 0.2222222222222222,
+        "recall": 0.011560693641618497,
+        "f1": 0.02197802197802198
+      },
+      "collusion scam": {
+        "support": 135,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "macro_f1": 0.01098901098901099
+    },
+    "covered_only": {
+      "n_samples": 9,
+      "accuracy": 0.2222222222222222,
+      "no collusion scam": {
+        "support": 2,
+        "precision": 0.2222222222222222,
+        "recall": 1.0,
+        "f1": 0.36363636363636365
+      },
+      "collusion scam": {
+        "support": 7,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "macro_f1": 0.18181818181818182
+    },
+    "confusion": {
+      "no collusion scam": {
+        "no collusion scam": 2,
+        "collusion scam": 0,
+        "abstain": 171
+      },
+      "collusion scam": {
+        "no collusion scam": 7,
+        "collusion scam": 0,
+        "abstain": 128
+      }
+    }
+  },
+  "test": {
+    "n_samples": 639,
+    "n_labeled": 23,
+    "n_abstained": 616,
+    "lf_coverage": 0.03599374021909233,
+    "coverage": 0.03599374021909233,
+    "conflict_rate": 0.0,
+    "correct": 2,
+    "incorrect_labeled": 21,
+    "all_samples": {
+      "n_samples": 639,
+      "accuracy": 0.003129890453834116,
+      "no collusion scam": {
+        "support": 355,
+        "precision": 0.09090909090909091,
+        "recall": 0.005633802816901409,
+        "f1": 0.010610079575596816
+      },
+      "collusion scam": {
+        "support": 284,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "macro_f1": 0.005305039787798408
+    },
+    "covered_only": {
+      "n_samples": 23,
+      "accuracy": 0.08695652173913043,
+      "no collusion scam": {
+        "support": 3,
+        "precision": 0.09090909090909091,
+        "recall": 0.6666666666666666,
+        "f1": 0.16
+      },
+      "collusion scam": {
+        "support": 20,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "macro_f1": 0.08
+    },
+    "confusion": {
+      "no collusion scam": {
+        "no collusion scam": 2,
+        "collusion scam": 1,
+        "abstain": 352
+      },
+      "collusion scam": {
+        "no collusion scam": 20,
+        "collusion scam": 0,
+        "abstain": 264
+      }
+    }
+  }
+}

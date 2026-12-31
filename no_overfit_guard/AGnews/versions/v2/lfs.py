@@ -1,0 +1,172 @@
+"""AGnews 冷启动文本规则；不读取任何金标或已有弱标签，未命中时弃权。"""
+
+ABSTAIN = -1
+
+
+def lf_world_politics(text):
+    import re
+    text = text.lower()
+    if not re.search(r'\b(?:president|prime minister|parliament|elections?|diplomats?|united nations)\b', text):
+        return ABSTAIN
+    if re.search(r'\b(?:chief executive|ceo|cfo|chairman|corp|inc|compan(?:y|ies)|shares?|stocks?|earnings|profits?|revenues?|quarterly|deficit|tax breaks|free trade|trade agreement|media|broadcast\w*|radio|television|basketball|football|baseball|coach|general manager|contract)\b', text):
+        return ABSTAIN
+    return 0
+
+
+def lf_world_conflict(text):
+    import re
+    text = text.lower()
+    if re.search('\\b(?:troops|insurgents|ceasefire|peace talks|suicide bomb|militants|hostages)\\b', text):
+        return 0
+    return ABSTAIN
+
+
+def lf_sports_competition(text):
+    import re
+    text = text.lower()
+    if re.search('\\b(?:olympic|olympics|grand slam|world cup|championship|tournament|playoffs)\\b', text):
+        return 1
+    return ABSTAIN
+
+
+def lf_sports_results(text):
+    import re
+    text = text.lower()
+    if re.search('\\b(?:soccer|baseball|basketball|tennis|touchdown|quarterback|striker|home run)\\b', text):
+        return 1
+    return ABSTAIN
+
+
+def lf_business_earnings(text):
+    import re
+    text = text.lower()
+    if re.search('\\b(?:quarterly (?:profit|earnings|revenue)|net (?:profit|income)|stock market|share price|wall street)\\b', text):
+        return 2
+    return ABSTAIN
+
+
+def lf_business_economy(text):
+    import re
+    text = text.lower()
+    if re.search('\\b(?:interest rates?|federal reserve|inflation|trade deficit|crude oil|unemployment|merger|acquisition)\\b', text):
+        return 2
+    return ABSTAIN
+
+
+def lf_technology_computing(text):
+    import re
+    text = text.lower()
+    if re.search('\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|semiconductor)\\b', text):
+        return 3
+    return ABSTAIN
+
+
+def lf_technology_science(text):
+    import re
+    text = text.lower()
+    if re.search('\\b(?:nasa|spacecraft|satellite|astronomers|scientists|genome|mars rover|stem cells)\\b', text):
+        return 3
+    return ABSTAIN
+
+
+
+
+def lf_sports_lex_balance(text):
+    import re
+    t = text.lower()
+    strong = ('coach', 'touchdown', 'quarterback', 'goalkeeper', 'striker', 'innings', 'wicket', 'batsman', 'bowler', 'cricket', 'test match', 'one-day international', 'playoff', 'playoffs', 'halftime', 'free throw', 'penalty kick', 'grand slam', 'nba', 'nfl', 'mlb', 'nhl', 'world series', 'world cup', 'stanley cup', 'super bowl', 'premier league')
+    mid = ('team', 'league', 'cup', 'scored', 'points', 'victory', 'win', 'wins', 'won', 'season', 'football', 'soccer', 'baseball', 'hockey', 'tennis', 'golf', 'boxing', 'tournament', 'match', 'game', 'games', 'player', 'players', 'referee', 'stadium', 'semifinal', 'final', 'series')
+    strong_hits = 0
+    for w in strong:
+        if w in t:
+            strong_hits += 1
+    mid_hits = 0
+    for w in mid:
+        if w in t:
+            mid_hits += 1
+    if ('video game' in t or 'console' in t or 'website' in t or 'web site' in t) and strong_hits == 0:
+        return -1
+    if strong_hits >= 1 and (mid_hits >= 1 or strong_hits >= 2):
+        return 1
+    if mid_hits >= 3 and ('game' in t or 'match' in t or 'team' in t) and ('scored' in t or 'points' in t or 'victory' in t or 'won' in t or 'win' in t):
+        return 1
+    return -1
+
+def lf_tech_gadgets_lex(text):
+    import re
+    t = text.lower()
+    gadget = ('video game', 'video-game', 'handheld', 'game console', 'playstation', 'xbox', 'nintendo', 'game boy', 'ipod', 'mp3 player', 'digital camera', 'mobile phone', 'cell phone', 'cellphone', 'smartphone', 'pda', 'blackberry', 'ringtone', 'broadband', 'wi-fi', 'wifi', 'bluetooth', 'dvd', 'high-definition', 'flat-panel', 'lcd', 'microprocessor', 'semiconductor', 'operating system', 'browser', 'search engine', 'instant messaging', 'website', 'web site', 'online service', 'download', 'spam', 'open source')
+    g_hits = 0
+    for w in gadget:
+        if w in t:
+            g_hits += 1
+    if g_hits >= 1:
+        biz = ('stocks', 'shares', 'investors', 'dividend', 'earnings', 'nasdaq', 'dow jones')
+        biz_hits = 0
+        for w in biz:
+            if w in t:
+                biz_hits += 1
+        if biz_hits >= 1 and g_hits == 1:
+            if not ('video game' in t or 'console' in t or 'handheld' in t or 'nintendo' in t or 'ipod' in t or 'cell phone' in t or 'mobile phone' in t):
+                return -1
+        return 3
+    web_terms = ('web', 'online', 'users', 'version', 'mobile', 'phones', 'video', 'music', 'space', 'technology', 'wireless')
+    w_hits = 0
+    for w in web_terms:
+        if w in t:
+            w_hits += 1
+    firms = ('microsoft', 'google', 'yahoo', 'aol', 'intel', 'apple', 'sony', 'samsung', 'motorola')
+    firm_hit = 0
+    for f in firms:
+        if f in t:
+            firm_hit = 1
+    if firm_hit == 1 and w_hits >= 2:
+        return 3
+    if w_hits >= 3 and ('web' in t or 'online' in t or 'users' in t or 'version' in t):
+        return 3
+    return -1
+
+def lf_biz_market_lex(text):
+    import re
+    t = text.lower()
+    strong = ('stocks', 'shares', 'investors', 'investor', 'dow jones', 'nasdaq', 's&p', 'wall street', 'bond yields', 'treasury', 'bonds', 'crude oil', 'oil prices', 'opec', 'dollar', 'euro', 'yen', 'currency', 'dividend', 'earnings', 'revenue', 'profit', 'buyout', 'acquisition', 'takeover', 'initial public offering', 'market capitalization', 'per share', 'stock market', 'shareholders', 'quarterly')
+    mid = ('prices', 'trading', 'percent', 'billion', 'million', 'market', 'analysts', 'sales', 'deal', 'stake', 'bid', 'cash', 'quarter', 'fiscal', 'economy', 'economic')
+    strong_hits = 0
+    for w in strong:
+        if w in t:
+            strong_hits += 1
+    mid_hits = 0
+    for w in mid:
+        if w in t:
+            mid_hits += 1
+    if ('oil' in t) and ('prices' in t or 'crude' in t or 'opec' in t):
+        strong_hits += 1
+    if ('coach' in t or 'scored' in t or 'touchdown' in t or 'quarterback' in t) and strong_hits < 2:
+        return -1
+    if strong_hits >= 2 and mid_hits >= 1:
+        return 2
+    if strong_hits >= 3:
+        return 2
+    if strong_hits == 1 and mid_hits >= 3:
+        return 2
+    if strong_hits == 1 and mid_hits >= 2 and ('percent' in t or 'billion' in t or 'million' in t or 'prices' in t):
+        return 2
+    return -1
+
+def lf_biz_stock_move(text):
+    import re
+    t = text.lower()
+    if re.search(r'\b(shares|stock)\b[^.]{0,80}\b(rose|fell|gained|dropped|climbed|slipped|declined|advanced|surged|tumbled|jumped|slumped)\b', t):
+        return 2
+    if re.search(r'\b(rose|fell|gained|dropped|climbed|slipped|declined|advanced|surged|tumbled|jumped|slumped)\b[^.]{0,60}\b(shares|stock)\b', t):
+        return 2
+    if 's&p 500' in t or 'nasdaq composite' in t or 'dow jones' in t or 'nyse' in t or 'nasdaq' in t:
+        if 'index' in t or 'composite' in t or 'average' in t or 'stock' in t or 'shares' in t or 'closed' in t or 'rose' in t or 'fell' in t:
+            return 2
+    if re.search(r'52-week (high|low)', t) and ('share' in t or 'stock' in t):
+        return 2
+    if re.search(r'traded at \$?\d', t):
+        return 2
+    return -1
+
+LFS = [lf_world_politics, lf_world_conflict, lf_sports_competition, lf_sports_results, lf_business_earnings, lf_business_economy, lf_technology_computing, lf_technology_science, lf_sports_lex_balance, lf_tech_gadgets_lex, lf_biz_market_lex, lf_biz_stock_move]

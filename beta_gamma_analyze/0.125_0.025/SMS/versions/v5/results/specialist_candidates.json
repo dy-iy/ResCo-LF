@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "本轮瞄准ham残差簇：非正式俚语、短问句、时间安排、第一人称叙事；以上均加入推广词抑制以避免误伤。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_informal_net_polarity_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "非正式俚语命中≥2且无任何推广词→ham，覆盖160条弃权样本",
+      "code": "def lf_informal_net_polarity_ham(text):\n    import re\n    t = text.lower()\n    ham_words = [\"ya\", \"u\", \"ur\", \"wat\", \"wot\", \"lor\", \"gud\", \"hey\", \"dont\", \"cant\", \"wont\", \"aint\", \"nite\", \"thanx\", \"cuz\", \"coz\", \"gonna\", \"wanna\", \"dunno\", \"kinda\", \"lol\", \"haha\", \"cheers\", \"mate\", \"biatch\", \"gal\", \"yer\", \"nxt\", \"ave\", \"dear\", \"hun\", \"xx\"]\n    spam_words = [\"free\", \"prize\", \"claim\", \"voucher\", \"ringtone\", \"prem\", \"txt\", \"unsubscribe\", \"subscribe\", \"offer\", \"urgent\", \"guaranteed\", \"cash\", \"winner\", \"won\", \"bonus\", \"discount\", \"click\", \"http\", \"www\", \"call now\", \"limited\", \"selected\", \"congrats\", \"congratulations\", \"tone\"]\n    hs = 0\n    ss = 0\n    for w in ham_words:\n        if re.search(r\"(?<![a-z])\" + w + r\"(?![a-z])\", t):\n            hs += 1\n    for w in spam_words:\n        if re.search(r\"(?<![a-z])\" + re.escape(w) + r\"(?![a-z])\", t):\n            ss += 1\n    if hs >= 2 and ss == 0:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_question_informal_ham",
+      "paradigm": "structural",
+      "rationale": "短问句含u/ur/still且无促销或短号码→ham",
+      "code": "def lf_question_informal_ham(text):\n    import re\n    t = text.lower().strip()\n    if \"?\" not in t or len(t) > 130:\n        return -1\n    if re.search(r\"\\d{4,}|http|www\\.|\\.com|free|prize|claim|ringtone|prem|unsubscribe|subscribe|offer|urgent|winner|congrats|voucher|cash|txt stop|call now\", t):\n        return -1\n    if re.search(r\"(?<![a-z])(u|ur|ya|you|your|wat|wot|dont|didnt|still|doing|got|get|gonna|wanna|aint|hey)(?![a-z])\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_plan_ready_time_ham",
+      "paradigm": "pattern",
+      "rationale": "时间词+准备/见面词且无推广→ham，覆盖约定类",
+      "code": "def lf_plan_ready_time_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r\"http|www\\.|\\.com|\\bfree\\b|\\bprize\\b|\\bclaim\\b|ringtone|\\bprem\\b|unsubscribe|\\bsubscribe\\b|\\bwinner\\b|\\bcongrats\\b|call now|\\burgent\\b|\\bvoucher\\b|\\bcash\\b|\\bselected\\b|\\boffer\\b\", t):\n        return -1\n    if re.search(r\"be ready\", t):\n        return 0\n    when = r\"(tomorrow|tonight|today|morning|afternoon|evening|weekend|next week|later|monday|tuesday|wednesday|thursday|friday|saturday|sunday|(?<![a-z])(mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?![a-z]))\"\n    if re.search(when, t) and re.search(r\"(ready|meet|meeting|coming|come over|pick (u|you) up|pick up|bring|waiting|see ya|see you|cya|on my way)\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_personal_narrative_firstperson_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "第一人称叙事+情绪/关系词且无推广→ham，覆盖长短信",
+      "code": "def lf_personal_narrative_firstperson_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r\"http|www\\.|\\.com|\\bprize\\b|\\bfree\\b|\\bclaim\\b|ringtone|\\bprem\\b|unsubscribe|\\bsubscribe\\b|\\bwinner\\b|\\bcongrats\\b|call now|\\burgent\\b|\\bvoucher\\b|\\bcash\\b|\\bselected\\b\", t):\n        return -1\n    marks = [\"i'm\", \"i've\", \"i dont\", \"i don't\", \"i can't\", \"i cant\", \"i didn't\", \"i didnt\", \"my \", \"me \", \"you know\", \"you've\", \"your \", \"we \", \"she \", \"he \", \"myself\", \"i think\", \"i feel\"]\n    fp = 0\n    for w in marks:\n        if w in t:\n            fp += 1\n    if fp < 2:\n        return -1\n    if re.search(r\"can't|cannot|don't|dont|didn't|didnt|never|hurt|sorry|feel|feeling|stressed|depressed|mean|intention|cry|upset|lonely|worry|wish|sick|tired|angry|mad at|relationship|friend|family|because|why\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_slang_typo_chat_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "两条以上短信俚语/错拼且无推广→ham，拓低资源表达",
+      "code": "def lf_slang_typo_chat_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r\"http|www\\.|\\.com|\\bprize\\b|\\bfree\\b|\\bclaim\\b|ringtone|\\bprem\\b|unsubscribe|\\bsubscribe\\b|\\bwinner\\b|\\bcongrats\\b|call now|\\burgent\\b|\\bvoucher\\b|\\bcash\\b|\\bselected\\b|\\btxt\\b\", t):\n        return -1\n    slang = [\"ya\", \"yer\", \"u\", \"ur\", \"nite\", \"thanx\", \"nxt\", \"cuz\", \"coz\", \"wat\", \"wot\", \"gud\", \"lor\", \"dunno\", \"gonna\", \"wanna\", \"aint\", \"luv\", \"wiv\", \"biatch\", \"sh!t\", \"sh!jas\", \"blimey\", \"cheers\", \"mate\", \"xoxo\", \"haha\", \"lol\", \"ta\"]\n    hits = 0\n    for w in slang:\n        if re.search(r\"(?<![a-z])\" + re.escape(w) + r\"(?![a-z])\", t):\n            hits += 1\n    if hits >= 2:\n        return 0\n    return -1\n"
+    }
+  ]
+}

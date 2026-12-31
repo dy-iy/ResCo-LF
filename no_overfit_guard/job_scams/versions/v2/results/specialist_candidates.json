@@ -1,0 +1,81 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "覆盖 scam 的企业样板文、空洞文员、斜杠标题及 non-scam 的团队文化和运营合规子簇，用词典平衡与结构正则扩展低召回。",
+    "PrecisionSurgeon": "删除或收紧两个正收益问题LF，补充诱骗/佣金负面守卫。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_corp_boilerplate_scam",
+      "paradigm": "lexicon_balance",
+      "rationale": "企业样板话术密度高且缺少具体任职要求→判诈骗",
+      "code": "def lf_new_corp_boilerplate_scam(text):\n    t = text.lower()\n    boiler = [\"corporate overview\", \"approximately\", \"employees in\", \"people in\", \"countries\", \"global provider\", \"equal opportunity\", \"why choose\", \"world-class\", \"industry leader\", \"our values\", \"our people\", \"our vision\", \"mission\", \"passion\", \"common purpose\", \"global company\", \"leading provider\", \"products, systems and services\", \"oil and gas\", \"industry engineering\"]\n    concrete = [\"years of experience\", \"years experience\", \"bachelor\", \"master\", \"proficiency\", \"qualifications\", \"requirements\", \"responsibilities\", \"skills\", \"salary\", \"benefits\", \"join our team\", \"looking for\", \"how to apply\", \"apply now\"]\n    b = sum(1 for w in boiler if w in t)\n    c = sum(1 for w in concrete if w in t)\n    if b >= 3 and c <= 2:\n        return 1\n    if b >= 4 and c <= 3:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_clerical_vague_scam",
+      "paradigm": "structural",
+      "rationale": "空洞文员职责堆叠且无任职要求/斜杠急聘→判诈骗",
+      "code": "def lf_new_clerical_vague_scam(text):\n    import re\n    t = text.lower()\n    vague = [\"performs other duties as assigned\", \"other duties as assigned\", \"as needed\", \"answer telephone\", \"answer incoming calls\", \"answers incoming calls\", \"answer all incoming\", \"greet visitors\", \"greets visitors\", \"take messages\", \"direct calls\", \"transfer and screen calls\", \"file, fax\", \"file correspondence\", \"data entry\", \"administrative assistant\", \"receptionist\", \"front desk\", \"office supplies\", \"schedule appointments\"]\n    concrete = [\"years of experience\", \"years experience\", \"bachelor\", \"degree\", \"proficiency\", \"qualifications\", \"requirements\", \"responsibilities include\", \"salary\", \"benefits\", \"join our team\", \"looking for\", \"client location\", \"safety\", \"quality standards\", \"team lead\", \"coordinate work\", \"management\", \"develop\", \"software\", \"technical\"]\n    v = sum(1 for w in vague if w in t)\n    c = sum(1 for w in concrete if w in t)\n    slash_title = bool(re.search(r\"(?:clerk|assistant|receptionist|data entry|admin)[^.!?]{0,50}/[^.!?]{0,80}(?:assistant|receptionist|clerk|data entry|admin|payroll)\", t))\n    urgent = \"needed!\" in t or \"immediate\" in t\n    if v >= 3 and c <= 1:\n        return 1\n    if (slash_title or urgent) and v >= 2 and c <= 1:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_slash_title_scam",
+      "paradigm": "pattern",
+      "rationale": "多斜杠拼接职位名、急聘感叹号或拼写错乱的文员标题→判诈骗",
+      "code": "def lf_new_slash_title_scam(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:data entry|administrative|admin|office|customer service|receptionist|payroll|pay roll|clerk|assistant)\\b(?:\\s*/\\s*[a-z][a-z\\s]{1,20}){2,}\", t):\n        return 1\n    if re.search(r\"(?:administartive|receiptionist|assistence|asistance|secretery|administative)\", t):\n        return 1\n    if \"needed!\" in t and re.search(r\"data entry|administrative|receptionist|clerk|assistant\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_role_development_nonscam",
+      "paradigm": "lexicon_balance",
+      "rationale": "岗位职责/团队产品设计等正规招聘语篇线索占优且无诈骗话术→判正常",
+      "code": "def lf_new_role_development_nonscam(text):\n    t = text.lower()\n    pos = [\"join our team\", \"join us\", \"our team\", \"growing\", \"looking for\", \"we're looking\", \"responsibilities\", \"qualifications\", \"you'll\", \"product\", \"design\", \"develop\", \"development\", \"collaborate\", \"benefits\", \"health\", \"vacation\", \"work/life\", \"life/work\", \"opportunity\", \"customer\", \"business\", \"company\", \"role\", \"management\", \"skills\", \"experience\", \"marketing\", \"content\", \"creative\", \"campaign\", \"brand\", \"engineer\", \"software\", \"data\", \"sales\"]\n    neg = [\"guaranteed\", \"no experience\", \"earn up to\", \"weekly pay\", \"cash\", \"unlimited\", \"get rich\", \"work from home\", \"make money\", \"passive income\", \"corporate overview\", \"equal opportunity\", \"approximately\", \"countries\", \"our people\", \"oil and gas\", \"data entry clerk\", \"other duties as assigned\", \"needed!\"]\n    p = sum(1 for w in pos if w in t)\n    n = sum(1 for w in neg if w in t)\n    if p >= 5 and n == 0:\n        return 0\n    if p >= 7 and n <= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_ops_compliance_nonscam",
+      "paradigm": "lexicon_balance",
+      "rationale": "运营合规类岗位职责细节充分且无空洞文员套话→判正常",
+      "code": "def lf_new_ops_compliance_nonscam(text):\n    t = text.lower()\n    ops = [\"client location\", \"quality standards\", \"safety\", \"procedures\", \"accuracy\", \"reports\", \"logs\", \"measurements\", \"coordinate\", \"maintain\", \"ensure adherence\", \"guidelines\", \"support\", \"customer care\", \"high volume\", \"production environment\", \"team lead\", \"supervise\", \"training\", \"compliance\", \"schedules\", \"process mail\", \"cross-functional\", \"internal and external\", \"financial reporting\", \"administration support\", \"business need\"]\n    scammy = [\"other duties as assigned\", \"performs other duties\", \"needed!\", \"data entry\", \"receptionist\", \"no experience\", \"guaranteed\", \"earn up to\", \"corporate overview\", \"approximately\"]\n    o = sum(1 for w in ops if w in t)\n    s = sum(1 for w in scammy if w in t)\n    if o >= 4 and s == 0:\n        return 0\n    if o >= 6 and s <= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_team_responsibilities",
+      "paradigm": "surgery",
+      "rationale": "删除收益正且误将诈骗文本判正常，覆盖可替代",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_team_responsibilities",
+      "paradigm": "surgery",
+      "rationale": "职责匹配过宽且缺负面守卫，对诱骗线索弃权",
+      "code": "def lf_team_responsibilities(text):\n    import re\n    text = text.lower()\n    if re.search(r\"\\b(?:no experience|unlimited commission|sign up today|click here|work from home|start earning|no fees?|daily pay|apply now|urgent|immediate start|limited positions|guaranteed income)\\b\", text):\n        return ABSTAIN\n    duties = re.search(r\"\\b(?:responsibilities|duties|responsible for|key responsibilities|duties include|responsibilities include)\\b\", text)\n    if duties and re.search(r\"\\b(?:work closely with|collaborate with|report(?:s|ing)? to|liaise with)\\b\", text):\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_spare_time_income",
+      "paradigm": "surgery",
+      "rationale": "覆盖极低且误判正常居家招聘，删除微增分",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_spare_time_income",
+      "paradigm": "surgery",
+      "rationale": "收紧为空闲/兼职场景，去除宽泛居家词并排除佣金",
+      "code": "def lf_spare_time_income(text):\n    import re\n    text = text.lower()\n    if re.search(r\"\\b(?:no fees? to pay|unlimited commission|no experience necessary|sign up today|join us|click on|by phone)\\b\", text):\n        return ABSTAIN\n    flexible = re.search(r\"\\b(?:spare time|free time|work anytime|part[-\\s]?time|extra hours)\\b\", text)\n    if flexible and re.search(r\"\\b(?:extra income|easy money|daily pay|start earning|cash)\\b\", text):\n        return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

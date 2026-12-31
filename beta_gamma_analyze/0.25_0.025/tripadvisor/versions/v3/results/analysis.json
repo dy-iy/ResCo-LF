@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 聚焦负面残差：价值星级错配、卫生、服务态度、长文本净极性、显式否定；3条lexicon_balance。；PrecisionSurgeon: 优先删除正向delta的staff/recommend，收紧词典净分并加负向守卫",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_not_quality_explicit",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "瞄准显式否定质量：not good/clean、wasn't worth、far from good等。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_rude_service_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "瞄准服务态度残差：rude、unhelpful、refused等词，需强词或双证据。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_lexicon_net",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "加强负向词权重与否定归一化，提高净分阈值"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_sanitary_filth_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "瞄准卫生残差：脏污、霉菌、虫害等词，带否定过滤与强词判定。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_value_starrating_pattern",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "瞄准星级/价格错配：not worth、overpriced、not 4/5 star等显式价值否定。"
+    }
+  ]
+}

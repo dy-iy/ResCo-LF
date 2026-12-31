@@ -1,0 +1,198 @@
+{
+  "lf_version": "v1",
+  "aggregator": "simple_vote",
+  "model": "tfidf_logistic_regression",
+  "train": {
+    "total": 13037,
+    "used": 3372,
+    "abstained_removed": 9665,
+    "World": 641,
+    "Sports": 1163,
+    "Business": 751,
+    "Sci/Tech": 817
+  },
+  "input_sha256": {
+    "versions/v1/simple_vote/weak_labels.csv": "97d4d93a9d8c963188fde1183fd4636b7c37dcd3721cad12417684c8018f2156",
+    "versions/v1/simple_vote/metrics.json": "3438cd0ea503af2191df178c31a554b640c9f8e10224cdb1061a652254065237",
+    "versions/v1/lfs.py": "8159c36c464170fcae803357a43be70c987e2c8a3c7479571575fddc807374bb",
+    "data/huffpost_4/train_unlabeled.csv": "84c92077a4abb3195c3e865725d07a99bd60cbef5d5749722375a0f0e183de95",
+    "data/huffpost_4/valid.csv": "ab14ec7bf1c91ab2eeb32d8f980cc492c35a24b31f57ed00251aa7fa341a6ea7",
+    "data/huffpost_4/test.csv": "8d09270123370f60aac63eff387bd7176c0dc72b3db8373275e0aca133ca3137"
+  },
+  "status": "completed",
+  "tuning": [
+    {
+      "C": 0.1,
+      "selection_score": 0.231200101553529,
+      "macro_f1": 0.231200101553529,
+      "accuracy": 0.3376274825550188
+    },
+    {
+      "C": 1.0,
+      "selection_score": 0.6834609224551367,
+      "macro_f1": 0.6834609224551367,
+      "accuracy": 0.6918947933440687
+    },
+    {
+      "C": 10.0,
+      "selection_score": 0.7161381984243463,
+      "macro_f1": 0.7161381984243463,
+      "accuracy": 0.7208803005904455
+    }
+  ],
+  "config": {
+    "sklearn_version": "1.7.2",
+    "vectorizer": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 100000,
+      "sublinear_tf": true,
+      "vocabulary_size": 79795
+    },
+    "logistic_regression": {
+      "C": 10.0,
+      "solver": "lbfgs",
+      "max_iter": 2000,
+      "random_state": 42,
+      "class_weight": null
+    },
+    "training_target": "non-abstained train hard weak_label",
+    "selection": "valid Macro-F1, ties use first C",
+    "prediction": "argmax, no abstention",
+    "class_order": [
+      "World",
+      "Sports",
+      "Business",
+      "Sci/Tech"
+    ],
+    "upstream_label_model": {
+      "library": "simple_vote",
+      "fit_split": null,
+      "class_balance_source": "not_used",
+      "validation_gold_usage": "evaluation_only",
+      "tie_break_policy": "abstain",
+      "all_abstain_policy": "abstain",
+      "train_gold_used_for_fit": false,
+      "test_gold_used_for_fit": false,
+      "probability_class_order": [
+        "World",
+        "Sports",
+        "Business",
+        "Sci/Tech"
+      ]
+    }
+  },
+  "valid": {
+    "n_samples": 1863,
+    "accuracy": 0.7208803005904455,
+    "World": {
+      "support": 330,
+      "precision": 0.8031496062992126,
+      "recall": 0.6181818181818182,
+      "f1": 0.6986301369863014
+    },
+    "Sports": {
+      "support": 508,
+      "precision": 0.7670068027210885,
+      "recall": 0.8877952755905512,
+      "f1": 0.822992700729927
+    },
+    "Business": {
+      "support": 599,
+      "precision": 0.7286527514231499,
+      "recall": 0.6410684474123539,
+      "f1": 0.6820603907637656
+    },
+    "Sci/Tech": {
+      "support": 426,
+      "precision": 0.6153846153846154,
+      "recall": 0.7136150234741784,
+      "f1": 0.6608695652173913
+    },
+    "macro_f1": 0.7161381984243463,
+    "confusion_matrix": [
+      [
+        204,
+        52,
+        48,
+        26
+      ],
+      [
+        12,
+        451,
+        22,
+        23
+      ],
+      [
+        33,
+        41,
+        384,
+        141
+      ],
+      [
+        5,
+        44,
+        73,
+        304
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 3724,
+    "accuracy": 0.7397959183673469,
+    "World": {
+      "support": 659,
+      "precision": 0.8500986193293886,
+      "recall": 0.65402124430956,
+      "f1": 0.7392795883361921
+    },
+    "Sports": {
+      "support": 1015,
+      "precision": 0.7900599828620394,
+      "recall": 0.9083743842364532,
+      "f1": 0.845096241979835
+    },
+    "Business": {
+      "support": 1198,
+      "precision": 0.7557692307692307,
+      "recall": 0.656093489148581,
+      "f1": 0.7024128686327078
+    },
+    "Sci/Tech": {
+      "support": 852,
+      "precision": 0.6099009900990099,
+      "recall": 0.7230046948356808,
+      "f1": 0.6616541353383458
+    },
+    "macro_f1": 0.7371107085717702,
+    "confusion_matrix": [
+      [
+        431,
+        79,
+        91,
+        58
+      ],
+      [
+        15,
+        922,
+        22,
+        56
+      ],
+      [
+        48,
+        84,
+        786,
+        280
+      ],
+      [
+        13,
+        82,
+        141,
+        616
+      ]
+    ]
+  }
+}

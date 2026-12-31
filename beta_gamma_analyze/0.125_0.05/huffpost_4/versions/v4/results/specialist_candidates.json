@@ -1,0 +1,81 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准Business职业建议与Sci/Tech平台两大残差簇，辅以World权利治理、Sports赛场媒体词表及建议文体结构。",
+    "PrecisionSurgeon": "收紧外交/赛事/商业LF边界，外交LF另给删除候选。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_business_career_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "Business最大残差簇：职业、雇佣、薪酬和创业词族加权，补职场词表盲区。",
+      "code": "def lf_new_business_career_lex(text):\n    import re\n    t = text.lower()\n    words = set(re.findall(r\"[a-z][a-z'-]+\", t))\n    strong_w = {\"career\", \"careers\", \"resume\", \"promotion\", \"salary\", \"salaries\", \"hiring\", \"recruiter\", \"freelance\", \"entrepreneur\", \"startup\", \"startups\", \"budget\", \"revenue\", \"revenues\", \"profit\", \"profits\", \"shareholder\", \"shareholders\", \"investor\", \"investors\", \"layoff\", \"layoffs\", \"workplace\", \"colleagues\", \"networking\", \"negotiation\", \"negotiations\", \"quarterly\", \"earnings\", \"inflation\", \"merger\", \"acquisition\", \"marketing\", \"retirement\", \"mortgage\", \"recession\", \"stocks\", \"dividend\", \"franchise\", \"corporate\"}\n    strong_phr = [\"job interview\", \"small business\", \"human resources\", \"supply chain\", \"wall st\"]\n    weak_w = {\"company\", \"companies\", \"business\", \"businesses\", \"job\", \"jobs\", \"work\", \"working\", \"worker\", \"workers\", \"employee\", \"employees\", \"customer\", \"customers\", \"money\", \"pay\", \"paid\", \"market\", \"markets\", \"economy\", \"economic\", \"industry\", \"tax\", \"taxes\", \"sales\", \"price\", \"prices\", \"bank\", \"trade\", \"wage\", \"wages\", \"hire\", \"hired\", \"office\", \"firm\", \"client\", \"clients\"}\n    s = len(words & strong_w) + sum(1 for p in strong_phr if p in t)\n    w = len(words & weak_w)\n    if s >= 1 and s * 2 + w >= 4:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_business_advice_struct",
+      "paradigm": "structural",
+      "rationale": "Business建议文体：主题词2个以上、建议句式和第二人称，覆盖职业指南长文。",
+      "code": "def lf_new_business_advice_struct(text):\n    import re\n    t = text.lower()\n    words = set(re.findall(r\"[a-z][a-z'-]+\", t))\n    topic = {\"career\", \"careers\", \"job\", \"jobs\", \"work\", \"working\", \"boss\", \"manager\", \"managers\", \"office\", \"salary\", \"interview\", \"interviews\", \"hiring\", \"company\", \"companies\", \"business\", \"money\", \"client\", \"clients\", \"customer\", \"customers\", \"employee\", \"employees\", \"worker\", \"workers\", \"productivity\", \"negotiate\", \"negotiation\", \"market\", \"invest\", \"investing\", \"budget\", \"conference\", \"conferences\", \"resume\", \"promotion\", \"freelance\", \"entrepreneur\", \"startup\"}\n    advice_phr = [\"how to\", \"here's how\", \"ways to\", \"way to\", \"tips for\", \"guide to\", \"reasons to\", \"steps to\", \"you should\", \"you can\", \"you need\", \"your career\", \"your job\", \"your money\", \"your boss\", \"your time\", \"don't \"]\n    tc = len(words & topic)\n    ac = sum(1 for p in advice_phr if p in t)\n    second = (\"you \" in t or \"your \" in t or \"you're\" in t)\n    if tc >= 2 and ac >= 1 and second:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_tech_platform_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "Sci/Tech平台类残差：社交平台、应用、网络安全词族加权，区别于设备与科研。",
+      "code": "def lf_new_tech_platform_lex(text):\n    import re\n    t = text.lower()\n    words = set(re.findall(r\"[a-z][a-z'-]+\", t))\n    strong_w = {\"facebook\", \"google\", \"apple\", \"twitter\", \"youtube\", \"instagram\", \"snapchat\", \"amazon\", \"microsoft\", \"netflix\", \"iphone\", \"android\", \"smartphone\", \"smartphones\", \"app\", \"apps\", \"software\", \"algorithm\", \"algorithms\", \"hacker\", \"hackers\", \"cyber\", \"cybersecurity\", \"malware\", \"encryption\", \"password\", \"passwords\", \"website\", \"websites\", \"internet\", \"digital\", \"gadget\", \"gadgets\", \"device\", \"devices\", \"streaming\", \"robot\", \"robots\", \"drone\", \"drones\", \"tech\", \"technology\"}\n    strong_phr = [\"social media\", \"data breach\", \"silicon valley\", \"self-driving\", \"virtual reality\", \"artificial intelligence\", \"tech company\", \"user data\", \"tech giant\"]\n    weak_w = {\"user\", \"users\", \"privacy\", \"data\", \"platform\", \"platforms\", \"profile\", \"post\", \"posts\", \"update\", \"updates\", \"account\", \"accounts\", \"mobile\", \"screen\", \"video\", \"videos\", \"web\", \"network\", \"networks\", \"computer\", \"computers\", \"phone\", \"phones\", \"camera\", \"wearable\", \"wireless\", \"chip\", \"chips\", \"server\", \"servers\", \"browser\", \"email\", \"online\", \"cloud\"}\n    s = len(words & strong_w) + sum(1 for p in strong_phr if p in t)\n    w = len(words & weak_w)\n    if s >= 1 and s * 2 + w >= 4:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_world_rights_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "World权利治理簇：国际法庭、人权、难民和议会词族加权，补冲突词表。",
+      "code": "def lf_new_world_rights_lex(text):\n    import re\n    t = text.lower()\n    words = set(re.findall(r\"[a-z][a-z'-]+\", t))\n    strong_w = {\"tribunal\", \"genocide\", \"asylum\", \"refugee\", \"refugees\", \"sanctions\", \"parliament\", \"ambassador\", \"diplomat\", \"diplomats\", \"treaty\", \"protesters\", \"demonstrators\", \"lawmakers\", \"deportation\", \"deported\", \"immigration\", \"immigrants\", \"authorities\", \"troops\", \"airstrike\", \"militants\", \"insurgents\", \"ministry\", \"referendum\", \"coup\", \"embassy\", \"massacre\", \"extremists\", \"militia\", \"coalition\", \"election\", \"elections\", \"humanitarian\", \"diplomatic\"}\n    strong_phr = [\"human rights\", \"supreme court\", \"prime minister\", \"foreign minister\", \"united nations\", \"european union\", \"war crimes\", \"death penalty\", \"far right\", \"pope francis\", \"international court\", \"security council\", \"state department\", \"white house\", \"police said\", \"police officer\", \"law enforcement\", \"presidential\"]\n    weak_w = {\"police\", \"officials\", \"official\", \"court\", \"courts\", \"judge\", \"killed\", \"died\", \"murder\", \"arrested\", \"arrest\", \"ban\", \"banned\", \"law\", \"laws\", \"rights\", \"protest\", \"protests\", \"violence\", \"attack\", \"attacks\", \"victims\", \"crisis\", \"minister\", \"country\", \"countries\", \"nation\", \"nations\", \"government\", \"president\", \"world\", \"foreign\", \"international\", \"vote\", \"voters\", \"campaign\", \"military\", \"border\", \"residents\", \"citizens\"}\n    s = len(words & strong_w) + sum(1 for p in strong_phr if p in t)\n    w = len(words & weak_w)\n    if s >= 1 and s * 2 + w >= 4:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_sports_media_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "Sports赛场媒体簇：选秀、回放、新秀、赛程与vs.模式，补赛事与项目词表。",
+      "code": "def lf_new_sports_media_lex(text):\n    import re\n    t = text.lower()\n    words = set(re.findall(r\"[a-z][a-z'-]+\", t))\n    strong_w = {\"touchdown\", \"touchdowns\", \"dunk\", \"dunks\", \"drafted\", \"rookie\", \"rookies\", \"quarterback\", \"pitcher\", \"goalkeeper\", \"striker\", \"midfielder\", \"halftime\", \"playoffs\", \"bracket\", \"roster\", \"mvp\", \"recap\", \"defeats\", \"routs\", \"rebounds\"}\n    strong_phr = [\"highlight reel\", \"free agent\", \"final score\", \"box score\", \"all-star\", \"game-winning\", \"buzzer beater\", \"walk-off\", \"vs.\"]\n    weak_w = {\"game\", \"games\", \"win\", \"wins\", \"won\", \"team\", \"teams\", \"player\", \"players\", \"coach\", \"coaches\", \"season\", \"championship\", \"tournament\", \"score\", \"scores\", \"scored\", \"fans\", \"athlete\", \"athletes\", \"league\", \"match\", \"matches\", \"round\", \"semifinal\", \"finals\", \"victory\", \"defeat\", \"injured\", \"injury\", \"traded\", \"trade\", \"draft\", \"sports\", \"sport\", \"title\", \"titles\", \"assist\", \"assists\", \"goal\", \"goals\", \"ncaa\", \"playoff\", \"jersey\", \"stadium\", \"arena\", \"referee\", \"penalty\", \"overtime\"}\n    s = len(words & strong_w) + sum(1 for p in strong_phr if p in t)\n    w = len(words & weak_w)\n    if s >= 1 and s * 2 + w >= 4:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_diplomacy",
+      "paradigm": "surgery",
+      "rationale": "排除商业金融、体育、数字科技语境，计数对抗。",
+      "code": "def lf_world_diplomacy(text):\n    import re\n    t = text.lower()\n    world_terms = [\"prime minister\", \"foreign minister\", \"parliament\", \"presidential election\", \"united nations\", \"ambassador\", \"ambassadors\", \"diplomat\", \"diplomats\", \"peace talks\"]\n    world_hits = 0\n    for w in world_terms:\n        if re.search(r\"\\b\" + re.escape(w) + r\"\\b\", t):\n            world_hits += 1\n    if world_hits == 0:\n        return ABSTAIN\n    rival_terms = [\"bailout\", \"euro-zone\", \"eurozone\", \"budget\", \"debt\", \"stock\", \"stocks\", \"shares\", \"investor\", \"investors\", \"market\", \"markets\", \"economy\", \"business\", \"company\", \"companies\", \"foundation\", \"software\", \"internet\", \"web\", \"website\", \"digital\", \"social media\", \"technology\", \"soccer\", \"football\", \"olympic\", \"olympics\", \"athlete\", \"athletes\", \"team\", \"teams\", \"quarterback\", \"coach\", \"sports\", \"league\", \"match\"]\n    rival_hits = 0\n    for w in rival_terms:\n        if re.search(r\"\\b\" + re.escape(w) + r\"\\b\", t):\n            rival_hits += 1\n    if rival_hits >= world_hits:\n        return ABSTAIN\n    return 0\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_world_diplomacy",
+      "paradigm": "surgery",
+      "rationale": "删除收益为正且边界易冲突，提供删除候选。",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_events",
+      "paradigm": "surgery",
+      "rationale": "以政治国际/科技词计数压制纯赛事触发。",
+      "code": "def lf_sports_events(text):\n    import re\n    t = text.lower()\n    sports_pat = r\"\\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|world series|grand slam|playoffs)\\b\"\n    matches = re.findall(sports_pat, t)\n    if not matches:\n        return ABSTAIN\n    rival_terms = [\"russia\", \"russian\", \"north korea\", \"china\", \"beijing\", \"government\", \"president\", \"prime minister\", \"minister\", \"parliament\", \"election\", \"protest\", \"protesters\", \"demonstrators\", \"activist\", \"activists\", \"activism\", \"human rights\", \"amnesty\", \"police\", \"military\", \"war\", \"refugee\", \"refugees\", \"diplomat\", \"political\", \"politics\", \"sanctions\", \"virus\", \"covid\", \"software\", \"internet\", \"web\", \"website\", \"google\", \"computer\", \"inventor\", \"engineer\", \"science\", \"research\", \"brain\", \"study\", \"technology\", \"social media\", \"app\", \"digital\", \"data\", \"algorithm\"]\n    rival_hits = 0\n    for w in rival_terms:\n        if re.search(r\"\\b\" + re.escape(w) + r\"\\b\", t):\n            rival_hits += 1\n    if rival_hits >= len(matches):\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_business_workplace_lex",
+      "paradigm": "surgery",
+      "rationale": "扩充科技体育竞争词并加科技品牌守卫。",
+      "code": "def lf_business_workplace_lex(text):\n    import re\n    t = text.lower()\n    biz_terms = [\"business\", \"company\", \"companies\", \"corporate\", \"marketing\", \"jobs\", \"job cuts\", \"workers\", \"employees\", \"customers\", \"financial\", \"economy\", \"tax\", \"taxes\", \"wall st\", \"wall street\", \"banks\", \"bank\", \"investment\", \"investors\", \"profit\", \"profits\", \"revenue\", \"sales\", \"startup\", \"startups\", \"entrepreneur\", \"founder\", \"industry\", \"market\", \"shares\", \"stocks\", \"merger\", \"acquisition\", \"layoffs\", \"hiring\", \"wages\", \"salaries\", \"retail\", \"manufacturing\", \"trade\", \"tariff\", \"small business\", \"business owner\", \"workforce\", \"shareholders\", \"earnings\", \"ceo\", \"executive\", \"consumers\", \"shoppers\"]\n    rival_terms = [\"patent\", \"patents\", \"innovation\", \"innovative\", \"invention\", \"inventor\", \"technology\", \"tech\", \"software\", \"internet\", \"online\", \"website\", \"web\", \"digital\", \"data\", \"algorithm\", \"product\", \"products\", \"service\", \"services\", \"platform\", \"platforms\", \"twitter\", \"facebook\", \"google\", \"apple\", \"microsoft\", \"amazon\", \"nasa\", \"moon\", \"space\", \"science\", \"scientist\", \"research\", \"study\", \"brain\", \"device\", \"cyber\", \"game\", \"games\", \"team\", \"teams\", \"player\", \"players\", \"athlete\", \"athletes\", \"coach\", \"season\", \"championship\", \"football\", \"basketball\", \"baseball\", \"soccer\", \"sports\", \"olympic\", \"olympics\", \"ncaa\", \"league\", \"match\", \"korea\", \"military\", \"protesters\", \"killed\", \"refugees\", \"election\", \"minister\"]\n    bh = 0\n    for w in biz_terms:\n        if re.search(r\"\\b\" + re.escape(w) + r\"\\b\", t):\n            bh += 1\n    rh = 0\n    for w in rival_terms:\n        if re.search(r\"\\b\" + re.escape(w) + r\"\\b\", t):\n            rh += 1\n    if bh < 2 or bh <= rh:\n        return ABSTAIN\n    brand_terms = [\"twitter\", \"facebook\", \"google\", \"apple\", \"microsoft\", \"amazon\"]\n    has_brand = False\n    for b in brand_terms:\n        if re.search(r\"\\b\" + re.escape(b) + r\"\\b\", t):\n            has_brand = True\n    hard_fin = [\"profit\", \"profits\", \"revenue\", \"earnings\", \"merger\", \"acquisition\", \"layoffs\", \"tariff\", \"economy\", \"bankruptcy\", \"ipo\", \"wages\", \"salaries\", \"tax\"]\n    has_hard = False\n    for w in hard_fin:\n        if re.search(r\"\\b\" + re.escape(w) + r\"\\b\", t):\n            has_hard = True\n    if has_brand and not has_hard:\n        return ABSTAIN\n    return 2\n"
+    }
+  ]
+}

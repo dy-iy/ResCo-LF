@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 负类召回严重滞后：4条负类（质量词典/否定失败/微弱褒扬/短评贬抑）+1条正向技艺词典；PrecisionSurgeon: 三LF均保留并收紧边界，处理否定、转折、习语与条件句",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_craft_praise_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正类：技艺/审美褒义词典+末段加权，补正向残差簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_short_dismissal",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "负类：短评含贬义词且无褒义词即判负，覆盖短句残差"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_quality_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类：质量贬义词净分+末段与转折后加权，覆盖长评残差"
+    }
+  ]
+}

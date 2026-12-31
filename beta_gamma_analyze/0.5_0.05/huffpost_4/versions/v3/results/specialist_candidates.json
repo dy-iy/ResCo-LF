@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准World/Business/SciTech残差簇，以地缘经济词典与官方归属结构扩召回",
+    "PrecisionSurgeon": "三LF加语义守卫：广告/政治语境压制体育，财政商业压制外交。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_geopolitics_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖World地缘冲突与抗议残差，强线索或双线索命中并排除体育商业",
+      "code": "def lf_world_geopolitics_lex(text):\n    t = text.lower()\n    strong = ['ceasefire','airstrike','air strike','humanitarian crisis','rohingya','coup','state-run news agency','war crimes','massacre','militants','insurgents','nuclear test','ballistic missile','missile launch','foreign ministry','united nations','security council','refugees','taliban']\n    for s in strong:\n        if s in t:\n            return 0\n    terms = ['korea','nuclear','missile','military','troops','diplomat','diplomatic','embassy','parliament','sanctions','protesters','protests','civilians','myanmar','syria','iran','iraq','israel','palestinian','gaza','russia','ukraine','venezuela','isis','terrorism','authorities','officials','killed','arrested','murder','police','human rights','border','summit','treaty','coalition','extremists','rebels','afghanistan','pakistan','yemen']\n    hits = 0\n    for s in terms:\n        if s in t:\n            hits += 1\n    sports = ['nba','nfl','touchdown','playoff','dunk','championship','quarterback','home run','world series','super bowl','game 7','roster','coach']\n    biz = ['company','companies','business','stock','stocks','earnings','revenue','profit','investors','shares','marketing','employee','employees']\n    if any(x in t for x in sports):\n        return -1\n    if hits >= 2 and not any(b in t for b in biz):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_official_structural",
+      "paradigm": "structural",
+      "rationale": "以国家实体加官方归属句式识别World国际事件，排除体育商业",
+      "code": "def lf_world_official_structural(text):\n    t = text.lower()\n    countries = ['north korea','south korea','korea','myanmar','rohingya','syria','iran','iraq','israel','palestinian','gaza','russia','ukraine','venezuela','yemen','afghanistan','pakistan','nigeria','sudan','turkey','saudi','egypt','libya','taliban','isis','northern ireland','ireland']\n    attrib = ['said in a statement','state-run','foreign ministry','officials said','authorities said','police said','government said','prime minister','foreign minister','defense ministry','spokesman','spokesperson','human rights','united nations','security council','parliament','military officials','local media']\n    if not any(c in t for c in countries):\n        return -1\n    if not any(a in t for a in attrib):\n        return -1\n    block = ['touchdown','nba','nfl','playoff','dunk','championship','quarterback','home run','roster','coach','earnings','revenue','stocks','merger','acquisition','ipo','gross margin','marketing']\n    if any(b in t for b in block):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_economy_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖Business企业经济市场残差，强词或多线索命中并排除科技体育",
+      "code": "def lf_business_economy_lex(text):\n    t = text.lower()\n    strong = ['wall st','wall street','economy','economic','marketing','financial','corporate','entrepreneur','startup','start-up','revenue','earnings','profit','profits','merger','acquisition','investors','stock market','banking','inflation','tax cut','tariffs','trade war','gdp','ipo','venture capital','supply chain','retail sales','consumer spending','jobs report','unemployment']\n    for s in strong:\n        if s in t:\n            return 2\n    if 'business' in t:\n        return 2\n    terms = ['company','companies','firm','firms','tax','workers','employees','customers','sales','hiring','layoffs','wages','loans','debt','budget','trade','market','stocks','executive','executives','founder','consumer','consumers','banks','price','prices','salary','salaries']\n    hits = 0\n    for s in terms:\n        if s in t:\n            hits += 1\n    if hits < 3:\n        return -1\n    if any(x in t for x in ['touchdown','nba','nfl','playoff','dunk','championship','quarterback','home run','world series','super bowl']):\n        return -1\n    tech = ['apple','google','facebook','microsoft','app','apps','software','device','devices','smartphone','laptop','robot','robots','internet','twitter','cyber','algorithm']\n    if any(x in t for x in tech) and not any(x in t for x in ['revenue','earnings','profit','profits','stock','stocks','shares','merger','acquisition','ipo','sales','investors']):\n        return -1\n    return 2\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_workplace_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准Business裁员招聘职场残差，双短语命中并排除冲突体育语境",
+      "code": "def lf_business_workplace_lex(text):\n    t = text.lower()\n    phrases = ['job cuts','cutting jobs','cut jobs','layoffs','laid off','lay off','unemployment','minimum wage','wage growth','workforce','employees','workers','hiring','human resources','job market','jobs report','full-time','part-time','workplace','recruiter','recruiting','severance','benefits package','labor union','union workers','work from home','gig economy','freelance','job interview','job opening','job openings','staffing']\n    hits = 0\n    for s in phrases:\n        if s in t:\n            hits += 1\n    if hits < 2:\n        if 'employees' in t and ('company' in t or 'companies' in t):\n            return 2\n        return -1\n    block = ['airstrike','militants','troops','refugees','killed','bomb','missile','ceasefire','protesters','touchdown','nba','nfl','playoff','dunk','championship','quarterback','roster','coach']\n    if any(x in t for x in block):\n        return -1\n    return 2\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scitech_research_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖SciTech科研太空数码残差，强词或多词命中并排除商业体育",
+      "code": "def lf_scitech_research_lex(text):\n    t = text.lower()\n    strong = ['nasa','scientists','scientific','science','brain','neanderthal','fossil','fossils','species','evolution','genome','dna','telescope','galaxy','universe','asteroid','spacecraft','rocket launch','space exploration','outer space','space station','space agency','space program','artificial intelligence','machine learning','algorithm','robot','robots','smartphone','virtual reality','self-driving','cyber attack','cybersecurity','dinosaur','prehistoric']\n    for s in strong:\n        if s in t:\n            return 3\n    terms = ['space','planet','earth','humans','ancient','million years','years ago','bones','archaeology','virus','vaccine','cells','technology','tech','internet','online','digital','computer','computers','device','devices','app','apps','facebook','google','apple','microsoft','twitter','amazon','data','engineers','engineer','software','study','research']\n    hits = 0\n    for s in terms:\n        if s in t:\n            hits += 1\n    if hits < 3:\n        return -1\n    if any(x in t for x in ['touchdown','nba','nfl','playoff','dunk','championship','quarterback','home run','world series','super bowl']):\n        return -1\n    if any(x in t for x in ['merger','acquisition','ipo','earnings','revenue','profit','stocks','shareholders','wall st','layoffs','job cuts','marketing']):\n        return -1\n    return 3\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_events",
+      "paradigm": "surgery",
+      "rationale": "加广告、政治抗议、创业语境守卫，减少误报。",
+      "code": "def lf_sports_events(text):\n    \"\"\"职业联赛和大型赛事（加政治/广告/商业语境守卫）。\"\"\"\n    import re\n\n    t = text.lower()\n    if not re.search(r\"\\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|\"\n                     r\"world series|grand slam|playoffs)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:ads?|advertising|advertisers?|marketers?|commercial spots?|\"\n                 r\"demographics?|ad revenue|sponsorship deals?)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:propaganda|delegation|diplomatic|diplomacy|dialogue|peace talks|\"\n                 r\"senators?|senate|protests?|protesters?|demonstrators?|demonstrations?|\"\n                 r\"demonstrat(?:ed|ing)|manifesta\\w*|political|invasion|activists?|dissidents?)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:entrepreneurs?|startups?|venture capital|investors?|\"\n                 r\"silicon valley|market share|revenue growth)\\b\", t):\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_play",
+      "paradigm": "surgery",
+      "rationale": "加经济、科研、太空、疫情、时政守卫，仅留纯赛事。",
+      "code": "def lf_sports_play(text):\n    \"\"\"运动项目、场上角色和得分方式（加商业/科研/科技/时政语境守卫）。\"\"\"\n    import re\n\n    t = text.lower()\n    if not re.search(r\"\\b(?:football|soccer|baseball|basketball|tennis|hockey|\"\n                     r\"quarterbacks?|goalkeepers?|touchdowns?|home runs?)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:scientists?|researchers?|stud(?:y|ies)|research|\"\n                 r\"concussion|brains?|neurolog\\w*)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:economy|economic|economics|investment|investors?|\"\n                 r\"revenue|profits?|markets?|ceo|corps?|network|analysts?|\"\n                 r\"net worth|shareholders?|tax(?:es)?|budget)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:in space|outer space|nasa|astronauts?|microgravity|\"\n                 r\"zero gravity|robots?|servers?|data centers?|software|\"\n                 r\"virtual reality|artificial intelligence)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:covid|coronavirus|pandemic)\\b\", t) and re.search(\n            r\"\\b(?:olympics?|team|players?|russians?|russia)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:presidential election|parliament|inauguration|\"\n                 r\"foreign minister|prime minister)\\b\", t):\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_diplomacy",
+      "paradigm": "surgery",
+      "rationale": "加财政商业守卫及体育语境ambassador守卫，减商业误报。",
+      "code": "def lf_world_diplomacy(text):\n    \"\"\"政府首脑、国际组织和外交活动（加财政/商业与体育语境守卫）。\"\"\"\n    import re\n\n    t = text.lower()\n    if not re.search(r\"\\b(?:prime minister|foreign minister|parliament|presidential election|\"\n                     r\"united nations|ambassadors?|diplomats?|peace talks)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:bailouts?|eurozone|euro-zone|euro zone|tax(?:es)?|budget|\"\n                 r\"deficit|debt|economy|economic|markets?|stocks?|investors?|\"\n                 r\"net worth|hiring|fiscal|monetary|central bank|gdp|inflation|\"\n                 r\"recession|most expensive|fundrais\\w*|shareholders?)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:sports?|football|soccer|basketball|nfl|nba|quarterback|\"\n                 r\"athletes?|olympics?)\\b\", t) and re.search(r\"\\bambassadors?\\b\", t):\n        return ABSTAIN\n    return 0\n"
+    }
+  ]
+}

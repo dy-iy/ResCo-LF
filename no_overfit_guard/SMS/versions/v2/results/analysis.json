@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 瞄准ham的ok、个人对话、占位符残差与spam链接促销、短码收费，多范式补召回",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_ham_personal_convo",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "无URL长数字推广词且有第一人称/私人对话线索，投ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_premium_shortcode",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "高费率/PO Box/16+或退订短码发送结构，投spam"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_link_promo",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "链接/下载语与免费铃声壁纸游戏等促销CTA共现，投spam"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_placeholder",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "含&lt;占位符且无强推广词，多为ham模板闲聊"
+    },
+    {
+      "action": "add",
+      "target": "lf_ok_ack",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "整条仅ok/ok lor/okcan等确认语，高精度覆盖ham"
+    }
+  ]
+}

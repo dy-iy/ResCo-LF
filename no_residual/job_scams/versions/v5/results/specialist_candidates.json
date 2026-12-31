@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "半数以上候选瞄准诈骗类：无门槛暴富话术与缺职责结构；另两条瞄准正规岗的EEO、福利和职责语篇。",
+    "PrecisionSurgeon": "保留高精度职责LF并增加诈骗线索弃权；收紧远程轻松赚钱边界并排除否定、正规要求与技术职责。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scam_hype_vs_duties_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "1:scam。暴富和无门槛词群在后段加权，压过正规职责词群才判诈骗",
+      "code": "def lf_scam_hype_vs_duties_lexicon(text):\n    t = text.lower()\n    n = len(t)\n    if n < 60:\n        return -1\n    scam = [\"extra per day\", \"per day\", \"a day\", \"daily pay\", \"cash daily\", \"cash jobs\", \"weekly pay\", \"work from home\", \"from home\", \"no experience\", \"no any experience\", \"anyone can\", \"suitable for all\", \"perfect for everyone\", \"start immediately\", \"start today\", \"free to join\", \"no fees\", \"zero start-up\", \"be your own boss\", \"unlimited income\", \"easy money\", \"quick cash\", \"earn easily\", \"get paid\", \"work anytime\", \"own pace\", \"free time\", \"take action\", \"get started here\", \"visit here\", \"sign up\", \"flexible hours\", \"make money\", \"earning potential\", \"get rich\", \"spend 30\", \"extra cash\", \"extra income\"]\n    legit = [\"responsibilities\", \"requirements\", \"qualifications\", \"experience in\", \"years of experience\", \"degree\", \"proven\", \"skills\", \"stakeholders\", \"cross-functional\", \"reports to\", \"collaborate\", \"deliverables\", \"compliance\", \"budget\", \"forecast\", \"analysis\", \"engineer\", \"developer\", \"team of\", \"clients\", \"benefits\", \"equal opportunity\", \"salary range\", \"day-to-day\", \"roadmap\", \"kpis\", \"pipeline\", \"architecture\", \"design\", \"implement\", \"documentation\", \"partner with\", \"work closely with\", \"hiring process\"]\n    cut = int(n * 0.6)\n    ss = 0\n    sl = 0\n    sc = 0\n    lc = 0\n    for w in scam:\n        c = t.count(w)\n        if c:\n            wgt = 2 if t.rfind(w) >= cut else 1\n            ss += min(c, 2) * wgt\n            sc += 1\n    for w in legit:\n        c = t.count(w)\n        if c:\n            wgt = 2 if t.rfind(w) >= cut else 1\n            sl += min(c, 2) * wgt\n            lc += 1\n    if sc < 3:\n        return -1\n    if lc <= 1 and ss >= 2 * sl + 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scam_no_barrier_easy_cash",
+      "paradigm": "lexicon_balance",
+      "rationale": "1:scam。多组金钱词+多组零门槛、随时开工词且无正规职责词的组合",
+      "code": "def lf_scam_no_barrier_easy_cash(text):\n    t = text.lower()\n    if len(t) < 80:\n        return -1\n    money = [\"per day\", \"a day\", \"daily\", \"per week\", \"weekly\", \"cash\", \"earn\", \"income\", \"money\", \"get paid\", \"unlimited\", \"extra\", \"biggest\"]\n    barrier = [\"no experience\", \"no any experience\", \"experience not required\", \"no degree\", \"no skills\", \"anyone\", \"everyone\", \"everybody\", \"suitable for all\", \"all welcome\", \"training provided\", \"will train\", \"we train\", \"no fees\", \"free to join\", \"zero\", \"start immediately\", \"start today\", \"start right away\", \"work anytime\", \"flexible\", \"own pace\", \"at home\", \"from home\", \"own place\", \"free time\", \"part time\", \"full time\"]\n    legit = [\"responsibilities\", \"qualifications\", \"requirements\", \"degree in\", \"years of experience\", \"certification\", \"portfolio\", \"reports to\", \"stakeholders\", \"compliance\", \"proven\", \"equal opportunity\"]\n    m = sum(1 for w in money if w in t)\n    b = sum(1 for w in barrier if w in t)\n    l = sum(1 for w in legit if w in t)\n    if l >= 2:\n        return -1\n    if m >= 2 and b >= 3:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scam_money_no_duties_struct",
+      "paradigm": "structural",
+      "rationale": "1:scam。正则匹配按天或周承诺小额高收益，叠加无门槛话术、缺职责条款",
+      "code": "def lf_scam_money_no_duties_struct(text):\n    import re\n    t = text.lower()\n    if len(t) < 80:\n        return -1\n    promo = re.search(r\"(earn|make|get|income|cash|paid|pay)[^.;!?]{0,40}(\\$\\s?\\d{2,4}|\\d{2,4}\\s?(dollars|usd))\", t)\n    if not promo:\n        promo = re.search(r\"\\$\\s?\\d{2,4}[^.;!?]{0,25}(/\\s?day|per day|a day|/\\s?week|per week|daily|weekly|extra)\", t)\n    if not promo:\n        return -1\n    barrier = 0\n    for w in (\"no experience\", \"no any experience\", \"no fee\", \"no fees\", \"free to join\", \"zero start\", \"start immediately\", \"start today\", \"anyone\", \"everyone\", \"suitable for all\", \"work from home\", \"from home\", \"anytime\", \"own place\", \"free time\", \"part time\", \"take action\", \"get started\", \"visit here\", \"click here\", \"here:-\"):\n        if w in t:\n            barrier += 1\n    if barrier < 2:\n        return -1\n    duties = 0\n    for w in (\"responsibilities\", \"qualifications\", \"requirements\", \"you will be responsible\", \"must have\", \"years of experience\", \"degree in\", \"we offer\", \"benefits\", \"reports to\", \"proven\", \"equal opportunity\", \"compliance\", \"stakeholders\"):\n        if w in t:\n            duties += 1\n    if duties >= 2:\n        return -1\n    return 1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_professional_job_lexicon_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "0:non-scam。职责、要求、福利专业词群占优且无暴富话术的长招聘文",
+      "code": "def lf_professional_job_lexicon_balance(text):\n    t = text.lower()\n    if len(t) < 200:\n        return -1\n    pro = [\"responsibilities\", \"qualifications\", \"requirements\", \"you will\", \"you'll\", \"we offer\", \"benefits\", \"experience\", \"degree\", \"skills\", \"team\", \"client\", \"stakeholder\", \"develop\", \"manage\", \"project\", \"reports to\", \"equal opportunity\", \"salary\", \"position\", \"candidates\", \"applicants\", \"interview\", \"collaborate\", \"cross-functional\", \"analysis\", \"strategy\", \"compliance\", \"schedule\", \"budget\", \"deliverables\", \"duties\", \"full-time\", \"office\", \"professional\"]\n    scam = [\"work from home\", \"no experience\", \"extra cash\", \"per day\", \"free to join\", \"no fees\", \"start immediately\", \"anyone can\", \"be your own boss\", \"unlimited income\", \"easy money\", \"get paid\", \"visit here\", \"take action\", \"get started\", \"cash jobs\", \"earn easily\", \"quick cash\", \"suitable for all\", \"no any experience\", \"zero start-up\"]\n    p = 0\n    s = 0\n    pc = 0\n    for w in pro:\n        if w in t:\n            pc += 1\n            p += min(t.count(w), 2)\n    for w in scam:\n        if w in t:\n            s += min(t.count(w), 2)\n    if pc >= 6 and s <= 1 and p >= 3 * s + 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_eeo_benefits_professional",
+      "paradigm": "structural",
+      "rationale": "0:non-scam。平等雇佣与福利用语+职责、岗位主体结构且无暴富话术",
+      "code": "def lf_eeo_benefits_professional(text):\n    t = text.lower()\n    if len(t) < 250:\n        return -1\n    eeo = (\"equal opportunity\", \"without regard to race\", \"protected by law\", \"protected veteran\", \"e-verify\", \"all qualified applicants\", \"discrimination\", \"reasonable accommodation\", \"gender identity\", \"sexual orientation\", \"national origin\")\n    benefits = (\"401(k)\", \"401k\", \"health, dental\", \"health insurance\", \"dental\", \"vision\", \"paid time off\", \"pto\", \"parental leave\", \"life insurance\", \"tuition reimbursement\", \"stock options\", \"medical, dental\", \"employee assistance\")\n    duties = (\"responsibilities\", \"you will\", \"you'll\", \"the ideal candidate\", \"qualifications\", \"requirements\", \"we are looking for\", \"we're looking for\", \"we are seeking\", \"reports to\", \"salary range\", \"this position\", \"this role\", \"applicants\", \"candidates\", \"this individual\")\n    scam = (\"no experience\", \"no fees\", \"free to join\", \"work from home\", \"extra per day\", \"per day\", \"start immediately\", \"anyone can\", \"easy money\", \"unlimited income\", \"take action\", \"get started here\", \"cash jobs\", \"visit here\", \"suitable for all\")\n    e = sum(1 for w in eeo if w in t)\n    b = sum(1 for w in benefits if w in t)\n    d = sum(1 for w in duties if w in t)\n    s = sum(1 for w in scam if w in t)\n    if s >= 1:\n        return -1\n    if e >= 1 and d >= 1:\n        return 0\n    if b >= 2 and d >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_structured_job_duties",
+      "paradigm": "surgery",
+      "rationale": "增加通用诈骗联系/收费线索守卫，EEO不能单独支撑正常判定",
+      "code": "def lf_structured_job_duties(text):\n    import re\n    t = text.lower()\n    duty_pat = r\"(responsibilities include|key responsibilities|primary responsibilities|duties include|essential (?:job )?functions|responsible for|you will (?:be responsible|manage|develop|coordinate|support|ensure|maintain|provide|lead|assist)|reporting to|collaborate with|work closely with|assist (?:in|with)|perform other tasks|adhere to|maintain (?:all )?logs|ensure the appropriate)\"\n    qual_pat = r\"(requirements[:\\s]|qualifications|bachelor|b\\.s\\.|b\\.a\\.|master'?s|degree in|years of experience|proficiency|experience in|ability to|proven|knowledge of|familiarity|high school diploma)\"\n    benefit_pat = r\"(benefits package|competitive salary|health insurance|401\\(?k\\)?|paid time off|dental|vision|retirement|vacation|full benefits|wage/benefit)\"\n    eeo_pat = r\"(equal opportunity|e\\.o\\.e)\"\n    suspicious = r\"(apply directly|direct email|direct phone|company pager|no experience|work from home|work at home|telecommut|start earning|weekly pay|daily pay|wire transfer|western union|money order|processing fee|registration fee|background check fee|credit card|bank account)\"\n    d = len(re.findall(duty_pat, t))\n    q = len(re.findall(qual_pat, t))\n    b = len(re.findall(benefit_pat, t))\n    e = len(re.findall(eeo_pat, t))\n    if re.search(suspicious, t):\n        return -1\n    if d > 0 and (q > 0 or b > 0) and (d + q + b + e) >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_remote_easy_money_pitch",
+      "paradigm": "surgery",
+      "rationale": "排除否定远程、正规福利要求与技术职责，须多线索同时出现",
+      "code": "def lf_remote_easy_money_pitch(text):\n    import re\n    t = text.lower()\n    remote = re.search(r\"(work (?:from|at) home|work from your|from home with|home ?based|telecommut|remote work|work remotely)\", t)\n    neg_remote = re.search(r\"(?:\\bno\\b|\\bnot\\b|\\bnever\\b|\\bcannot\\b|\\bcan't\\b|\\bwithout\\b)\\s+(?:a\\s+)?(?:telecommut\\w*|work(?:ing)?\\s+(?:from|at)\\s+home|remote\\s+work)|no\\s+telecommut|in[- ]office|on[- ]?site|in our offices\", t)\n    low = re.search(r\"(no experience (?:necessary|required|needed)|laptop and phone|few hours (?:a|per) (?:day|week)|(?:5|five) minutes (?:a|per) (?:day|week)|any device|without (?:any )?investment|zero investment|no investment|minimal effort|paid daily|daily pay|earn (?:up to )?\\$?\\d+ (?:a|per) (?:day|week))\", t)\n    hype = re.search(r\"(financial freedom|dream (?:job|income|lifestyle)|easy money|get rich|guaranteed (?:income|earnings|pay)|unlimited (?:income|earnings|money|cash|potential)|start today|change your life|be your own boss|make money fast)\", t)\n    money = re.search(r\"(\\$\\s?\\d+|earn (?:up to|over)|(?:daily|weekly) pay|paid (?:daily|weekly)|guaranteed (?:income|earnings|pay)|unlimited (?:income|earnings|money|cash)|make money fast)\", t)\n    prof = re.search(r\"(responsibilities include|qualifications|requirements:|bachelor|b\\.s\\.|b\\.a\\.|master'?s|degree in|years of experience|proficiency|experience with|knowledge of|ability to|is required|must have|equal opportunity|benefits package|401\\(?k\\)?|health insurance|medical benefits|dental benefits|life insurance|pension|rrsp|paid time off)\", t)\n    substance = re.search(r\"(develop|design and implement|engineer|software|algorithm|data analysis|research|clinical|accounting|bookkeeping|project manage|curriculum|teach|nursing|legal|compliance|safety rules)\", t)\n    if prof or substance:\n        return -1\n    if neg_remote:\n        remote = None\n    cues = (1 if low else 0) + (1 if hype else 0) + (1 if money else 0)\n    if remote and cues >= 2:\n        return 1\n    if (not remote) and low and hype and re.search(r\"(earn|make|income|cash|money|pay)\", t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

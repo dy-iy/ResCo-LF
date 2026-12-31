@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准sexist居家角色/体育排斥/第一人称规范簇及non-sexist的#mkr、like-a-man线索，pattern互补。",
+    "PrecisionSurgeon": "收紧否认转折LF为复数群体；链接LF补全否定/限制与不当评价守卫并统一引号。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_nonsexist_mkr_hashtag",
+      "paradigm": "structural",
+      "rationale": "#mkr真人秀语境个体吐槽非性别歧视，约13有效票。",
+      "code": "def lf_new_nonsexist_mkr_hashtag(text):\n    import re\n    t = text.lower()\n    if not re.search(r'#\\s*mkr\\b|\\bmkr\\b|my\\s+kitchen\\s+rules', t):\n        return -1\n    if re.search(r'\\b(all|every|most|these|those)\\s+(women|girls|females)\\b', t):\n        return -1\n    if re.search(r\"\\b(women|girls|females)\\s+(are|should|can'?t|cannot|don'?t|belong)\\b\", t):\n        return -1\n    if re.search(r'stay\\s+home|kitchen|sandwich|belong\\s+in', t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_nonsexist_like_a_man_simile",
+      "paradigm": "pattern",
+      "rationale": "像男人一样比喻线索，避开做男人/像女孩贬损框架。",
+      "code": "def lf_new_nonsexist_like_a_man_simile(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(look|think|play|fight|act|talk|dress|drive|run|walk|lead|work|reason|argue|speak|compete)\\w*\\s+like\\s+a\\s+(real\\s+)?man\\b', t):\n        return -1\n    if re.search(r'\\b(should|need to|needs to|gotta|must|man up|grow up|grow a pair)\\b', t):\n        return -1\n    if re.search(r'like\\s+a\\s+girl|like\\s+a\\s+bitch|like\\s+a\\s+pussy|pussy|cunt|whore|slut', t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_sexist_wife_home_role",
+      "paradigm": "pattern",
+      "rationale": "妻子应居家带娃做家务的角色强制，对应wife/stay home簇。",
+      "code": "def lf_new_sexist_wife_home_role(text):\n    import re\n    t = text.lower().replace(chr(8217), \"'\")\n    if not re.search(r'\\b(wife|wives|women|woman|girls?|she|her)\\b', t):\n        return -1\n    if not re.search(r'stay[\\s-]*(at[\\s-]*)?home|housewife|homemaker|quit\\s+(her|the)\\s+job|stop\\s+working|not\\s+(work|working)|never\\s+work', t):\n        return -1\n    if re.search(r'\\b(husband|hubby)\\b', t):\n        return -1\n    if re.search(r'\\b(raise|raising|raised|kids?|baby|babies|clean|cleaning|cook|cooking|laundry|dishes|chores|housework|mother|mom|home)\\b', t):\n        return 1\n    if re.search(r'\\b(wife|women|woman|girls?)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_sexist_women_sports_exclusion",
+      "paradigm": "pattern",
+      "rationale": "女性不能谈体育、被换台，对应sports/espn小簇，排除不爱看。",
+      "code": "def lf_new_sexist_women_sports_exclusion(text):\n    import re\n    t = text.lower().replace(chr(8217), \"'\")\n    if not re.search(r'\\b(girls?|women|woman|female|females|lady|ladies|chicks?)\\b', t):\n        return -1\n    if not re.search(r'\\b(sports?|espn|football|basketball|nba|nfl|soccer|baseball|commentate|commentary|talk\\s+sports|sports?\\s+talk)\\b', t):\n        return -1\n    if re.search(r\"(can'?t\\s+(talk|understand|watch|know|comment)|can not\\s+(talk|understand|watch|know)|shouldn'?t\\s+(talk|watch|comment|know)|don'?t\\s+(talk|watch|want|need|let|understand)\\b[^.!?]{0,40}\\b(sports?|her|them|women|girls?|it)|turn\\s+(it|the\\s+\\w+)\\s+off|no\\s+clue|clueless|knows?\\s+nothing|shut\\s+up|back\\s+to\\s+the\\s+kitchen|doesn'?t\\s+know)\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_sexist_firstperson_female_norm",
+      "paradigm": "pattern",
+      "rationale": "第一人称我不指望女人、现在的女孩、女性刻板形容词。",
+      "code": "def lf_new_sexist_firstperson_female_norm(text):\n    import re\n    t = text.lower().replace(chr(8217), \"'\")\n    if not re.search(r'\\b(women|woman|girls?|females?|ladies|chicks?)\\b', t):\n        return -1\n    if re.search(r\"\\b(equal|equality|deserves?|respect|proud|support|empower\\w*|human\\s+rights|women's\\s+rights|anti[-\\s]?sexism|end\\s+sexism|stop\\s+sexism|objectif\\w*|sexualiz\\w*|harass\\w*|misogyn\\w*|forced|should\\s+be\\s+able|should\\s+be\\s+free|shouldn'?t\\s+have\\s+to)\\b\", t):\n        return -1\n    if re.search(r\"i\\s+don'?t\\s+(expect|think|believe|find|like|want|understand|get)\\b[^.!?]{0,70}\\b(women|woman|girls?|females?)\\b\", t):\n        return 1\n    if re.search(r\"i\\s+expected\\s+(women|woman|a\\s+woman|girls?|you|her|them)\\s+to\\b\", t):\n        return 1\n    if re.search(r\"expected\\s+(women|a\\s+woman|girls?)\\s+to\\b\", t):\n        return 1\n    if re.search(r'\\b(girls?|women|females?)\\s+nowadays\\b', t):\n        return 1\n    if re.search(r\"\\b(women|girls?|females?)\\s+(shouldn'?t|should\\s+not|aren'?t\\s+supposed\\s+to|don'?t\\s+belong)\\b\", t):\n        return 1\n    if re.search(r\"\\b(women|girls?|females?)\\s+(are|r)\\s+(so\\s+|too\\s+|all\\s+|such\\s+)?(emotional|crazy|irrational|dumb|stupid|weak|annoying|dramatic|hysterical|inferior|incompetent|clueless|shallow|bitchy|trash|garbage|shit|bad\\s+drivers|liars|gold\\s+diggers)\\b\", t):\n        return 1\n    if re.search(r'\\b(a\\s+woman|women|girls?)\\s+should\\s+(know\\s+her\\s+place|stay\\s+in|be\\s+submissive|serve\\s+her|obey|be\\s+quiet|be\\s+seen\\s+and\\s+not\\s+heard|not\\s+talk)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sexist_disclaimer",
+      "paradigm": "surgery",
+      "rationale": "限定复数女性群体，排除针对单个女性的个人情绪转折。",
+      "code": "def lf_sexist_disclaimer(text):\n    \"\"\"否认歧视后转折，紧接着针对女性群体发表评论。\"\"\"\n    import re\n\n    t = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\bnot (?:to be |being )?sexist[, ]+but\\b[^.!?\\n]{0,65}\"\n                 r\"\\b(?:women|girls|females)\\b\", t):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_new_nonsexist_link_women_topic",
+      "paradigm": "surgery",
+      "rationale": "补全否定归属、限制性主张与“不适合女性”评价，避免误判0。",
+      "code": "def lf_new_nonsexist_link_women_topic(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\").replace(\"‘\", \"'\")\n    if not (\"http://\" in t or \"https://\" in t or \"www.\" in t or \"t.co/\" in t):\n        return -1\n    if not re.search(r\"\\b(women|woman|girls?|female|feminist|mothers?|mums?|moms?|wife|daughter|sister|she|her)\\b\", t):\n        return -1\n    hostile = (\n        r\"(bitch|whore|slut|cunt|stupid|dumb|idiot|shut up|annoying|disgusting|vile|pathetic|useless|inferior\"\n        r\"|kitchen|sandwich|barefoot|real man|make a woman cry|women should|women belong|shouldn'?t|should not|not capable|weaker sex\"\n        r\"|don'?t belong|do not belong\"\n        r\"|(?:women|girls?|females?)\\s+(?:don'?t|do not|shouldn'?t|should not|can'?t|cannot|aren'?t|are not)\\s+\\w+\"\n        r\"|wrong\\s+for\\s+(?:a\\s+|an\\s+)?(?:[\\w.]+\\s+){0,3}(?:girl|woman|female))\"\n    )\n    if re.search(hostile, t):\n        return -1\n    return 0\n"
+    }
+  ]
+}

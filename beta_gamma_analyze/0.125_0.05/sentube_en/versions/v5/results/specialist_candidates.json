@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准non-spam残差(车主/设备日常观点、规格比较、简短认同、带论据评价)，加一条打折码垃圾广告模式。",
+    "PrecisionSurgeon": "收紧检索推广与频道推广的触发边界，补充语境守卫，避免日常对话误伤"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_experience_ownership_statement",
+      "paradigm": "structural",
+      "rationale": "non-spam:第一人称拥有/使用经历陈述，排除链接赠品",
+      "code": "def lf_experience_ownership_statement(text):\n    import re\n    t = text.lower()\n    if len(t) < 12:\n        return -1\n    if re.search(r\"http|www\\.|\\.com|\\.net|bit\\.ly|=>|->|subscribe|check out my|sub4sub|giveaway|give away|\\bfree\\b|discount|promo|coupon|prize|winner|click here\", t):\n        return -1\n    strong = r\"\\b(i have|i've got|i've had|i've been|i've used|i've owned|i own|i bought|i drive|i had|i use|i'?m using|mine (is|was)|my (car|ipad|tablet|phone|laptop|nexus|computer|pc|device))\\b\"\n    weak = r\"\\b(i think|i feel|i know|i don't think)\\b\"\n    if re.search(strong, t):\n        return 0\n    if re.search(weak, t) and len(t) >= 25:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spec_comparison_discussion",
+      "paradigm": "pattern",
+      "rationale": "non-spam:带单位或比较词加主观语气，排除促销链接",
+      "code": "def lf_spec_comparison_discussion(text):\n    import re\n    t = text.lower()\n    if len(t) < 18:\n        return -1\n    if re.search(r\"http|www\\.|\\.com|bit\\.ly|=>|->|subscribe|click|discount|promo|giveaway|\\bfree\\b|prize|winner\", t):\n        return -1\n    unit = r\"\\d+(\\.\\d+)?\\s?(km/?h|mph|hp|bhp|kw|nm|mpg|seconds?|secs?|gb|mb|mp|ghz|inch|inches|%|kg|lbs?|litres?|liters?|miles)\\b\"\n    comp = r\"\\b(better than|worse than|compared to|faster|slower|quicker|cheaper|more expensive|bigger|smaller|lighter|heavier|vs|versus|than the)\\b\"\n    stance = r\"\\b(i think|i'd|probably|actually|honestly|but|however|though|really|still|maybe|guess)\\b\"\n    if re.search(unit, t) and re.search(stance, t):\n        return 0\n    if re.search(comp, t) and re.search(stance, t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_agreement_endorsement_reply",
+      "paradigm": "pattern",
+      "rationale": "non-spam:短回复赞同/附和/致谢，排除链接与促销词",
+      "code": "def lf_agreement_endorsement_reply(text):\n    import re\n    t = text.lower().strip()\n    if not t or len(t) > 140:\n        return -1\n    if re.search(r\"http|www\\.|\\.com|\\.net|bit\\.ly|=>|->|subscribe|click|discount|promo|giveaway|\\bfree\\b|prize|winner|sub4sub\", t):\n        return -1\n    if re.search(r\"\\b(i agree|agreed|you'?re right|your right|you are right|exactly|same here|well said|me too|so true|true that|right on|good point|can'?t agree more|makes sense|make sense|correct|indeed|absolutely|thank you for|thanks for|well done|great video|nice video|love this)\\b\", t):\n        return 0\n    if re.search(r\"^(yes|yeah|yep|yup|true|lol|haha|nice|cool|awesome|agreed)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_reasoned_verdict_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "non-spam:长评含因果/转折词与评价词，后段加权净极性",
+      "code": "def lf_reasoned_verdict_lexicon(text):\n    import re\n    t = text.lower()\n    if len(t) < 45:\n        return -1\n    if re.search(r\"http|www\\.|\\.com|\\.net|bit\\.ly|=>|->|subscribe|discount|promo code|giveaway|give away|\\bfree\\b|prize|winner|click here\", t):\n        return -1\n    if not re.search(r\"\\b(because|since|but|however|although|though|while|whereas|therefore)\\b\", t):\n        return -1\n    pos = [\"love\", \"great\", \"amazing\", \"awesome\", \"excellent\", \"better\", \"best\", \"brilliant\", \"fantastic\", \"impressive\", \"beautiful\", \"perfect\", \"enjoy\", \"enjoyed\", \"nice\", \"cool\", \"recommend\", \"worth\", \"stunning\", \"good\", \"favorite\", \"favourite\", \"solid\", \"smooth\", \"comfortable\", \"reliable\"]\n    neg = [\"hate\", \"worst\", \"bad\", \"boring\", \"ugly\", \"terrible\", \"awful\", \"disappointing\", \"disappointed\", \"waste\", \"overpriced\", \"slow\", \"useless\", \"annoying\", \"meh\", \"poor\", \"cheap\", \"broken\", \"failed\", \"stupid\", \"worse\", \"problem\", \"issue\", \"mediocre\", \"uncomfortable\", \"noisy\"]\n    cut = int(len(t) * 0.65)\n    head = t[:cut]\n    tail = t[cut:]\n    head_score = 0\n    tail_score = 0\n    clues = 0\n    for w in pos:\n        rgx = r\"\\b\" + w + r\"\\b\"\n        h = len(re.findall(rgx, head))\n        b = len(re.findall(rgx, tail))\n        head_score += h\n        tail_score += b\n        clues += h + b\n    for w in neg:\n        rgx = r\"\\b\" + w + r\"\\b\"\n        h = len(re.findall(rgx, head))\n        b = len(re.findall(rgx, tail))\n        head_score -= h\n        tail_score -= b\n        clues += h + b\n    total = head_score + 2 * tail_score\n    if clues >= 2 and abs(total) >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_discount_code_offer",
+      "paradigm": "pattern",
+      "rationale": "spam:折扣码/限时特价/仅售等促销话术，含无链接广告",
+      "code": "def lf_discount_code_offer(text):\n    import re\n    t = text.lower()\n    if len(t) < 10:\n        return -1\n    if re.search(r\"\\b(use|enter|with)\\s+(the\\s+)?(discount|promo|coupon|voucher)?\\s*code\\b\", t):\n        return 0\n    if re.search(r\"\\b(discount|promo|coupon|voucher)\\s*code\\b\", t):\n        return 0\n    if re.search(r\"\\b(today only|limited time|special price|special offer|order now|buy now|for only|only \\$|\\d+\\s*%\\s*off|act fast|hurry)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_google_search_pitch",
+      "paradigm": "surgery",
+      "rationale": "弱短语需与导流/促销共现，排除询问、否定和叙事语境",
+      "code": "def lf_google_search_pitch(text):\n    import re\n    t = text.lower().replace(\"\\ufeff\", \"\")\n    strong = r\"(?:for more info(?:rmation)?|for more details|visit the website|check out the website|purchase online|buy online|order online|make money online|cash fortune|rapid cash|work from home|financial freedom|on (?:their|his|her|my) website|https?://|www\\.)\"\n    if re.search(strong, t):\n        if re.search(r\"\\b(?:not|never|don't|do not)\\b[^.!?]{0,30}(?:for more info|for more details|visit the website|purchase online|buy online|order online)\", t):\n            return ABSTAIN\n        return 1\n    weak = r\"(?:\\bgoogle search\\b|\\bsearch for it\\b|\\bsearch it up\\b|\\blook it up\\b|\\bget rich\\b|\\ba lot of money\\b|\\bgreat amount of money\\b)\"\n    if re.search(weak, t):\n        if re.search(r\"(?:https?://|www\\.|\\.(?:com|net|info|ly)\\b|\\b(?:click|check out|visit|copy|subscribe|please)\\b|\\b(?:make|earn|save)\\s+money\\b|\\b(?:discount|offer|deal|coupon|free)\\b)\", t):\n            if re.search(r\"\\b(?:i (?:can't|cannot|couldn't|could not|tried|found|lost)|can't seem|not able|no idea|not sure|where (?:is|are|to)|how to|commercials?|ads?|advertising|rhetorical|literally|joke|sarcasm)\\b\", t):\n                return ABSTAIN\n            return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "扩展推广动作词并补充否定/转述守卫，保持自宣识别",
+      "code": "def lf_channel_promotion(text):\n    import re\n    t = text.lower().replace(\"\\ufeff\", \"\")\n    if not re.search(r\"\\b(?:check out|visit|subscribe to|watch|see)\\s+(?:my|our)\\s+(?:new\\s+)?(?:channel|videos?|content|page)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:telling|told|tell|said|asking|asked|someone|people|they)\\b[^.!?]{0,80}\\b(?:watch|check out|visit|subscribe to|see)\\s+(?:my|our)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"(?:https?://|www\\.|\\.(?:com|info|net|ly|co)\\b|\\bsubscribe\\b|\\btop comments\\b|\\blike this comment\\b|\\bgiveaway\\b|\\bfree\\b|\\bclick\\b|\\bplease\\b|\\bthx\\b|\\bthanks\\b)\", t):\n        if re.search(r\"\\b(?:don't|do not|never|stop|avoid)\\b[^.!?]{0,30}\\b(?:subscribe|check out|visit)\\b\", t):\n            return ABSTAIN\n        return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 瞄准ham残差：占位符聊天、道歉/个人、口语虚词；辅以续费扣费与高端聊天spam。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_informal_discourse_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "口语虚词>=2且无链接短码时判ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_premium_chat_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "0开头长码叠加聊天/通话招揽判spam"
+    },
+    {
+      "action": "add",
+      "target": "lf_placeholder_chat_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "含HTML占位符&lt;gt&gt;且无推广，判ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_apology_personal_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "道歉/第一人称短句且无spam词，判ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_billing_charge_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "续费/扣费词叠加金额或链接判spam"
+    }
+  ]
+}

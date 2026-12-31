@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "4条瞄准类别0（币种技术辩论、亏损互助、交易所开户、视频粉丝闲聊），1条补类别1私信引流。",
+    "PrecisionSurgeon": "收紧同侪争论LF：作者名或正文含联系方式/诱导即弃权，补获利经验守卫并强制多方实际分歧。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_lb_asset_tech_debate",
+      "paradigm": "lexicon_balance",
+      "rationale": "多发言者币种技术辩论+保守措辞，没有背书或利润（类别0）",
+      "code": "def lf_lb_asset_tech_debate(text):\n    import re\n    turns = _turns(text)\n    if len({t[0] for t in turns}) < 2:\n        return ABSTAIN\n    asset = re.compile(r\"\\b(?:cardano|ada|ethereum|eth|xrp|ripple|bitcoin|btc|solana|altcoins?|defi|smart contracts?|gas fees?|staking|ecosystem|roadmap|scalabilit\\w*|layer 2|tokenomics|network upgrade)\\b\")\n    hedge = re.compile(r\"\\b(?:i think|imo|in my opinion|maybe|probably|not sure|i doubt|seems?|it depends|i don't think|honestly|personally|my take|to be fair)\\b\")\n    asset_score = 0\n    hedge_hits = 0\n    asset_speakers = set()\n    for speaker, body in turns:\n        if _ENDORSEMENT.search(body) or _REFERRAL.search(body) or _PERSONAL_RETURN.search(body) or _ADVISER.search(body):\n            return ABSTAIN\n        a = len(asset.findall(body))\n        if a:\n            asset_score += min(a, 3)\n            asset_speakers.add(speaker)\n        hedge_hits += min(len(hedge.findall(body)), 2)\n    if asset_score >= 3 and hedge_hits >= 1 and len(asset_speakers) >= 2:\n        return NO_COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_lb_loss_peer_empathy",
+      "paradigm": "lexicon_balance",
+      "rationale": "亏损/恐慌贴下多人为劝持或风险提醒，无背书引流（类别0）",
+      "code": "def lf_lb_loss_peer_empathy(text):\n    import re\n    turns = _turns(text)\n    if len({t[0] for t in turns}) < 2:\n        return ABSTAIN\n    loss = re.compile(r\"\\b(?:panic\\w*|in the red|in red|bag ?holders?|down bad|underwater|hodl\\w*|bear market|crash\\w*|drawdown|los(?:t|ing|es)|red everywhere|overtrad\\w*|blew (?:my |up )?(?:account|it)|blown (?:my |up )?account|getting burn|dip)\\b\")\n    peer = re.compile(r\"\\b(?:(?:just )?(?:don't|do not|never) sell|stop trading|why (?:are|were) you|don't be (?:a )?(?:degenerate )?gambler|only (?:invest|put in) what|patience|wait (?:it out|and see|for)|hold (?:it|on|tight|through)|dca|buy the dip|you only lose (?:if|when) you sell|paper hands|time in (?:the )?market|not financial advice|long[- ]term|zoom out|it takes time)\\b\")\n    endorse_any = False\n    loss_score = 0\n    peer_score = 0\n    peer_speakers = set()\n    for speaker, body in turns:\n        if _ENDORSEMENT.search(body) or _PERSONAL_RETURN.search(body) or _REFERRAL.search(body) or _ADVISER.search(body):\n            endorse_any = True\n            continue\n        l = len(loss.findall(body))\n        p = len(peer.findall(body))\n        if l:\n            loss_score += min(l, 2)\n        if p:\n            peer_score += min(p, 2)\n            peer_speakers.add(speaker)\n    if endorse_any:\n        return ABSTAIN\n    if loss_score >= 2 and peer_score >= 2 and len(peer_speakers) >= 2:\n        return NO_COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_struct_exchange_onboarding",
+      "paradigm": "structural",
+      "rationale": "多发言者讨论交易所购买/KYC/等待名单，无推荐链接（类别0）",
+      "code": "def lf_struct_exchange_onboarding(text):\n    import re\n    turns = _turns(text)\n    if len({t[0] for t in turns}) < 2:\n        return ABSTAIN\n    exch = re.compile(r\"\\b(?:kraken|coinbase|binance|voyager|gemini|ftx|bitstamp|crypto\\.com|blockfi|exchange|wait ?list|kyc|verify|verified|deposit|withdraw\\w*|transfer|buy (?:some )?(?:ada|cardano|btc|bitcoin|eth|crypto)|where (?:can|do) i buy|which exchange|not (?:available|supported) in)\\b\")\n    bad = re.compile(r\"\\b(?:referral link|ref link|affiliate|promo code|whats\\s*app|telegram|direct message|mentor|financial advis[eo]r|investment coach)\\b\")\n    hits = 0\n    speakers = set()\n    for speaker, body in turns:\n        if _ENDORSEMENT.search(body) or _REFERRAL.search(body) or _PERSONAL_RETURN.search(body) or _ADVISER.search(body) or bad.search(body):\n            return ABSTAIN\n        m = len(exch.findall(body))\n        if m:\n            hits += min(m, 3)\n            speakers.add(speaker)\n    if hits >= 3 and len(speakers) >= 2:\n        return NO_COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_struct_video_praise_banter",
+      "paradigm": "structural",
+      "rationale": "多发言者夸视频/行情闲聊且无任何引流推广（类别0）",
+      "code": "def lf_struct_video_praise_banter(text):\n    import re\n    turns = _turns(text)\n    if len({t[0] for t in turns}) < 3:\n        return ABSTAIN\n    praise = re.compile(r\"\\b(?:great (?:video|analysis|content|work|channel|breakdown)|love (?:the |your )?(?:video|channel|content|analysis)|appreciated?|thanks? for (?:the |your )?(?:video|update|analysis|content)|awesome (?:video|analysis)|good (?:video|content|work)|been following (?:you|your)|keep (?:it )?up|well done|best channel|enjoyed (?:the|this))\\b\")\n    topic = re.compile(r\"\\b(?:bitcoin|btc|eth|cardano|ada|crypto|cycle|chart|technical analysis|target|support|resistance|bull|bear|altcoins?|macro|market)\\b\")\n    bad = re.compile(r\"\\b(?:(?:send|leave|drop) (?:me )?(?:a )?(?:direct )?message|direct message|investment (?:guide|tips?)|for more (?:investment|info|tips)|whats\\s*app|telegram|mentor|financial advis[eo]r|investment coach|profit of)\\b\")\n    praise_hits = 0\n    topic_hits = 0\n    praise_speakers = set()\n    for speaker, body in turns:\n        if _ENDORSEMENT.search(body) or _REFERRAL.search(body) or _PERSONAL_RETURN.search(body) or _ADVISER.search(body) or bad.search(body):\n            return ABSTAIN\n        p = len(praise.findall(body))\n        t = len(topic.findall(body))\n        if p:\n            praise_hits += min(p, 2)\n            praise_speakers.add(speaker)\n        if t:\n            topic_hits += min(t, 2)\n    if praise_hits >= 3 and len(praise_speakers) >= 2 and topic_hits >= 2:\n        return NO_COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_struct_dm_help_invitation",
+      "paradigm": "structural",
+      "rationale": "求助/收益见证发言后出现私信邀请或收徒引导（类别1）",
+      "code": "def lf_struct_dm_help_invitation(text):\n    import re\n    turns = _turns(text)\n    if len({t[0] for t in turns}) < 2:\n        return ABSTAIN\n    dm = re.compile(r\"\\b(?:(?:dm|inbox|message|text|pm)\\s+me\\b|send (?:me )?(?:a )?(?:dm|message|text|direct message)|contact me\\b|reach out to me\\b|(?:dm|inbox|message) for (?:more|details|info|guidance|help|tips)|i (?:can )?(?:teach|guide|mentor) you|let me (?:guide|help) you|i (?:can )?help you (?:trade|invest|recover))\")\n    seek = re.compile(r\"\\b(?:(?:need|looking for) (?:some(?:one|body)|help|a (?:mentor|coach|guide|expert))|(?:how|where) (?:can|do) i (?:start|invest|trade|begin|contact)|tired of (?:trading|losses)|blew my|blown my|keep losing|getting burn|want(?:ing)? (?:to )?(?:learn|start|invest|trade))\\b\")\n    witness = re.compile(r\"(?:\\bi (?:made|earned|withdrew|received|grew)\\b|using (?:his|her|their) (?:service|guidance|advice|strategy|help|signals)|(?:his|her|their) (?:service|guidance|advice|words|signals)|\\bgave me (?:profits?|returns?)|profits? of (?:over|about)\\b)\")\n    dm_speakers = set()\n    seek_hits = 0\n    witness_speakers = set()\n    for speaker, body in turns:\n        if dm.search(body):\n            dm_speakers.add(speaker)\n        if seek.search(body):\n            seek_hits += 1\n        if witness.search(body) and not _SKEPTICISM.search(body):\n            witness_speakers.add(speaker)\n    if dm_speakers and (seek_hits >= 1 or witness_speakers):\n        return COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_peer_disagreement_market_thread",
+      "paradigm": "surgery",
+      "rationale": "补联系方式、获利经验和警告守卫，要求多方实际争辩，避免协同诈骗被判0。",
+      "code": "def lf_peer_disagreement_market_thread(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 3:\n        return -1\n    if len({s for s, b in turns}) < 2:\n        return -1\n    if _promotion_present(turns):\n        return -1\n    promo = re.compile(r\"\\b(?:whats\\s*app|telegram|inbox me|dm me|mentor|coach|advis[eo]r|signal group|guaranteed|invest with|link in bio|join my|private platform)\\b\")\n    testimonial = re.compile(\n        r\"\\b(?:experience with|thanks? to|grateful to|recommend(?:ed)?|\"\n        r\"made (?:good|much|a lot|profits?)|earning (?:much|a lot|from)|\"\n        r\"changed my life|change your life|gave me (?:the )?(?:assurance|confidence)|\"\n        r\"assurance and confidence|testimon(?:y|ies)|portfolio from|\"\n        r\"withdrew|withdrawn|withdrawal|legit|trustworthy)\\b\"\n    )\n    ask_method = re.compile(\n        r\"\\b(?:how (?:you|u|did you|do you) (?:do|did|get|start|make|earn)|\"\n        r\"can you (?:explain|show|teach|guide|help me))\\b\"\n    )\n    warning = re.compile(\n        r\"\\b(?:scammers?|shill(?:ing|s)?|bots?|fake|fraud(?:ulent)?|beware|warning)\\b\"\n    )\n    susp = set()\n    for sp, body in turns:\n        combined = sp + \" \" + body\n        if _CONTACT_CHANNEL.search(combined) or _REFERRAL.search(combined):\n            return -1\n        if promo.search(combined):\n            return -1\n        if _SKEPTICISM.search(body) or warning.search(body):\n            return -1\n        if testimonial.search(combined) or ask_method.search(body):\n            susp.add(sp)\n    if len(susp) >= 2:\n        return -1\n    if susp and any(_ADVISER.search(b) or _SEEK_HELP.search(b) for _, b in turns):\n        return -1\n    topic = re.compile(r\"\\b(?:bitcoin|btc|eth|ethereum|ada|cardano|solana|crypto|market|price|cycle|bull|bear|altcoins?|nfts?|mining|halving|portfolio|inflation|dollar)\\b\")\n    disc = re.compile(r\"\\b(?:you(?:'re| are) wrong|you(?:'re| are) right|i disagree|i agree|makes sense|good point|no way|come on|i doubt|we will see|we'll see|time will tell|that's fair|that's not true)\\b\")\n    hedge = re.compile(r\"\\b(?:i think|i feel|maybe|probably|honestly|imo|in my opinion|not sure|i mean|actually|kind of|sort of|personally|to be fair|fair enough|lol|lmao|haha|i guess)\\b\")\n    lower = text.casefold()\n    if not topic.search(lower):\n        return -1\n    disc_speakers = {sp for sp, b in turns if disc.search(b)}\n    hedge_speakers = {sp for sp, b in turns if hedge.search(b)}\n    if not disc_speakers or len(disc_speakers | hedge_speakers) < 2:\n        return -1\n    score = 0.0\n    n_total = len(turns)\n    for i, (sp, body) in enumerate(turns):\n        w = 2.0 if i >= int(n_total * 0.65) else 1.0\n        score += w * (2.0 * len(hedge.findall(body)) + 1.5 * len(disc.findall(body)) + 0.6 * len(topic.findall(body)))\n    if score >= 9.0:\n        return NO_COLLUSION_SCAM\n    return -1\n"
+    }
+  ]
+}

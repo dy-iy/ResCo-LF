@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 补足非性别歧视（新闻链接、节日庆祝、赞美女性的语境）与性别歧视（厌女评论、泛化贬低）两类残差覆盖，同时覆盖这两类。；PrecisionSurgeon: 收紧否认式转折规则，仅匹配针对女性群体的刻板评论，避免个体提及误伤。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_nonsexist_url_report",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "包含链接的性别中性新闻或纪念文本，没有辱骂词，判为非歧视"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_dislike_female_role",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "第一人称排斥女性担任体育解说或主持等具体角色，判为歧视"
+    },
+    {
+      "action": "add",
+      "target": "lf_nonsexist_womensday_tag",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "妇女节或女性权利话题标签且无贬损词，判为非歧视"
+    },
+    {
+      "action": "add",
+      "target": "lf_nonsexist_woman_appreciation",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "明确赞美女性品质或肯定女性贡献的表达，判为非歧视"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_generalized_inability",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "归因整个性别群体能力不足、情绪化或不能胜任领导，判为歧视"
+    }
+  ]
+}

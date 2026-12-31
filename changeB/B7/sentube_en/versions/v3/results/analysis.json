@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准non-spam笑声、第一人称条件、参数纠错残差，及spam混淆链接与搜索漏斗，共5条。；PrecisionSurgeon: lf_channel_promotion 精度为0且删除涨分，两个错例中一条确为真实推广却标非垃圾，边界不可修，建议删除。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_obfuscated_link_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "识别(dot)/短链及域名路径混淆链接"
+    },
+    {
+      "action": "add",
+      "target": "lf_laughter_informal_non_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "笑声与非正式符号覆盖大量短评，排除推广词"
+    },
+    {
+      "action": "add",
+      "target": "lf_spec_correction_non_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "产品参数纠错与否定比较，排除广告词"
+    },
+    {
+      "action": "add",
+      "target": "lf_first_person_conditional_non_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "第一人称条件/意愿表达，排除引流后判正常"
+    },
+    {
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "精度0且删除涨分，真实推广错例无法用通用守卫修复，删除"
+    }
+  ]
+}

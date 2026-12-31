@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补spam：裸链引流、恳求式拉票、长文乞求；补ham：歌龄怀旧、无推广短反应。；PrecisionSurgeon: 补充 sub me 与 like this comment 守卫，防止推广误判为评价。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_short_nonpromo_reaction_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "超短无推广词的反应、呼应或重复短语判为正常"
+    },
+    {
+      "action": "add",
+      "target": "lf_comment_plea_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "请赞评论、求助被听见、无钱推广等恳求式自我推销"
+    },
+    {
+      "action": "add",
+      "target": "lf_nostalgia_timeframe_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "歌龄/回望时间表述，排除推广词后判正常怀旧评论"
+    },
+    {
+      "action": "add",
+      "target": "lf_bare_short_link_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "链接且正文极少评价词：覆盖裸链接与短促链接推广"
+    },
+    {
+      "action": "modify",
+      "target": "lf_video_opinion",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "加入 sub me 等交换词及 like this comment 互动诱导，避免误判推广。"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准负面残差：预订纠纷、噪音睡眠、餐饮失望、尾段净极性、明确不推荐；3条语篇净极性加2条模式。；PrecisionSurgeon: 收紧三个LF边界：正向词库补否定/失望词与强负守卫，房间负向改为词边界并加正面占优守卫，拒绝短语仅认酒店宾语且正面语境弃权。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_food_buffet",
+      "source_agent": "MicroRepair",
+      "paradigm": "micro_repair",
+      "reason": "移除弱否定/可反转词，要求强负面词邻近餐饮词并加否定前缀守卫。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_not_recommend_verdict",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "显式不推荐/不再来/不值得等结论短语，覆盖负面判定。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_lexicon_net",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "补否定/失望类负词，去重叠计数，强负时抬高阈值"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_tail_net_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "长文本负面净极性，后35%加权，捕捉先扬后抑差评。"
+    }
+  ]
+}

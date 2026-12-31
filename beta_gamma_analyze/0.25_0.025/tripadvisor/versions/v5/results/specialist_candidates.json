@@ -1,0 +1,81 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "聚焦负面残差簇：性价比期待落差、餐饮差评、噪音不适、混合失望话语、严格负面判决；以词典平衡和模式互补。",
+    "PrecisionSurgeon": "收紧两条负向LF边界并加正向否定习语/语境守卫；高精度staff LF另附删除候选"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_value_expectation_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "负面簇1/2：价格预期落差，末尾加权，排除正面性价比。",
+      "code": "def lf_neg_value_expectation_lex(text):\n    import re\n    t = text.lower()\n    neg = [\"not worth\", \"overpriced\", \"over priced\", \"rip off\", \"rip-off\", \"waste of money\", \"wasted money\", \"poor value\", \"bad value\", \"not value for money\", \"poor value for money\", \"expected more\", \"expected better\", \"not what we expected\", \"not what i expected\", \"not as advertised\", \"not as described\", \"not a five star\", \"not a 5 star\", \"not a four star\", \"not a 4 star\", \"no way a 5 star\", \"no way this is a 5\", \"exorbitant\", \"overcharged\", \"over charged\", \"price not justified\", \"hardly worth\", \"way overpriced\", \"for the price we paid\", \"for what we paid\", \"definitely not worth\", \"just not worth\", \"not cheap\"]\n    pos = [\"good value\", \"great value\", \"worth every penny\", \"reasonable rate\", \"great deal\", \"good deal\", \"worth the money\", \"excellent value\", \"bargain\", \"reasonable price\", \"good price\", \"good for the price\", \"great for the price\", \"worth it\", \"affordable\", \"fine for the price\"]\n    net = 0\n    cnt = 0\n    n = len(t)\n    cut = int(n * 0.65)\n    for p in neg:\n        idx = t.find(p)\n        while idx != -1:\n            w = 2 if idx >= cut else 1\n            net += w\n            cnt += 1\n            idx = t.find(p, idx + 1)\n    for p in pos:\n        idx = t.find(p)\n        while idx != -1:\n            w = 2 if idx >= cut else 1\n            pre = t[max(0, idx - 4):idx]\n            if \"not\" in pre or \"n't\" in pre:\n                net += w\n            else:\n                net -= w\n            cnt += 1\n            idx = t.find(p, idx + 1)\n    strong = [\"rip off\", \"rip-off\", \"waste of money\", \"wasted money\", \"not worth\", \"way overpriced\", \"exorbitant\", \"overcharged\", \"over charged\", \"hardly worth\", \"price not justified\", \"poor value for money\", \"not value for money\"]\n    if net >= 2 and cnt >= 1:\n        return 0\n    if net >= 1 and any(s in t for s in strong):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_food_dining_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "负面簇0：度假村餐饮差评，食物差词净分与正面词抵消。",
+      "code": "def lf_neg_food_dining_lex(text):\n    import re\n    t = text.lower()\n    neg = [\"food was awful\", \"food was terrible\", \"food was horrible\", \"food was bad\", \"food was poor\", \"food was mediocre\", \"food was disappointing\", \"food was bland\", \"food was cold\", \"food was inedible\", \"food was not good\", \"food was not great\", \"food terrible\", \"food horrible\", \"food awful\", \"food bad\", \"food poor\", \"food mediocre\", \"food disappointing\", \"bad food\", \"terrible food\", \"horrible food\", \"awful food\", \"poor food\", \"mediocre food\", \"disappointing food\", \"worst food\", \"inedible\", \"horrendous food\", \"food quality poor\", \"food quality bad\", \"food lacked\", \"buffet was poor\", \"buffet poor\", \"buffet disappointing\", \"restaurant was poor\", \"dining disappointing\", \"dining poor\", \"meals were poor\", \"meal was poor\", \"food cold\"]\n    pos = [\"food was great\", \"food was good\", \"food was excellent\", \"food was amazing\", \"food was delicious\", \"food was wonderful\", \"great food\", \"good food\", \"excellent food\", \"delicious\", \"amazing food\", \"wonderful food\", \"loved the food\", \"food delicious\", \"food excellent\", \"food great\", \"food good\", \"food amazing\", \"best food\"]\n    net = 0\n    cnt = 0\n    n = len(t)\n    cut = int(n * 0.65)\n    for p in neg:\n        idx = t.find(p)\n        while idx != -1:\n            w = 2 if idx >= cut else 1\n            net += w\n            cnt += 1\n            idx = t.find(p, idx + 1)\n    for p in pos:\n        idx = t.find(p)\n        while idx != -1:\n            w = 2 if idx >= cut else 1\n            pre = t[max(0, idx - 4):idx]\n            if \"not\" in pre or \"n't\" in pre:\n                net += w\n            else:\n                net -= w\n            cnt += 1\n            idx = t.find(p, idx + 1)\n    if net >= 2 and cnt >= 1:\n        return 0\n    if net >= 1 and (\"inedible\" in t or \"horrendous\" in t or \"worst food\" in t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_noise_comfort_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "负面簇1/2：噪音与睡眠不适，与清洁/服务类既有LF互补。",
+      "code": "def lf_neg_noise_comfort_lex(text):\n    import re\n    t = text.lower()\n    neg = [\"noisy\", \"noise\", \"thin walls\", \"paper thin walls\", \"could not sleep\", \"couldn't sleep\", \"could not get to sleep\", \"woken up\", \"wake up\", \"traffic noise\", \"street noise\", \"banging\", \"shouting\", \"loud music\", \"loud until\", \"uncomfortable bed\", \"uncomfortable\", \"lumpy mattress\", \"lumpy\", \"hard mattress\", \"hard bed\", \"sagging\", \"stuffy\", \"no air conditioning\", \"broken air conditioning\", \"air conditioning broken\", \"no heating\", \"too hot\", \"too cold\", \"cold room\", \"hot room\", \"earplugs\", \"dripping\", \"creaking\", \"sleepless\", \"no sleep\", \"kept us awake\", \"woken by\", \"thin wall\"]\n    pos = [\"quiet\", \"peaceful\", \"comfortable bed\", \"comfortable\", \"slept well\", \"great sleep\", \"good night's sleep\", \"no noise\", \"quiet room\", \"soundproof\", \"relaxing\", \"very quiet\", \"nice and quiet\"]\n    net = 0\n    cnt = 0\n    n = len(t)\n    cut = int(n * 0.65)\n    for p in neg:\n        idx = t.find(p)\n        while idx != -1:\n            w = 2 if idx >= cut else 1\n            net += w\n            cnt += 1\n            idx = t.find(p, idx + 1)\n    for p in pos:\n        idx = t.find(p)\n        while idx != -1:\n            w = 2 if idx >= cut else 1\n            pre = t[max(0, idx - 4):idx]\n            if \"not\" in pre or \"n't\" in pre:\n                net += w\n            else:\n                net -= w\n            cnt += 1\n            idx = t.find(p, idx + 1)\n    strong = [\"could not sleep\", \"couldn't sleep\", \"woken up\", \"paper thin walls\", \"thin walls\", \"uncomfortable bed\", \"no air conditioning\", \"broken air conditioning\", \"no heating\", \"kept us awake\", \"earplugs\", \"sleepless\", \"no sleep\"]\n    if net >= 2 and cnt >= 1:\n        return 0\n    if net >= 1 and any(s in t for s in strong):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_mixed_disappointment_markers",
+      "paradigm": "pattern",
+      "rationale": "负面簇1：先扬后抑的失望话语与期望落差短语。",
+      "code": "def lf_neg_mixed_disappointment_markers(text):\n    import re\n    t = text.lower()\n    pats = [r\"good news[^.]{0,50}bad news\", r\"bad news[^.]{0,50}good news\", r\"hate to (say|think|admit)\", r\"wanted to (like|love) (this|the|our|that)\", r\"(what a|such a|big|huge|real|massive|total) let[- ]?down\", r\"(was|were|felt|feeling) (a )?let down\", r\"let down by\", r\"(what a|such a|big|huge|massive|total|real) disappoint\", r\"(very|really|extremely|bitterly|deeply|rather|quite|so) disappoint\", r\"disappointing (stay|experience|hotel|room|holiday|vacation|trip|visit)\", r\"disappointed (with|in|by) (the|this|our|their|my)\", r\"(did ?n't|did not|does not|doesn't) (live up to|match)\", r\"not live up to\", r\"failed to (meet|live up)\", r\"(not|n't) what (we|i) (expected|hoped|wanted)\", r\"expected more (from|of) (the|this|our)\"]\n    for p in pats:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_strict_verdict_global",
+      "paradigm": "pattern",
+      "rationale": "负面簇1/2：严厉负面判决，排除“不住别处”等正面完成语。",
+      "code": "def lf_neg_strict_verdict_global(text):\n    import re\n    t = text.lower()\n    verdict = [\"would not stay\", \"will not stay\", \"wont stay\", \"won't stay\", \"would never stay\", \"will never stay\", \"would not return\", \"will not return\", \"wouldn't return\", \"wont return\", \"won't be back\", \"will not be back\", \"never again\", \"do not stay\", \"don't stay\", \"do not book\", \"don't book\", \"not recommend\", \"cannot recommend\", \"can't recommend\", \"stay somewhere else\", \"stay elsewhere\", \"choose another hotel\", \"look elsewhere\", \"save your money\", \"save yourself\", \"avoid this hotel\", \"avoid this place\", \"should have stayed\", \"wish we had stayed\", \"wish i had stayed\", \"worst hotel\", \"worst stay\", \"worst experience\", \"worst place\"]\n    pos_completion = [\"anywhere else\", \"any place else\", \"elsewhere\", \"enough\", \"more highly\", \"recommend more\", \"it more\", \"highly recommend\", \"anywhere\", \"other hotel\", \"longer\", \"sooner\", \"here\"]\n    defect = [\"dirty\", \"filth\", \"rude\", \"noise\", \"noisy\", \"broken\", \"disappoint\", \"poor\", \"terrible\", \"awful\", \"horrible\", \"uncomfortable\", \"cold\", \"smell\", \"bad\", \"worst\", \"not worth\", \"overpriced\", \"unfriendly\", \"unhelpful\", \"ignor\", \"fail\", \"problem\", \"issue\", \"complaint\", \"stain\", \"worn\", \"shabby\", \"damp\", \"dated\", \"tiny\", \"mediocre\", \"closed\", \"cancel\", \"overbook\", \"unacceptable\"]\n    found = False\n    for p in verdict:\n        idx = t.find(p)\n        while idx != -1:\n            window = t[idx + len(p): idx + len(p) + 18]\n            if not any(pc in window for pc in pos_completion):\n                found = True\n                break\n            idx = t.find(p, idx + 1)\n        if found:\n            break\n    if not found:\n        return -1\n    if not any(d in t for d in defect):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_neg_not_quality_explicit",
+      "paradigm": "surgery",
+      "rationale": "排除couldn't recommend more等正向否定习语与not worth mentioning误触",
+      "code": "def lf_neg_not_quality_explicit(text):\n    import re\n    t = text.lower().replace(chr(8217), \"'\")\n    if re.search(r\"(?:couldn't|could not|can'?t|cannot|can not)\\s+recommend\\b[^.!?]{0,40}\\b(?:more|enough|highly|strongly)\\b\", t):\n        return -1\n    if re.search(r\"(?:couldn't|could not|can'?t|cannot)\\s+(?:be|have been)\\s+(?:more|happier|better)\\b\", t):\n        return -1\n    if re.search(r\"\\bnot worth\\s+(?:mentioning|complaining|noting|worrying)\\b\", t):\n        return -1\n    pats = [\n        r\"\\bnot (a |very |really |that |so )?(good|great|clean|comfortable|nice|happy|impressed|satisfied|worth|recommend|recommended|acceptable)\\b\",\n        r\"\\bnot (what we|what i|as|up to) (expected|expect|standard|advertised)\\b\",\n        r\"\\b(?:wasn't|weren't|isn't|aren't|didn't|don't|doesn't|couldn't|wouldn't)\\s+(?:a |very |really |that |so )?(?:good|great|clean|comfortable|nice|happy|impressed|satisfied|worth|recommend|recommended|acceptable)\\b\",\n        r\"\\bnever (felt )?(good|comfortable|happy|clean)\\b\",\n        r\"\\bfar from (good|great|clean|comfortable|satisfactory)\\b\",\n        r\"\\bnowhere near (good|great|clean|comfortable|standard)\\b\"\n    ]\n    for p in pats:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_neg_value_starrating_pattern",
+      "paradigm": "surgery",
+      "rationale": "排除否定前缀与仅指餐饮/购物的overpriced抱怨，保留酒店价值负评",
+      "code": "def lf_neg_value_starrating_pattern(text):\n    import re\n    t = text.lower().replace(chr(8217), \"'\")\n    neg_pre = r\"(?:\\b(?:not|no|never|hardly|without|far\\s+from|isn't|wasn't|weren't|aren't)|n't)\\s+(?:\\w+\\s+){0,2}$\"\n    food = r\"\\b(?:food|meal|meals|drink|drinks|beer|wine|cocktail|cocktails|coffee|breakfast|buffet|restaurant|snack|snacks|shop|shops|minibar|mini\\s+bar|souvenir|souvenirs|tips?)\\b\"\n    pats = [\n        r\"not worth (the |a )?(money|price|cost|rate|stay)\",\n        r\"waste of (money|time)\",\n        r\"over[ -]?priced\",\n        r\"rip[ -]?off\",\n        r\"not (a )?(4|5|four|five)[ -]?star\",\n        r\"does not warrant\",\n        r\"not up to (a )?(4|5|four|five)[ -]?star\",\n        r\"poor value\",\n        r\"bad value\",\n        r\"expected (much )?more for\",\n        r\"not what (we|i) paid for\",\n        r\"certainly does not warrant\",\n        r\"not worth staying\"\n    ]\n    for p in pats:\n        for m in re.finditer(p, t):\n            s, e = m.start(), m.end()\n            if re.search(neg_pre, t[max(0, s - 30):s]):\n                continue\n            if re.search(r\"over[ -]?priced|rip[ -]?off|waste of|poor value|bad value\", m.group(0)) and re.search(food, t[max(0, s - 60):e + 60]):\n                continue\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_helpful_staff",
+      "paradigm": "surgery",
+      "rationale": "加rude类反例词与not recommend整体负评守卫，避免混合评误报",
+      "code": "def lf_positive_helpful_staff(text):\n    import re\n    t = text.lower().replace(chr(8217), \"'\")\n    if re.search(r\"\\b(?:rude|unfriendly|unhelpful|dismissive|incompetent|indifferent|ignorant)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:avoid|skip)\\s+(?:this|the)\\s+(?:hotel|place|resort)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\bnever\\s+(?:again|return(?:ing)?|going back)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"(?:not|n't)\\s+recommend\", t):\n        return ABSTAIN\n    if re.search(r\"(?:not|n't)\\s+(?:stay|return|be back|go back)\\b\", t) and not re.search(r\"(?:n't|not)\\s+(?:stay|go)\\s+anywhere else\", t):\n        return ABSTAIN\n    pattern = (\n        r\"\\b((?:not|never|hardly|n't|wasn't|weren't)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:(?:friendly|helpful|attentive) staff|staff (?:very |really )?(?:friendly|helpful|attentive))\\b\"\n    )\n    if any(m.group(1) is None for m in re.finditer(pattern, t)):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_positive_helpful_staff",
+      "paradigm": "surgery",
+      "rationale": "delete_delta_q>0，删除可小幅涨分，其余正向LF可补位",
+      "code": ""
+    }
+  ]
+}

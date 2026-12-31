@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准World/Business/SciTech残差：朝核地缘、危机人权、商业就业、创始人问答与混合科技词表，模式+词典互补。",
+    "PrecisionSurgeon": "三处 LF 都保留，但都收紧边界：体育类 LF 排除商业、营销、政治和科技语境；外交类 LF 排除财经和体育主语。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_korea_peninsula_geo",
+      "paradigm": "pattern",
+      "rationale": "覆盖World残差中朝核、导弹、军演与政变类强信号短语。",
+      "code": "def lf_world_korea_peninsula_geo(text):\n    import re\n    t = text.lower()\n    pats = [r\"north korea\", r\"kim jong\", r\"korean peninsula\", r\"missile\", r\"warhead\", r\"nuclear (test|weapon|program|deal|talks|threat|armed)\", r\"ceasefire\", r\"airstrike\", r\"air strike\", r\"pentagon\", r\"security council\", r\"militants\", r\"\\btroops\\b\", r\"\\bcoup\\b\"]\n    for p in pats:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_crisis_rights_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "World危机/人权：强词双倍+尾部加权，体育商业扣分。",
+      "code": "def lf_world_crisis_rights_lex(text):\n    import re\n    t = text.lower()\n    strong = [r\"\\bmyanmar\\b\", r\"\\brohingya\\b\", r\"\\brefugees?\\b\", r\"\\bhuman rights\\b\", r\"\\bunited nations\\b\", r\"\\bnato\\b\", r\"\\bsecurity council\\b\", r\"\\bprotesters?\\b\", r\"\\bauthorities\\b\", r\"\\bofficials?\\b\", r\"\\bprime minister\\b\", r\"\\bparliament\\b\", r\"\\bdiplomat\", r\"\\bambassador\", r\"\\bmilitants?\\b\", r\"\\binsurgents?\\b\", r\"\\bceasefire\\b\", r\"\\bmartial law\\b\", r\"\\bdeath toll\\b\", r\"\\bmassacre\\b\", r\"\\bgenocide\\b\", r\"\\basylum\\b\"]\n    mid = [r\"\\bprotest\", r\"\\bkilled\\b\", r\"\\bborder\", r\"\\bgovernment\\b\", r\"\\bpresident\\b\", r\"\\belection\", r\"\\bcrisis\\b\", r\"\\battacks?\\b\", r\"\\bbombing\\b\", r\"\\brights\\b\", r\"\\bleader\\b\", r\"\\bminister\\b\", r\"\\btroops\\b\", r\"\\bmilitary\\b\", r\"\\bweapons?\\b\", r\"\\bwar\\b\", r\"\\bpolice\\b\", r\"\\barrested\\b\", r\"\\bcourt\\b\", r\"\\blaw\\b\", r\"\\bpakistan\", r\"\\bafghanistan\", r\"\\bsyria\", r\"\\biraq\\b\", r\"\\biran\\b\", r\"\\bvenezuela\", r\"\\bisrael\\b\", r\"\\bgaza\\b\", r\"\\byemen\\b\", r\"\\bnigeria\\b\"]\n    neg = [r\"\\bgame\\b\", r\"\\bteam\\b\", r\"\\bplayer\", r\"\\bcoach\\b\", r\"\\bseason\\b\", r\"\\btouchdown\", r\"\\bnba\\b\", r\"\\bnfl\\b\", r\"\\bstock\\b\", r\"\\bcompany\\b\", r\"\\bearnings\\b\", r\"\\bstartup\\b\", r\"\\bproduct\\b\", r\"\\bgadget\"]\n    s = 0\n    for p in strong:\n        if re.search(p, t):\n            s += 2\n    for p in mid:\n        if re.search(p, t):\n            s += 1\n    for p in neg:\n        if re.search(p, t):\n            s -= 2\n    tail = t[int(len(t) * 0.4):]\n    for p in strong:\n        if re.search(p, tail):\n            s += 1\n    return 0 if s >= 3 else -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_work_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "Business就业/公司/客户词表，高精词双倍，体育娱乐扣分。",
+      "code": "def lf_business_work_lex(text):\n    import re\n    t = text.lower()\n    t = t.replace(\"steve jobs\", \"steve\")\n    high = [r\"\\bwall st(reet)?\\b\", r\"\\bmarketing\\b\", r\"\\bcorporate\\b\", r\"\\bemployees?\\b\", r\"\\blayoffs?\\b\", r\"\\bshareholders?\\b\", r\"\\bsmall business\\b\", r\"\\bwomen in business\\b\", r\"\\bentrepreneur\", r\"\\bstart-?up\", r\"\\brevenue\", r\"\\bprofits?\\b\", r\"\\bfinancial\\b\", r\"\\beconomy\\b\", r\"\\bjobs?\\b\", r\"\\bworkers?\\b\", r\"\\bcustomers?\\b\", r\"\\binvestors?\\b\", r\"\\bmerger\", r\"\\bacquisition\", r\"\\bipo\\b\", r\"\\bretail\\b\", r\"\\bmanufacturing\\b\", r\"\\bwages?\\b\", r\"\\bsalar(y|ies)\\b\", r\"\\btax(es|ation)?\\b\"]\n    mid = [r\"\\bbusiness\\b\", r\"\\bcompan(y|ies)\\b\", r\"\\bfirm\", r\"\\bindustry\\b\", r\"\\bsales\\b\", r\"\\bhiring\\b\", r\"\\bmanagement\\b\", r\"\\bmarket\\b\", r\"\\bbrand\", r\"\\bclient\", r\"\\bcontract\", r\"\\bbudget\\b\", r\"\\bdebt\\b\", r\"\\bloan\", r\"\\bbank\", r\"\\btrade\\b\", r\"\\bexport\", r\"\\bimport\", r\"\\bbillion\\b\", r\"\\bmillion\\b\", r\"\\bstocks?\\b\", r\"\\bshares\\b\"]\n    neg = [r\"\\bgame\\b\", r\"\\bteam\\b\", r\"\\bplayer\", r\"\\bcoach\\b\", r\"\\btouchdown\", r\"\\bnba\\b\", r\"\\bnfl\\b\", r\"\\bplayoff\", r\"\\bmovie\\b\", r\"\\balbum\\b\", r\"\\bcelebrity\\b\", r\"\\bnasa\\b\", r\"\\bdisease\\b\", r\"\\bvirus\\b\"]\n    h = 0\n    for p in high:\n        if re.search(p, t):\n            h += 1\n    m = 0\n    for p in mid:\n        if re.search(p, t):\n            m += 1\n    n = 0\n    for p in neg:\n        if re.search(p, t):\n            n += 1\n    score = h * 2 + m - n * 2\n    if h >= 1 and score >= 2:\n        return 2\n    if score >= 4:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_founder_profile",
+      "paradigm": "pattern",
+      "rationale": "Business碎片簇：女性商业、创始人公司、Q&A栏目与裁员结构。",
+      "code": "def lf_business_founder_profile(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\bwomen in business\\b\", t):\n        return 2\n    if re.search(r\"\\b(founder|co-founder|cofounder|owner|entrepreneur|startup|start-up)\\b\", t) and re.search(r\"\\b(ltd|inc|llc|corp|plc|company|companies|group|firm|agency|studio|brand|business|enterprise|enterprises|holdings|partners|ventures)\\b\", t):\n        return 2\n    if re.search(r\"\\bq&a with\\b\", t) and re.search(r\"\\b(founder|director|manager|partner|marketing|business|company|president of|head of)\\b\", t):\n        return 2\n    if re.search(r\"\\b(jobs|workers|employees|layoffs?|hiring|workforce)\\b\", t) and re.search(r\"\\b(companies|company|firms|employers|economy|wall st|wall street|corporate|business)\\b\", t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_science_mixed_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "SciTech：科学/太空/脑与平台科技混合词表，负向商业体育。",
+      "code": "def lf_tech_science_mixed_lex(text):\n    import re\n    t = text.lower()\n    sci = [r\"\\bspace\\b\", r\"\\bnasa\\b\", r\"\\bgalaxy\\b\", r\"\\bplanet\", r\"\\buniverse\\b\", r\"\\btelescope\", r\"\\bsatellite\", r\"\\bastronom\", r\"\\barchaeolog\", r\"\\bfossil\", r\"\\bancient\\b\", r\"\\bspecies\\b\", r\"\\bevolution\", r\"\\bdna\\b\", r\"\\bgenes?\\b\", r\"\\bbrain\\b\", r\"\\bneuroscience\\b\", r\"\\bquantum\\b\", r\"\\bphysics\\b\", r\"\\bchemistry\\b\", r\"\\bbiology\\b\", r\"\\bvaccine\", r\"\\bvirus\", r\"\\bdisease\", r\"\\bstud(y|ies)\\b\", r\"\\bsuggests\\b\", r\"\\bscientists?\\b\", r\"\\bmuseum\", r\"\\bclimate\\b\", r\"\\bearth\\b\"]\n    tech = [r\"\\bapple\\b\", r\"\\bgoogle\\b\", r\"\\bfacebook\\b\", r\"\\btwitter\\b\", r\"\\bmicrosoft\\b\", r\"\\bsmartphone\", r\"\\bcomputer\", r\"\\blaptop\", r\"\\bgadget\", r\"\\bdevice\", r\"\\brobot\", r\"\\bartificial intelligence\\b\", r\"\\bcyber\", r\"\\balgorithm\", r\"\\bsoftware\\b\", r\"\\binternet\\b\", r\"\\bdigital\\b\", r\"\\bvirtual reality\\b\", r\"\\bdata breach\\b\", r\"\\bhacker\", r\"\\btech\\b\", r\"\\btechnology\\b\", r\"\\bsilicon valley\\b\"]\n    neg = [r\"\\bgame\\b\", r\"\\bteam\\b\", r\"\\bplayer\", r\"\\bcoach\\b\", r\"\\bnba\\b\", r\"\\bnfl\\b\", r\"\\btouchdown\", r\"\\belection\", r\"\\bpresident\\b\", r\"\\bprotest\", r\"\\bkilled\\b\", r\"\\bstock\\b\", r\"\\bearnings\\b\", r\"\\bmovie\\b\", r\"\\bcelebrity\\b\"]\n    s = 0\n    for p in sci:\n        if re.search(p, t):\n            s += 1\n    for p in tech:\n        if re.search(p, t):\n            s += 1\n    for p in neg:\n        if re.search(p, t):\n            s -= 1\n    if s <= 0:\n        return -1\n    if re.search(r\"\\b(nasa|galaxy|dna|quantum|archaeolog\\w*|fossil\\w*|telescope\\w*|neuroscience|artificial intelligence|cyber\\w*|robot\\w*|satellite\\w*)\\b\", t):\n        return 3\n    if s >= 2:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_events",
+      "paradigm": "surgery",
+      "rationale": "排除广告营销与政治外交主语，避免赛事被附带提及而误判",
+      "code": "def lf_sports_events(text):\n    \"\"\"职业联赛和大型赛事。\"\"\"\n    import re\n\n    t = text.lower()\n    if not re.search(r\"\\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|\"\n                 r\"world series|grand slam|playoffs)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:ads?|advertis\\w*|marketers?|ad spots?|tv spots?|sponsor\\w*|\"\n                 r\"revenue|ceos?|earnings|investors?|bailout)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:presidents?|prime minister|delegation|propaganda|diplomat\\w*|\"\n                 r\"sanctions|parliament|senate|politic\\w*|protest\\w*|\"\n                 r\"demonstrat\\w*|government|dialogue)\\b\", t):\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_play",
+      "paradigm": "surgery",
+      "rationale": "排除经济/科技/政治语境中的偶然运动词",
+      "code": "def lf_sports_play(text):\n    \"\"\"运动项目、场上角色和得分方式。\"\"\"\n    import re\n\n    t = text.lower()\n    if not re.search(r\"\\b(?:football|soccer|baseball|basketball|tennis|hockey|\"\n                 r\"quarterbacks?|goalkeepers?|touchdowns?|home runs?)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:econom\\w*|business|market\\w*|investment|revenue|servers?|\"\n                 r\"data|grid|advertis\\w*|holiday\\w*|christmas|energy)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:space|nasa|astronauts?|satellites?|planets?|robots?)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:elections?|president\\w*|prime minister|government|\"\n                 r\"parliament|diplomat\\w*|sanctions)\\b\", t):\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_diplomacy",
+      "paradigm": "surgery",
+      "rationale": "财经预算主题及体育赛事主导时弃权，避免误判",
+      "code": "def lf_world_diplomacy(text):\n    \"\"\"政府首脑、国际组织和外交活动。\"\"\"\n    import re\n\n    t = text.lower()\n    if not re.search(r\"\\b(?:prime minister|foreign minister|parliament|presidential election|\"\n                 r\"united nations|ambassadors?|diplomats?|peace talks)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:bailouts?|tax(?:es|ation)?|budgets?|deficits?|debt|fiscal|\"\n                 r\"euro[- ]?zone|eurozone|net worth|econom(?:y|ic|ics)|markets?|\"\n                 r\"stocks?|investors?|earnings|revenue|hiring)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:football|soccer|basketball|baseball|quarterbacks?|nfl|nba|\"\n                 r\"olympics?|summer games|winter games|super bowl|world cup|\"\n                 r\"athletes?|coach)\\b\", t):\n        return ABSTAIN\n    return 0\n"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 针对负类召回落后，3条负类(质量词典/期待落差/第一人称)与2条正类(逆评辩护/工艺赞美)，侧重词典平衡与尾部加权。；PrecisionSurgeon: 收紧正向推荐与结论短语的否定/条件/转折守卫，并重构净尾得分须结论段正向",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_quality_lex_tail",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类：枯燥低质、差评词尾部加权，补召回。"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_craft_praise_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正类：表演导演工艺赞美，词典净分尾部加权。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_expectation_gap",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "负类：期待落空与失望短语，模式互补。"
+    },
+    {
+      "action": "delete",
+      "target": "lf_positive_recommendation",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "删除收益为正且难简单修复，直接删除候选"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_underdog_rebuttal",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "正类：为差评辩护、被低估/隐藏佳作。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_verdict_phrase",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "为短语加前置否定和局部负面语境守卫，减少反讽误报"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_firstperson_dislike",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "负类：第一人称厌恶与后悔，尾部强信号。"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "为non-spam新增争辩质疑、粗口吐槽、时间戳反应、模糊限定四类候选，并用搜索引擎软推广补足spam召回。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_rhetorical_dissent",
+      "paradigm": "pattern",
+      "rationale": "覆盖非垃圾评论中的反驳、质疑和对比争辩，排除推广话术",
+      "code": "def lf_rhetorical_dissent(text):\n    import re\n    t = text.lower()\n    if len(text) > 400:\n        return -1\n    if re.search(r\"(http|www\\.|\\.com|\\.info|bit\\.ly|giveaway|gift ?card|promo code|app ?store|download|bonus code|google search|google for|sign up|click here|earn money|make money|\\bcash\\b)\", t):\n        return -1\n    if re.search(r\"(you can.?t|you can not|i can.?t see how|i don.?t see how|that.?s stupid|that is stupid|how is .{1,25}(easier|better|worse|faster)|tell me something|what makes you|makes no sense|\\bno way\\b|you.?re wrong|you are wrong|prove it|so you are saying|are you serious|what are you talking|hell tell me|nonsense)\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_profanity_rant_nonpromo",
+      "paradigm": "pattern",
+      "rationale": "无推广、无链接的粗口吐槽或情绪宣泄短评，属正常评论",
+      "code": "def lf_profanity_rant_nonpromo(text):\n    import re\n    t = text.lower()\n    if len(text) > 320:\n        return -1\n    if re.search(r\"(http|www\\.|\\.com|\\.info|bit\\.ly|giveaway|gift ?card|promo code|app ?store|appstore|download|bonus code|sign up|click|\\bearn\\b|\\bwin a\\b|free ipad|make money)\\b\", t):\n        return -1\n    if re.search(r\"(fagot|faggot|\\bfuck\\w*|\\bshit\\w*|\\bbitch\\w*|\\basshole|\\bbullshit|\\bretard\\w*|\\bcock\\b|\\bdick\\b|\\bpiss\\w*|\\bdamn\\b|dammit|\\bwtf\\b|\\bcrap\\b|\\bidiot\\w*|\\bmoron\\w*|\\bstupid\\w*|\\bdumbass|\\bnoob\\w*|\\bhell\\b)\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_timestamp_video_reaction",
+      "paradigm": "structural",
+      "rationale": "用时间戳指认视频片段并伴随即时反应，属于观看评论",
+      "code": "def lf_timestamp_video_reaction(text):\n    import re\n    t = text.lower()\n    if len(text) > 220:\n        return -1\n    if re.search(r\"(http|www\\.|\\.com|\\.info|bit\\.ly|giveaway|gift ?card|promo code|app ?store|download|bonus code|sign up|\\bearn\\b|make money)\", t):\n        return -1\n    if not re.search(r\"\\b\\d{1,2}:\\d{2}\\b\", t):\n        return -1\n    if re.search(r\"(lol|lmao|haha|hah|fail|noob|wow|omg|epic|awesome|cool|wtf|:d|:p|best part|funny|skip to|wait for)\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_discourse_hedge_qualify",
+      "paradigm": "pattern",
+      "rationale": "多条限定、让步或模糊语篇标记的长评论，正常讨论而非广告",
+      "code": "def lf_discourse_hedge_qualify(text):\n    import re\n    t = text.lower()\n    if len(text) < 45 or len(text) > 600:\n        return -1\n    if re.search(r\"(http|www\\.|\\.com|\\.info|bit\\.ly|giveaway|gift ?card|promo code|app ?store|download|bonus code|sign up|google search|google for|\\bearn\\b|make money|\\bcash\\b)\", t):\n        return -1\n    hedges = re.findall(r\"(if that.?s true|if that is true|speaking from|of course|in my opinion|in my view|to be fair|honestly|i guess|i suppose|you know what i mean|i could be wrong|correct me if|as far as i know|i understand|i agree|no offense|on the other hand|either way|as i said|like i said|i think|i believe|it depends|that depends|does depend)\", t)\n    if len(set(hedges)) >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_search_promo_system",
+      "paradigm": "structural",
+      "rationale": "引导站外搜索产品系统，再配收益见证，是软推广垃圾评论",
+      "code": "def lf_search_promo_system(text):\n    import re\n    t = text.lower()\n    search = re.search(r\"(google search for|do a google search|a google search|google search|search (?:it )?on google|search for it|look it up on google|type it in google|google it)\", t)\n    soft = re.search(r\"(anyone heard of|has anyone tried|have you (?:heard of|tried|considered)|check out|look into)\", t)\n    pitch = re.search(r\"(system|software|program|course|method|guide|secrets?|formula|money|cash|income|profit|earning|make \\$|made (?:plenty|a lot|money)|worked for (?:me|her|him|my)|site|website|tool|pad ?pro)\", t)\n    if (not search and not soft) or not pitch:\n        return -1\n    if re.search(r\"(my (?:brother|sister|friend|son|cousin|wife|husband|uncle)|i.?ve read|i have read|great stuff|results were|so fast|it may work for you|helped (?:me|her|him|them))\", t):\n        return 1\n    if search and re.search(r\"(website|money|cash|income|profit|earn|system|software|program)\", t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

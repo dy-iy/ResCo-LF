@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 瞄准ham残差短对话、占位符与问候簇，辅以spam计费铃声规则。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_low_signal_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "无数字无链接的短低信号回复含ok/know等，判ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_billing_ringtone_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "计费短信含铃声/续费/网址/回复等多重信号判spam。"
+    },
+    {
+      "action": "add",
+      "target": "lf_entity_placeholder_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "含&lt;#&gt;数字占位符且无推广链接的短信多为ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_personal_chit_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "短对话且含第一人称/闲聊词、无号码链接，判ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_greeting_goodwill_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "问候祝福短语且无中奖/免费/短码，判ham。"
+    }
+  ]
+}

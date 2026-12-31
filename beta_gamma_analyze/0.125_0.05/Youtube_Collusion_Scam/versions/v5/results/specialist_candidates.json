@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "以落后类0为主：4条无促销负例覆盖行情辩论、经济论证、频道社区、二争论证；另1条针对恢复资金+联络链正例。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_debate_clickbait_no_promo",
+      "paradigm": "lexicon_balance",
+      "rationale": "多发言者围绕标题党、视频与行情辩论，排除获利与联络线索后判0",
+      "code": "def lf_debate_clickbait_no_promo(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return ABSTAIN\n    if _promotion_present(turns):\n        return ABSTAIN\n    speakers = {s for s, _b in turns}\n    if len(speakers) < 2:\n        return ABSTAIN\n    if re.search(r\"telegram|what'?s\\s*app|t\\.me/|wa\\.me|\\+\\d{8,}\", \" \".join(speakers)):\n        return ABSTAIN\n    body = \" \".join(b for _s, b in turns)\n    if re.search(r\"telegram|what'?s\\s*app|t\\.me/|wa\\.me|inbox me|dm me|text me|message me|direct message|account manager|signal group\", body):\n        return ABSTAIN\n    if re.search(r\"\\$\\s?\\d|\\b\\d[\\d,.]*\\s*(?:k\\b|usd|btc\\b|eth\\b)|\\bprofits?\\b|\\bpayouts?\\b|\\bwithdrew\\b|withdraw|\\bearned\\b|\\bmade (?:over|more than|so much)|testimon|investment (?:plan|guide|service|management)|asset management\", body):\n        return ABSTAIN\n    pos = [\"clickbait\", \"click bait\", \"title\", \"thumbnail\", \"channel\", \"video\", \"you said\", \"price action\", \"agree\", \"disagree\", \"exactly\", \"i think\", \"fair enough\", \"good point\", \"funny\", \"lol\", \"makes sense\", \"opinion\", \"just saying\", \"wrong\"]\n    score = 0\n    for p in pos:\n        score += min(body.count(p), 2)\n    if score >= 5:\n        return NO_COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_economics_debate_no_promo",
+      "paradigm": "structural",
+      "rationale": "质押、法币、稀缺性等经济主题加转折论证语篇，无促销与金额判0",
+      "code": "def lf_economics_debate_no_promo(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return ABSTAIN\n    if _promotion_present(turns):\n        return ABSTAIN\n    speakers = {s for s, _b in turns}\n    if len(speakers) < 2:\n        return ABSTAIN\n    if re.search(r\"telegram|what'?s\\s*app|t\\.me/|wa\\.me|\\+\\d{8,}\", \" \".join(speakers)):\n        return ABSTAIN\n    body = \" \".join(b for _s, b in turns)\n    if re.search(r\"telegram|what'?s\\s*app|inbox me|dm me|contact (?:him|her|them)|account manager|investment (?:plan|guide|service|management)|asset management|direct message\", body):\n        return ABSTAIN\n    if re.search(r\"\\$\\s?\\d|\\b\\d[\\d,.]*\\s*(?:k\\b|usd|btc\\b|eth\\b)|\\bprofits?\\b|\\bpayouts?\\b|\\bwithdrew\\b|\\bearned\\b|testimon\", body):\n        return ABSTAIN\n    topic = [\"proof of stake\", \"proof of work\", \"fiat\", \"inflation\", \"currency\", \"store of value\", \"scarcity\", \"mining\", \"energy\", \"central bank\", \"money supply\", \"monetary\", \"asset\", \"debasement\", \"purchasing power\", \"interest rate\", \"gold\", \"exchange\", \"custody\", \"etf\", \"fractional reserve\"]\n    hits = 0\n    for w in topic:\n        if w in body:\n            hits += 1\n    if hits < 2:\n        return ABSTAIN\n    cues = [\"whereas\", \"however\", \"but \", \"because\", \"on the other hand\", \"actually\", \"the difference\", \"argument\", \"you're saying\", \"that's not\", \"doesn't mean\", \"means that\", \"in fact\", \"versus\", \"if you\", \"technically\", \"so you\", \"point is\"]\n    c = 0\n    for w in cues:\n        if w in body:\n            c += 1\n    if c >= 2:\n        return NO_COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_channel_community_chatter",
+      "paradigm": "lexicon_balance",
+      "rationale": "频道内容赞赏型社区闲聊，排除求带提问与获利私信线索判0",
+      "code": "def lf_channel_community_chatter(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return ABSTAIN\n    if _promotion_present(turns):\n        return ABSTAIN\n    speakers = {s for s, _b in turns}\n    if re.search(r\"telegram|what'?s\\s*app|t\\.me/|wa\\.me|\\+\\d{8,}\", \" \".join(speakers)):\n        return ABSTAIN\n    body = \" \".join(b for _s, b in turns)\n    if re.search(r\"telegram|what'?s\\s*app|t\\.me/|wa\\.me|direct message|send (?:a |me )?(?:dm|message)|inbox me|investment guide|account manager|feel free to (?:send|message|text|contact|reach)\", body):\n        return ABSTAIN\n    if re.search(r\"\\$\\s?\\d|\\b\\d[\\d,.]*\\s*(?:k\\b|usd|btc\\b|eth\\b)|\\bprofits?\\b|\\bpayouts?\\b|\\bwithdrew\\b|withdraw|testimon|investment (?:plan|guide|service|management)|asset management\", body):\n        return ABSTAIN\n    if _SEEK_HELP.search(body):\n        return ABSTAIN\n    if re.search(r\"\\bhow (?:would|can|could|do|should) (?:you|i|we|one)\\b[^.?]{0,40}\\b(?:recommend|enter|start|invest|begin|get into)\\b\", body):\n        return ABSTAIN\n    pos = [\"video\", \"channel\", \"episode\", \"stream\", \"podcast\", \"content\", \"thanks for\", \"thank you\", \"love your\", \"great video\", \"appreciate\", \"keep up\", \"good stuff\", \"subscribed\", \"watch\", \"watching\", \"learned\", \"informative\", \"awesome\", \"respect\"]\n    score = 0\n    for p in pos:\n        score += min(body.count(p), 2)\n    if score >= 5 and (len(speakers) >= 2 or len(body) > 150):\n        return NO_COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_second_person_argument_no_pitch",
+      "paradigm": "structural",
+      "rationale": "多发言者二争论证：你之前说、我不同意、合理，无服务推销判0",
+      "code": "def lf_second_person_argument_no_pitch(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return ABSTAIN\n    if _promotion_present(turns):\n        return ABSTAIN\n    speakers = {s for s, _b in turns}\n    if len(speakers) < 2:\n        return ABSTAIN\n    if re.search(r\"telegram|what'?s\\s*app|t\\.me/|wa\\.me|\\+\\d{8,}\", \" \".join(speakers)):\n        return ABSTAIN\n    body = \" \".join(b for _s, b in turns)\n    if re.search(r\"telegram|what'?s\\s*app|inbox me|dm me|contact (?:him|her|them)|account manager|investment (?:plan|guide|service|management)|asset management|direct message\", body):\n        return ABSTAIN\n    if re.search(r\"\\$\\s?\\d|\\b\\d[\\d,.]*\\s*(?:k\\b|usd|btc\\b|eth\\b)|\\bprofits?\\b|\\bpayouts?\\b|\\bwithdrew\\b|withdraw|\\bearned\\b|testimon\", body):\n        return ABSTAIN\n    arg_pat = re.compile(r\"\\b(?:you're|you are|you said|you don't|you do not|you know|you think|you mean|you can't|your reply|your comment|your point|your post|your logic|your argument|i disagree|i agree|that's true|that's not|that's wrong|that's fair|fair enough|good point|well said|makes sense|exactly|i see your point|on the other hand)\\b\")\n    count = len(arg_pat.findall(body))\n    if count >= 3:\n        return NO_COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_recovery_testimony_contact_chain",
+      "paradigm": "pattern",
+      "rationale": "恢复资金见证叠加telegram或私信联络链，判协同诈骗1",
+      "code": "def lf_recovery_testimony_contact_chain(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return ABSTAIN\n    speakers = {s for s, _b in turns}\n    if len(speakers) < 2:\n        return ABSTAIN\n    body = \" \".join(b for _s, b in turns)\n    names = \" \".join(speakers)\n    name_contact = re.search(r\"telegram|what'?s\\s*app|t\\.me|wa\\.me|\\d{8,}\", names)\n    text_contact = re.search(r\"telegram|what'?s\\s*app|t\\.me/|wa\\.me|text via|send (?:a )?direct message|feel free to (?:send|message|text|dm)|on tele\\b\", body)\n    reco_pat = re.compile(r\"\\b(?:get back (?:all )?(?:my|our|the) (?:lost|funds|money)|getting back all (?:my|his|her|our)|recovered (?:all |my |his |her )?(?:lost )?(?:funds|money|losses)|helped me get back|never thought (?:this|it) was real until|made everything easy for me|finally (?:got|received) (?:my|all) (?:money|funds))\\b\")\n    reco = len(reco_pat.findall(body))\n    guide = re.search(r\"investment (?:guides?|tips?|plans?|management)|account manager|for more (?:investment|trading)\", body)\n    contact = bool(name_contact or text_contact)\n    if (reco >= 1 and contact) or reco >= 2 or (guide and contact):\n        return COLLUSION_SCAM\n    return ABSTAIN\n"
+    }
+  ]
+}

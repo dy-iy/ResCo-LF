@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "聚焦non-spam残差：命名断言/否定纠正/经验陈述/评价对比；补搜索引流spam"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_identification_assertion_non_spam",
+      "paradigm": "pattern",
+      "rationale": "以It's/That's开头并含描述词的命名断言，排除链接与赠品词",
+      "code": "def lf_identification_assertion_non_spam(text):\n    import re\n    t = text.lower().strip()\n    if len(t) < 4 or len(t) > 130:\n        return -1\n    if re.search(r\"http|www\\.|\\.com|\\.net|\\.org|\\.ly|\\(dot\\)|\\bdot\\s+com\\b|/share/|/url/\", t):\n        return -1\n    if re.search(r\"\\b(free|giveaway|win|winner|click|subscribe|promo|code|coupon|discount|offer|deal|sign up|signup|reward|buy|price|sale|order|shop|store)\\b\", t):\n        return -1\n    if re.match(r\"^(it's|it is|its|that's|that is|this is|they're|they are|he's|he is|she's|she is)\\b\", t):\n        if re.search(r\"\\b(is|are|was|very|so|just|also|too|really|quite|pretty|more|most|not|the|a|an)\\b\", t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_negation_correction_non_spam",
+      "paradigm": "pattern",
+      "rationale": "短句否定/纠正（no…、does not、same here）判non-spam",
+      "code": "def lf_negation_correction_non_spam(text):\n    import re\n    t = text.lower().strip()\n    if len(t) < 3 or len(t) > 150:\n        return -1\n    if re.search(r\"http|www\\.|\\.com|\\.net|\\.org|\\.ly|\\(dot\\)|/share/|/url/\", t):\n        return -1\n    if re.search(r\"\\b(free|giveaway|win|winner|click|subscribe|promo|code|coupon|discount|offer|money|cash|sign up|signup|reward|site|link|channel|buy|price)\\b\", t):\n        return -1\n    if re.match(r\"^(no|nope|nah|not|wrong|never|same here|false|none)\\b\", t):\n        return 0\n    if re.search(r\"\\b(does not|doesn't|do not|is not|isn't|are not|aren't|wasn't|weren't|didn't|nothing|not true|no way|never)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_evaluative_contrast_lexicon_non_spam",
+      "paradigm": "lexicon_balance",
+      "rationale": "转折词+≥2评价词，转折后加权的情感对比判non-spam",
+      "code": "def lf_evaluative_contrast_lexicon_non_spam(text):\n    import re\n    t = text.lower()\n    if len(t) < 35:\n        return -1\n    if re.search(r\"http|www\\.|\\.com|\\.net|\\.ly|\\(dot\\)|/share/|/url/\", t):\n        return -1\n    if re.search(r\"\\b(free|giveaway|click|subscribe|promo code|coupon|discount|sign up|signup|reward|earn money|make money)\\b\", t):\n        return -1\n    m = re.search(r\"\\b(but|however|though|although|overall|whereas|still|on the other hand)\\b\", t)\n    if not m:\n        return -1\n    pos_w = \"good|great|awesome|nice|love|liked|like|better|best|cool|interesting|funny|helpful|amazing|fantastic|excellent|smooth|fast|enjoyed|recommend|impressive|thanks|agree|brilliant|perfect|worth\"\n    neg_w = \"bad|worse|worst|hate|ugly|stupid|boring|slow|broken|useless|annoying|terrible|awful|disappointed|problem|issue|lag|crash|expensive|overpriced|wrong|crap|sucks|garbage|fail|meh\"\n    pos_re = r\"\\b(\" + pos_w + r\")\\b\"\n    neg_re = r\"\\b(\" + neg_w + r\")\\b\"\n    pre = t[:m.start()]\n    post = t[m.start():]\n    pos_score = len(re.findall(pos_re, pre)) + 2 * len(re.findall(pos_re, post))\n    neg_score = len(re.findall(neg_re, pre)) + 2 * len(re.findall(neg_re, post))\n    clues = len(re.findall(pos_re, t)) + len(re.findall(neg_re, t))\n    if clues < 2:\n        return -1\n    if abs(pos_score - neg_score) >= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_owner_experience_non_spam",
+      "paradigm": "structural",
+      "rationale": "第一人称拥有/使用经历陈述判non-spam，排除链接与促销词",
+      "code": "def lf_owner_experience_non_spam(text):\n    import re\n    t = text.lower()\n    if len(t) < 5 or len(t) > 220:\n        return -1\n    if re.search(r\"http|www\\.|\\.com|\\.net|\\.org|\\.ly|\\.us\\b|\\(dot\\)|/share/|/url/|bit\\.ly\", t):\n        return -1\n    if re.search(r\"\\b(free|giveaway|win|winner|click|subscribe|promo|code|coupon|discount|sign up|signup|reward|money|cash|site|link|channel)\\b\", t):\n        return -1\n    if re.search(r\"\\b(i have|i've|ive|i own|i bought|i use|i used|i tried|i played|i got|my [a-z]+|mine|i installed|i watched)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_search_obfuscated_promo_spam",
+      "paradigm": "structural",
+      "rationale": "域名dot混淆或谷歌搜索+金钱/内幕暗示判spam",
+      "code": "def lf_search_obfuscated_promo_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\(\\s*dot\\s*\\)|\\[\\s*dot\\s*\\]|\\bdot\\s+com\\b|\\bdot\\s+net\\b\", t):\n        return 1\n    if re.search(r\"\\bgoogle\\b\", t) and re.search(r\"\\b(search|searched|searching|look up|lookup)\\b\", t):\n        if re.search(r\"\\b(money|cash|fortune|income|profit|stuff|program|system|ebook|course|guide|truth|deceit|corrupt)\\b\", t):\n            return 1\n    if re.search(r\"\\b(heard about|check out)\\b\", t) and re.search(r\"\\b(money|cash|fortune|income|profit|made a great)\\b\", t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

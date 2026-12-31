@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准性歧视的当女行为厌恶、群体负面特质、角色排斥及非性歧视的认知反问与like a man结构；模式+否定语境排除。",
+    "PrecisionSurgeon": "lf_sexist_disclaimer 保留覆盖价值；收紧为需群体/泛指线索，排除个体指称误伤。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_sexist_hate_when_women",
+      "paradigm": "pattern",
+      "rationale": "命中'I hate when women...'等当女行为厌恶表达",
+      "code": "def lf_new_sexist_hate_when_women(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\bi\\s+(?:hate|dislike|can'?t\\s+stand|don'?t\\s+like)\\s+(?:it\\s+)?when\\s+(?:women|girls|females|a\\s+woman|a\\s+girl|a\\s+female)\\b\", t):\n        return 1\n    if re.search(r\"\\bi\\s+(?:hate|dislike|don'?t\\s+like)\\s+(?:women|girls|females)\\s+who\\b\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_sexist_group_trait_negative",
+      "paradigm": "pattern",
+      "rationale": "女性群体+负面特质谓词，排除否定语境",
+      "code": "def lf_new_sexist_group_trait_negative(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(?:women|woman|girls|girl|females|female)\\b\", t):\n        return -1\n    trait_pat = r\"\\b(?:fickle|shallow|emotional|irrational|crazy|stupid|dumb|weak|inferior|dramatic|complicated|hard\\s+to\\s+understand|difficult\\s+to\\s+understand|too\\s+sensitive|nagging|bad\\s+at|not\\s+strong|too\\s+weak|incompetent|hysterical)\\b\"\n    for m in re.finditer(r\"\\b(?:women|woman|girls|girl|females|female)\\b\", t):\n        seg = t[m.start():m.start()+65]\n        tm = re.search(trait_pat, seg)\n        if tm:\n            before = seg[:tm.start()]\n            if re.search(r\"\\b(?:not|never|no|don'?t|aren'?t|isn'?t|without)\\b\", before):\n                continue\n            if re.search(r\"\\b(?:sexist|stereotype|against|stop|respect)\\b\", before):\n                continue\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_sexist_role_preference_exclusion",
+      "paradigm": "pattern",
+      "rationale": "男性优先雇佣/女性能力与角色排斥模式",
+      "code": "def lf_new_sexist_role_preference_exclusion(text):\n    import re\n    t = text.lower()\n    pats = [\n        r\"\\b(?:hire|choose|prefer|pick|want)\\s+(?:a\\s+)?(?:man|male|guy|men)\\s+over\\s+(?:a\\s+)?(?:woman|female|girl|women)\\b\",\n        r\"\\b(?:would\\s+not|wouldn'?t|don'?t|do\\s+not)\\s+want\\s+(?:a\\s+)?(?:woman|female|girl)\\s+(?:coaching|leading|managing|on|in|as|to|for)\\b\",\n        r\"\\b(?:strange|weird|odd)\\s+(?:there\\s+are|that)\\s+(?:females?|women|girls)\\s+(?:working|in|on|coaching|leading)\\b\",\n        r\"\\b(?:women|woman|females?|girls?)\\s+(?:shouldn'?t|should\\s+not|can'?t|cannot|aren'?t|are\\s+not)\\s+(?:be\\s+)?(?:strong|capable|able|allowed|fit|good|suitable)\\b\",\n        r\"\\b(?:women|woman|females?)\\s+(?:are\\s+)?not\\s+(?:strong|capable|able|smart|fit)\\s+enough\\b\",\n        r\"\\b(?:a\\s+)?woman\\s+(?:coaching|leading|managing)\\s+my\\b\"\n    ]\n    for p in pats:\n        if re.search(p, t):\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_nonsexist_gender_epistemic_rhetorical",
+      "paradigm": "pattern",
+      "rationale": "非性歧视认知句/反问+性别词，排除贬损",
+      "code": "def lf_new_nonsexist_gender_epistemic_rhetorical(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\bhow\\s+can\\s+i\\s+(?:hate|dislike)\\s+(?:women|girls|females)\\s+when\\b\", t):\n        return 0\n    if not re.search(r\"\\b(?:women|woman|girls|girl|men|man|male|female|females)\\b\", t):\n        return -1\n    if re.search(r\"\\bi\\s+(?:don'?t|do\\s+not)\\s+(?:really\\s+)?(?:know|think|understand|see|get)\\b\", t):\n        bad = r\"\\b(?:should|shouldn'?t|must|need\\s+to|belong|allowed|can'?t|cannot|inferior|stupid|dumb|weak|crazy|shallow|fickle|emotional|hate|dislike|i\\s+don'?t\\s+like)\\b\"\n        if re.search(bad, t):\n            return -1\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_nonsexist_like_a_man",
+      "paradigm": "pattern",
+      "rationale": "like a man中性比较，排除贬损与性别排斥",
+      "code": "def lf_new_nonsexist_like_a_man(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\blike\\s+(?:a\\s+)?man\\b\", t):\n        if re.search(r\"\\b(?:hate|dislike|weak|inferior|stupid|dumb|belong|shouldn'?t|over\\s+a\\s+woman|not\\s+strong|rape|sexist)\\b\", t):\n            return -1\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sexist_disclaimer",
+      "paradigm": "surgery",
+      "rationale": "加群体/泛指线索，排除指示词与个体性别指称（that woman、he's a woman）。",
+      "code": "def lf_sexist_disclaimer(text):\n    \"\"\"否认歧视后转折评论女性：需泛化/群体线索，排除个体指称。\"\"\"\n    import re\n\n    t = text.lower()\n    m = re.search(r\"\\bnot (?:to be |being )?sexist[, ]+but\\b([^.!?\\n]{0,65})\", t)\n    if not m:\n        return ABSTAIN\n    clause = m.group(1)\n    if not re.search(r\"\\b(?:women|woman|girls?|females?)\\b\", clause):\n        return ABSTAIN\n    if re.search(r\"\\b(?:that|this)\\s+(?:woman|girl|female|lady|chick)\\b\", clause):\n        return ABSTAIN\n    if re.search(r\"\\b(?:he|she|hes|shes|he's|she's)\\b\\s+(?:is\\s+|was\\s+|be\\s+|now\\s+|a\\s+|an\\s+){0,3}(?:woman|girl|female)\\b\", clause):\n        return ABSTAIN\n    if re.search(r\"\\b(?:women|girls|females)\\b\", clause):\n        return 1\n    if re.search(r\"\\b(?:when|whenever|if|all|most|many|every)\\b\", clause):\n        return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

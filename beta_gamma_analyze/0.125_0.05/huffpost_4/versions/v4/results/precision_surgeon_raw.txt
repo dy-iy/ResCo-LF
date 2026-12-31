@@ -1,0 +1,29 @@
+{
+  "summary": "收紧外交/赛事/商业LF边界，外交LF另给删除候选。",
+  "candidates": [
+    {
+      "action": "modify",
+      "target": "lf_world_diplomacy",
+      "rationale": "排除商业金融、体育、数字科技语境，计数对抗。",
+      "code": "def lf_world_diplomacy(text):\n    import re\n    t = text.lower()\n    world_terms = [\"prime minister\", \"foreign minister\", \"parliament\", \"presidential election\", \"united nations\", \"ambassador\", \"ambassadors\", \"diplomat\", \"diplomats\", \"peace talks\"]\n    world_hits = 0\n    for w in world_terms:\n        if re.search(r\"\\b\" + re.escape(w) + r\"\\b\", t):\n            world_hits += 1\n    if world_hits == 0:\n        return ABSTAIN\n    rival_terms = [\"bailout\", \"euro-zone\", \"eurozone\", \"budget\", \"debt\", \"stock\", \"stocks\", \"shares\", \"investor\", \"investors\", \"market\", \"markets\", \"economy\", \"business\", \"company\", \"companies\", \"foundation\", \"software\", \"internet\", \"web\", \"website\", \"digital\", \"social media\", \"technology\", \"soccer\", \"football\", \"olympic\", \"olympics\", \"athlete\", \"athletes\", \"team\", \"teams\", \"quarterback\", \"coach\", \"sports\", \"league\", \"match\"]\n    rival_hits = 0\n    for w in rival_terms:\n        if re.search(r\"\\b\" + re.escape(w) + r\"\\b\", t):\n            rival_hits += 1\n    if rival_hits >= world_hits:\n        return ABSTAIN\n    return 0\n"
+    },
+    {
+      "action": "delete",
+      "target": "lf_world_diplomacy",
+      "rationale": "删除收益为正且边界易冲突，提供删除候选。",
+      "code": ""
+    },
+    {
+      "action": "modify",
+      "target": "lf_sports_events",
+      "rationale": "以政治国际/科技词计数压制纯赛事触发。",
+      "code": "def lf_sports_events(text):\n    import re\n    t = text.lower()\n    sports_pat = r\"\\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|world series|grand slam|playoffs)\\b\"\n    matches = re.findall(sports_pat, t)\n    if not matches:\n        return ABSTAIN\n    rival_terms = [\"russia\", \"russian\", \"north korea\", \"china\", \"beijing\", \"government\", \"president\", \"prime minister\", \"minister\", \"parliament\", \"election\", \"protest\", \"protesters\", \"demonstrators\", \"activist\", \"activists\", \"activism\", \"human rights\", \"amnesty\", \"police\", \"military\", \"war\", \"refugee\", \"refugees\", \"diplomat\", \"political\", \"politics\", \"sanctions\", \"virus\", \"covid\", \"software\", \"internet\", \"web\", \"website\", \"google\", \"computer\", \"inventor\", \"engineer\", \"science\", \"research\", \"brain\", \"study\", \"technology\", \"social media\", \"app\", \"digital\", \"data\", \"algorithm\"]\n    rival_hits = 0\n    for w in rival_terms:\n        if re.search(r\"\\b\" + re.escape(w) + r\"\\b\", t):\n            rival_hits += 1\n    if rival_hits >= len(matches):\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "action": "modify",
+      "target": "lf_business_workplace_lex",
+      "rationale": "扩充科技体育竞争词并加科技品牌守卫。",
+      "code": "def lf_business_workplace_lex(text):\n    import re\n    t = text.lower()\n    biz_terms = [\"business\", \"company\", \"companies\", \"corporate\", \"marketing\", \"jobs\", \"job cuts\", \"workers\", \"employees\", \"customers\", \"financial\", \"economy\", \"tax\", \"taxes\", \"wall st\", \"wall street\", \"banks\", \"bank\", \"investment\", \"investors\", \"profit\", \"profits\", \"revenue\", \"sales\", \"startup\", \"startups\", \"entrepreneur\", \"founder\", \"industry\", \"market\", \"shares\", \"stocks\", \"merger\", \"acquisition\", \"layoffs\", \"hiring\", \"wages\", \"salaries\", \"retail\", \"manufacturing\", \"trade\", \"tariff\", \"small business\", \"business owner\", \"workforce\", \"shareholders\", \"earnings\", \"ceo\", \"executive\", \"consumers\", \"shoppers\"]\n    rival_terms = [\"patent\", \"patents\", \"innovation\", \"innovative\", \"invention\", \"inventor\", \"technology\", \"tech\", \"software\", \"internet\", \"online\", \"website\", \"web\", \"digital\", \"data\", \"algorithm\", \"product\", \"products\", \"service\", \"services\", \"platform\", \"platforms\", \"twitter\", \"facebook\", \"google\", \"apple\", \"microsoft\", \"amazon\", \"nasa\", \"moon\", \"space\", \"science\", \"scientist\", \"research\", \"study\", \"brain\", \"device\", \"cyber\", \"game\", \"games\", \"team\", \"teams\", \"player\", \"players\", \"athlete\", \"athletes\", \"coach\", \"season\", \"championship\", \"football\", \"basketball\", \"baseball\", \"soccer\", \"sports\", \"olympic\", \"olympics\", \"ncaa\", \"league\", \"match\", \"korea\", \"military\", \"protesters\", \"killed\", \"refugees\", \"election\", \"minister\"]\n    bh = 0\n    for w in biz_terms:\n        if re.search(r\"\\b\" + re.escape(w) + r\"\\b\", t):\n            bh += 1\n    rh = 0\n    for w in rival_terms:\n        if re.search(r\"\\b\" + re.escape(w) + r\"\\b\", t):\n            rh += 1\n    if bh < 2 or bh <= rh:\n        return ABSTAIN\n    brand_terms = [\"twitter\", \"facebook\", \"google\", \"apple\", \"microsoft\", \"amazon\"]\n    has_brand = False\n    for b in brand_terms:\n        if re.search(r\"\\b\" + re.escape(b) + r\"\\b\", t):\n            has_brand = True\n    hard_fin = [\"profit\", \"profits\", \"revenue\", \"earnings\", \"merger\", \"acquisition\", \"layoffs\", \"tariff\", \"economy\", \"bankruptcy\", \"ipo\", \"wages\", \"salaries\", \"tax\"]\n    has_hard = False\n    for w in hard_fin:\n        if re.search(r\"\\b\" + re.escape(w) + r\"\\b\", t):\n            has_hard = True\n    if has_brand and not has_hard:\n        return ABSTAIN\n    return 2\n"
+    }
+  ]
+}

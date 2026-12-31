@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 覆盖非垃圾短评闲聊(笑声/假设意愿/话题)及两类垃圾(间接搜索推广、混淆短链)",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_obfuscated_link_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "混淆短链(dot/bit.ly/异常TLD/箭头或链接指令)判定垃圾"
+    },
+    {
+      "action": "add",
+      "target": "lf_topic_chatter_neutral",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "围绕车辆/数码参数的中性闲聊，无推广线索即非垃圾"
+    },
+    {
+      "action": "add",
+      "target": "lf_casual_laughter_chat",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "非垃圾短评含笑声/表情且无链接赠品，覆盖闲聊残差"
+    },
+    {
+      "action": "add",
+      "target": "lf_indirect_search_promo",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "无链接但引导搜索/官网，配引号产品名或见证语气=垃圾"
+    },
+    {
+      "action": "add",
+      "target": "lf_hypothetical_desire",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "表达假设意愿/想象的非垃圾评论，排除推广与链接"
+    }
+  ]
+}

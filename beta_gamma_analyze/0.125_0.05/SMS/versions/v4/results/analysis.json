@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 补ham三类残差：笑声/口语、私人类问句、话语标记；补spam账单铃声与链接商业模板。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_bulk_billing_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "群发账单/铃声/自动模板短语→spam，覆盖付费推广残差。"
+    },
+    {
+      "action": "add",
+      "target": "lf_discourse_slang_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "多口语功能词组合且无链接短码/商业词判ham，覆盖群聊短句。"
+    },
+    {
+      "action": "add",
+      "target": "lf_personal_question_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "私人类时态/询问句且无推广/短码→ham，覆盖日常问答。"
+    },
+    {
+      "action": "add",
+      "target": "lf_url_commercial_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "含URL且伴随收费/续订/铃声/招揽词或长数字→spam。"
+    },
+    {
+      "action": "add",
+      "target": "lf_laughter_interject_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "笑声/感叹词/网络语气无促销时判ham，覆盖长夹杂对话。"
+    }
+  ]
+}

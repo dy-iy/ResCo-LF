@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 覆盖负面不足/转折与正面温情工艺簇；3负2正，pattern+结构+净极性。；PrecisionSurgeon: 限缩负向误伤、扩大正向否定窗口并补充通用负词；临界LF加删除候选。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pat_pos_affect_craft",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "正面 affect/craft 形容词邻近电影名词，或强推荐短语。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_deficit_explicit",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "负面不足/缺陷显式短语，覆盖遗忘、过长、无进展、不配位。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_lb_positive_praise_net",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "扩大否定窗口并补充通用负词，加入条件句守卫"
+    },
+    {
+      "action": "add",
+      "target": "lf_struct_concessive_negative_tail",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "转折/让步后尾句负面占优时判负，捕捉先扬后抑。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_worth_seeing",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "正向短语后出现通用负面词则弃权，防后段反转"
+    }
+  ]
+}

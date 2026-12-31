@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "聚焦ham：占位符、个人短聊、问候及净极性，辅以长数字促销spam。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_placeholder_ham",
+      "paradigm": "structural",
+      "rationale": "HTML占位符且无推广词，精准补ham残差簇0。",
+      "code": "def lf_placeholder_ham(text):\n    import re\n    t = text.lower()\n    if not re.search(r'&lt;|&gt;', t):\n        return -1\n    spam_terms = ['www', 'http', 'free', 'prize', 'win', 'claim', 'txt', 'text', 'reply', 'urgent', 'ringtone', 'stop', '090', 'call now', 'click']\n    if any(w in t for w in spam_terms):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_personal_net_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "个人口语词净分高且无垃圾词，覆盖ham簇1/0。",
+      "code": "def lf_personal_net_ham(text):\n    import re\n    t = text.lower()\n    strong = ['i\\'m', 'i am', 'ok', 'got', 'know', 'sorry', 'sory', 'love', 'pls', 'please', 'nvm', 'hella']\n    weak = ['yeah', 'just', 'good', 'like', 'da', 'fine', 'sure', 'really', 'waiting', 'coming', 'meet', 'lunch', 'home', 'back', 'send']\n    spam = ['www', 'http', 'free', 'prize', 'win', 'claim', 'txt', 'text', 'reply', 'call now', 'urgent', 'ringtone', '090', 'click', 'offer', 'cash', 'guaranteed', 'limited']\n    h = 2 * sum(1 for w in strong if w in t) + sum(1 for w in weak if w in t)\n    s = 2 * sum(1 for w in spam if w in t)\n    if s == 0 and h >= 2 and len(t) <= 160:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_personal_ham",
+      "paradigm": "structural",
+      "rationale": "短消息含第一/二人称或请求且无推广，补ham短聊。",
+      "code": "def lf_short_personal_ham(text):\n    import re\n    t = text.lower()\n    if len(t) > 100:\n        return -1\n    spam_pat = r'(www|http|\\.com|\\.co\\.uk|090\\d{6,}|free|prize|win|claim|txt|text|reply|urgent|ringtone|stop|offer|cash|click|call now|call me now|chat)'\n    if re.search(spam_pat, t):\n        return -1\n    ham_pat = r\"\\b(i'm|i am|you|we|my|me|got|know|ok|yeah|just|please|pls|can you|could you|should i|will you|are you)\\b\"\n    if re.search(ham_pat, t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_promo_digit_spam",
+      "paradigm": "pattern",
+      "rationale": "长文本含长数字与促销动作，补spam长消息。",
+      "code": "def lf_promo_digit_spam(text):\n    import re\n    t = text.lower()\n    if len(t) < 100:\n        return -1\n    if not re.search(r'\\d{5,}', t):\n        return -1\n    promo = ['call', 'txt', 'text', 'reply', 'www', 'free', 'ringtone', 'chat', 'babe', 'cum', 'meet', 'billing', 'charge', 'choose', '090']\n    if any(w in t for w in promo):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_greeting_ham",
+      "paradigm": "pattern",
+      "rationale": "含问候语且无推广词，覆盖ham问候簇。",
+      "code": "def lf_greeting_ham(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(good morning|good night|good day|good evening|dear)\\b', t):\n        return -1\n    spam = ['www', 'http', 'free', 'prize', 'win', 'claim', 'txt', 'text', 'reply', 'urgent', 'ringtone', 'stop', 'offer', 'cash', 'click', '090']\n    if any(w in t for w in spam):\n        return -1\n    return 0\n"
+    }
+  ]
+}

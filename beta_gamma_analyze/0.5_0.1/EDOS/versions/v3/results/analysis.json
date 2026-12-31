@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 针对正类1的厌女泛化、物化非人化、暴力威胁，以及负类0的平衡词表与疑问讨论，提出5条互补候选。；PrecisionSurgeon: 收紧两个not-sexist LF的过宽0判定，删除零覆盖角色LF。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_sexist_misogyny_lexicon_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "瞄准class1厌女泛化与侮辱词组合，按词表强度加权并处理否定。"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_violent_wish",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "针对class1暴力威胁和应得伤害表达，结合女性指称并过滤否定。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_not_sexist_citation_context",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "加全称贬损、暴力、排斥及伪引用排除，收窄0判定。"
+    },
+    {
+      "action": "add",
+      "target": "lf_not_sexist_lexicon_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "针对class0平衡词表，依赖高精度泛化线索并排除敌对与贬损泛化。"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "覆盖ham非正式碎片/道歉感谢/俚语残差，并用URL促销与订阅计费互补spam。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_informal_ack_ham",
+      "paradigm": "structural",
+      "rationale": "短确认/俚语碎片且无促销链接数字，投ham。",
+      "code": "def lf_informal_ack_ham(text):\n    import re\n    t = text.strip().lower()\n    if not t or len(t) > 45:\n        return -1\n    if re.search(r'https?://|www\\.|\\.com|\\.uk|£|\\$|\\d{3,}', t):\n        return -1\n    if re.search(r'\\b(free|win|prize|cash|offer|subscribe|txt|sms|ringtone|download|call)\\b', t):\n        return -1\n    if re.search(r'^(ok+|k+|oh\\s*ok+|aight|alright|cool|fine|gud|good|nice|da|lor|ya|yep|yeah|yes|no|nah|oh)[\\s\\.\\!\\?]*$', t):\n        return 0\n    if re.search(r'\\b(ok|okay|aight|alright|cool|gud|lor|da)\\b', t) and len(t) <= 25:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_apology_thanks_ham",
+      "paradigm": "pattern",
+      "rationale": "道歉/感谢类私人短信且无推广词，投ham。",
+      "code": "def lf_apology_thanks_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\.com|\\.uk|\\b(free|win|prize|cash|offer|subscribe|ringtone|download|lucky|claim)\\b', t):\n        return -1\n    if re.search(r'\\b(sorry|sory|apologize|apologise|apology|thank|thanks|thx|thanx|congrats|congratulations)\\b', t):\n        if re.search(r\"\\b(i|i'm|im|my|me|u|you|da|lor|so|very|realy|really)\\b\", t) or len(t) <= 60:\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_slang_fragment_ham",
+      "paradigm": "structural",
+      "rationale": "含多个口语缩写且无营销/URL的碎片，投ham。",
+      "code": "def lf_slang_fragment_ham(text):\n    import re\n    t = text.lower()\n    if len(t) > 140:\n        return -1\n    if re.search(r'https?://|www\\.|\\.com|\\.uk|\\b(free|win|prize|cash|offer|subscribe|subscription|ringtone|download|lucky|claim|txt|sms|babe)\\b', t):\n        return -1\n    if re.search(r'\\d{4,}', t):\n        return -1\n    slang = re.findall(r\"\\b(da|lor|gud|wat|gt|ur|u|r|wanna|gonna|ain't|dunno|coz|cos|pls|plz|thx|lol|haha|ya|yeah|aight|ok)\\b\", t)\n    if len(slang) >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_url_promo_spam",
+      "paradigm": "structural",
+      "rationale": "URL伴随免费/中奖/下载/订阅等推广词，投spam。",
+      "code": "def lf_url_promo_spam(text):\n    import re\n    t = text.lower()\n    if not re.search(r'https?://|www\\.|\\.com|\\.co\\.uk|\\.net', t):\n        return -1\n    if re.search(r'\\b(free|win|winner|lucky|prize|prizes|download|ringtone|game|games|subscribe|subscription|offer|cash|claim|choose|babe|videos|surprise|fantastic|urgent|txt|sms)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_subscription_billing_spam",
+      "paradigm": "pattern",
+      "rationale": "订阅续费/计费/退订等通知型垃圾短信，投spam。",
+      "code": "def lf_subscription_billing_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(subscription|renewed|billing|premium\\s+rate|prem\\s+rate|charged|unsubscribe|ringtone|shortcode|polys|billing\\s+msg)\\b', t):\n        return 1\n    if re.search(r'\\b(choose|download)\\b', t) and re.search(r'(www\\.|\\.com|\\.uk|\\bsms\\b|\\btxt\\b|\\bmsg\\b|\\breply\\b|\\bstop\\b)', t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

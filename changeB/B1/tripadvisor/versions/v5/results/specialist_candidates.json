@@ -1,0 +1,89 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准负面残差（老化设施、预订纠纷、服务失败），3词典+2否定结构",
+    "PrecisionSurgeon": "两处正向短语LF补整体负面语境与目标排除守卫，并给出删除候选；高价值词典LF补拼写容错并小幅提高含负面词时的得分门槛"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_net_tail_v2",
+      "paradigm": "lexicon_balance",
+      "rationale": "负面净极性+尾部加权，扩展长文本抱怨覆盖",
+      "code": "def lf_neg_net_tail_v2(text):\n    import re\n    tokens = re.findall(r\"[a-z']+\", text)\n    if not tokens:\n        return -1\n    neg_set = {'disappointing','disappointed','dirty','terrible','worst','horrible','broken','worn','smelled','smell','refused','nightmare','filthy','rude','outdated','shabby','uncomfortable','noisy','overpriced','poor','unhelpful','stained','mold','moldy','stale','tired','disgusting','gross','unacceptable','frustrating','annoying','bad'}\n    pos_set = {'great','excellent','best','clean','wonderful','perfect','lovely','comfortable','helpful','friendly','recommend','recommended','amazing','beautiful','quiet','spacious','nice','good','enjoyed','enjoy','pleasant','convenient','fantastic','superb','spotless','immaculate'}\n    n = len(tokens)\n    tail_start = int(n * 0.65)\n    neg = 0\n    pos = 0\n    neg_tail = 0\n    pos_tail = 0\n    for i, w in enumerate(tokens):\n        prev = tokens[i - 1] if i > 0 else ''\n        if w in neg_set:\n            if prev not in ('not', \"n't\", 'never', 'no'):\n                neg += 1\n                if i >= tail_start:\n                    neg_tail += 1\n        elif w in pos_set:\n            if prev in ('not', \"n't\", 'never', 'no'):\n                neg += 1\n                if i >= tail_start:\n                    neg_tail += 1\n            else:\n                pos += 1\n                if i >= tail_start:\n                    pos_tail += 1\n    neg_score = neg + 2 * neg_tail\n    pos_score = pos + 2 * pos_tail\n    if neg_score >= 4 and neg_score - pos_score >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_faded_condition_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "老化失修语义簇，对比翻新词，瞄准簇0",
+      "code": "def lf_neg_faded_condition_lex(text):\n    import re\n    tokens = re.findall(r\"[a-z']+\", text)\n    if len(tokens) < 2:\n        return -1\n    aging_words = {'dated','tired','worn','shabby','faded','outdated','dilapidated','rundown','stained','scuffed','musty','dingy','cramped','decrepit','antiquated','unrenovated','depressing','depressingly'}\n    refresh_words = {'modern','refurbished','renovated','updated','contemporary','sleek','spotless','immaculate','fresh','newly'}\n    bi = set(zip(tokens, tokens[1:]))\n    tri = set(zip(tokens, tokens[1:], tokens[2:]))\n    aging_phrases = {('seen','better','days'), ('past','its','prime'), ('needs','renovation'), ('needs','updating'), ('needs','a','facelift'), ('showing','its','age'), ('worn','out'), ('run','down'), ('falling','apart'), ('in','disrepair'), ('faded','glamour'), ('tired','and','dated'), ('old','and','tired'), ('needs','refurbishment'), ('better','days')}\n    phrase_hits = 0\n    for p in aging_phrases:\n        if len(p) == 2:\n            if p in bi:\n                phrase_hits += 1\n        elif p in tri:\n            phrase_hits += 1\n    word_hits = sum(1 for w in tokens if w in aging_words)\n    refresh_hits = sum(1 for w in tokens if w in refresh_words)\n    score = 2 * phrase_hits + word_hits\n    if score >= 2 and score > refresh_hits:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_booking_dispute",
+      "paradigm": "structural",
+      "rationale": "预订扣费纠纷共现，瞄准残差簇2",
+      "code": "def lf_neg_booking_dispute(text):\n    import re\n    tokens = re.findall(r\"[a-z']+\", text)\n    if len(tokens) < 3:\n        return -1\n    book_words = {'reservation','reservations','booking','bookings','confirmation','charged','overcharged','refund','deposit','prepaid','prepay','invoice','billing','bill','stolen','scam','fraud','reserved'}\n    neg_words = {'wrong','refused','denied','stolen','overcharged','double','lost','missing','problem','problems','mistake','error','issue','issues','argued','argue','unhelpful','rude','scam','fraud','hidden','worse','worst','bad','terrible','poor','unacceptable','frustrating','nightmare'}\n    bi = set(zip(tokens, tokens[1:]))\n    tri = set(zip(tokens, tokens[1:], tokens[2:]))\n    neg_bigrams = {('no','record'), ('not','honor'), ('not','honoured'), ('credit','card'), ('double','booked'), ('wrong','room'), ('lost','booking'), ('lost','reservation'), ('stole','money'), ('told','no'), ('no','refund'), ('not','ready'), ('not','stay'), ('not','repeat'), ('not','recommend'), (\"n't\",\"stay\"), (\"n't\",\"recommend\"), ('not','happy'), ('not','satisfied'), ('not','worth')}\n    book_hits = sum(1 for w in tokens if w in book_words)\n    if ('credit','card') in bi:\n        book_hits += 1\n    neg_hits = sum(1 for w in tokens if w in neg_words)\n    for bg in neg_bigrams:\n        if bg in bi:\n            neg_hits += 1\n    if ('would','not','stay') in tri or ('do','not','recommend') in tri:\n        neg_hits += 1\n    if book_hits >= 1 and neg_hits >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_service_failure_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "服务态度失败+上下文窗口，瞄准簇1",
+      "code": "def lf_neg_service_failure_lex(text):\n    import re\n    tokens = re.findall(r\"[a-z']+\", text)\n    if len(tokens) < 3:\n        return -1\n    strong_neg = {'rude','unhelpful','unfriendly','ignored','refused','indifferent','dismissive','arrogant','condescending','surly','hostile','unprofessional','incompetent','lazy','nasty','disrespectful','unaccommodating','grumpy','snobby','snooty','miserable','careless','apathetic'}\n    generic_neg = {'bad','poor','terrible','awful','horrible','worst','unpleasant','disappointing','disappointed'}\n    service_context = {'staff','service','desk','reception','receptionist','manager','management','waiter','waitress','maid','housekeeping','employee','employees','personnel','crew','front','concierge','bellboy','bartender','server'}\n    positive_service = {'helpful','friendly','welcoming','attentive','polite','professional','accommodating','kind','caring','responsive','courteous','gracious'}\n    bi = set(zip(tokens, tokens[1:]))\n    neg_bigrams = {('no','apology'), ('not','helpful'), ('not','friendly'), ('not','attentive'), ('not','interested'), ('not','responsive'), ('not','accommodating'), (\"n't\",\"help\"), (\"n't\",\"care\")}\n    neg = 0\n    pos = 0\n    for i, w in enumerate(tokens):\n        if w in strong_neg:\n            neg += 1\n        elif w in generic_neg:\n            window = tokens[max(0, i - 2):i + 3]\n            if any(c in service_context for c in window):\n                neg += 1\n        if w in positive_service:\n            pos += 1\n    phrase_hits = sum(1 for bg in neg_bigrams if bg in bi)\n    score = neg + 2 * phrase_hits\n    if score >= 3 and score > pos + 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_negated_eval",
+      "paradigm": "structural",
+      "rationale": "否定评价n-gram，覆盖not good/never again",
+      "code": "def lf_neg_negated_eval(text):\n    import re\n    tokens = re.findall(r\"[a-z']+\", text)\n    if len(tokens) < 2:\n        return -1\n    bi = set(zip(tokens, tokens[1:]))\n    tri = set(zip(tokens, tokens[1:], tokens[2:]))\n    neg_bigrams = {('not','good'),('not','great'),('not','clean'),('not','nice'),('not','happy'),('not','satisfied'),('not','worth'),('not','recommend'),('not','recommended'),('not','impressed'),('not','comfortable'),('not','helpful'),('not','friendly'),('not','what'),(\"n't\",\"good\"),(\"n't\",\"clean\"),(\"n't\",\"happy\"),(\"n't\",\"recommend\"),(\"n't\",\"worth\"),(\"n't\",\"impressed\"),(\"n't\",\"stay\"),(\"n't\",\"return\"),(\"n't\",\"work\"),(\"won't\",\"stay\"),(\"won't\",\"return\"),(\"won't\",\"recommend\"),('never','again'),('never','stay'),('never','return'),('was','disappointing'),('very','disappointing')}\n    neg_triples = {('would','not','stay'),('would','not','return'),('would','not','recommend'),('will','not','stay'),('will','not','return'),('do','not','recommend'),('do','not','stay'),('not','worth','the'),('not','worth','it'),('waste','of','money'),('never','going','back'),('not','coming','back'),('not','what','we'),('not','what','i')}\n    hits = sum(1 for bg in neg_bigrams if bg in bi) + 2 * sum(1 for tr in neg_triples if tr in tri)\n    if hits >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_helpful_staff",
+      "paradigm": "surgery",
+      "rationale": "加整体负面判定守卫，排除负面点评中的局部赞扬",
+      "code": "def lf_positive_helpful_staff(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    text = re.sub(r\"n't\", \" not\", text)\n    if re.search(r\"\\b(?:disappoint\\w*|avoid|never again|not recommend|not stay|would not stay|do not stay|worst|horrible|rude|unfriendly|unhelpful|refund)\\b\", text):\n        return ABSTAIN\n    pattern = (\n        r\"\\b((?:not|never|no|hardly|was not|were not|is not|are not|did not|do not|would not)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:(?:friendly|helpful|attentive) staff|staff (?:very |really )?(?:friendly|helpful|attentive))\\b\"\n    )\n    for m in re.finditer(pattern, text):\n        if m.group(1) is None:\n            return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_positive_helpful_staff",
+      "paradigm": "surgery",
+      "rationale": "删后小幅涨分，局部赞扬误伤难根治",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_recommend_or_return",
+      "paradigm": "surgery",
+      "rationale": "排除推荐他处(visit/换店)及整体负面语境",
+      "code": "def lf_positive_recommend_or_return(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\").replace(\"`\", \"'\")\n    text = re.sub(r\"n't\", \" not\", text)\n    if re.search(r\"\\b(?:disappoint\\w*|avoid|never again|not impressed|waste of|really bad|poor experience|poor rating|rude|worst|horrible|refund)\\b\", text):\n        return ABSTAIN\n    pattern = (\n        r\"\\b((?:not|never|no|would not|do not|did not)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:(?:highly|strongly|definitely) recommend|definitely (?:stay(?! away)|return|come back))\\b\"\n    )\n    for m in re.finditer(pattern, text):\n        if m.group(1) is not None:\n            continue\n        after = text[m.end():m.end() + 40]\n        if re.match(r\"\\s+visit\", after):\n            continue\n        if \"return\" in m.group(0) or \"come back\" in m.group(0):\n            if re.search(r\"(?:\\s+\\w+){0,5}\\s+not\\b\", after):\n                continue\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_positive_recommend_or_return",
+      "paradigm": "surgery",
+      "rationale": "删后略涨分，推荐指向他处误伤难除",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_lexicon_net",
+      "paradigm": "surgery",
+      "rationale": "补拼写容错负面词与通用负面aspect，含负面词时略抬门槛",
+      "code": "def lf_pos_lexicon_net(text):\n    import re\n\n    t = text.lower().replace(\"’\", \"'\").replace(\"`\", \"'\")\n    t = re.sub(r\"n't\", \" not\", t)\n    for a, b in ((\"wasnt\", \"was not\"), (\"werent\", \"were not\"), (\"didnt\", \"did not\"), (\"dont\", \"do not\"), (\"isnt\", \"is not\"), (\"arent\", \"are not\"), (\"couldnt\", \"could not\"), (\"wouldnt\", \"would not\"), (\"doesnt\", \"does not\")):\n        t = t.replace(a, b)\n    t = re.sub(r\"\\bdis[a-z]{1,3}point\\w*\", \" disappointed \", t)\n    t = re.sub(r\"\\bdisapoint\\w*\", \" disappointed \", t)\n\n    pos = ['great', 'excellent', 'clean', 'comfortable', 'friendly', 'helpful', 'wonderful', 'loved', 'best', 'perfect', 'beautiful', 'amazing', 'superb', 'enjoyed', 'lovely', 'recommend', 'spacious', 'good value', 'value for money', 'well located', 'great location', 'pleasant', 'fantastic', 'delightful', 'impeccable', 'spotless', 'attentive', 'courteous']\n    neg = ['dirty', 'horrible', 'worst', 'terrible', 'broken', 'uncomfortable', 'disappointing', 'disappointed', 'disappointment', 'disgusting', 'unacceptable', 'rude', 'overpriced', 'smell', 'smelly', 'noisy', 'noise', 'avoid', 'not worth', 'never again', 'poor', 'mediocre', 'shabby', 'stained', 'filthy', 'problem', 'complaint', 'unhelpful', 'unfriendly', 'misleading', 'bugs', 'bug', 'paper-thin', 'awoken', 'unaccommodating', 'not recommend', 'not return', 'not impressed', 'not pleasant', 'no excuse', 'unfortunately', 'fail', 'failure', 'refund', 'ridiculous', 'bad location', 'not fresh', 'needs renovation', 'need renovation', 'dated', 'worn']\n\n    p = 0\n    for w in pos:\n        rw = re.escape(w)\n        total = len(re.findall(r\"\\b\" + rw + r\"\\b\", t))\n        if total:\n            negated = len(re.findall(r\"\\b(?:not|never|no|hardly)(?:\\s+\\w+){0,2}\\s+\" + rw + r\"\\b\", t))\n            p += max(0, total - negated)\n\n    n = 0\n    for w in neg:\n        rw = re.escape(w)\n        if w.startswith(\"not \") or w.startswith(\"no \") or w.startswith(\"never \"):\n            n += len(re.findall(r\"\\b\" + rw + r\"\\b\", t))\n        else:\n            total = len(re.findall(r\"\\b\" + rw + r\"\\b\", t))\n            if total:\n                negated = len(re.findall(r\"\\b(?:not|never|no|hardly)(?:\\s+\\w+){0,2}\\s+\" + rw + r\"\\b\", t))\n                n += max(0, total - negated)\n\n    if p < 2:\n        return ABSTAIN\n\n    tail = t[int(len(t) * 0.65):]\n    p_tail = 0\n    for w in pos:\n        rw = re.escape(w)\n        total = len(re.findall(r\"\\b\" + rw + r\"\\b\", tail))\n        if total:\n            negated = len(re.findall(r\"\\b(?:not|never|no|hardly)(?:\\s+\\w+){0,2}\\s+\" + rw + r\"\\b\", tail))\n            p_tail += max(0, total - negated)\n\n    n_tail = 0\n    for w in neg:\n        rw = re.escape(w)\n        if w.startswith(\"not \") or w.startswith(\"no \") or w.startswith(\"never \"):\n            n_tail += len(re.findall(r\"\\b\" + rw + r\"\\b\", tail))\n        else:\n            total = len(re.findall(r\"\\b\" + rw + r\"\\b\", tail))\n            if total:\n                negated = len(re.findall(r\"\\b(?:not|never|no|hardly)(?:\\s+\\w+){0,2}\\s+\" + rw + r\"\\b\", tail))\n                n_tail += max(0, total - negated)\n\n    score = p + p_tail * 2 - (n + n_tail * 2)\n    if score >= 3 and not ((n + n_tail) > 0 and score < 4):\n        return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 负类召回低：覆盖终段否定退货、服务投诉升级、价格期望落差、抵制拒付及正向食服价值。；PrecisionSurgeon: 三LF均保留主体：尾部/全文正向LF补否定与转折守卫，弃词LF防星数误伤；仅对删后涨分的词典LF追加删除候选。",
+  "operations": [
+    {
+      "action": "modify",
+      "target": "lf_pos_tail_glow",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "删除会使分数下降，因此保留；补充否定词前缀过滤和尾部负面对比拦截。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_final_verdict_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "瞄准混合好评但终段否定退货的负类残差"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_lexicon_weighted",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "补充否定词前缀过滤与尾部负面词拦截，收紧触发条件。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_escalation_complaint_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "服务投诉升级：告知/电话/无回应等负类叙事"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_food_service_value_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "补正向食服价值与短评肯定，提升正类覆盖"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "覆盖负面失望/工艺/直斥残差与正面情感/强赞残差，主用词典平衡与尾部加权。",
+    "PrecisionSurgeon": "修复尾段词权重、推荐触发过宽与负向词典否定遗漏"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_disappointment_tail",
+      "paradigm": "lexicon_balance",
+      "rationale": "负面失望/无聊/浪费词净分，后半段加权，覆盖负面残差簇。",
+      "code": "def lf_neg_disappointment_tail(text):\n    import re\n    t = text.lower().replace(\"'\", \" \").replace(\"’\", \" \")\n    neg = [\"didn t like\", \"did not like\", \"don t like\", \"not good\", \"not worth\", \"didn t enjoy\", \"did not enjoy\", \"let down\", \"letdown\", \"could have been\", \"should have been\", \"fell flat\", \"falls flat\", \"waste of time\", \"waste of\", \"thumbs down\", \"one to miss\", \"disappointing\", \"disappointed\", \"boring\", \"bored\", \"dull\", \"tedious\", \"forgettable\", \"poorly\", \"poor\", \"weak\", \"lame\", \"stupid\", \"dumb\", \"silly\", \"ridiculous\", \"predictable\", \"cliche\", \"cliched\", \"awful\", \"terrible\", \"horrible\", \"worst\", \"bad\", \"mess\", \"disaster\", \"embarrassing\", \"cheated\"]\n    pos = [\"not bad\", \"not too bad\", \"not that bad\", \"not terrible\", \"not awful\", \"good\", \"great\", \"excellent\", \"enjoyable\", \"fun\", \"interesting\", \"well done\", \"well made\", \"worth watching\", \"recommend\", \"recommended\", \"brilliant\", \"wonderful\", \"amazing\"]\n    neg_count = 0\n    pos_count = 0\n    for p in neg:\n        neg_count += len(re.findall(r'\\b' + re.escape(p) + r'\\b', t))\n    for p in pos:\n        pos_count += len(re.findall(r'\\b' + re.escape(p) + r'\\b', t))\n    tail = t[int(len(t) * 0.65):]\n    neg_tail = 0\n    pos_tail = 0\n    for p in neg:\n        neg_tail += len(re.findall(r'\\b' + re.escape(p) + r'\\b', tail))\n    for p in pos:\n        pos_tail += len(re.findall(r'\\b' + re.escape(p) + r'\\b', tail))\n    neg_score = neg_count + 1.5 * neg_tail\n    pos_score = pos_count + 1.5 * pos_tail\n    if neg_score >= 3 and neg_score >= 1.4 * pos_score and neg_count - pos_count >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_personal_dislike_tail",
+      "paradigm": "pattern",
+      "rationale": "直斥不喜欢/别看我/避开/跳过等强否定，尾部优先，覆盖负面残差。",
+      "code": "def lf_neg_personal_dislike_tail(text):\n    import re\n    t = text.lower().replace(\"'\", \" \").replace(\"’\", \" \")\n    pats = [r\"\\bi (?:really |just |simply |absolutely |quite |truly )?(?:hated|disliked|didn t like|did not like|don t like|do not like)\\b\", r\"\\b(?:don t|do not) (?:watch|bother|waste)\\b\", r\"\\b(?:avoid|skip) (?:this|it|the film|the movie)\\b\", r\"\\b(?:give|gave) (?:it|this) a miss\\b\", r\"\\bstay away from\\b\", r\"\\bsave (?:yourself|your money|your time)\\b\", r\"\\bnot worth (?:watching|your time|the time|it)\\b\", r\"\\bone to (?:miss|avoid)\\b\", r\"\\bthumbs down\\b\"]\n    total = 0\n    for p in pats:\n        total += len(re.findall(p, t))\n    tail = t[int(len(t) * 0.60):]\n    tail_hits = 0\n    for p in pats:\n        tail_hits += len(re.findall(p, tail))\n    if tail_hits >= 1 or total >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_craft_weakness_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "针对演技/剧本/节奏弱点的负面工艺词净分，尾部加权。",
+      "code": "def lf_neg_craft_weakness_balance(text):\n    import re\n    t = text.lower().replace(\"'\", \" \").replace(\"’\", \" \")\n    neg = [\"bad acting\", \"poor acting\", \"wooden acting\", \"wooden\", \"flat acting\", \"weak script\", \"poor script\", \"bad script\", \"bad screenplay\", \"poor screenplay\", \"plot holes\", \"plot hole\", \"confusing plot\", \"confusing story\", \"poorly written\", \"badly written\", \"weak characters\", \"flat characters\", \"cardboard characters\", \"bad dialogue\", \"poor dialogue\", \"bad direction\", \"poor direction\", \"slow paced\", \"too slow\", \"dragged\", \"drags\", \"boring\", \"dull\", \"tedious\", \"predictable\", \"cliched\", \"cliche\", \"lame\", \"cheesy\", \"silly\", \"ridiculous\", \"amateurish\", \"incoherent\", \"messy\", \"unfocused\", \"underdeveloped\", \"wasted potential\", \"missed opportunity\", \"falls apart\", \"fell apart\"]\n    pos = [\"good acting\", \"great acting\", \"excellent acting\", \"well acted\", \"well written\", \"well directed\", \"well made\", \"interesting\", \"clever\", \"smart\", \"original\", \"gripping\", \"compelling\", \"engaging\", \"riveting\", \"captivating\", \"tight\", \"flawless\", \"masterful\", \"brilliant\"]\n    neg_c = 0\n    pos_c = 0\n    for p in neg:\n        neg_c += len(re.findall(r'\\b' + re.escape(p) + r'\\b', t))\n    for p in pos:\n        pos_c += len(re.findall(r'\\b' + re.escape(p) + r'\\b', t))\n    tail = t[int(len(t) * 0.65):]\n    neg_t = 0\n    pos_t = 0\n    for p in neg:\n        neg_t += len(re.findall(r'\\b' + re.escape(p) + r'\\b', tail))\n    for p in pos:\n        pos_t += len(re.findall(r'\\b' + re.escape(p) + r'\\b', tail))\n    neg_score = neg_c + 1.5 * neg_t\n    pos_score = pos_c + 1.5 * pos_t\n    if neg_score >= 2.5 and neg_c >= 2 and neg_score >= 1.3 * pos_score:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_emotional_impact_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "正面情感冲击/感动/喜爱词净分，尾部加权，覆盖正面残差。",
+      "code": "def lf_pos_emotional_impact_balance(text):\n    import re\n    t = text.lower().replace(\"'\", \" \").replace(\"’\", \" \")\n    pos = [\"loved it\", \"loved this\", \"loved every\", \"love this\", \"made me cry\", \"brought tears\", \"tears to my eyes\", \"moved me\", \"touching\", \"heartfelt\", \"heartwarming\", \"feel good\", \"feel good movie\", \"uplifting\", \"inspiring\", \"inspired\", \"memorable\", \"unforgettable\", \"beautiful\", \"beautifully\", \"powerful\", \"gripping\", \"compelling\", \"engaging\", \"riveting\", \"captivating\", \"charming\", \"delightful\", \"enjoyable\", \"enjoyed\", \"fun\", \"entertaining\", \"masterpiece\", \"gem\", \"hidden gem\", \"treasure\", \"classic\", \"must see\", \"must watch\", \"brilliant\", \"wonderful\", \"amazing\", \"excellent\", \"superb\", \"outstanding\"]\n    neg = [\"not good\", \"not great\", \"not worth\", \"boring\", \"dull\", \"tedious\", \"terrible\", \"awful\", \"horrible\", \"hated\", \"disappointed\", \"disappointing\", \"waste\", \"lame\", \"stupid\", \"ridiculous\", \"predictable\", \"forgettable\"]\n    pos_c = 0\n    neg_c = 0\n    for p in pos:\n        pos_c += len(re.findall(r'\\b' + re.escape(p) + r'\\b', t))\n    for p in neg:\n        neg_c += len(re.findall(r'\\b' + re.escape(p) + r'\\b', t))\n    tail = t[int(len(t) * 0.65):]\n    pos_t = 0\n    neg_t = 0\n    for p in pos:\n        pos_t += len(re.findall(r'\\b' + re.escape(p) + r'\\b', tail))\n    for p in neg:\n        neg_t += len(re.findall(r'\\b' + re.escape(p) + r'\\b', tail))\n    pos_score = pos_c + 1.5 * pos_t\n    neg_score = neg_c + 1.5 * neg_t\n    if pos_score >= 3 and pos_c >= 2 and pos_score >= 1.4 * neg_score:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_strong_craft_praise",
+      "paradigm": "lexicon_balance",
+      "rationale": "强工艺赞美/表演称赞/必看词净分，尾部加权，补足正面高置信。",
+      "code": "def lf_pos_strong_craft_praise(text):\n    import re\n    t = text.lower().replace(\"'\", \" \").replace(\"’\", \" \")\n    pos = [\"brilliant\", \"flawless\", \"riveting\", \"suspenseful\", \"thrilling\", \"tight\", \"well cast\", \"superb\", \"outstanding\", \"terrific\", \"fantastic\", \"phenomenal\", \"masterful\", \"impressive\", \"remarkable\", \"stunning\", \"beautifully shot\", \"great acting\", \"excellent acting\", \"excellent performance\", \"brilliant performance\", \"superb acting\", \"wonderful performance\", \"well acted\", \"well written\", \"well directed\", \"top notch\", \"first rate\", \"must see\", \"highly recommend\", \"highly recommended\", \"strongly recommend\", \"two thumbs up\", \"tour de force\", \"oscar worthy\"]\n    neg = [\"bad\", \"terrible\", \"awful\", \"horrible\", \"boring\", \"dull\", \"tedious\", \"disappointing\", \"disappointed\", \"waste\", \"lame\", \"stupid\", \"ridiculous\", \"predictable\", \"poor\", \"weak\", \"worst\", \"not good\", \"not great\"]\n    pos_c = 0\n    neg_c = 0\n    for p in pos:\n        pos_c += len(re.findall(r'\\b' + re.escape(p) + r'\\b', t))\n    for p in neg:\n        neg_c += len(re.findall(r'\\b' + re.escape(p) + r'\\b', t))\n    tail = t[int(len(t) * 0.65):]\n    pos_t = 0\n    neg_t = 0\n    for p in pos:\n        pos_t += len(re.findall(r'\\b' + re.escape(p) + r'\\b', tail))\n    for p in neg:\n        neg_t += len(re.findall(r'\\b' + re.escape(p) + r'\\b', tail))\n    pos_score = pos_c + 1.5 * pos_t\n    neg_score = neg_c + 1.5 * neg_t\n    if pos_score >= 2.5 and pos_c >= 2 and pos_score >= 1.4 * neg_score:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_net_tail",
+      "paradigm": "surgery",
+      "rationale": "尾段否决强负面、取消无条件尾加分并移除worth",
+      "code": "def lf_pos_net_tail(text):\n    import re\n    t = text.lower()\n    pos = [\"great\",\"excellent\",\"wonderful\",\"amazing\",\"brilliant\",\"superb\",\"perfect\",\"enjoyable\",\"enjoyed\",\"love\",\"loved\",\"favorite\",\"best\",\"beautiful\",\"touching\",\"charming\",\"fun\",\"funny\",\"interesting\",\"compelling\",\"masterpiece\",\"recommend\",\"impressive\",\"delightful\",\"memorable\",\"entertaining\",\"engaging\",\"refreshing\",\"satisfying\",\"moving\",\"heartwarming\",\"clever\",\"solid\",\"powerful\",\"captivating\",\"fascinating\",\"gem\",\"nice\",\"good\"]\n    neg = [\"worst\",\"awful\",\"terrible\",\"horrible\",\"boring\",\"stupid\",\"ridiculous\",\"dreadful\",\"pathetic\",\"lame\",\"pointless\",\"annoying\",\"disappointing\",\"disappointed\",\"waste\",\"crap\",\"garbage\",\"trash\",\"dull\",\"predictable\",\"unfunny\",\"wooden\",\"tedious\",\"poorly\",\"badly\",\"fails\",\"failed\",\"laughable\",\"insulting\",\"mess\",\"disaster\",\"unwatchable\",\"forgettable\",\"weak\",\"cheesy\",\"silly\",\"contrived\",\"nonsense\",\"idiotic\",\"abysmal\",\"atrocious\",\"bad\",\"poor\",\"bland\"]\n    strong_neg = [\"worst\",\"awful\",\"terrible\",\"horrible\",\"boring\",\"stupid\",\"ridiculous\",\"dreadful\",\"pathetic\",\"lame\",\"pointless\",\"annoying\",\"disappointing\",\"disappointed\",\"waste\",\"crap\",\"garbage\",\"trash\",\"dull\",\"tedious\",\"disaster\",\"unwatchable\",\"avoid\",\"forgettable\",\"abysmal\",\"atrocious\"]\n    pos_c = 0\n    neg_c = 0\n    score = 0\n    for w in pos:\n        c = len(re.findall(r'\\b' + w + r'\\b', t))\n        if c:\n            pos_c += c\n            n_neg = len(re.findall(r'(?:not |never |no |nothing |without )' + w + r'\\b', t))\n            score += c - 2 * n_neg\n    for w in neg:\n        c = len(re.findall(r'\\b' + w + r'\\b', t))\n        if c:\n            neg_c += c\n            p_neg = len(re.findall(r'(?:not |never |no )' + w + r'\\b', t))\n            score -= c - 2 * p_neg\n    tail = t[int(len(t) * 0.65):]\n    tail_pos = 0\n    tail_neg = 0\n    for w in pos:\n        tail_pos += len(re.findall(r'\\b' + w + r'\\b', tail))\n    for w in neg:\n        tail_neg += len(re.findall(r'\\b' + w + r'\\b', tail))\n    for w in strong_neg:\n        if re.search(r'\\b' + w + r'\\b', tail):\n            return -1\n    tail_net = tail_pos - tail_neg\n    if score >= 4 and pos_c >= 4 and pos_c > neg_c and tail_net > 0:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_recommendation",
+      "paradigm": "surgery",
+      "rationale": "补充否定词和负面否决短语，避免假推荐",
+      "code": "def lf_positive_recommendation(text):\n    import re\n    text = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:worst|awful|terrible|horrible|disaster|waste of|don'?t waste|nothing worth|not worth (?:your|the|my) time|avoid this|very bad movie|bad movie|stinker)\\b\", text):\n        return ABSTAIN\n    pattern = (\n        r\"\\b((?:not|never|hardly|nothing|no|wouldn't|don't|isn't|wasn't|aren't|weren't|can't)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:highly recommend|must see|one of (?:the )?best (?:movies|films)|worth (?:watching|seeing))\\b\"\n    )\n    if any(match.group(1) is None for match in re.finditer(pattern, text)):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_neg_lexicon_balance",
+      "paradigm": "surgery",
+      "rationale": "加入否定过滤与尾段负面词要求，减少转折误伤",
+      "code": "def lf_neg_lexicon_balance(text):\n    import re\n    t = text.lower()\n    neg = [\"worst\",\"awful\",\"terrible\",\"horrible\",\"crap\",\"waste\",\"boring\",\"stupid\",\"ridiculous\",\"disappoint\",\"poor\",\"lame\",\"dull\",\"predictable\",\"cliched\",\"cliches\",\"bland\",\"mediocre\",\"pointless\",\"annoying\",\"unfunny\",\"wooden\",\"flat\",\"mess\",\"failed\",\"fails\",\"bad\",\"sucks\",\"lifeless\",\"tedious\",\"pathetic\",\"insulting\",\"garbage\",\"trash\",\"amateurish\",\"inept\",\"convoluted\",\"nonsense\"]\n    pos = [\"good\",\"great\",\"best\",\"excellent\",\"wonderful\",\"amazing\",\"perfect\",\"brilliant\",\"enjoyed\",\"enjoyable\",\"fun\",\"funny\",\"recommend\",\"recommended\",\"superb\",\"favorite\",\"favourite\",\"love\",\"loved\",\"touching\",\"charming\",\"delightful\",\"solid\",\"compelling\",\"engaging\",\"memorable\",\"powerful\"]\n    words = re.findall(r\"[a-z']+\", t)\n    n = len(words)\n    tail = int(n * 0.65)\n    negc = 0\n    posc = 0\n    tail_neg = 0\n    negations = {\"not\",\"never\",\"no\",\"nothing\",\"isn't\",\"wasn't\",\"aren't\",\"weren't\",\"hardly\",\"without\",\"can't\",\"don't\",\"doesn't\",\"didn't\"}\n    for i, w in enumerate(words):\n        wt = 2 if i >= tail else 1\n        if w in neg:\n            prev = words[max(0, i - 2):i]\n            if any(p in negations for p in prev):\n                continue\n            negc += wt\n            if i >= tail:\n                tail_neg += 1\n        elif w in pos:\n            posc += wt\n    if negc - posc >= 3 and negc >= 4 and tail_neg >= 1:\n        return 0\n    return ABSTAIN\n"
+    }
+  ]
+}

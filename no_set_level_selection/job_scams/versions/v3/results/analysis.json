@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 针对非诈骗三大残差簇与诈骗邮件/付费拉人簇，新增3条非诈骗结构化与词典规则、2条诈骗模式规则。；PrecisionSurgeon: 对三个误报型 LF 做边界收紧：加入跨样本诈骗信号校验与正规JD否定语境，避免泛化词误触发。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_scam_paid_gig_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "付费拉人/零成本/佣金网赚净分，覆盖scam招募簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_scam_cv_email_deadline",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "结合截止日期、邮件投CV与全大写列表识别经典招聘诈骗"
+    },
+    {
+      "action": "add",
+      "target": "lf_non_scam_formal_employer",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "EEO/福利/背景调查等正式雇主标记，互补覆盖长文本"
+    },
+    {
+      "action": "modify",
+      "target": "lf_spare_time_income",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "排除佣金/薪资型正规销售语境，收紧收入承诺词"
+    }
+  ]
+}

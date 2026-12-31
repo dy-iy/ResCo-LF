@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 覆盖 scam 的企业样板文、空洞文员、斜杠标题及 non-scam 的团队文化和运营合规子簇，用词典平衡与结构正则扩展低召回。；PrecisionSurgeon: 删除或收紧两个正收益问题LF，补充诱骗/佣金负面守卫。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_new_role_development_nonscam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "岗位职责/团队产品设计等正规招聘语篇线索占优且无诈骗话术→判正常"
+    },
+    {
+      "action": "add",
+      "target": "lf_new_corp_boilerplate_scam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "企业样板话术密度高且缺少具体任职要求→判诈骗"
+    },
+    {
+      "action": "add",
+      "target": "lf_new_clerical_vague_scam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "空洞文员职责堆叠且无任职要求/斜杠急聘→判诈骗"
+    },
+    {
+      "action": "delete",
+      "target": "lf_team_responsibilities",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "删除收益正且误将诈骗文本判正常，覆盖可替代"
+    },
+    {
+      "action": "add",
+      "target": "lf_new_slash_title_scam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "多斜杠拼接职位名、急聘感叹号或拼写错乱的文员标题→判诈骗"
+    }
+  ]
+}

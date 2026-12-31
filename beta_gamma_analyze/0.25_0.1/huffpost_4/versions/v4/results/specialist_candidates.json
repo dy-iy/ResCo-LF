@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准World杀袭/涉外领袖/政务，补SciTech平台隐私与Business职场残差",
+    "PrecisionSurgeon": "收紧科技/体育边界：加入商业、政治、疫情及体育语境守卫，抑制误伤，保留核心覆盖。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_incident_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "暴力刑案与伤亡事件，结合执法/官方主体，排除体育财经，攻World残差",
+      "code": "def lf_world_incident_lex(text):\n    import re\n    t = text.lower()\n    sports = r\"\\b(game|games|team|teams|player|players|coach|championship|tournament|league|touchdown|dunk|home run|playoffs|season|match)\\b\"\n    if re.search(sports, t):\n        return -1\n    biz = r\"\\b(stock|stocks|market|markets|shares|earnings|revenue|profit|investor|investors|merger|acquisition|startup|ipo)\\b\"\n    if len(re.findall(biz, t)) >= 2:\n        return -1\n    incident = r\"\\b(killed|killing|injured|injuries|dead|died|death|murder|murdered|attack|attacks|attacker|gunmen|shooting|shot|stabbed|stabbing|bombing|bomb|explosion|victims|casualties|assault|arrested|arrest|suspect|wounded|violence)\\b\"\n    authority = r\"\\b(police|authorities|authority|officials|official|government|ministry|minister|president|court|judge|spokesman|spokeswoman|army|troops|military)\\b\"\n    inc_hits = len(set(re.findall(incident, t)))\n    if inc_hits >= 2 and re.search(authority, t):\n        return 0\n    if re.search(r\"\\b(killed|injured|dead|died|murder|victims|casualties)\\b\", t) and re.search(authority, t) and re.search(r\"\\b(attack|attacks|shooting|stabbing|bombing|murder|incident|blast|explosion)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_foreign_leader",
+      "paradigm": "pattern",
+      "rationale": "涉外国家/领导人+政治动作，覆盖朝鲜、法国等World涉外领袖子簇",
+      "code": "def lf_world_foreign_leader(text):\n    import re\n    t = text.lower()\n    exclude = r\"\\b(game|team|player|coach|championship|stock|market|shares|earnings|revenue|profit|startup|software|app|device|celebrity|movie)\\b\"\n    if re.search(exclude, t):\n        return -1\n    strong = [\"north korea\", \"south korea\", \"kim jong\", \"pyongyang\", \"seoul\", \"macron\", \"merkel\", \"putin\", \"kremlin\", \"xi jinping\", \"netanyahu\", \"erdogan\", \"assad\", \"trudeau\", \"foreign minister\", \"prime minister\", \"united nations\", \"nato\", \"european union\", \"brexit\", \"korean peninsula\", \"leader kim\"]\n    if any(p in t for p in strong):\n        return 0\n    countries = [\"france\", \"french\", \"britain\", \"british\", \"london\", \"paris\", \"germany\", \"russia\", \"moscow\", \"china\", \"chinese\", \"japan\", \"japanese\", \"india\", \"israel\", \"gaza\", \"palestinian\", \"syria\", \"iran\", \"tehran\", \"turkey\", \"mexico\", \"canada\", \"europe\", \"european\"]\n    country_hits = sum(1 for c in countries if re.search(r\"\\b\" + c + r\"\\b\", t))\n    politics = r\"\\b(president|minister|leader|election|vote|government|official|officials|summit|talks|visit|diplomat|diplomatic|parliament|sanctions|treaty|border|policy|crisis|coup|protest|rights|refugee|refugees)\\b\"\n    if country_hits >= 2 and re.search(politics, t):\n        return 0\n    if country_hits >= 1 and re.search(politics, t) and re.search(r\"\\b(said|says|told|announced|met|visit|summit|election|protest|killed|attack|arrested)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_governance_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "政府/议会/选举/司法/抗议多线索聚合，攻World政务权利残差",
+      "code": "def lf_world_governance_lex(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(game|team|player|coach|championship|tournament|league|stock|stocks|shares|earnings|revenue|profit|startup|software|app|device|movie|celebrity)\\b\", t):\n        return -1\n    gov = [\"government\", \"president\", \"prime minister\", \"minister\", \"parliament\", \"congress\", \"senate\", \"election\", \"vote\", \"voters\", \"campaign\", \"opposition\", \"coalition\", \"policy\", \"law\", \"court\", \"judge\", \"constitution\", \"reform\", \"sanctions\", \"treaty\", \"diplomat\", \"official\", \"officials\", \"authorities\", \"police\", \"rights\", \"protest\", \"protesters\", \"demonstration\", \"refugees\", \"citizens\", \"ban\", \"arrested\", \"crisis\", \"rally\", \"strike\"]\n    action = [\"election\", \"vote\", \"protest\", \"court\", \"judge\", \"arrested\", \"ban\", \"law\", \"sanctions\", \"reform\", \"crisis\", \"rights\", \"parliament\", \"government\", \"president\", \"minister\", \"demonstration\", \"rally\"]\n    gh = sum(1 for w in gov if re.search(r\"\\b\" + w + r\"\\b\", t) or w in t)\n    ah = sum(1 for w in action if re.search(r\"\\b\" + w + r\"\\b\", t) or w in t)\n    if gh >= 3 and ah >= 1:\n        return 0\n    if re.search(r\"\\b(election|parliament|protest|protesters|sanctions|coup|refugee|refugees|constitution)\\b\", t) and gh >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_platform_privacy_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "社交平台/数据隐私/网络安全线索，覆盖SciTech社交媒体残差",
+      "code": "def lf_tech_platform_privacy_lex(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(game|team|player|coach|championship|tournament|league|stock|stocks|shares|earnings|revenue|profit|merger|acquisition|ipo|bank|banks)\\b\", t):\n        return -1\n    platforms = [\"facebook\", \"google\", \"twitter\", \"microsoft\", \"snapchat\", \"instagram\", \"youtube\", \"cambridge analytica\", \"social media\", \"social network\"]\n    if any(p in t for p in platforms):\n        return 3\n    if \"apple\" in t and any(c in t for c in [\"data\", \"privacy\", \"software\", \"app\", \"online\", \"internet\", \"device\", \"security\", \"users\", \"technology\", \"tech\", \"digital\", \"computer\"]):\n        return 3\n    strong = [\"privacy\", \"cybersecurity\", \"cyberattack\", \"cyber\", \"hacking\", \"hacked\", \"hacker\", \"algorithm\", \"algorithms\", \"artificial intelligence\", \"machine learning\", \"encryption\", \"data breach\", \"personal data\", \"user data\", \"digital privacy\", \"online security\"]\n    context = [\"data\", \"users\", \"online\", \"internet\", \"technology\", \"tech\", \"digital\", \"security\", \"website\", \"site\", \"app\", \"software\", \"device\", \"screen\", \"account\", \"content\", \"platform\", \"email\", \"web\"]\n    sh = sum(1 for w in strong if w in t)\n    ch = sum(1 for w in context if re.search(r\"\\b\" + w + r\"\\b\", t) or w in t)\n    if sh >= 1 and ch >= 1:\n        return 3\n    if sh >= 2:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_workplace_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "管理/职场/求职/效率多线索，攻Business职场建议残差",
+      "code": "def lf_business_workplace_lex(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(game|team|player|coach|championship|tournament|league|touchdown|dunk|home run|playoffs|season)\\b\", t):\n        return -1\n    if re.search(r\"\\b(facebook|google|apple|software|app|device|algorithm|cyber|smartphone|internet|online)\\b\", t) and not re.search(r\"\\b(boss|manager|employee|workplace|career|job|colleague|productivity)\\b\", t):\n        return -1\n    terms = [\"boss\", \"manager\", \"managers\", \"management\", \"employee\", \"employees\", \"workplace\", \"career\", \"job\", \"jobs\", \"interview\", \"resume\", \"hiring\", \"fired\", \"salary\", \"promotion\", \"colleague\", \"colleagues\", \"coworker\", \"coworkers\", \"productivity\", \"deadline\", \"conference\", \"conferences\", \"networking\", \"mentor\", \"leadership\", \"professional\", \"clients\", \"work-life\", \"work life\", \"office politics\", \"teamwork\", \"supervisor\", \"supervisors\", \"work from home\", \"burnout\", \"negotiate\", \"negotiation\"]\n    hits = sum(1 for w in terms if re.search(r\"\\b\" + w + r\"\\b\", t) or w in t)\n    if hits >= 2:\n        return 2\n    advice = r\"\\b(how to|tips|guide|advice|ways|steps|deal with|should|don't|avoid|strategy|strategies|secrets)\\b\"\n    if hits >= 1 and re.search(advice, t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_tech_science_lex",
+      "paradigm": "surgery",
+      "rationale": "加商业语境与争议动作守卫，科学分支需硬科学词，避免误判体育/商业。",
+      "code": "def lf_tech_science_lex(text):\n    import re\n    t = text.lower()\n    biz = len(re.findall(r\"\\b(revenue|revenues|earnings|sales|ceo|stock|stocks|investors?|insurance|insurers?|brand|branding|profits?|business|businesses|customers?|economy|economic|recession|wall street|davos|acquisition|acquire|acquired|ipo|valuation|market share)\\b\", t))\n    sporty = bool(re.search(r\"\\b(skiing|snowboarding|olympic|olympics|athletes?|coach|tournament|slopes?|match|runs)\\b\", t))\n    hard_sci = bool(re.search(r\"\\b(nasa|exoplanet|fossil|archaeolog\\w*|genome|quantum|neuroscience|asteroid|telescope|spacecraft|satellite|dna|vaccine|microbes?|bacteria|species|black hole|particle|chemistry|physics|biology)\\b\", t))\n    company = bool(re.search(r\"\\b(facebook|google|apple|microsoft|samsung|intel|twitter|youtube|netflix|uber|snapchat|instagram)\\b\", t))\n    controversy = bool(re.search(r\"\\b(apologiz\\w*|yank\\w*|pull(?:s|ed)? (?:the|its)|sues?|sued|lawsuit|antitrust|regulat\\w*)\\b\", t))\n    if company:\n        if re.search(r\"\\b(software|operating system|algorithm|data breach|cybersecurity|artificial intelligence|chip|processor|app store|smartphone|privacy)\\b\", t) and biz == 0 and not sporty:\n            return 3\n        if re.search(r\"\\b(camera|battery|screen|device|devices|features)\\b\", t) and biz == 0 and not sporty and not controversy:\n            return 3\n        if controversy and not hard_sci and not re.search(r\"\\b(software|algorithm|artificial intelligence|cybersecurity|chip)\\b\", t):\n            return ABSTAIN\n    if re.search(r\"\\b(social media|smartphone|software|algorithm|artificial intelligence|cybersecurity|data breach|virtual reality|self-driving|machine learning|silicon valley|digital privacy|tech company|tech companies|computer security|online privacy)\\b\", t):\n        if biz == 0 and not sporty:\n            return 3\n    sci_strong = [\"study finds\", \"scientists\", \"nasa\", \"exoplanet\", \"fossil\", \"archaeolog\", \"genome\", \"quantum\", \"neuroscience\", \"brain activity\", \"species\", \"asteroid\", \"telescope\", \"spacecraft\", \"satellite\", \"experiment\", \"theory of\"]\n    sci_medium = [\"science\", \"study\", \"research\", \"space\", \"ancient\", \"planet\", \"galaxy\", \"humans\", \"earth\", \"climate\", \"discovery\", \"brain\", \"medical\", \"medicine\", \"vaccine\", \"evolution\", \"dna\", \"biology\", \"physics\", \"chemistry\", \"universe\", \"microbe\", \"bacteria\", \"skeleton\", \"museum\"]\n    s = sum(1 for w in sci_strong if w in t)\n    m = sum(1 for w in sci_medium if w in t)\n    if s >= 1 and m >= 1:\n        if biz >= 2 and not hard_sci:\n            return ABSTAIN\n        return 3\n    if m >= 2:\n        if biz >= 1 and not hard_sci:\n            return ABSTAIN\n        return 3\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_events",
+      "paradigm": "surgery",
+      "rationale": "加政治、疫情、商业及纯科技语境守卫，减少政治/科技稿误判。",
+      "code": "def lf_sports_events(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|world series|grand slam|playoffs)\\b\", t):\n        return ABSTAIN\n    political = bool(re.search(r\"\\b(human rights|protest\\w*|demonstrat\\w*|activists?|government|sanctions?|diplomatic|corruption|elections?|political|politics)\\b\", t))\n    pandemic = bool(re.search(r\"\\b(covid|coronavirus|pandemic|vaccines?|quarantine|lockdown)\\b\", t))\n    biz = bool(re.search(r\"\\b(ceo|revenue|revenues|sales|profits?|stocks?|investors?|earnings|acquisition|market share)\\b\", t))\n    tech = bool(re.search(r\"\\b(website|websites|world wide web|internet|software|computer|inventor|algorithm)\\b\", t)) and not re.search(r\"\\b(athletes?|players?|teams?|matches?|medals?|coaches?|scored?|wins?|won|lost|competed?|tournaments?)\\b\", t)\n    if political or pandemic or biz or tech:\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_play",
+      "paradigm": "surgery",
+      "rationale": "加经济、科技/太空语境守卫，仅保留体育竞争核心语境。",
+      "code": "def lf_sports_play(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(?:football|soccer|baseball|basketball|tennis|hockey|quarterbacks?|goalkeepers?|touchdowns?|home runs?)\\b\", t):\n        return ABSTAIN\n    strong_comp = bool(re.search(r\"\\b(?:teams?|leagues?|coaches?|seasons?|tournaments?|championships?|matches?|scored?|goals?|touchdowns?|quarterbacks?|goalkeepers?|roster|franchises?|troph(?:y|ies)|playoffs?|world series|super bowl)\\b\", t))\n    biz = bool(re.search(r\"\\b(?:economy|economic|recession|business|businesses|market|markets|investment|investors?|revenue|sales|ceo|davos|summit|climate change|servers?|data cent(?:er|re)|energy grid)\\b\", t))\n    sci = bool(re.search(r\"\\b(?:scientists?|science|research|study|nasa|astronaut|gravity|orbit|spacecraft|space)\\b\", t))\n    if biz and not strong_comp:\n        return ABSTAIN\n    if sci and not strong_comp:\n        return ABSTAIN\n    return 1\n"
+    }
+  ]
+}

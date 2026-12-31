@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "主攻Sci/Tech的科研健康与数字平台子簇，兼顾World地缘冲突与Business市场消费",
+    "PrecisionSurgeon": "体育赛事加政治语境守卫；危机权利词去掉泛化项并提高门槛；外交词加商业/科技/体育否定守卫。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sci_health_brain_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "科研与健康体感词汇对，瞄准Sci/Tech科学发现子簇",
+      "code": "def lf_sci_health_brain_lex(text):\n    import re\n    t = text.lower()\n    terms = [\"study\", \"studies\", \"scientists\", \"scientific\", \"science\", \"brain\", \"gene\", \"genes\", \"dna\", \"evolution\", \"species\", \"cells\", \"protein\", \"virus\", \"bacteria\", \"cancer\", \"medicine\", \"medical\", \"healthy\", \"health\", \"diet\", \"sleep\", \"depression\", \"obesity\", \"immune\", \"drug\", \"therapy\", \"psychology\", \"neuroscience\", \"fossil\", \"dinosaur\", \"archaeolog\", \"universe\", \"galaxy\", \"planet\", \"mars\", \"nasa\", \"telescope\", \"asteroid\", \"quantum\", \"physics\", \"chemistry\", \"climate\", \"ocean\", \"hormone\", \"calorie\", \"cholesterol\", \"vitamin\"]\n    sports = [\"game\", \"team\", \"coach\", \"touchdown\", \"quarterback\", \"playoff\"]\n    hits = 0\n    for w in terms:\n        if re.search(r\"\\b\" + w, t):\n            hits += 1\n    sp = 0\n    for w in sports:\n        if re.search(r\"\\b\" + w, t):\n            sp += 1\n    if hits >= 2 and sp < 2:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sci_digital_platform_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "数字平台/隐私/算法语篇，覆盖Facebook等科技社会子簇",
+      "code": "def lf_sci_digital_platform_lex(text):\n    import re\n    t = text.lower()\n    strong = [\"privacy\", \"algorithm\", \"software\", \"app\", \"apps\", \"encryption\", \"cyber\", \"digital\", \"tech\", \"technology\", \"hacker\", \"hackers\", \"malware\", \"internet\", \"online\", \"website\", \"web\", \"smartphone\", \"browser\", \"streaming\", \"social media\", \"net neutrality\", \"data\", \"users\", \"platform\", \"silicon\", \"bandwidth\", \"server\", \"database\"]\n    weak = [\"facebook\", \"google\", \"twitter\", \"instagram\", \"youtube\", \"snapchat\", \"linkedin\", \"reddit\", \"netflix\", \"microsoft\", \"apple\", \"amazon\", \"tumblr\", \"whatsapp\"]\n    sh = 0\n    for w in strong:\n        if re.search(r\"\\b\" + w, t):\n            sh += 1\n    wh = 0\n    for w in weak:\n        if re.search(r\"\\b\" + w, t):\n            wh += 1\n    if sh >= 2 or (sh >= 1 and wh >= 1):\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sci_study_report_pattern",
+      "paradigm": "pattern",
+      "rationale": "研究报道固定表述‘new study/published in journal’，补Sci/Tech",
+      "code": "def lf_sci_study_report_pattern(text):\n    import re\n    t = text.lower()\n    pats = [r\"new study\", r\"study (finds|found|suggests|shows|showed|reveals|links)\", r\"according to (a |the )?(new )?study\", r\"published in (the )?journal\", r\"scientists (say|have|found|discovered)\", r\"the science of\", r\"could pave the way\", r\"a new (species|fossil|study|discovery)\", r\"science (says|explains|shows)\", r\"brain (may|can|could|is)\"]\n    for p in pats:\n        if re.search(p, t):\n            return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_geo_incident_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "国别/宗教地理词×暴力冲突事件词共现，补World国际新闻",
+      "code": "def lf_world_geo_incident_lex(text):\n    import re\n    t = text.lower()\n    geo = [\"france\", \"french\", \"brazil\", \"israel\", \"israeli\", \"palestinian\", \"russia\", \"russian\", \"ukraine\", \"india\", \"indian\", \"pakistan\", \"china\", \"chinese\", \"japan\", \"japanese\", \"germany\", \"german\", \"britain\", \"british\", \"syria\", \"syrian\", \"iraq\", \"iran\", \"turkey\", \"mexico\", \"africa\", \"african\", \"europe\", \"european\", \"nato\", \"kremlin\", \"vatican\", \"pope\", \"paris\", \"london\", \"mosque\", \"refugees\", \"united nations\", \"prime minister\", \"foreign minister\", \"embassy\", \"saudi\", \"egypt\", \"yemen\", \"afghanistan\", \"myanmar\", \"venezuela\", \"philippines\", \"indonesia\", \"nigeria\", \"kenya\", \"greece\", \"italy\", \"spain\", \"poland\"]\n    incident = [\"killed\", \"murder\", \"murdered\", \"shooting\", \"gunman\", \"attacked\", \"attack\", \"bombing\", \"explosion\", \"military\", \"soldiers\", \"troops\", \"refugee\", \"protest\", \"protesters\", \"election\", \"parliament\", \"arrested\", \"sentenced\", \"ceasefire\", \"sanctions\", \"migrants\", \"asylum\", \"crisis\", \"flames\", \"earthquake\", \"flood\", \"police said\", \"officials said\", \"holocaust\", \"extremist\", \"militants\"]\n    g = 0\n    for w in geo:\n        if re.search(r\"\\b\" + w, t):\n            g += 1\n    i = 0\n    for w in incident:\n        if re.search(r\"\\b\" + w, t):\n            i += 1\n    if g >= 1 and i >= 1:\n        return 0\n    if g >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_market_consumer_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "企业与消费市场双词命中，覆盖Business经营消费子簇",
+      "code": "def lf_business_market_consumer_lex(text):\n    import re\n    t = text.lower()\n    terms = [\"company\", \"companies\", \"business\", \"businesses\", \"startup\", \"startups\", \"entrepreneur\", \"entrepreneurs\", \"brand\", \"brands\", \"customers\", \"consumers\", \"investors\", \"investment\", \"funding\", \"revenue\", \"profit\", \"profits\", \"sales\", \"industry\", \"corporate\", \"firm\", \"hiring\", \"employees\", \"workplace\", \"networking\", \"clients\", \"merger\", \"acquisition\", \"layoffs\", \"prices\", \"economy\", \"economic\", \"bank\", \"banks\", \"finance\", \"financial\", \"retail\", \"tariff\", \"tariffs\", \"stock\", \"shares\", \"wages\", \"salary\", \"career\", \"resume\", \"productivity\", \"management\", \"manager\"]\n    hits = 0\n    for w in terms:\n        if re.search(r\"\\b\" + w, t):\n            hits += 1\n    if hits >= 2:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_events",
+      "paradigm": "surgery",
+      "rationale": "赛事词遇政治/劳工人权类语境改弃权，避免把国际政治报道判为体育",
+      "code": "def lf_sports_events(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|world series|grand slam|playoffs)\\b\", t):\n        if re.search(r\"\\b(?:president|prime minister|parliament|government|human rights|politics?|political|labou?r|workers?|victims?|sanctions?|military|diplomats?|refugees?|protesters?|coronavirus|covid-19)\\b\", t):\n            return ABSTAIN\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_crisis_rights_lex",
+      "paradigm": "surgery",
+      "rationale": "officials降为弱词，必须有核心强词，并加商业/科技否定项",
+      "code": "def lf_world_crisis_rights_lex(text):\n    import re\n    t = text.lower()\n    strong = [r\"\\bmyanmar\\b\", r\"\\brohingya\\b\", r\"\\brefugees?\\b\", r\"\\bhuman rights\\b\", r\"\\bunited nations\\b\", r\"\\bnato\\b\", r\"\\bsecurity council\\b\", r\"\\bprotesters?\\b\", r\"\\bauthorities\\b\", r\"\\bprime minister\\b\", r\"\\bparliament\\b\", r\"\\bdiplomat\", r\"\\bambassador\", r\"\\bmilitants?\\b\", r\"\\binsurgents?\\b\", r\"\\bceasefire\\b\", r\"\\bmartial law\\b\", r\"\\bdeath toll\\b\", r\"\\bmassacre\\b\", r\"\\bgenocide\\b\", r\"\\basylum\\b\"]\n    mid = [r\"\\bofficials?\\b\", r\"\\bprotest\", r\"\\bkilled\\b\", r\"\\bborder\", r\"\\bgovernment\\b\", r\"\\bpresident\\b\", r\"\\belection\", r\"\\bcrisis\\b\", r\"\\battacks?\\b\", r\"\\bbombing\\b\", r\"\\brights\\b\", r\"\\bleader\\b\", r\"\\bminister\\b\", r\"\\btroops\\b\", r\"\\bmilitary\\b\", r\"\\bweapons?\\b\", r\"\\bwar\\b\", r\"\\bpolice\\b\", r\"\\barrested\\b\", r\"\\bcourt\\b\", r\"\\blaw\\b\", r\"\\bpakistan\", r\"\\bafghanistan\", r\"\\bsyria\", r\"\\biraq\\b\", r\"\\biran\\b\", r\"\\bvenezuela\", r\"\\bisrael\\b\", r\"\\bgaza\\b\", r\"\\byemen\\b\", r\"\\bnigeria\\b\"]\n    neg = [r\"\\bgame\\b\", r\"\\bteam\\b\", r\"\\bplayer\", r\"\\bcoach\\b\", r\"\\bseason\\b\", r\"\\btouchdown\", r\"\\bnba\\b\", r\"\\bnfl\\b\", r\"\\bstock\", r\"\\bcompan(?:y|ies)\\b\", r\"\\bearnings\\b\", r\"\\bstartup\\b\", r\"\\bproduct\\b\", r\"\\bgadget\", r\"\\bcopyright\\b\", r\"\\bpatent\", r\"\\bsoftware\\b\", r\"\\bapp\\b\", r\"\\bcustomers?\\b\", r\"\\bmarketing\\b\", r\"\\bbrand\\b\", r\"\\bdigital\\b\", r\"\\binternet\\b\", r\"\\bscientists?\\b\", r\"\\btelescope\\b\"]\n    strong_hits = 0\n    s = 0\n    for p in strong:\n        if re.search(p, t):\n            strong_hits += 1\n            s += 2\n    for p in mid:\n        if re.search(p, t):\n            s += 1\n    for p in neg:\n        if re.search(p, t):\n            s -= 2\n    tail = t[int(len(t) * 0.4):]\n    for p in strong:\n        if re.search(p, tail):\n            s += 1\n    if strong_hits == 0:\n        return ABSTAIN\n    return 0 if s >= 3 else ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_diplomacy",
+      "paradigm": "surgery",
+      "rationale": "加入商业/科技/体育否定语境，避免商业科技中的官职外交词误判",
+      "code": "def lf_world_diplomacy(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:prime minister|foreign minister|parliament|presidential election|united nations|ambassadors?|diplomats?|peace talks)\\b\", t):\n        if re.search(r\"\\b(?:business|ceo|chief executive|net worth|bailout|stocks?|shares|earnings|market|investors?|startup|digital|social media|online|internet|software|hack\\w*|cyber|espionage|olympics?|olympian|athlete|coach|sports?)\\b\", t):\n            return ABSTAIN\n        return 0\n    return ABSTAIN\n"
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "schema_version": 2,
+  "lf_version": "v1",
+  "aggregator": "simple_vote",
+  "n_lfs": 21,
+  "transfer": {
+    "arm": "0.5_0.05",
+    "experiment": "RottenTomatoes_to_IMDb",
+    "direction": "RottenTomatoes → IMDb",
+    "source_dataset": "rotten_tomatoes",
+    "source_version": "v5",
+    "attempts": 4,
+    "source_lfs": "../../../rotten_tomatoes/versions/v5/lfs.py",
+    "source_lf_quality": "../../../rotten_tomatoes/versions/v5/results/lf_quality.csv",
+    "transfer_version": "v1",
+    "target_dataset": "IMDb",
+    "labels": {
+      "0": "Negative",
+      "1": "Positive"
+    },
+    "aggregators": [
+      "simple_vote"
+    ],
+    "source_path": "../../../rotten_tomatoes/versions/v5/lfs.py",
+    "source_exists": true,
+    "source_sha256": "cfc2958f17ee97387454ebf532d43ed93b1e6be881c251aa8f01d4271e494e69",
+    "target_lfs_path": "versions/v1/lfs.py",
+    "target_lfs_sha256": "cfc2958f17ee97387454ebf532d43ed93b1e6be881c251aa8f01d4271e494e69",
+    "matches_source": true
+  },
+  "weak_labels_sha256": "b36a365d73faa95c827258914892f34837499285c7ee12e737bb76e042267f94",
+  "data_split": {
+    "dataset": "IMDb",
+    "counts": {
+      "train": 20000,
+      "valid": 2500,
+      "test": 2500
+    },
+    "csv_sha256": {
+      "train": "1b023638fb351f5d3cd0b20337015494fe28c728dee9df0b664603dece58d510",
+      "valid": "bd8494ebe16510fecd9dec170507b62dd03d01856b04414c2998df72ef7bd943",
+      "test": "70b74c0e816949c7f70d3755cadd9d9de27484789d3906f0ff6d62be8ea13906"
+    },
+    "files": {
+      "train": "train.csv",
+      "valid": "valid.csv",
+      "test": "test.csv"
+    }
+  },
+  "label_model": {
+    "library": "simple_vote",
+    "fit_split": null,
+    "class_balance_source": "not_used",
+    "validation_gold_usage": "evaluation_only",
+    "tie_break_policy": "abstain",
+    "all_abstain_policy": "abstain",
+    "train_gold_used_for_fit": false,
+    "test_gold_used_for_fit": false,
+    "probability_class_order": [
+      "Negative",
+      "Positive"
+    ]
+  },
+  "train": {
+    "n_samples": 20000,
+    "n_labeled": 16907,
+    "n_abstained": 3093,
+    "lf_coverage": 0.9141,
+    "coverage": 0.84535,
+    "conflict_rate": 0.26495
+  },
+  "valid": {
+    "n_samples": 2500,
+    "n_labeled": 2109,
+    "n_abstained": 391,
+    "lf_coverage": 0.9132,
+    "coverage": 0.8436,
+    "conflict_rate": 0.2596,
+    "correct": 1759,
+    "incorrect_labeled": 350,
+    "all_samples": {
+      "n_samples": 2500,
+      "accuracy": 0.7036,
+      "Negative": {
+        "support": 1250,
+        "precision": 0.8992628992628993,
+        "recall": 0.5856,
+        "f1": 0.7093023255813954
+      },
+      "Positive": {
+        "support": 1250,
+        "precision": 0.7930501930501931,
+        "recall": 0.8216,
+        "f1": 0.8070726915520628
+      },
+      "macro_f1": 0.7581875085667291
+    },
+    "covered_only": {
+      "n_samples": 2109,
+      "accuracy": 0.8340445708866762,
+      "Negative": {
+        "support": 1000,
+        "precision": 0.8992628992628993,
+        "recall": 0.732,
+        "f1": 0.8070562293274531
+      },
+      "Positive": {
+        "support": 1109,
+        "precision": 0.7930501930501931,
+        "recall": 0.9260595130748422,
+        "f1": 0.8544093178036606
+      },
+      "macro_f1": 0.8307327735655569
+    },
+    "confusion": {
+      "Negative": {
+        "Negative": 732,
+        "Positive": 268,
+        "abstain": 250
+      },
+      "Positive": {
+        "Negative": 82,
+        "Positive": 1027,
+        "abstain": 141
+      }
+    }
+  },
+  "test": {
+    "n_samples": 2500,
+    "n_labeled": 2103,
+    "n_abstained": 397,
+    "lf_coverage": 0.9136,
+    "coverage": 0.8412,
+    "conflict_rate": 0.2688,
+    "correct": 1720,
+    "incorrect_labeled": 383,
+    "all_samples": {
+      "n_samples": 2500,
+      "accuracy": 0.688,
+      "Negative": {
+        "support": 1250,
+        "precision": 0.9118421052631579,
+        "recall": 0.5544,
+        "f1": 0.6895522388059702
+      },
+      "Positive": {
+        "support": 1250,
+        "precision": 0.7647058823529411,
+        "recall": 0.8216,
+        "f1": 0.7921326648669494
+      },
+      "macro_f1": 0.7408424518364598
+    },
+    "covered_only": {
+      "n_samples": 2103,
+      "accuracy": 0.8178792201616738,
+      "Negative": {
+        "support": 1009,
+        "precision": 0.9118421052631579,
+        "recall": 0.686818632309217,
+        "f1": 0.7834934991520633
+      },
+      "Positive": {
+        "support": 1094,
+        "precision": 0.7647058823529411,
+        "recall": 0.9387568555758684,
+        "f1": 0.8428395568321707
+      },
+      "macro_f1": 0.813166527992117
+    },
+    "confusion": {
+      "Negative": {
+        "Negative": 693,
+        "Positive": 316,
+        "abstain": 241
+      },
+      "Positive": {
+        "Negative": 67,
+        "Positive": 1027,
+        "abstain": 156
+      }
+    }
+  }
+}

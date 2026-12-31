@@ -1,0 +1,29 @@
+{
+  "summary": "限缩负向误伤、扩大正向否定窗口并补充通用负词；临界LF加删除候选。",
+  "candidates": [
+    {
+      "action": "modify",
+      "target": "lf_negative_critical_pan",
+      "rationale": "限缩为系表评价，排除awful lot及描述性宾语搭配",
+      "code": "def lf_negative_critical_pan(text):\n    import re\n\n    text = text.lower().replace('’', \"'\")\n    adj_words = ['awful', 'terrible', 'dreadful', 'lousy', 'disappointing']\n    cop_re = re.compile(r'\\b(?:is|are|was|were|be|been|being|feels?|seems?|looks?|sounds?|becomes?)\\b(?:\\s+\\w+){0,2}\\s*$')\n    neg_re = re.compile(r\"\\b(?:not|never|no|hardly|barely|without)\\b|\\w+n't\\b\")\n    for w in adj_words:\n        for m in re.finditer(r'\\b' + w + r'\\b', text):\n            pre = text[max(0, m.start() - 30):m.start()]\n            post = text[m.end():m.end() + 12]\n            if cop_re.search(pre) and not neg_re.search(pre[-25:]):\n                if w == 'awful' and re.match(r'\\s+lot\\b', post):\n                    continue\n                return 0\n    if re.search(r'\\b(?:a mess|waste of (?:time|talent))\\b', text):\n        return 0\n    return -1\n"
+    },
+    {
+      "action": "delete",
+      "target": "lf_negative_critical_pan",
+      "rationale": "删后即涨分且误伤为词汇多义，直接删除",
+      "code": ""
+    },
+    {
+      "action": "modify",
+      "target": "lf_lb_positive_praise_net",
+      "rationale": "扩大否定窗口并补充通用负词，加入条件句守卫",
+      "code": "def lf_lb_positive_praise_net(text):\n    import re\n    t = text.lower().replace('’', \"'\")\n    pos_words = ['best', 'beautiful', 'beautifully', 'brilliant', 'superb', 'wonderful', 'excellent', 'amazing', 'delightful', 'charming', 'compelling', 'engaging', 'moving', 'smart', 'witty', 'memorable', 'terrific', 'fantastic', 'marvelous', 'refreshing', 'luminous', 'graceful', 'hilarious', 'funny', 'tender', 'haunting', 'vibrant', 'assured', 'affecting', 'lovely', 'gem', 'triumph', 'powerful', 'insightful', 'extraordinary', 'imaginative', 'stylish', 'heart', 'admirable', 'exceptional', 'arresting', 'inventive', 'clever', 'sharp', 'rousing', 'thrilling', 'works', 'love', 'loved', 'well directed', 'well made', 'well acted', 'well written', 'well crafted']\n    neg_words = ['bad', 'worst', 'dull', 'boring', 'stale', 'flat', 'fails', 'failure', 'tiresome', 'tedious', 'predictable', 'ridiculous', 'annoying', 'mess', 'waste', 'pointless', 'shallow', 'lifeless', 'pretentious', 'implausible', 'uninspired', 'forgettable', 'poorly', 'lame', 'stupid', 'abysmal', 'awful', 'terrible', 'disappointing', 'dreadful', 'sloppy', 'thin', 'bland', 'generic', 'clumsy', 'ludicrous', 'incoherent', 'mediocre', 'listless', 'contrived', 'secondhand', 'derivative', 'muddled', 'sinks']\n    pre_re = re.compile(r\"(?:\\b(?:not|never|no|hardly|barely|without)\\b(?:\\s+\\w+){0,6}\\s*|\\w+n't\\s*)$\")\n    p = 0\n    n = 0\n    for w in pos_words:\n        for m in re.finditer(r'\\b' + w + r'\\b', t):\n            pre = t[max(0, m.start() - 45):m.start()]\n            if pre_re.search(pre):\n                n += 1\n            else:\n                p += 1\n    for w in neg_words:\n        for m in re.finditer(r'\\b' + w + r'\\b', t):\n            pre = t[max(0, m.start() - 45):m.start()]\n            if pre_re.search(pre):\n                p += 1\n            else:\n                n += 1\n    cons = list(re.finditer(r'\\b(but|however|although|though|yet|unfortunately|overall|ultimately|despite)\\b', t))\n    if cons:\n        tail = t[cons[-1].start():]\n        for w in pos_words:\n            for m in re.finditer(r'\\b' + w + r'\\b', tail):\n                pre = tail[max(0, m.start() - 45):m.start()]\n                if not pre_re.search(pre):\n                    p += 1\n        for w in neg_words:\n            for m in re.finditer(r'\\b' + w + r'\\b', tail):\n                pre = tail[max(0, m.start() - 45):m.start()]\n                if pre_re.search(pre):\n                    p += 1\n                else:\n                    n += 1\n    if p >= 2 and p - n >= 2:\n        return 1\n    if p == 1 and n == 0:\n        if re.search(r'\\bif\\b.{0,80}\\bwould\\b', t):\n            return -1\n        return 1\n    return -1\n"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_worth_seeing",
+      "rationale": "正向短语后出现通用负面词则弃权，防后段反转",
+      "code": "def lf_positive_worth_seeing(text):\n    import re\n\n    text = text.lower().replace('’', \"'\")\n    pattern = (\n        r\"\\b((?:not|hardly|isn't|never)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:worth (?:seeing|watching|a look)|must(?:\\s*-\\s*|\\s+)see|one of the (?:year's )?best)\\b\"\n    )\n    neg_tail = re.compile(r'\\b(?:bad|awful|terrible|dull|boring|mess|messy|waste|disappointing|fails?|forgettable|poor|worst|sinks?)\\b')\n    for m in re.finditer(pattern, text):\n        if m.group(1) is not None:\n            continue\n        tail = text[m.end():]\n        if neg_tail.search(tail):\n            return -1\n        return 1\n    return -1\n"
+    }
+  ]
+}

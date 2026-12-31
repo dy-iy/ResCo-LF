@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 本轮瞄准负面残差簇（房价性价比、星级落差、卫生、服务态度），用对比加权词库与精准模式提升负面召回。；PrecisionSurgeon: 三LF误伤多因整体负面语境中的局部好评，补强否定/负面语境守卫；低覆盖且删后涨分者给删除候选。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_contrast_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "对比加权净极性词库，捕捉长文本负面总体定调"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_lexicon_net",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "扩展通用负面词并加强负面权重与强负面否决"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_room_sanitation",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "房间卫生与设施词库，加权覆盖脏乱差低分"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_helpful_staff",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "加整体强负面守卫，避免负面长评中局部好评误判"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_recommend_or_return",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "加全文强负面否决，抑制负面语境中局部推荐语"
+    }
+  ]
+}

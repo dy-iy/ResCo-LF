@@ -1,0 +1,35 @@
+{
+  "summary": "瞄准0类中性讨论/建议/正面评价与1类以偏概全/厌女意识形态，采用结构化与模式互补",
+  "candidates": [
+    {
+      "target": "lf_not_sexist_analytic_gender",
+      "paradigm": "structural",
+      "rationale": "含性别词与分析/媒体词且无辱称，判0类中性讨论",
+      "code": "def lf_not_sexist_analytic_gender(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(women|woman|girls|girl|female|females|men|man)\\b', t):\n        return -1\n    if re.search(r'\\b(bitch|bitches|whore|whores|slut|sluts|cunt|cunts|pussy|pussies|femoid|femoids|roastie|roasties|stacy|stacies)\\b', t):\n        return -1\n    if re.search(r'\\b(all\\s+women|every\\s+woman|women\\s+always|women\\s+never|inferior|objects?|property|belong\\s+in|should\\s+be\\s+(punished|beaten|controlled)|deserve\\s+to\\s+die)\\b', t):\n        return -1\n    if re.search(r'\\b(study|studies|research|survey|report|article|data|evidence|statistics|marketing|advertising|media|society|culture|history|policy|analysis|according|percent|percentage|poll|experiment|university|scientists?)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "target": "lf_not_sexist_advice_reassurance",
+      "paradigm": "pattern",
+      "rationale": "情感建议/鼓励语且无性别辱称，覆盖0类残差建议簇",
+      "code": "def lf_not_sexist_advice_reassurance(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(bitch|bitches|whore|whores|slut|sluts|cunt|cunts|pussy|pussies|femoid|roastie|stacy)\\b', t):\n        return -1\n    if re.search(r'\\b(all\\s+women|every\\s+woman|women\\s+always|women\\s+never|inferior|objects?|property|should\\s+be\\s+(punished|beaten|controlled))\\b', t):\n        return -1\n    pat = r'\\b(just\\s+go(\\s+for\\s+it)?|go\\s+for\\s+it|shoot\\s+your\\s+shot|ask\\s+her\\s+out|talk\\s+to\\s+her|tell\\s+her\\s+how\\s+you\\s+feel|you\\s+already\\s+know\\s+her|worst\\s+she\\s+can\\s+say|she\\s+rejects?\\s+you|if\\s+she\\s+says\\s+no|be\\s+yourself|good\\s+luck|go\\s+talk\\s+to\\s+her)\\b'\n    if re.search(pat, t):\n        return 0\n    return -1\n"
+    },
+    {
+      "target": "lf_not_sexist_respectful_positive",
+      "paradigm": "lexicon_balance",
+      "rationale": "对女性/家人正面评价与支持词，无贬损则判0类",
+      "code": "def lf_not_sexist_respectful_positive(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(bitch|bitches|whore|whores|slut|sluts|cunt|cunts|pussy|pussies|femoid|roastie|stacy|inferior|objects?|property|trash|garbage|stupid|dumb)\\b', t):\n        return -1\n    if re.search(r'\\b(all\\s+women|every\\s+woman|women\\s+always|women\\s+never|should\\s+be\\s+(punished|beaten|controlled)|belong\\s+in\\s+the\\s+kitchen)\\b', t):\n        return -1\n    if re.search(r'\\b(women|woman|girls|girl|lady|ladies|wife|mother|mom|daughter|sister|female)\\b', t) and re.search(r'\\b(respect|admire|amazing|strong|brilliant|smart|wonderful|great|inspiring|beautiful|love|appreciate|support|proud\\s+of|good)\\b', t):\n        if re.search(r'\\b(not|never|no)\\s+(respect|admire|good|amazing|strong|smart|love|support|appreciate)\\b', t):\n            return -1\n        if re.search(r'\\b(should\\s+not|shouldn.t|don.t|do\\s+not)\\s+(respect|support|admire|appreciate)\\b', t):\n            return -1\n        return 0\n    return -1\n"
+    },
+    {
+      "target": "lf_sexist_women_overgeneralization",
+      "paradigm": "pattern",
+      "rationale": "全称/类化贬损女性与固化行为断言，覆盖1类泛化簇",
+      "code": "def lf_sexist_women_overgeneralization(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\bnot\\s+all\\s+(women|woman|girls|females)\\b', t):\n        return -1\n    derog = r'(racist|sluts?|whores?|bitches|cunts?|gold\\s*diggers?|inferior|stupid|crazy|emotional|irrational|evil|manipulative|trash|garbage|useless|lazy|dumb|hypocrit\\w*|selfish|entitled|vain|shallow|jealous|insane|psycho|liars?|cheaters?)'\n    if re.search(r'\\b(all|every|most|any)\\s+(women|woman|girls|females)\\s+(are|is|were|seem|seems|act|acts|be)\\s+(all\\s+|just\\s+|so\\s+)?' + derog + r'\\b', t):\n        return 1\n    if re.search(r'\\b(women|woman|girls|females)\\s+(are|is)\\s+(all\\s+)?' + derog + r'\\b', t):\n        return 1\n    if re.search(r'\\b(all|every|most)\\s+(women|woman|girls)\\s+(have|has|want|wants|need|needs|expect|expects|care\\s+about)\\b[^.!?]{0,40}\\b(hidden\\s+agenda|secret\\s+agenda|model|money|free|everything|attention|chad|genetics|status|fame|rich|provider)\\b', t):\n        return 1\n    if re.search(r'\\b(women|woman|girls)\\s+(always|never|only)\\s+(have|want|need|complain|cry|blame|expect|take|use|hate)\\b[^.!?]{0,40}\\b(hidden\\s+agenda|secret\\s+agenda|free|everything|attention|money|model|chad|genetics|get\\s+away|blame\\s+men|hate\\s+men)\\b', t):\n        return 1\n    if re.search(r'\\b(they|there|their|these|those)\\s+(are\\s+|is\\s+|re\\s+)?all\\s+(sluts?|whores?|bitches|cunts?|inferior|trash|garbage)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "target": "lf_sexist_ideology_objectification",
+      "paradigm": "pattern",
+      "rationale": "厌女圈术语、物化与应然服从表述，覆盖1类意识/角色簇",
+      "code": "def lf_sexist_ideology_objectification(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(femoid|femoids|roastie|roasties|stacy|stacies|pussypass|hypergamy|hit\\s+the\\s+wall|red\\s*pill|black\\s*pill|mgtow|manosphere|incel)\\b', t):\n        return 1\n    if re.search(r'\\b(women|woman|females|girls)\\s+(are|is)\\s+(just\\s+)?(objects|property|possessions|toys|inferior|less\\s+than|servants|breeding\\s+machines|baby\\s+machines)\\b', t):\n        return 1\n    if re.search(r'\\b(women|woman|females|girls)\\s+(should|must|need\\s+to)\\s+(be\\s+)?(submissive|obedient|serve\\s+men|please\\s+men|obey\\s+men|belong\\s+to\\s+men|stay\\s+(at\\s+home|in\\s+the\\s+kitchen))\\b', t):\n        return 1\n    if re.search(r'\\b(women|females|girls)\\s+(get\\s+away\\s+with|get\\s+everything\\s+for\\s+free|want\\s+everything\\s+for\\s+free|are\\s+the\\s+problem)\\b', t):\n        return 1\n    if re.search(r'\\bpunish\\s+(the\\s+|all\\s+)?women\\b', t) and re.search(r'\\b(get\\s+away|being\\s+women|existing|crimes\\s+they)\\b', t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

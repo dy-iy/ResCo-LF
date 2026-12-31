@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "两类兼顾：三条模式规则打角色规训与男子气概羞辱，两条覆盖无女性日标签及女性肯定语篇。",
+    "PrecisionSurgeon": "收紧免责声明LF为复数群体；妇女节LF加贬损/拒绝参与守卫并取消无条件放行。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sexist_firstperson_aversion",
+      "paradigm": "pattern",
+      "rationale": "第一人称否定女性做某活动或择偶角色偏好；含平权语境否决。",
+      "code": "def lf_sexist_firstperson_aversion(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:respect|equal|equality|deserve|safe|unsafe|harass\\w*|abus\\w*|proud|thank\\w*|support|rights|celebrat\\w*|honou?r\\w*|empower\\w*|love\\s+women|appreciat\\w*|inspir\\w*|pressur\\w*|fear|afraid|scared|forced|uncomfortable)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\bi\\s+(?:would\\s+not|wouldn'?t|do\\s+not|don'?t|never|cannot|can'?t|won'?t|will\\s+not|really\\s+don'?t)\\s+(?:want|like|allow|accept|let|watch|listen|see|trust|date|play|support|believe|mind|feel\\s+comfortable)\\b[^.!?\\n]{0,45}\\b(?:a|any|my|the|this|that|these)\\s+(?:women|woman|girls|girl|females?|ladies|males?|men|man|guys)\\b\", t):\n        return 1\n    if re.search(r\"\\bi\\s+(?:do\\s+not|don'?t)\\s+think\\s+(?:girls|women|females?|men|guys|boys|males?)\\b[^.!?\\n]{0,45}\\b(?:should|ought\\s+to|deserve\\s+to)\\b\", t):\n        return 1\n    if re.search(r\"\\bi\\s+(?:only|never|won'?t|don'?t|do\\s+not)\\s+date\\s+(?:men|women|guys|girls|males?|females?)\\s+who\\s+(?:can\\s+)?(?:cook|clean|provide|pay|drive|fix|earn|make\\s+(?:more|a\\s+lot)|are\\s+(?:rich|taller|stronger|submissive|obedient|traditional|feminine|the\\s+breadwinner))\\b\", t):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sexist_should_domestic",
+      "paradigm": "pattern",
+      "rationale": "should/shouldn't加性别化家务或职业废除；含厨房与守贞套路。",
+      "code": "def lf_sexist_should_domestic(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:back\\s+(?:in|to)\\s+the\\s+kitchen|(?:get|go|return|stay|put\\s+(?:her|them))\\s+(?:back\\s+)?(?:to|in)\\s+the\\s+kitchen|(?:woman'?s|women'?s|lady'?s)\\s+place|belong\\s+in\\s+the\\s+kitchen|barefoot\\s+and\\s+pregnant)\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:equal|equality|rights|respect|celebrat\\w*|honou?r\\w*|empower\\w*|proud|harass\\w*|abus\\w*|assault\\w*|rap\\w*|violence|safe\\w*|discriminat\\w*|paid\\s+less|kill\\w*|threat\\w*|inspir\\w*|deserve\\s+better|afraid|scared)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\bshouldn'?t\\s+have\\s+to\\b|\\bshould\\s+not\\s+have\\s+to\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:women|woman|girls|girl|females?|ladies|lady)\\b[^.!?\\n]{0,40}\\b(?:should\\s+not|shouldn'?t|ought\\s+not|must\\s+not)\\b[^.!?\\n]{0,55}\\b(?:do|wear|dress|cover|drive|work|play|coach|lead|talk|speak|vote|fight|serve|rule|run|act|go|stay|raise|have|get|use|own|read|study|learn|earn|compete|referee|commentate|participate|join|enter|be\\s+(?:allowed|able|seen|heard|paid|in\\s+charge|leaders?|doctors?|bosses?))\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:women|woman|girls|girl|females?|ladies|lady)\\b[^.!?\\n]{0,40}\\b(?:should|must|ought\\s+to|need\\s+to|needs\\s+to|has\\s+to|have\\s+to)\\b[^.!?\\n]{0,45}\\b(?:cook|clean|stay\\s+(?:home|in|at)|obey|submit|serve\\s+(?:me|him|men)|tend\\s+to|raise\\s+(?:the\\s+)?(?:children|kids)|be\\s+quiet|be\\s+silent|be\\s+submissive|be\\s+obedient|wear\\s+(?:less|more|modest)|dress\\s+(?:modest|like)|cover\\s+up|behave|act\\s+like|look\\s+pretty|smile|do\\s+the\\s+(?:cooking|cleaning|dishes|laundry)|make\\s+(?:me\\s+)?(?:a\\s+)?sandwich|get\\s+(?:a\\s+)?tattoos?|have\\s+(?:a\\s+)?tattoos?|get\\s+piercings?)\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:male|female|women|woman|men|man)\\b[^.!?\\n]{0,45}\\bshould\\b[^.!?\\n]{0,18}\\bbe\\s+(?:abolished|banned|removed|eliminated|outlawed|prohibited|stopped)\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:men|man|guys?|males?)\\s+(?:should|must|need\\s+to|have\\s+to|are\\s+supposed\\s+to)\\s+(?:be\\s+)?(?:the\\s+)?(?:breadwinner|provider|in\\s+charge|leaders?|dominant|the\\s+head\\s+of)\\b\", t):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sexist_manliness_policing",
+      "paradigm": "pattern",
+      "rationale": "男子气概规训：act like a man、man up、like a girl、好女人须…",
+      "code": "def lf_sexist_manliness_policing(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:man\\s+up|be\\s+a\\s+(?:real\\s+)?man|act\\s+(?:like\\s+)?a\\s+man|acting\\s+like\\s+a\\s+man|boys?\\s+don'?t\\s+cry|grow\\s+a\\s+pair)\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:throw|throws|throwing|scream|screams|screaming|cry|cries|crying|fight|fights|fighting|hit|hits|hitting|kick|kicks|kicking|shoot|shoots|shooting|play|plays|playing|dress|dresses|dressing|talk|talks|talking|walk|walks|walking)\\s+(?:like|as)\\s+a\\s+(?:girl|little\\s+girl|woman|pussy|bitch)\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:every|any|all|a)\\s+(?:good|real|proper|decent|true|respectable|smart)\\s+(?:woman|lady|girl|mother|wife|female)\\b[^.!?\\n]{0,60}\\b(?:knows?|should|must|has\\s+to|have\\s+to|needs?\\s+to|never|always|belongs?|is\\s+expected)\\b\", t):\n        if re.search(r\"\\b(?:celebrat\\w*|honou?r\\w*|empower\\w*|proud|inspir\\w*|respect\\w*|thank\\w*|love|appreciat\\w*)\\b\", t):\n            return ABSTAIN\n        return 1\n    if re.search(r\"\\b(?:twice|2x|two\\s+times|double)\\s+(?:as\\s+)?(?:good|hard|smart|strong)\\s+(?:as\\s+)?(?:a\\s+|any\\s+|the\\s+)?(?:man|men|male|guy)\\b\", t):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_nonsexist_no_women_day_tags",
+      "paradigm": "pattern",
+      "rationale": "无女性日/女性游行等话题标签与口号；排除贬损词后投0。",
+      "code": "def lf_nonsexist_no_women_day_tags(text):\n    import re\n    t = text.lower()\n    veto = r\"\\b(?:kitchen|sandwich|barefoot|pregnan\\w*|bitch\\w*|whore\\w*|slut\\w*|dumb|stupid|suck\\w*|inferior|obey\\w*|submit\\w*|belong\\w*|shouldn'?t|should\\s+not|man\\s+up|like\\s+a\\s+girl|make\\s+me\\s+a|get\\s+back|shut\\s+up|dishes|laundry|weak|object\\w*|incompetent|hysterical|nag\\w*|ruin\\w*|destroy\\w*|garbage|trash|idiots?|moron\\w*|evil|nonsense|misandry|hate\\s+(?:women|girls|females?)|kill\\w*|die\\b|useless|drama\\s+queen)\\b\"\n    if re.search(veto, t):\n        return ABSTAIN\n    if re.search(r\"#(?:\\w*(?:daywithout|womenstrike|womensmarch|womensday|womensrights|girlpower|heforshe|equality|feminism|feminist|iwd|womenshistory)\\w*|\\w*wom[ae]n\\w*)\", t):\n        return 0\n    if re.search(r\"\\b(?:day\\s+without\\s+(?:a\\s+)?women?|women'?s\\s+march|international\\s+women'?s\\s+day|women'?s\\s+rights|womens\\s+day|women'?s\\s+day|feminism|feminist|equal\\s+rights|gender\\s+equal\\w*|women\\s+empower\\w*|empower\\w*\\s+women)\\b\", t):\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_nonsexist_affirm_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "女性正面肯定词的净极性评分；负向套路与否定式否决。",
+      "code": "def lf_nonsexist_affirm_balance(text):\n    import re\n    t = text.lower()\n    gender = r\"(?:women|woman|girls|girl|females?|ladies|mothers?|sisters?|daughters?|wives|wife|wom[ae]n'?s)\"\n    pos = r\"(?:celebrat\\w*|honou?r\\w*|respect\\w*|empower\\w*|strong|amazing|brilliant|brave|inspiring|inspire\\w*|admire\\w*|appreciat\\w*|proud|love|support\\w*|equal|equality|rights|incredible|wonderful|thank\\w*|blessed|rock|champion\\w*|hero\\w*|shine|valuable|worthy|capable|talented|fierce|grace\\w*|strength|deserve\\s+(?:better|respect|equal))\"\n    neg = r\"\\b(?:kitchen|sandwich|barefoot|pregnan\\w*|bitch\\w*|whore\\w*|slut\\w*|dumb|stupid|suck\\w*|inferior|obey\\w*|submit\\w*|shouldn'?t|should\\s+not|can'?t\\s+drive|cannot\\s+drive|nag\\w*|hysterical|man\\s+up|like\\s+a\\s+girl|make\\s+me\\s+a|get\\s+back|shut\\s+up|dishes|laundry|weak|object\\w*|incompetent|crazy|emotional|drama\\s+queen|disrespect\\w*|hate\\s+(?:women|girls|females?)|ruin\\w*|destroy\\w*|trash|garbage|idiots?|moron\\w*|kill\\w*)\\b\"\n    if re.search(neg, t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:know|knows|knowing|learn|learns|reminds?)\\s+(?:her|their|his)\\s+place\\b\", t):\n        return ABSTAIN\n    if not re.search(gender, t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:not|never|no|isn'?t|aren'?t|don'?t|doesn'?t|won'?t)\\s+(?:so\\s+|very\\s+|really\\s+|even\\s+)?(?:amazing|brilliant|strong|equal|capable|talented|worthy|valuable|inspiring|proud|respect\\w*|support\\w*|appreciat\\w*|admire\\w*|celebrat\\w*)\\b\", t):\n        return ABSTAIN\n    hits = list(re.finditer(pos, t))\n    if not hits:\n        return ABSTAIN\n    if not re.search(gender + r\"[^.!?\\n]{0,60}\" + pos + r\"|\" + pos + r\"[^.!?\\n]{0,60}\" + gender, t):\n        return ABSTAIN\n    score = 0.0\n    for m in hits:\n        score += 1.5 if m.start() > 0.65 * len(t) else 1.0\n    if re.search(r\"\\b(?:but|however|yet|still)\\b\", t):\n        tail = re.split(r\"\\b(?:but|however|yet|still)\\b\", t)[-1]\n        score += 1.0 * len(re.findall(pos, tail))\n    return 0 if score >= 1.0 else ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sexist_disclaimer",
+      "paradigm": "surgery",
+      "rationale": "将单数woman改为复数群体，排除特定个体和角色指称。",
+      "code": "def lf_sexist_disclaimer(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\bnot (?:to be |being )?sexist[, ]+but\\b[^.!?\\n]{0,65}\\b(?:women|girls|females|female\\s+[a-z]+s)\\b\", t):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_nonsexist_womens_day",
+      "paradigm": "surgery",
+      "rationale": "增加贬损与拒绝参与守卫，#adaywithoutwomen需支持语境。",
+      "code": "def lf_nonsexist_womens_day(text):\n    import re\n    t = text.lower()\n    bad = re.search(\n        r\"(?:stupid|dumb|bitch|hoe|slut|whore|inferior|kitchen|sandwich|suck\"\n        r\"|tragic|tradlife|wives and mothers\"\n        r\"|(?:doesn'?t|don'?t|do not)\\s+(?:need|want)\\s+(?:women|wives|mothers|attention|attn)\"\n        r\"|(?:will not|won'?t|refuse to|not)\\s+participat\"\n        r\"|\\b(?:insecure|stupid|ugly|crazy|whiny|triggered|man-hating|radical|angry)\\s+feminists?\\b\"\n        r\"|\\bfeminists?\\b[^.!?\\n]{0,20}\\b(?:insecure|stupid|ugly|crazy|whiny|triggered|man-hating|radical|angry)\\b)\",\n        t,\n    )\n    if bad:\n        return -1\n    has_day = re.search(r\"(?:#\\s*womens?\\s*day|#internationalwomensday|#iwd\\b|#adaywithoutwomen|women'?s\\s+day|international\\s+women'?s\\s+day)\", t)\n    positive = re.search(r\"(?:happy|thank|thanks|appreciat|celebrat|honou?r|respect|salute|proud|bless|love|amazing|strong|inspir|empower|admire|grateful|cheers|force\\s+behind|beautiful|support|solidarity|join|stand|equal|recogni[sz]e|applaud|protest|march|strike)\", t)\n    if has_day and positive:\n        return 0\n    if re.search(r\"happy\\s+(?:international\\s+)?women'?s?\\s+day\", t):\n        return 0\n    if re.search(r\"#adaywithoutwomen\", t) and re.search(r\"(?:support|join|stand|solidarity|participat|celebrat|respect|recogni[sz]e|equal|strike|protest|march|proud|applaud|honou?r)\", t):\n        return 0\n    return -1\n"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准垃圾引流（域名变形、订阅号召、社交链接）与正常短评/长评；用结构正则与短文本/反思语篇规则。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spaced_domain_promo_spam",
+      "paradigm": "pattern",
+      "rationale": "检测空格/实体混淆域名并配引流动词，覆盖引流垃圾。",
+      "code": "def lf_spaced_domain_promo_spam(text):\n    import re\n    t = text.lower()\n    dom = re.search(r'(?:\\b[a-z0-9][a-z0-9\\-]{2,30}\\s+(?:com|net|org|co\\s+uk)\\b|&quot;[^&]{2,40}&quot;|\\b[a-z0-9\\-]{3,20}\\.co\\.uk\\b)', t)\n    if not dom:\n        return -1\n    if re.search(r'\\b(check|visit|watch|join|follow|click|see|go\\s+to|subscribe|suscribe|download|stream|looking|come\\s+on)\\b', t):\n        return 1\n    if re.search(r'-{2,}\\s*>|&gt;|below|underneath|beneath|link\\s+in|description', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_subscribe_imperative_spam",
+      "paradigm": "pattern",
+      "rationale": "覆盖请订阅、点赞订阅及观看引导，补轻量订阅乞求。",
+      "code": "def lf_subscribe_imperative_spam(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(subscribe|suscribe|subscrib\\w*|subcrib\\w*)\\b', t):\n        return -1\n    if re.search(r'\\bplease\\s+(?:subscribe|suscribe|sub)\\b', t):\n        return 1\n    if re.search(r'\\b(?:like|comment|share|watch)\\s*(?:,|&|and|\\+)?\\s*(?:subscribe|suscribe)\\b', t):\n        return 1\n    if re.search(r'\\b(?:subscribe|suscribe)\\s*(?:,|&|and|\\+)?\\s*(?:like|share|comment)\\b', t):\n        return 1\n    if re.search(r'\\b(?:like|comment|share)\\s+and\\s+subscribe\\b|\\blike\\s*&\\s*subscribe\\b', t):\n        return 1\n    if re.search(r'\\bsubscribe\\s+(?:to\\s+)?(?:my|me|our)\\b', t):\n        return 1\n    if re.search(r'\\bcome\\s+(?:on|to)\\s+my\\s+channel\\b', t):\n        return 1\n    if re.search(r'\\bsubscribe\\b\\s*[.!]*\\s*$', t) and len(text) <= 90 and not re.search(r'\\b(i|already|just|been|have|did|subscribed)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_bare_social_url_spam",
+      "paradigm": "structural",
+      "rationale": "短文本或含关注/订阅语境的社交/视频裸链接。",
+      "code": "def lf_bare_social_url_spam(text):\n    import re\n    t = text.lower()\n    if not re.search(r'facebook\\.com|fb\\.com|youtube\\.com|youtu\\.be|/watch\\?v=|twitter\\.com|instagram\\.com|tumblr\\.com|myspace\\.com', t):\n        return -1\n    if len(t.strip()) <= 70:\n        return 1\n    if re.search(r'\\b(follower|followers|subscribe|suscribe|check\\s+out|check\\s+this|join|my\\s+page|my\\s+channel|my\\s+profile|friend\\s+me|add\\s+me)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_name_praise_ham",
+      "paradigm": "structural",
+      "rationale": "超短纯名称/赞美评论，排除推广词与链接。",
+      "code": "def lf_short_name_praise_ham(text):\n    import re\n    t = text.strip()\n    if len(t) == 0 or len(t) > 65:\n        return -1\n    if re.search(r'https?://|www\\.|\\.com|\\.net|\\.org|@|\\d', t, re.I):\n        return -1\n    if re.search(r'\\b(subscribe|suscribe|sub|sub4sub|check|visit|watch|follow|follower|followers|join|click|channel|chanel|video|link|download|buy|sale|free|money|win|promo|giveaway|page|site|com|net|org|www)\\b', t, re.I):\n        return -1\n    cleaned = re.sub(r'[^a-zA-Z\\s]', ' ', t).strip()\n    words = [w for w in cleaned.split() if w]\n    if not (1 <= len(words) <= 10):\n        return -1\n    if len(t) <= 35:\n        return 0\n    if re.search(r'\\b(love|like|nice|good|great|best|beautiful|amazing|awesome|happy|cute|favorite|favourite|miss|cool|perfect|wonderful|sorry|thanks|thank)\\b', t, re.I):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_reflective_contrast_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "长评含歌曲/音乐词与至少两个转折评价信号。",
+      "code": "def lf_reflective_contrast_ham(text):\n    import re\n    t = text.lower()\n    if len(text) < 80:\n        return -1\n    if re.search(r'https?://|www\\.|\\b[a-z0-9\\-]+\\.(?:com|net|org|co\\.uk)\\b|\\bsubscribe\\b|\\bsuscribe\\b|\\bcheck\\s+out\\b|\\bvisit\\b|\\bjoin\\b|\\bclick\\b|\\bdownload\\b|\\bchannel\\b|\\bpromo\\b|\\bgiveaway\\b|\\bfollow\\b', t):\n        return -1\n    if not re.search(r'\\b(song|songs|music|voice|sing|sings|singer|artist|album|track|melody|dance|memories|vibe|vibes)\\b', t):\n        return -1\n    signals = re.findall(r'\\b(?:but|however|though|although|because|overall|actually|different|better|bad|good|happy|meaningful|underrated|miss|love|beautiful|great|special|feel)\\b', t)\n    if len(signals) >= 2:\n        return 0\n    return -1\n"
+    }
+  ]
+}

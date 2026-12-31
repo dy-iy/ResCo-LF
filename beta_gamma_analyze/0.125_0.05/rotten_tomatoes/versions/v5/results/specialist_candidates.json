@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "负类召回落后：新增3条负类词典/模式规则、2条正类褒奖结构规则，针对残差簇中“电影肤浅/结局草率/电影化改编失败”和“小片褒奖”等语义。",
+    "PrecisionSurgeon": "三个LF边界收紧：软性修饰、比较句与转折后无佐证不计正；去双重否定与过宽短语误伤"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_lexicon_v2",
+      "paradigm": "lexicon_balance",
+      "rationale": "负类净极性词典，转折词后与尾段权重加倍，覆盖通用贬评",
+      "code": "def lf_neg_lexicon_v2(text):\n    import re\n    t = text.lower()\n    neg_pat = re.compile(r\"\\b(slight|uninventive|derivative|tedious|bland|predictable|contrived|shaky|uneven|lifeless|clumsy|incoherent|muddled|forgettable|pointless|disappointing|weak|goes nowhere|falls flat|too long|copout|lacks?|misstep|dreary|stiff|wooden|leaden|tiresome|hollow|shallow|sloppy|fails?|failure|wasted|lackluster|unfunny|overlong|underdeveloped|meandering|inert)\\b\")\n    pos_pat = re.compile(r\"\\b(great|compelling|charming|engaging|moving|beautiful|smart|hilarious|delightful|refreshing|satisfying|rewarding|memorable|powerful|rich|warm|clever|affecting|absorbing|terrific|excellent|superb|enjoyable|lovely|impressive|insightful|worth|enchanting|exhilarating|touching|graceful|tender)\\b\")\n    neg = neg_pat.findall(t)\n    pos = pos_pat.findall(t)\n    if not neg and not pos:\n        return -1\n    score = float(len(pos) - len(neg))\n    m = re.search(r\"\\b(but|however|though|yet|although|unfortunately|overall|alas|still)\\b\", t)\n    if m:\n        after = t[m.end():]\n        score += 1.5 * (len(pos_pat.findall(after)) - len(neg_pat.findall(after)))\n    tail = t[int(len(t) * 0.6):]\n    score += 0.8 * (len(pos_pat.findall(tail)) - len(neg_pat.findall(tail)))\n    if score <= -1.4:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_lexicon_v2",
+      "paradigm": "lexicon_balance",
+      "rationale": "正类通用褒义词典，转折后加权以识别“但有亮点”式评论",
+      "code": "def lf_pos_lexicon_v2(text):\n    import re\n    t = text.lower()\n    pos_pat = re.compile(r\"\\b(masterful|assured|stunning|extraordinary|brilliant|riveting|gripping|infectious|exquisite|subtle|nuanced|graceful|vivacious|irresistible|sublime|magnificent|elegant|lyrical|poignant|deft|skillful|stimulating|sincere|heartfelt|captivating|fascinating|glorious|mesmerizing|delicious|buoyant|spirited|witty|sparkling|vibrant|rousing|rewarding)\\b\")\n    neg_pat = re.compile(r\"\\b(boring|dull|bad|awful|terrible|flat|stale|tedious|predictable|clumsy|mess|disaster|waste|fails?|pointless|incoherent|forgettable|weak|bland|contrived|shallow|unfunny|overlong|tiresome|dreary|sloppy|muddled|meandering)\\b\")\n    p = pos_pat.findall(t)\n    if not p:\n        return -1\n    score = float(len(p) - len(neg_pat.findall(t)))\n    m = re.search(r\"\\b(but|however|though|yet|although|unfortunately|still)\\b\", t)\n    if m:\n        after = t[m.end():]\n        score += 1.2 * (len(pos_pat.findall(after)) - len(neg_pat.findall(after)))\n    if score >= 1.6:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_plot_ending_critique",
+      "paradigm": "pattern",
+      "rationale": "负类：结局草率、剧情无进展、片长过长等结构性差评模式",
+      "code": "def lf_neg_plot_ending_critique(text):\n    import re\n    t = text.lower()\n    t = re.sub(r\"\\bnot\\s+(?:too\\s+long|overlong|dull|boring)\\b\", \" \", t)\n    pat = re.compile(r\"(goes nowhere|going nowhere|cop[- ]?out|convenient ending|unearned ending|tacked[- ]on|too long|overstays|falls flat|falls apart|fizzles|peters out|drags? on|dragged out|doesn'?t work|does not work|never works|not everything[^.]{0,35}works|ending (?:feels|seems|is)[^.]{0,40}(?:odd|weak|rush|tacked|at odds)|wraps? up (?:too )?neat|takes too long|runs out of (?:steam|ideas|gas|material)|loses its way|lost its way|no payoff|doesn'?t go anywhere)\")\n    if pat.search(t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_slight_film_adj",
+      "paradigm": "pattern",
+      "rationale": "负类：修饰词+影片名词的“浅薄/套路化电影”构造",
+      "code": "def lf_neg_slight_film_adj(text):\n    import re\n    t = text.lower()\n    adj = r\"(slight|uninventive|shaky|uncertain|dreary|tedious|bland|forgettable|contrived|hollow|lifeless|shallow|muddled|clumsy|overlong|pointless|lackluster|tiresome|limp|soggy|airless|unfunny|underdeveloped|generic|formulaic|mechanical|inert|flimsy|watered[- ]down|half[- ]baked|threadbare)\"\n    noun = r\"(movie|film|comedy|thriller|drama|story|effort|picture|romp|affair|sitcom|feature|adaptation|tale|exercise|enterprise|production|vehicle|piece|outing|retread)\"\n    if re.search(r\"\\b\" + adj + r\"\\b[^.]{0,45}\\b\" + noun + r\"\\b\", t):\n        return 0\n    if re.search(r\"\\b(?:is|was|seems|feels|remains?)\\s+(?:a\\s+|an\\s+|so\\s+|very\\s+|pretty\\s+|rather\\s+|quite\\s+|just\\s+|too\\s+)*\" + adj + r\"\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_subtle_praise_pattern",
+      "paradigm": "structural",
+      "rationale": "正类：反讽否定式褒奖（hard not to、can't help but、wait until you）",
+      "code": "def lf_pos_subtle_praise_pattern(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\bnot\\s+without\\s+(?:charm|merit|interest|moments|pleasure)\", t):\n        return 1\n    pat = re.compile(r\"(hard not to (?:be )?(?:\\w+ly )?(?:grateful|glad|admire|love|like|root|care|feel|enjoy)|difficult not to (?:be |admire|love|like|root|enjoy)|impossible not to (?:be |admire|love|like)|can'?t help but (?:admire|love|like|smile|root|enjoy|feel)|can'?t help (?:smiling|loving|liking|admiring|rooting)|wait until you(?:'ve| have)? seen|just the (?:sort|kind|thing) for|brought to life|brings? [^.]{0,25}to life|a rare (?:treat|pleasure|gem|find|delight)|what (?:movies|films|cinema) (?:are|is) (?:all )?about|you(?:'ll| will) (?:love|enjoy|cherish|be glad)|glad i (?:saw|watched|went)|do(?:es)? not disappoint|did not disappoint)\")\n    if pat.search(t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_lexicon_balance",
+      "paradigm": "surgery",
+      "rationale": "加程度弱化/比较句/转折后无正证守卫，拦片名负评",
+      "code": "def lf_pos_lexicon_balance(text):\n    import re\n    t = text.lower().replace(\"\\u2019\", \"'\").replace(\"'\", \"\")\n    pos = ['good', 'great', 'wonderful', 'charming', 'funny', 'entertaining', 'enjoyable', 'engaging', 'compelling', 'moving', 'brilliant', 'superb', 'delightful', 'refreshing', 'impressive', 'solid', 'beautiful', 'exceptional', 'admirable', 'memorable', 'touching', 'hilarious', 'witty', 'insightful', 'fascinating', 'gorgeous', 'sparkling', 'masterpiece', 'heart', 'winning', 'uplifting', 'best', 'lovely', 'sharp', 'smart', 'inventive', 'original', 'powerful', 'vivid', 'rich', 'amusing', 'endearing', 'fabulous', 'noteworthy', 'infectious', 'effective', 'fresh']\n    neg = ['dull', 'boring', 'tedious', 'bland', 'predictable', 'cliche', 'cliched', 'contrived', 'messy', 'disjointed', 'shallow', 'lifeless', 'plodding', 'unfunny', 'trite', 'derivative', 'pretentious', 'miscast', 'wooden', 'weak', 'annoying', 'overlong', 'incoherent', 'disappointing', 'wasted', 'fails', 'failure', 'stale', 'tiresome', 'forgettable', 'worst', 'junk', 'crap', 'slapdash', 'mediocre', 'flawed', 'disaster', 'insult', 'shame', 'lacks', 'lacking']\n    cues = {'not', 'never', 'no', 'none', 'hardly', 'barely', 'without', 'neither', 'nor', 'isnt', 'arent', 'wasnt', 'werent', 'doesnt', 'dont', 'didnt', 'cant', 'cannot', 'couldnt', 'wont', 'wouldnt', 'aint'}\n    soft = {'mildly', 'moderately', 'somewhat', 'fairly', 'occasionally', 'partly', 'slightly', 'faintly', 'intermittently', 'sporadically'}\n    if re.search(r\"\\b(bad|awful|terrible|dreadful|horrible|poor|lousy|pathetic) (movie|film|flick|picture|comedy|drama|thriller|sequel)\\b\", t):\n        return -1\n    parts = re.split(r\"[.;:!?]|\\bbut\\b|\\byet\\b|\\balthough\\b|\\bthough\\b|\\bhowever\\b\", t)\n    has_contrast = len(parts) > 1\n    score = 0\n    p = 0\n    n = 0\n    last_seg = 0\n    for seg in parts:\n        toks = re.findall(r\"[a-z]+\", seg)\n        segscore = 0\n        for i in range(len(toks)):\n            w = toks[i]\n            prev = toks[max(0, i - 4):i]\n            near = toks[max(0, i - 2):i]\n            negated = any(x in cues for x in prev)\n            if w in pos:\n                if negated or any(x in soft for x in near) or (i > 0 and toks[i - 1] == 'more' and i + 1 < len(toks) and toks[i + 1] == 'than'):\n                    n += 1\n                    score -= 1\n                    segscore -= 1\n                else:\n                    p += 1\n                    score += 1\n                    segscore += 1\n            elif w in neg:\n                if negated:\n                    p += 1\n                    score += 1\n                    segscore += 1\n                else:\n                    n += 1\n                    score -= 1\n                    segscore -= 1\n        last_seg = segscore\n    if p == 0:\n        return -1\n    if has_contrast and last_seg <= 0 and score < 3:\n        return -1\n    if score >= 2 and p >= 2:\n        return 1\n    if score >= 1 and n == 0:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_negative_falls_short",
+      "paradigm": "surgery",
+      "rationale": "加never/not fails to、can't fail双重否定守卫",
+      "code": "def lf_negative_falls_short(text):\n    import re\n    text = text.lower().replace(\"\\u2019\", \"'\")\n    if re.search(r\"(?:never|not|n't|won'?t|can'?t)\\s+fails?\\s+to\\b|\\bcan'?t fail\\b\", text):\n        return ABSTAIN\n    if re.search(\n        r\"\\b(?:(?:not|isn't|never) (?:very |particularly )?(?:funny|interesting|entertaining|worth seeing)\"\n        r\"|fails to (?:deliver|engage|entertain|convince)|falls flat|doesn't work)\\b\",\n        text,\n    ):\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_neg_too_much_fail",
+      "paradigm": "surgery",
+      "rationale": "去掉nothing more与no reason why误伤，加双重否定守卫",
+      "code": "def lf_neg_too_much_fail(text):\n    import re\n    t = text.lower()\n    if re.search(r\"(?:never|not|n't|won'?t)\\s+fails?\\s+to\\b\", t):\n        return -1\n    if re.search(r\"\\bcan'?t (\\w+ ){0,2}enough\\b\", t):\n        return -1\n    pats = [r\"\\btoo (much(?!\\s+of\\b)|long|many|slow|familiar|predictable|sentimental|mawkish|preachy|repetitive|late|safe)\\b\", r\"\\bjust too\\b\", r\"\\bdoes(n't| not) work\\b\", r\"\\bdoes(n't| not) (quite |really )?(deliver|convince|succeed|add up|hold together|hold up)\\b\", r\"\\bnever (quite|really) (works|works out|comes together|delivers|gets there|reaches)\\b\", r\"\\bcan'?t (save|fix|rescue|recommend)\\b\", r\"\\bfails? to\\b\", r\"\\bfalls? (short|flat|apart)\\b\", r\"\\bnothing (new|to|but)\\b\", r\"\\blittle more than\\b\", r\"\\bprecious little\\b\", r\"\\bnot enough\\b\", r\"\\bno (point|sense)\\b|\\bno reason to\\b\", r\"\\bwaste of (time|money|a)\\b\", r\"\\ba (movie|film) to forget\\b\", r\"\\bforgettable\\b\", r\"\\bseen (it|this) before\\b\", r\"\\btoo (many|much) times\\b\"]\n    hits = sum(1 for p in pats if re.search(p, t))\n    if hits < 1:\n        return -1\n    if hits == 1 and re.search(r\"\\b(but|however|although|yet)\\b\", t) and re.search(r\"\\b(good|great|fun|enjoyable|charming|worth|works|delightful|beautiful|smart|clever)\\b\", t):\n        return -1\n    return 0\n"
+    }
+  ]
+}

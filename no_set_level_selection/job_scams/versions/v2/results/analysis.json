@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 3条攻诈骗类（公司简介样板、斜杠堆标题+拼写错、低特异文员套话），2条攻正常类（资历结构化、团队/客户运营语篇）；PrecisionSurgeon: 对职责LF与闲暇赚钱LF各给出收紧守卫的modify及delete备选。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_scam_corp_overview_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "1:scam；开头公司简介样板词组加权计分，扣除资历要求词"
+    },
+    {
+      "action": "modify",
+      "target": "lf_team_responsibilities",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "加诈骗话术守卫，避免将职责模板误判为正常职位"
+    },
+    {
+      "action": "add",
+      "target": "lf_scam_clerical_generic_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "1:scam；接电话/归档等低特异套话多而资历要求词少"
+    },
+    {
+      "action": "add",
+      "target": "lf_non_scam_team_culture_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "0:non-scam；团队/产品/客户运营文化词覆盖残差簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_scam_slash_title_typo",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "1:scam；多重斜杠堆砌职位名、常见拼写错误、急需+全职兼职"
+    }
+  ]
+}

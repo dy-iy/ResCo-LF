@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 本轮补非垃圾口语观点/提问/吐槽，并以赠品码与短链漏斗覆盖垃圾；PrecisionSurgeon: 收紧特征提问的语境与垃圾链接守卫，评价类 LF 排除赠品推广语境，删除误报严重的频道推广 LF。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_giveaway_funnel_structure",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "覆盖短链免费赠品与分步下载换奖励漏斗垃圾"
+    },
+    {
+      "action": "add",
+      "target": "lf_bonus_code_giveaway",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "覆盖赠品码/返利码与下载应用换奖励的垃圾"
+    },
+    {
+      "action": "add",
+      "target": "lf_critical_reaction",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "覆盖非垃圾吐槽与批评反应，排除推广词"
+    },
+    {
+      "action": "modify",
+      "target": "lf_feature_question",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "先去除 URL 和推广词，并要求出现疑问词，避免 URL 中问号误报"
+    },
+    {
+      "action": "add",
+      "target": "lf_personal_opinion_stance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "覆盖非垃圾个人观点长评论，排除推广线索"
+    }
+  ]
+}

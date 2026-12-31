@@ -1,0 +1,35 @@
+{
+  "summary": "瞄准非垃圾闲聊、提问与赠品卡/短链垃圾，覆盖两类",
+  "candidates": [
+    {
+      "target": "lf_casual_opinion_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖非垃圾口语评价，排除促销词后投0",
+      "code": "def lf_casual_opinion_lex(text):\n    import re\n    t = text.lower()\n    if re.search(r\"(http|www\\.|bit\\.ly|free|gift ?card|voucher|bonus code|subscribe|giveaway|sign ?up|earn|prize|cash|download app|app store)\", t):\n        return -1\n    casual = [\"lol\", \"haha\", \"i think\", \"i know\", \"i like\", \"i love\", \"i don't\", \"i would\", \"i just\", \"really\", \"actually\", \"maybe\", \"probably\", \"pretty good\", \"not bad\", \"better than\", \"the best\", \"agree\", \"true\", \"exactly\", \"same here\", \"for me\", \"to be honest\", \"imo\", \"tbh\"]\n    hits = 0\n    for w in casual:\n        if w in t:\n            hits += 1\n    if hits >= 2 and len(t) >= 12:\n        return 0\n    return -1\n"
+    },
+    {
+      "target": "lf_conversational_question",
+      "paradigm": "pattern",
+      "rationale": "识别向作者/观众征求看法的普通提问",
+      "code": "def lf_conversational_question(text):\n    import re\n    t = text.lower().strip()\n    if re.search(r\"(http|www\\.|bit\\.ly|free|gift|bonus|voucher|subscribe|giveaway|sign ?up|earn|prize|cash|whatsapp|telegram)\", t):\n        return -1\n    if not re.search(r\"\\?\", t):\n        return -1\n    if re.search(r\"\\b(what do you think|do you (guys )?think|would you|do you like|have you (ever )?(tried|seen|used|driven)|does anyone know|anyone know|has anyone|which one|should i|what's your|what is your|how do you (like|feel)|who else|am i the only)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "target": "lf_slang_reaction_short",
+      "paradigm": "pattern",
+      "rationale": "覆盖短片式俚语反应与吐槽，无促销词投0",
+      "code": "def lf_slang_reaction_short(text):\n    import re\n    t = text.lower()\n    if len(t) > 160:\n        return -1\n    if re.search(r\"(http|www\\.|bit\\.ly|free|gift|bonus|voucher|subscribe|giveaway|sign ?up|earn|prize|cash|download|app store)\", t):\n        return -1\n    if re.search(r\"\\b(lol|lmao|rofl|haha|hehe|wtf|damn|retarded|stupid|ugly|sucks|suck|awesome|epic|sick|badass|hilarious|funny|crazy|insane|hell|omg|wow|dude|bro|mate)\\b\", t):\n        return 0\n    if re.search(r\"\\b(this|that|it)( is|'s| was| looks?| sounds?)? (so |really |very |pretty )?(good|bad|cool|nice|great|terrible|awful|amazing|weird|funny|boring|fast|slow)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "target": "lf_giftcard_voucher_spam",
+      "paradigm": "pattern",
+      "rationale": "扩大赠品卡/积分/代金券类垃圾覆盖",
+      "code": "def lf_giftcard_voucher_spam(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"(gift\\s?card|giftcard|voucher|psn|itunes|amazon|microsoft points|xbox|free\\s+(money|cash|gift)|cash\\s+reward)\", t):\n        return -1\n    if re.search(r\"\\b(free|bonus|redeem|claim|enter|code|sign\\s?up|download|giveaway|win)\\b\", t) and re.search(r\"\\b(code|points|card|voucher|gift|download|app|site|link)\\b\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "target": "lf_shortlink_signup_scam",
+      "paradigm": "structural",
+      "rationale": "短链或分步注册码结构投垃圾类",
+      "code": "def lf_shortlink_signup_scam(text):\n    import re\n    t = text.lower()\n    if re.search(r\"(bit\\.ly|tinyurl|goo\\.gl|t\\.co|ow\\.ly|is\\.gd|adf\\.ly)\", t):\n        return 1\n    steps = len(re.findall(r\"(?:^|[^a-z0-9])(?:step\\s*\\d|[1-9][\\.)])\\s\", t))\n    if steps >= 2 and re.search(r\"\\b(download|app store|enter|code|bonus|sign\\s?up|site|gift|points|free)\\b\", t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

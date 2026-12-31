@@ -1,0 +1,81 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "3条攻诈骗类（公司简介样板、斜杠堆标题+拼写错、低特异文员套话），2条攻正常类（资历结构化、团队/客户运营语篇）",
+    "PrecisionSurgeon": "对职责LF与闲暇赚钱LF各给出收紧守卫的modify及delete备选。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scam_corp_overview_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "1:scam；开头公司简介样板词组加权计分，扣除资历要求词",
+      "code": "def lf_scam_corp_overview_lex(text):\n    t = text.lower()\n    head = t[:500]\n    pos = [\"corporate overview\", \"global provider\", \"headquartered\", \"employ approximately\", \"employees\", \"countries\", \"products, systems and services\", \"products systems and services\", \"business segments\", \"industry leader\", \"worldwide\", \"global company\", \"leading global\", \"founded in\", \"publicly traded\", \"combined\", \"operations in\", \"discoveries\"]\n    neg = [\"qualifications\", \"requirements\", \"key responsibilities\", \"you will\", \"we are seeking\", \"years of experience\", \"bachelor\", \"salary range\", \"benefits include\", \"apply now\"]\n    hits = 0\n    score = 0.0\n    for p in pos:\n        if p in head:\n            hits += 1\n            score += 2.0\n        elif p in t:\n            hits += 1\n            score += 1.0\n    for n in neg:\n        if n in t:\n            score -= 1.5\n    if hits >= 2 and score >= 2.0:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scam_slash_title_typo",
+      "paradigm": "pattern",
+      "rationale": "1:scam；多重斜杠堆砌职位名、常见拼写错误、急需+全职兼职",
+      "code": "def lf_scam_slash_title_typo(text):\n    import re\n    t = text.lower()\n    if re.search(r\"(data entry|customer service|receptionist|administrative|admin|payroll|clerk|assistant)[a-z ]{0,20}/\\s*[a-z .]{3,30}/\\s*[a-z .]{3,30}\", t):\n        return 1\n    if re.search(r\"\\b(administartive|asistance|assistence|receiptionist|managment|recieve|responsibilty|oppurtunity|experiance|assistence)\\b\", t):\n        return 1\n    if re.search(r\"\\b(needed|hiring now|urgent|immediately)\\b\", t) and re.search(r\"part[\\s-]?time.{0,40}full[\\s-]?time|full[\\s-]?time.{0,40}part[\\s-]?time\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scam_clerical_generic_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "1:scam；接电话/归档等低特异套话多而资历要求词少",
+      "code": "def lf_scam_clerical_generic_lex(text):\n    t = text.lower()\n    cls = [\"performs other duties as assigned\", \"other duties as assigned\", \"as needed\", \"as required\", \"may answer\", \"may be required\", \"answer incoming calls\", \"answers incoming calls\", \"greets visitors\", \"direct calls\", \"take messages\", \"sort and distribute mail\", \"file correspondence\", \"front desk\", \"reception area\", \"multitask\", \"multitasking\", \"fax\", \"scan\", \"take messages\"]\n    neg = [\"years of experience\", \"years experience\", \"bachelor\", \"degree\", \"proven track record\", \"expertise\", \"proficiency\", \"certification\", \"knowledge of\", \"salary range\", \"qualifications\", \"requirements\", \"software\", \"engineering\", \"develop\"]\n    hits = 0\n    for c in cls:\n        if c in t:\n            hits += 1\n    negs = 0\n    for n in neg:\n        if n in t:\n            negs += 1\n    if hits >= 3 and hits - 1.5 * negs >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_non_scam_requirements_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "0:non-scam；结构化职责/资历/福利词密集且无诱骗话术",
+      "code": "def lf_non_scam_requirements_lex(text):\n    t = text.lower()\n    pos = [\"qualifications\", \"requirements\", \"responsibilities\", \"years of experience\", \"years experience\", \"bachelor\", \"proven experience\", \"strong experience\", \"ability to\", \"knowledge of\", \"proficiency\", \"skills\", \"you will\", \"must have\", \"preferred\", \"collaborate\", \"cross-functional\", \"full-time\", \"benefits\", \"salary\", \"equal opportunity employer\", \"apply\", \"position\", \"team\"]\n    neg = [\"work from home\", \"no experience necessary\", \"no experience needed\", \"weekly pay\", \"daily pay\", \"unlimited earning\", \"easy money\", \"make money\", \"get rich\", \"guaranteed income\", \"start immediately\", \"act now\", \"limited spots\", \"data entry\"]\n    hits = 0\n    for p in pos:\n        if p in t:\n            hits += 1\n    negs = 0\n    for n in neg:\n        if n in t:\n            negs += 1\n    score = hits - 2 * negs\n    if hits >= 4 and score >= 4:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_non_scam_team_culture_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "0:non-scam；团队/产品/客户运营文化词覆盖残差簇",
+      "code": "def lf_non_scam_team_culture_lex(text):\n    t = text.lower()\n    early = t[:300]\n    pos = [\"join our team\", \"join the team\", \"join us\", \"we are seeking\", \"we're looking for\", \"we are looking for\", \"fast-growing\", \"fast growing\", \"growing company\", \"product team\", \"life/work balance\", \"work/life balance\", \"health benefits\", \"vacation\", \"stock options\", \"equity\", \"direct impact\", \"cross-functional\", \"customer service\", \"client location\", \"high volume\", \"compliance\", \"safety\", \"guidelines\", \"financial results\", \"training\", \"career growth\", \"collaborate\", \"stakeholders\"]\n    neg = [\"work from home\", \"no experience\", \"make money\", \"earn cash\", \"weekly pay\", \"daily pay\", \"urgent\", \"immediately\", \"no fee\", \"limited spots\", \"guaranteed\", \"easy money\"]\n    hits = 0\n    score = 0\n    for p in pos:\n        if p in t:\n            hits += 1\n            if p in early:\n                score += 2\n            else:\n                score += 1\n    for n in neg:\n        if n in t:\n            score -= 2\n    if hits >= 3 and score >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_team_responsibilities",
+      "paradigm": "surgery",
+      "rationale": "加诈骗话术守卫，避免将职责模板误判为正常职位",
+      "code": "def lf_team_responsibilities(text):\n    import re\n    text = text.lower()\n    duties = re.search(r\"\\b(?:responsibilities|duties|responsible for)\\b\", text)\n    if not duties:\n        return ABSTAIN\n    collab = re.search(r\"\\b(?:work closely with|collaborate with|report(?:s|ing)? to|liaise with)\\b\", text)\n    if not collab:\n        return ABSTAIN\n    scam_pitch = re.search(r\"\\b(?:no experience (?:necessary|required)|unlimited commission|no fees to pay|sign up today|click on|visit us at|positions? (?:is|are) open right now|only one .{0,20}position|start earning today|great opportunity|exciting challenges)\\b\", text)\n    if scam_pitch:\n        return ABSTAIN\n    return 0\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_team_responsibilities",
+      "paradigm": "surgery",
+      "rationale": "delete_delta_q>0，职责模板与诈骗包装难区分",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_spare_time_income",
+      "paradigm": "surgery",
+      "rationale": "排除含正式雇佣与销售报酬结构的广告误报",
+      "code": "def lf_spare_time_income(text):\n    import re\n    text = text.lower()\n    flexible = re.search(r\"\\b(?:from home|at home|spare time|free time|work anytime)\\b\", text)\n    if not flexible:\n        return ABSTAIN\n    earn = re.search(r\"\\b(?:cash|extra income|daily pay|easy money|start earning)\\b\", text)\n    if not earn:\n        return ABSTAIN\n    formal = re.search(r\"\\b(?:commission|salary|benefits|insurance|resume|cover letter|apply now|application)\\b\", text)\n    if formal:\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_spare_time_income",
+      "paradigm": "surgery",
+      "rationale": "覆盖率极低且误报，删除净收益为正",
+      "code": ""
+    }
+  ]
+}

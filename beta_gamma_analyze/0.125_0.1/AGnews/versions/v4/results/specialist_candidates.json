@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补足商业(监管/医药/就业)、体育团队动态与科技通信安全残差",
+    "PrecisionSurgeon": "三处修改均以收紧边界为主：整词匹配、语境守卫与设备词精简。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_sec_regulatory",
+      "paradigm": "pattern",
+      "rationale": "商业：SEC/反垄断/和解+公司财务词，补法律监管残差",
+      "code": "def lf_business_sec_regulatory(text):\n    import re\n    t = text.lower()\n    reg = re.search(r'\\b(sec|securities and exchange commission|antitrust|regulator|regulatory|settlement|settle charges|fraud|accounting scandal|class action|investigation|probe|fined|penalty|charged with)\\b', t)\n    fin = re.search(r'\\b(company|corp|inc|ltd|shares|stock|investors|earnings|revenue|billion|million|bank|brokerage|accounting|executive|ceo|chief executive)\\b', t)\n    if reg and fin:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_pharma_drug",
+      "paradigm": "pattern",
+      "rationale": "商业：FDA/药物/临床+公司股票，覆盖医药商业报道",
+      "code": "def lf_business_pharma_drug(text):\n    import re\n    t = text.lower()\n    drug = re.search(r'\\b(fda|drug|pharmaceutical|biotech|clinical trial|clinical trials|medicine|medication|prescription|therapy|treatment)\\b', t)\n    biz = re.search(r'\\b(company|corp|inc|ltd|shares|stock|investors|market|sales|billion|million|revenue|earnings|application)\\b', t)\n    if drug and biz:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_labor_employment",
+      "paradigm": "pattern",
+      "rationale": "商业：裁员/就业/工会+企业经济词，补劳动市场残差",
+      "code": "def lf_business_labor_employment(text):\n    import re\n    t = text.lower()\n    emp = re.search(r'\\b(jobs?|layoffs?|unemployment|payrolls?|workforce|hiring|fired|union|strike|wages?|salaries|benefits|pension|workers)\\b', t)\n    biz = re.search(r'\\b(company|corp|inc|ltd|employers?|employees?|economy|economic|manufacturer|plant|factory|billion|million|percent|market|industry)\\b', t)\n    if emp and biz:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_team_league_news",
+      "paradigm": "pattern",
+      "rationale": "体育：教练/赛季/联赛+解雇伤病交易，补团队动态",
+      "code": "def lf_sports_team_league_news(text):\n    import re\n    t = text.lower()\n    sport = re.search(r'\\b(coach|head coach|league|season|game|games|roster|lineup|playoffs?|postseason|quarterback|pitcher|catcher|outfielder|defenseman|goalkeeper|midfielder|running back|wide receiver|point guard)\\b', t)\n    ctx = re.search(r'\\b(fired|hired|signed|traded|suspended|injury|injured|roster|draft|playoff|playoffs|conference|division|contract|free agent|disabled list|injured reserve|head coach|starting lineup|general manager)\\b', t)\n    if sport and ctx:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scitech_telecom_security",
+      "paradigm": "pattern",
+      "rationale": "科技：电信/网络/安全/垃圾邮件+在线服务，补通信安全",
+      "code": "def lf_scitech_telecom_security(text):\n    import re\n    t = text.lower()\n    strong = re.search(r'\\b(telecom|telecommunications|wireless|broadband|cellular|cell phone|mobile phone|smartphone|dsl|cable modem|fiber optic|router|routers|server|servers|database|encryption|firewall|malware|spyware|computer virus|virus outbreak|spam|phishing|browser|domain name|web site|website|web browser|operating system|linux|unix)\\b', t)\n    techctx = re.search(r'\\b(network|networks|online|web|users|customers|data|security|service|services|provider|company|technology|systems)\\b', t)\n    if strong and techctx:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_business_corporate_action",
+      "paradigm": "surgery",
+      "rationale": "改整词匹配，消除mistake等子串误触",
+      "code": "def lf_business_corporate_action(text):\n    import re\n    t = text.lower()\n    strong = r'\\b(?:acquisition|merger|buyout|takeover|dividend|nasdaq|nyse|ipo|quarterly|stake)\\b'\n    if re.search(strong, t) or re.search(r'\\bboard of directors\\b', t):\n        return 2\n    weak = ['shares', 'profit', 'revenue', 'earnings', 'sales', 'analyst', 'analysts', 'chief executive']\n    n = 0\n    for w in weak:\n        if re.search(r'\\b' + w + r'\\b', t):\n            n += 1\n    if n >= 3:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "paradigm": "surgery",
+      "rationale": "加财务/政治语境守卫，无创新信号则弃权",
+      "code": "def lf_technology_computing(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|semiconductor)\\b', t):\n        return -1\n    finance = re.search(r'\\b(?:quarterly|profit|revenue|loss|earnings|acquisition|acquire[sd]?|buyout|purchas(?:e|ed|es)|merger|shares|stake|plc|ipo|chief executive|investors?|job cuts?|stock)\\b', t)\n    politics = re.search(r'\\b(?:president|campaign|election|senator|congress|white house|minister|parliament|vote)\\b', t)\n    innovation = re.search(r'\\b(?:launch(?:ed|es)?|release[sd]?|develop(?:ed|s|ing)?|version|upgrade[ds]?|security|virus|patent|research|innovation|broadband|wireless|database|processor|platform|software|hardware)\\b', t)\n    if (finance or politics) and not innovation:\n        return -1\n    return 3\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_scitech_consumer_electronics",
+      "paradigm": "surgery",
+      "rationale": "删wireless等泛词，语境词改为具体设备词",
+      "code": "def lf_scitech_consumer_electronics(text):\n    import re\n    t = text.lower()\n    device = re.search(r'\\b(video game|video-game|console|handheld|dvd|hd dvd|blu-ray|optical disc|digital camera|mp3 player|cell phone|mobile phone|handset|ringtone|ring tones|semiconductor|microprocessor|chipset|gadget|electronics|plasma|lcd|high-definition)\\b', t)\n    context = re.search(r'\\b(device|devices|screen|player|phone|chip|disc|discs|format|camera|gadget|gadgets|console|set-top|portable|download|interface|platform)\\b', t)\n    if device and context:\n        return 3\n    return -1\n"
+    }
+  ]
+}

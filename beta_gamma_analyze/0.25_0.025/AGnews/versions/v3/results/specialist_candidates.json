@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准Business落后类3条（金融/零售/公司事件），另覆盖Sports比赛报道与Sci/Tech数码产品。",
+    "PrecisionSurgeon": "收紧公司行动、科技计算、科学类触发边界，排除财经/立法及非航天卫星语境。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_finance_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "商业金融强词双线索，覆盖股价/销售/破产等残差。",
+      "code": "def lf_business_finance_lexicon(text):\n    import re\n    t = text.lower()\n    strong = [\"prices\",\"price\",\"shares\",\"stock\",\"stocks\",\"sales\",\"percent\",\"billion\",\"million\",\"bankruptcy\",\"investor\",\"investors\",\"profit\",\"profits\",\"revenue\",\"revenues\",\"earnings\",\"merger\",\"acquisition\",\"acquire\",\"acquired\",\"dividend\",\"dow\",\"nasdaq\",\"wall street\",\"chief executive\",\"retail sales\",\"consumer confidence\",\"unemployment\",\"inflation\",\"interest rates\",\"central bank\",\"trading\",\"exports\",\"imports\"]\n    weak = [\"company\",\"companies\",\"corporate\",\"market\",\"markets\",\"economy\",\"economic\",\"retail\",\"retailer\",\"retailers\",\"consumer\",\"consumers\",\"deal\",\"trade\",\"factory\",\"manufacturing\",\"business\",\"industry\"]\n    s = sum(1 for w in strong if re.search(r'\\b' + w + r'\\b', t))\n    wcnt = sum(1 for w in weak if re.search(r'\\b' + w + r'\\b', t))\n    if s >= 2:\n        return 2\n    if s >= 1 and wcnt >= 2:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_retail_consumer",
+      "paradigm": "lexicon_balance",
+      "rationale": "零售消费与假日购物线索，瞄准Business零售簇。",
+      "code": "def lf_business_retail_consumer(text):\n    import re\n    t = text.lower()\n    core = [\"holiday shopping\",\"shopping season\",\"retail sales\",\"retail indices\",\"consumer confidence\",\"shoppers\",\"shopper\",\"retailer\",\"retailers\",\"retail\",\"chain store\",\"department store\",\"e-commerce\",\"online retail\",\"thanksgiving weekend\",\"holiday season\",\"discount\",\"merchandise\",\"inventory\",\"store sales\",\"consumer spending\",\"retail chain\"]\n    context = [\"sales\",\"percent\",\"company\",\"consumer\",\"consumers\",\"market\",\"index\",\"indices\",\"revenue\",\"profit\",\"billion\",\"million\",\"spending\",\"prices\",\"economy\",\"economic\",\"holiday\",\"weekend\"]\n    c = sum(1 for w in core if re.search(r'\\b' + w + r'\\b', t))\n    x = sum(1 for w in context if re.search(r'\\b' + w + r'\\b', t))\n    if c >= 2:\n        return 2\n    if c >= 1 and x >= 2:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_corporate_event",
+      "paradigm": "pattern",
+      "rationale": "公司并购/出售/破产/高管事件，补充现有规则。",
+      "code": "def lf_business_corporate_event(text):\n    import re\n    t = text.lower()\n    strong = [\"acquisition\",\"acquire\",\"acquired\",\"merger\",\"merge\",\"bankruptcy\",\"chapter 11\",\"buyout\",\"dividend\",\"chief executive\",\"chief financial\",\"board of directors\",\"shareholders\",\"investor\",\"investors\",\"shares\",\"stock\",\"stocks\",\"profit\",\"revenue\",\"sales\",\"sold\",\"agreed to sell\"]\n    weak = [\"billion\",\"million\",\"percent\",\"price\",\"prices\",\"market\",\"deal\",\"trade\"]\n    context = [\"company\",\"companies\",\"corp\",\"corporation\",\"inc\",\"ltd\",\"group\",\"business\",\"firm\",\"industry\"]\n    s = sum(1 for w in strong if re.search(r'\\b' + w + r'\\b', t))\n    wcnt = sum(1 for w in weak if re.search(r'\\b' + w + r'\\b', t))\n    ctx = sum(1 for w in context if re.search(r'\\b' + w + r'\\b', t))\n    if \"agreed to sell\" in t or \"up for sale\" in t or \"chapter 11\" in t or \"bankruptcy\" in t:\n        if ctx >= 1 or s >= 2 or wcnt >= 2:\n            return 2\n    if s >= 2:\n        return 2\n    if s >= 1 and (wcnt + ctx) >= 2:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_game_report",
+      "paradigm": "lexicon_balance",
+      "rationale": "比赛得分/教练/赛季/球队多线索，覆盖Sports比赛簇。",
+      "code": "def lf_sports_game_report(text):\n    import re\n    t = text.lower()\n    strong = [\"points\",\"scored\",\"victory\",\"coach\",\"coaches\",\"season\",\"league\",\"win\",\"won\",\"winning\",\"defeated\",\"beat\",\"game-winning\",\"touchdown\",\"home run\",\"goal\",\"goals\",\"rebounds\",\"assists\",\"quarterback\",\"pitcher\",\"manager\",\"roster\",\"playoff\",\"playoffs\",\"inning\",\"innings\",\"nfl\",\"nba\",\"mlb\",\"nhl\"]\n    team_terms = [\"team\",\"teams\",\"game\",\"games\",\"night\",\"sports\",\"football\",\"basketball\",\"baseball\",\"hockey\",\"tennis\",\"golf\",\"scores\",\"scoring\",\"athlete\",\"athletes\",\"mets\",\"yankees\",\"red sox\",\"sox\",\"cubs\",\"dodgers\",\"lakers\",\"knicks\"]\n    s = sum(1 for w in strong if re.search(r'\\b' + w + r'\\b', t))\n    tm = sum(1 for w in team_terms if re.search(r'\\b' + w + r'\\b', t))\n    if s >= 2:\n        return 1\n    if s >= 1 and tm >= 2:\n        return 1\n    if re.search(r'\\b\\d+\\s+points\\b', t) or \"victory over\" in t:\n        return 1\n    if \"scored\" in t and (\"game\" in t or \"season\" in t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scitech_digital_products",
+      "paradigm": "lexicon_balance",
+      "rationale": "微软/网络/游戏/手机/设备线索，覆盖Sci/Tech数码簇。",
+      "code": "def lf_scitech_digital_products(text):\n    import re\n    t = text.lower()\n    strong = [\"microsoft\",\"nintendo\",\"linux\",\"open-source\",\"open source\",\"web\",\"website\",\"websites\",\"browser\",\"search engine\",\"download\",\"downloads\",\"video game\",\"video games\",\"mobile phone\",\"mobile phones\",\"cell phone\",\"cell phones\",\"handheld\",\"handset\",\"dvd\",\"hd dvd\",\"blu-ray\",\"wireless\",\"broadband\",\"processor\",\"console\",\"gadget\",\"gadgets\",\"windows\",\"version\",\"users\",\"online\",\"digital\",\"device\",\"devices\",\"email\",\"spam\",\"domain\",\"html\",\"xml\"]\n    context = [\"technology\",\"tech\",\"hardware\",\"phone\",\"phones\",\"sony\",\"toshiba\",\"intel\",\"apple\",\"google\",\"yahoo\",\"aol\",\"ibm\",\"chip\",\"chips\",\"network\",\"networks\",\"service\",\"services\",\"data\",\"system\",\"systems\",\"screen\",\"screens\",\"music\",\"camera\",\"cameras\"]\n    s = sum(1 for w in strong if re.search(r'\\b' + w + r'\\b', t))\n    c = sum(1 for w in context if re.search(r'\\b' + w + r'\\b', t))\n    if s >= 2:\n        return 3\n    if s >= 1 and c >= 2:\n        return 3\n    if re.search(r'\\bvideo games?\\b', t) and c >= 1:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_business_corporate_action",
+      "paradigm": "surgery",
+      "rationale": "移除交易所代码/通用词的过宽触发，排除军政takeover并需公司语境。",
+      "code": "def lf_business_corporate_action(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(?:acquisition|merger|buyout|dividend|ipo|hostile takeover|takeover bid|board of directors|chief executive)\\b', t):\n        if re.search(r'\\b(?:rebels|militia|fighters|insurgents|troops|town|city|province|region)\\b', t) and not re.search(r'\\b(?:shares|stock|company|corp|investor|bid)\\b', t):\n            return -1\n        return 2\n    if re.search(r'\\btakeover\\b', t) and re.search(r'\\b(?:company|corp|shares|stock|bid|board)\\b', t):\n        return 2\n    if re.search(r'\\bquarterly\\s+(?:earnings|profit|results|report|revenue)\\b', t) or re.search(r'\\bstake\\s+in\\b', t):\n        return 2\n    terms = ['shares', 'profit', 'revenue', 'earnings', 'sales', 'stake', 'analyst']\n    n = 0\n    for w in terms:\n        if w in t:\n            n += 1\n    if n >= 3 and re.search(r'\\b(?:company|corp|inc|ltd|firm|investor|stock|market|billion|million|quarter)\\b', t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "paradigm": "surgery",
+      "rationale": "增加财经/立法语境守卫，保留技术发布与安全修复触发。",
+      "code": "def lf_technology_computing(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|semiconductor|chips?)\\b', t):\n        return -1\n    business_context = r'\\b(?:shares|stock|revenue|profit|earnings|sales|forecast|analyst|downgrade|upgrade|quarter|merger|acquisition|takeover|buyout|billion|million|investor|tax|bill|legislation|congress)\\b'\n    tech_specific = r'\\b(?:release|launch|unveil|introduc|version|update|patch|security|vulnerab|hack|malware|virus|browser|platform|algorithm|research|develop|engineer|processor|network|product|feature|device)\\b'\n    if re.search(business_context, t) and not re.search(tech_specific, t):\n        return -1\n    if re.search(r'\\b(?:software|computer)\\s+(?:giant|maker|company|firm)\\b', t) and re.search(business_context, t):\n        return -1\n    return 3\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_science",
+      "paradigm": "surgery",
+      "rationale": "卫星仅限航天语境，科学家需研究/学科词；排除电台与政治用法。",
+      "code": "def lf_technology_science(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(?:nasa|spacecraft|astronomers|astronomy|genome|genomic|mars rover|stem cells?|space telescope|space station|space agency|orbit|galaxy|galaxies|planet|asteroid|comet|cosmic|telescope)\\b', t):\n        return 3\n    if re.search(r'\\bsatellites?\\b', t):\n        if re.search(r'\\b(?:space|orbit|orbital|launch|nasa|spacecraft|astronomers|telescope|galaxy|planet)\\b', t) and not re.search(r'\\b(?:radio|tv|television|news conference|images?|broadcast|company|shares|stock|analyst|nuclear|weapons?|military|rebels?)\\b', t):\n            return 3\n        return -1\n    if re.search(r'\\bscientists?\\b', t):\n        if re.search(r'\\b(?:study|research|experiment|journal|published|finding|cell|dna|gene|genome|physics|chemistry|biology|astronom|space|nasa|vaccine|drug|medical)\\b', t):\n            return 3\n    return -1\n"
+    }
+  ]
+}

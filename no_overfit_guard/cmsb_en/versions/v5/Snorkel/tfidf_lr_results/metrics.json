@@ -1,0 +1,158 @@
+{
+  "lf_version": "v5",
+  "aggregator": "Snorkel",
+  "model": "tfidf_logistic_regression",
+  "train": {
+    "total": 1823,
+    "used": 684,
+    "abstained_removed": 1139,
+    "0": 370,
+    "1": 314
+  },
+  "config": {
+    "sklearn_version": "1.7.2",
+    "vectorizer": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 100000,
+      "sublinear_tf": true,
+      "vocabulary_size": 9784
+    },
+    "logistic_regression": {
+      "C": 10.0,
+      "solver": "liblinear",
+      "max_iter": 2000,
+      "random_state": 42,
+      "class_weight": null
+    },
+    "training_target": "non-abstained train hard weak_label",
+    "selection": "valid sexist F1; ties use first C",
+    "prediction": "argmax; no abstention",
+    "class_order": [
+      "0",
+      "1"
+    ],
+    "upstream_label_model": {
+      "library": "snorkel",
+      "version": "0.10.0",
+      "device": "cpu",
+      "n_epochs": 500,
+      "seed": 42,
+      "fit_split": "train",
+      "gold_used_for_fit": true,
+      "train_gold_used_for_fit": false,
+      "test_gold_used_for_fit": false,
+      "validation_gold_usage": "class_balance_only",
+      "class_balance_source": "valid",
+      "class_balance_sample_count": 260,
+      "class_balance_class_counts": {
+        "0": 138,
+        "1": 122
+      },
+      "class_balance": [
+        0.5307692307692308,
+        0.46923076923076923
+      ],
+      "probability_class_order": [
+        "0",
+        "1"
+      ]
+    }
+  },
+  "tuning": [
+    {
+      "C": 0.1,
+      "selection_score": 0.4088397790055249,
+      "macro_f1": 0.5466027803582196,
+      "accuracy": 0.5884615384615385
+    },
+    {
+      "C": 1.0,
+      "selection_score": 0.6594202898550725,
+      "macro_f1": 0.6370871941078642,
+      "accuracy": 0.6384615384615384
+    },
+    {
+      "C": 10.0,
+      "selection_score": 0.6738351254480287,
+      "macro_f1": 0.6481208822260891,
+      "accuracy": 0.65
+    }
+  ],
+  "valid": {
+    "n_samples": 260,
+    "accuracy": 0.65,
+    "0": {
+      "support": 138,
+      "precision": 0.7281553398058253,
+      "recall": 0.5434782608695652,
+      "f1": 0.6224066390041494
+    },
+    "1": {
+      "support": 122,
+      "precision": 0.5987261146496815,
+      "recall": 0.7704918032786885,
+      "f1": 0.6738351254480287
+    },
+    "macro_f1": 0.6481208822260891,
+    "confusion_matrix": [
+      [
+        75,
+        63
+      ],
+      [
+        28,
+        94
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 521,
+    "accuracy": 0.6180422264875239,
+    "0": {
+      "support": 277,
+      "precision": 0.6839622641509434,
+      "recall": 0.5234657039711191,
+      "f1": 0.5930470347648262
+    },
+    "1": {
+      "support": 244,
+      "precision": 0.5728155339805825,
+      "recall": 0.7254098360655737,
+      "f1": 0.6401446654611211
+    },
+    "macro_f1": 0.6165958501129737,
+    "confusion_matrix": [
+      [
+        145,
+        132
+      ],
+      [
+        67,
+        177
+      ]
+    ]
+  },
+  "input_sha256": {
+    "versions/v5/Snorkel/weak_labels.csv": "0f515c549372ee6a910d8514830f32dc797a8c9728df5be2920c9fa1860374db",
+    "versions/v5/Snorkel/metrics.json": "cec81fcf1958a6c418deb3229b17029f82cc1956aafeca2f4b43d6051e850268",
+    "versions/v5/lfs.py": "2f810df0d5e0b0cec65ac216f50ca63d3e1754bfea9e38cbc25f0398a4d1b4aa",
+    "data/split.json": "a5babb719d28e0bf6bc3b4b0d141b4484319edd3c19c552da74f770268d50c1f",
+    "data/train.csv": "dd2ce78a52c9f93345db4323fdbd22e8d45ce81ce839cc0660e032578b27b88c",
+    "data/valid.csv": "5471a835565d1ae349f78647fdc92f8e68122551973a2129dd5ba61c0e0db4a7",
+    "data/test.csv": "3ffe99407e26cbb2cabccf39124ddfe51b945cfaa305a10c1d0247eaf19087f8"
+  },
+  "status": "completed",
+  "source_csv_sha256": {
+    "train": "dd2ce78a52c9f93345db4323fdbd22e8d45ce81ce839cc0660e032578b27b88c",
+    "valid": "0e635f4fe962c66aa87529b0398235aa68ef16aece75c169e0415e91c13e9ed2",
+    "test": "215e3d0568461517b0ca215671a036ff316ccd3e492bdb139c9f4c294fc35e87"
+  },
+  "label_mapping": {
+    "0": "non-sexist",
+    "1": "sexist"
+  }
+}

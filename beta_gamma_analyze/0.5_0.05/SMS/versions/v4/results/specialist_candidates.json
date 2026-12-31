@@ -1,0 +1,40 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准ham的ya短确认、情感叙事、随意否定残差子簇，并补成人付费引流spam"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ya_short_affirm_ham",
+      "paradigm": "pattern",
+      "rationale": "覆盖ya/yes等短确认及ready安排，排除号码与推广词",
+      "code": "def lf_ya_short_affirm_ham(text):\n    import re\n    t = text.strip().lower()\n    if len(t) > 90:\n        return -1\n    if re.search(r'\\d|https?://|www\\.|\\.com|\\.net|\\bfree\\b|\\bwin\\b|\\bprize\\b|\\boffer\\b|\\btext\\b|\\bringtone\\b|\\bcash\\b|\\bsms\\b|\\bcall now\\b|\\bmin\\b', t):\n        return -1\n    if re.match(r'^(ya|yes|yeah|yep|yup|ok|okay|sure|right|alright|k)\\b', t):\n        return 0\n    if re.search(r'\\b(be ready|ready on|ready at|ready for)\\b', t) and not re.search(r'\\b(call|text|reply|ring)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_personal_emotion_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "情感词+第一人称+关系词，覆盖个人叙事ham",
+      "code": "def lf_personal_emotion_ham(text):\n    import re\n    t = text.lower()\n    if len(t) < 12 or len(t) > 260:\n        return -1\n    if re.search(r'https?://|www\\.|\\.com|\\.net|\\bfree\\b|\\bwin\\b|\\bprize\\b|\\boffer\\b|\\bringtone\\b|\\bcash\\b|\\btext stop\\b|\\breply stop\\b|\\b\\d{5,}\\b|\\b\\d+\\s*p\\s*/\\s*min|\\bcall now\\b', t):\n        return -1\n    if not re.search(r'\\b(i.m|i am|im|i feel|i felt|my|me|i)\\b', t):\n        return -1\n    if not re.search(r'\\b(sorry|hope|love|happy|sad|miss|worried|scared|tired|stressed|depressed|hurt|angry|upset|glad|excited|nervous|lonely|better|awful|rough|cry|crying|smile|laughing)\\b', t):\n        return -1\n    if re.search(r'\\b(you|your|we|our|he|she|they|mom|dad|family|friend|sis|bro)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_casual_negation_ham",
+      "paradigm": "pattern",
+      "rationale": "口语否定/just/know与第一人称共现，补长尾ham",
+      "code": "def lf_casual_negation_ham(text):\n    import re\n    t = text.lower()\n    if len(t) < 8 or len(t) > 220:\n        return -1\n    if re.search(r'https?://|www\\.|\\.com|\\.net|\\bfree\\b|\\bwin\\b|\\bprize\\b|\\boffer\\b|\\bringtone\\b|\\bcash\\b|\\btext stop\\b|\\breply stop\\b|\\b\\d{5,}\\b|\\bcall now\\b', t):\n        return -1\n    if not re.search(r'\\b(dont|don.t|doesn.t|didn.t|can.t|cant|won.t|wont|gonna|wanna|just|like|know|think|maybe|probably)\\b', t):\n        return -1\n    if re.search(r'\\b(i.m|im|i am|i just|i dont|i don.t|i know|i think|you know|you dont|you don.t|you.re|youre|we.re|were)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_adult_premium_spam",
+      "paradigm": "pattern",
+      "rationale": "成人词与付费号码/网址/min同现，补高费引流spam",
+      "code": "def lf_adult_premium_spam(text):\n    import re\n    t = text.lower()\n    explicit = re.search(r'\\b(sex|sexy|explicit|horny|naked|xxx|cum|videos)\\b', t)\n    babe = re.search(r'\\b(babe|babes)\\b', t)\n    if not explicit and not babe:\n        return -1\n    if explicit and re.search(r'(\\b0\\d{9,}\\b|\\b\\d+\\s*p\\s*/\\s*min|/\\s*min\\b|\\bper\\s*min\\b|\\bcalls?\\b|\\bwww\\.|\\bhttps?://|\\.com|\\.net|\\bsms\\.|\\bring\\b|\\bchat now\\b)', t):\n        return 1\n    if babe and re.search(r'(\\b0\\d{9,}\\b|/\\s*min\\b|\\bper\\s*min\\b|\\bwww\\.|\\bhttps?://|\\.com|\\.net|\\bcalls?\\b)', t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准性贬损能力/角色刻板/性别笑话及非性歧视元批评与女性正面关系。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_sexist_female_ability_dismissal",
+      "paradigm": "pattern",
+      "rationale": "性别群体+能力贬低词，覆盖驾驶/运动/能力刻板。",
+      "code": "def lf_new_sexist_female_ability_dismissal(text):\n    import re\n    t = text.lower()\n    group = re.search(r\"\\b(women|woman|females?|girls?|women's)\\b\", t)\n    trait = re.search(r\"\\b(lousy|terrible|awful|horrible|stupid|dumb|inferior|weak|unathletic|incompetent|bad drivers?|terrible drivers?|bad cooks?|terrible cooks?|can't drive|cannot drive|can't cook|cannot cook|refs?)\\b\", t)\n    if not (group and trait):\n        return -1\n    if re.search(r\"\\b(women|woman|females?|girls?)\\b.{0,25}\\b(aren't|are not|isn't|is not|not|never)\\s+(lousy|terrible|bad|stupid|dumb|inferior|weak|unathletic|incompetent|drivers?|cooks?)\\b\", t):\n        return -1\n    return 1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_sexist_role_dna_phrase",
+      "paradigm": "pattern",
+      "rationale": "角色义务/DNA/男性专属等性别角色刻板表达。",
+      "code": "def lf_new_sexist_role_dna_phrase(text):\n    import re\n    t = text.lower()\n    pat = r\"(in your dna|need to be able to cook|need to cook|women? (?:should|must|need to) (?:cook|clean|serve|obey|submit|be quiet|know their place)|girls? (?:should|must|need to) (?:cook|clean|serve|obey|submit|be quiet|know their place)|men only|no women|as a (?:woman|girl).{0,35}\\b(?:never|not)\\s+(?:your|a)\\s+(?:place|job)\\b|too (?:muscular|strong|tall|smart) for a (?:girl|woman)|a woman's place|make me a sandwich|manly ass woman)\"\n    if re.search(pat, t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_sexist_gender_joke_format",
+      "paradigm": "pattern",
+      "rationale": "男孩/女孩对比笑话语式，覆盖性别反转梗。",
+      "code": "def lf_new_sexist_gender_joke_format(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(boys?|men)\\b\", t) and re.search(r\"\\b(girls?|women)\\b\", t):\n        if re.search(r\"(means|reverse|forget everything|abcdefg|gfedcba|can do everything|joke|meme)\", t):\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_nonsexist_meta_sexism_critique",
+      "paradigm": "structural",
+      "rationale": "元批评/举报性别歧视，排除自辩免责与群体贬低。",
+      "code": "def lf_new_nonsexist_meta_sexism_critique(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(not sexist|i'm not|not a sexist|not being sexist)\\b\", t):\n        return -1\n    if \"sexist\" in t and re.search(r\"(report|spam|disgusting|wrong|not okay|not acceptable|is sexist|that's sexist|this is sexist|so sexist|really sexist|sexist and|against sexism|end sexism|stop sexism)\", t):\n        if re.search(r\"\\b(women|woman|females?|girls?)\\b.{0,30}\\b(stupid|dumb|lousy|terrible|inferior|weak|unathletic|incompetent|drivers?|cooks?|kitchen|sandwich)\\b\", t):\n            return -1\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_nonsexist_women_life_positive",
+      "paradigm": "lexicon_balance",
+      "rationale": "女性正面关系/感恩/提升表达，排除贬低线索。",
+      "code": "def lf_new_nonsexist_women_life_positive(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(women|woman|girls|mothers|female)\\b\", t) and re.search(r\"(my life|happier|thankful|grateful|raise up|proud|admire|respect|inspire|inspiring|love (?:women|my))\", t):\n        if re.search(r\"\\b(stupid|dumb|lousy|terrible|inferior|weak|unathletic|incompetent|kitchen|sandwich|drivers?|cooks?)\\b\", t):\n            return -1\n        return 0\n    return -1\n"
+    }
+  ]
+}

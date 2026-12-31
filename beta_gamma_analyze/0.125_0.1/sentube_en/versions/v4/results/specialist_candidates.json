@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准non-spam残差：品牌闲聊、怀疑短反应、长辩论、购买咨询无价格；辅1条价格清单/短链垃圾。",
+    "PrecisionSurgeon": "lf_channel_promotion 的判定范围过宽，在转述语境中误伤正常评论；建议放宽触发条件，并提供删除候选"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_brand_topic_casual",
+      "paradigm": "lexicon_balance",
+      "rationale": "汽车/平板品牌闲聊+口语线索且无推广符号，判非垃圾",
+      "code": "def lf_brand_topic_casual(text):\n    import re\n    t = text.lower()\n    if len(t) > 400:\n        return -1\n    if any(s in t for s in (\"http\", \"www.\", \".com\", \".net\", \".ly\", \"$\", \"price\", \"giveaway\", \"subscribe\", \"discount\", \"coupon\", \"click here\", \"free\")):\n        return -1\n    if re.search(r\"\\b(car|cars|ipad|iphone|tablet|kindle|android|nexus|laptop|engine|horsepower|bmw|audi|ford|ferrari|porsche|mercedes|lamborghini|mustang|corvette|toyota|honda|nissan|subaru|mazda|dodge|jeep|tesla|volkswagen|chevy|chevrolet)\\b\", t) is None:\n        return -1\n    cues = (\"just\", \"like\", \"really\", \"think\", \"know\", \"don't\", \"doesn't\", \"better\", \"worse\", \"good\", \"bad\", \"nice\", \"love\", \"hate\", \"man\", \"lol\", \"but\", \"actually\")\n    if sum(1 for w in cues if w in t) >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_skeptical_disbelief_reaction",
+      "paradigm": "pattern",
+      "rationale": "短句怀疑/惊讶反应（really/for real等），排除链接与数字",
+      "code": "def lf_skeptical_disbelief_reaction(text):\n    import re\n    t = text.lower().strip()\n    if len(t) < 3 or len(t) > 90:\n        return -1\n    if any(s in t for s in (\"http\", \"www\", \".com\", \".ly\", \"$\", \"free\", \"giveaway\", \"subscribe\", \"youtube\", \"click\")):\n        return -1\n    if re.search(r\"\\d{2,}\", t):\n        return -1\n    pat = r\"(no\\s+)?(really|seriously|for real|wow|woah|huh)|no way|wait what|is (that|it) (real|true)|are you serious|come on|for really|they really|he really|she really\"\n    if re.search(pat, t):\n        if \"?\" in t or \"!\" in t or len(t) <= 45:\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_argument_tech_discourse",
+      "paradigm": "structural",
+      "rationale": "长评论中产品话题+辩论第二人称结构，无价格链接，判非垃圾",
+      "code": "def lf_argument_tech_discourse(text):\n    import re\n    t = text.lower()\n    if len(t) < 70 or len(t) > 450:\n        return -1\n    if any(s in t for s in (\"http\", \"www.\", \".com\", \".net\", \".ly\", \"$\", \"price\", \"giveaway\", \"subscribe\", \"discount\", \"coupon\", \"purchase\", \"website\", \"wifi-password\")):\n        return -1\n    if len(re.findall(r\"\\d\", t)) > 4:\n        return -1\n    topic = re.search(r\"\\b(car|cars|ipad|tablet|phone|apple|android|apps?|camera|battery|screen|video|review|jailbreak|flash|driver|drivers|engine|brand|model)\\b\", t)\n    arg = re.search(r\"\\b(you|your|ur|because|but|actually|however|still|though|don't|doesn't|isn't|won't)\\b\", t)\n    if topic and arg:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_purchase_advice_no_price",
+      "paradigm": "pattern",
+      "rationale": "求推荐/该买哪个类咨询，排除价格、链接与代码，判非垃圾",
+      "code": "def lf_purchase_advice_no_price(text):\n    import re\n    t = text.lower()\n    if len(t) > 350:\n        return -1\n    if any(s in t for s in (\"http\", \"www.\", \".com\", \".net\", \".ly\", \"$\", \"price\", \"giveaway\", \"subscribe\", \"discount\", \"coupon\", \"promo\", \"website\", \"order now\", \"purchase\")):\n        return -1\n    if re.search(r\"\\d{3,}\", t):\n        return -1\n    if re.search(r\"(should i|worth (it|buying|getting)|which (one|is better)|deciding between|planning to (buy|get)|i want to (buy|get)|recommend|help me choose|can someone|anyone know|is it worth|\\bvs\\b|\\bversus\\b|i'm thinking of (buying|getting))\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_price_listing_or_shortlink_query",
+      "paradigm": "pattern",
+      "rationale": "价格清单+购买站/折扣码，或bit.ly带?=前缀链，判垃圾",
+      "code": "def lf_price_listing_or_shortlink_query(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\$\\s*\\d{2,}|\\d{2,}\\s*(aud|usd|dollars)\", t) and re.search(r\"(website|purchase|buy online|special today|discount code|promo code|use code|promo|store|online)\", t):\n        return 1\n    if \"bit.ly\" in t and (\"?\" in t or \"=\" in t):\n        return 1\n    if re.search(r\"\\bprice\\b\", t) and \"$\" in t and re.search(r\"(website|purchase|order|store|online)\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "增加转述、争论语境排除，避免复述他人话语时误伤",
+      "code": "def lf_channel_promotion(text):\n    import re\n    text = text.lower().replace(\"\\ufeff\", \"\")\n    m = re.search(r\"\\b(?:check out|visit|subscribe to|watch)\\s+(?:my|our)\\s+(?:new )?(?:channel|videos?)\\b\", text)\n    if not m:\n        return ABSTAIN\n    if re.search(r\"\\b(?:told|telling|tells?|asked|asking|mentioned)\\b[^.!?]{0,40}\\b(?:watch|see|check out)\\b\", text):\n        return ABSTAIN\n    if re.search(r\"\\b(?:telling|asking|told)\\b[^.!?]{0,40}\\b(?:someone|people|others?)\\b\", text):\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "有投票覆盖仅2条且全错，删除后分数立即提升，覆盖面极小",
+      "code": ""
+    }
+  ]
+}

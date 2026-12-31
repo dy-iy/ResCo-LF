@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 主攻负面召回：转折后负面收束、后悔比较、投诉叙事；辅以正面短评与暖词总结。；PrecisionSurgeon: 删正向服务LF（删后涨分）；对正向员工清洁与正向回访LF加否定、回溯及自认负面守卫，移除中性短语并收紧门槛。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_lex_neg_turn_final",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "瞄准负面残差：长评论转折后/末段负面净分占优"
+    },
+    {
+      "action": "add",
+      "target": "lf_short_positive_praise",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "正面短评残差：短文本纯褒扬且无否定词时投正"
+    },
+    {
+      "action": "modify",
+      "target": "lf_lex_pos_staff_clean",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "移除中性customer service，加否定/回溯/负面结论守卫并提高净胜门槛"
+    },
+    {
+      "action": "add",
+      "target": "lf_pattern_neg_incident",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "负面残差：被拒绝/被忽视/等位等投诉叙事结构"
+    },
+    {
+      "action": "add",
+      "target": "lf_lex_neg_regret_compare",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负面残差：后悔/替代选择/不再来等比较与收束表达"
+    }
+  ]
+}

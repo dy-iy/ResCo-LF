@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 覆盖non-spam闲聊、短问句、吐槽与spam礼品码、短链引流，词典平衡与结构混合。；PrecisionSurgeon: 收紧特征询问为纯问句且无推广，频道推广需强推广线索，评测LF加引流守卫",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_reward_code_scam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "奖励卡或积分加兑换码机制组合，跨词面识别推广。"
+    },
+    {
+      "action": "add",
+      "target": "lf_shortlink_referral",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "短链域名加引导词，识别站外引流垃圾评论。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_feature_question",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "改为问句结构并排除推广/链接线索，降低误报"
+    },
+    {
+      "action": "add",
+      "target": "lf_short_product_question",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "短文本产品问句或第一人称观点，覆盖车型与设备问答残差。"
+    },
+    {
+      "action": "add",
+      "target": "lf_banter_insult_short",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "短文本吐槽辱骂玩笑且无推广词，判non-spam。"
+    }
+  ]
+}

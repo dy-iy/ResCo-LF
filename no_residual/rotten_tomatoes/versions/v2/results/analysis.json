@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Residual Guidance)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 双类均衡补充：否定贬损、双极词典净分、赞许模式、短评正向结构；PrecisionSurgeon: 三名问题LF保留并收紧边界：排除比较、条件、反讽及非影评描述。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_lexicon_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正面：褒义词净分，转折后加权并对否定/贬损短语降权"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_lexicon_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负面：贬义词净分，转折后加权、程度副词与否定加强"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_negation_deflation",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "负面：without being/isn't original/might as well/too much 等否定贬损"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_pattern_endorsement",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "正面：one of the best/even better/in its own right/successfully 等赞许"
+    },
+    {
+      "action": "modify",
+      "target": "lf_negative_critical_pan",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "限定awful等需修饰影片评价对象，排除习语及客观事件名词。"
+    }
+  ]
+}

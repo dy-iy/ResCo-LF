@@ -1,0 +1,81 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "本轮主攻Business职业/领导/经济残差，辅以World危机治理与SciTech自然考古。",
+    "PrecisionSurgeon": "收紧外交/体育/科技触发条件，排除商业、体育与暴力语境；外交另给删除候选。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_career_leadership_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "Business职业领导咨询残差；职业/管理/增长词净分，排除体育国际科技干扰。",
+      "code": "def lf_biz_career_leadership_lex(text):\n    import re\n    t = text.lower()\n    core = [\"career\",\"leadership\",\"manager\",\"management\",\"employee\",\"employees\",\"workplace\",\"productivity\",\"entrepreneur\",\"entrepreneurs\",\"startup\",\"startups\",\"hiring\",\"recruit\",\"resume\",\"salary\",\"mentor\",\"mentoring\",\"professional\",\"work-life\",\"work life\",\"company culture\",\"team building\",\"business owner\",\"small business\"]\n    growth = [\"customer\",\"customers\",\"marketing\",\"branding\",\"sales\",\"strategy\",\"profit\",\"profitable\",\"revenue\",\"budget\",\"invest\",\"investor\",\"investors\",\"success\",\"successful\",\"goal\",\"goals\",\"habit\",\"habits\",\"decision\",\"decisions\",\"judgment\",\"innovation\",\"creative\",\"creativity\"]\n    score = 0\n    hits = 0\n    for w in core:\n        if w in t:\n            score += 2\n            hits += 1\n    for w in growth:\n        if w in t:\n            score += 1\n            hits += 1\n    if re.search(r\"\\b(why|how|can|should|is|are|do|does)\\b\", t) and \"?\" in text:\n        score += 1\n    neg = [\"game\",\"season\",\"coach\",\"athlete\",\"athletes\",\"championship\",\"president\",\"minister\",\"police\",\"killed\",\"military\",\"war\",\"virus\",\"vaccine\",\"software\",\"device\",\"gadget\",\"app\"]\n    for w in neg:\n        if w in t:\n            score -= 2\n    return 2 if score >= 4 and hits >= 2 and score > 0 else -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_question_advice_struct",
+      "paradigm": "structural",
+      "rationale": "Business疑问式建议文体；问句+第二人称/商业词，覆盖领导力职场长文。",
+      "code": "def lf_biz_question_advice_struct(text):\n    import re\n    t = text.lower()\n    if \"?\" not in text:\n        return -1\n    domain = [\"business\",\"businesses\",\"career\",\"job\",\"jobs\",\"company\",\"companies\",\"corporate\",\"customer\",\"customers\",\"marketing\",\"sales\",\"leader\",\"leaders\",\"leadership\",\"manager\",\"management\",\"employee\",\"employees\",\"entrepreneur\",\"startup\",\"productivity\",\"finance\",\"invest\",\"investor\",\"profit\",\"budget\",\"market\",\"economy\",\"economic\",\"workplace\",\"sustainability\",\"sustainable\",\"innovation\",\"success\",\"attitude\",\"judgment\",\"habit\",\"habits\",\"goal\",\"goals\"]\n    hits = 0\n    for w in domain:\n        if w in t:\n            hits += 1\n    if hits < 1:\n        return -1\n    advice = re.search(r\"\\b(you|your|we|our|us|i|my)\\b\", t) is not None\n    question_start = re.match(r\"\\s*(is|are|can|could|should|do|does|why|how|what|when|where|who|will|would)\\b\", t) is not None\n    if not (advice or question_start):\n        return -1\n    if hits < 2 and not (advice and question_start):\n        return -1\n    other = [\"game\",\"coach\",\"player\",\"team\",\"president\",\"police\",\"killed\",\"war\",\"military\",\"software\",\"device\",\"app\",\"facebook\",\"google\",\"apple\"]\n    o = 0\n    for w in other:\n        if w in t:\n            o += 1\n    if o >= hits + 1:\n        return -1\n    return 2\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_economy_workforce_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "Business经济就业宏观残差；经济/企业/就业词净分并尾部加权。",
+      "code": "def lf_biz_economy_workforce_lex(text):\n    import re\n    t = text.lower()\n    strong = [\"business\",\"businesses\",\"company\",\"companies\",\"corporate\",\"economy\",\"economic\",\"jobs\",\"job market\",\"workers\",\"worker\",\"unemployment\",\"wages\",\"wage\",\"tax\",\"taxes\",\"inflation\",\"recession\",\"gdp\",\"trade\",\"tariff\",\"manufacturing\",\"industry\",\"customers\",\"consumer\",\"consumers\",\"wall street\",\"stock market\",\"stocks\",\"shares\",\"investors\",\"investment\",\"bank\",\"banks\",\"federal reserve\",\"interest rates\",\"small business\",\"retail\",\"sales\",\"revenue\",\"profit\",\"profits\",\"merger\",\"acquisition\",\"startup\",\"entrepreneur\",\"employer\",\"employers\",\"hiring\",\"layoffs\"]\n    score = 0\n    hits = 0\n    for w in strong:\n        if w in t:\n            hits += 1\n            score += 2\n    tail = t[int(len(t) * 0.6):]\n    for w in strong:\n        if w in tail:\n            score += 1\n    neg = [\"game\",\"season\",\"coach\",\"player\",\"athlete\",\"touchdown\",\"home run\",\"world cup\",\"president\",\"minister\",\"killed\",\"police\",\"military\",\"war\",\"virus\",\"vaccine\",\"software\",\"device\",\"gadget\",\"facebook\",\"google\",\"apple\"]\n    for w in neg:\n        if w in t:\n            score -= 2\n    return 2 if score >= 4 and hits >= 2 and score > 0 else -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_crisis_governance_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "World危机治理残差；灾难/疫情/冲突/政府词净分，避免商业体育词。",
+      "code": "def lf_world_crisis_governance_lex(text):\n    import re\n    t = text.lower()\n    core = [\"president\",\"prime minister\",\"government\",\"authorities\",\"officials\",\"police\",\"ministry\",\"minister\",\"election\",\"parliament\",\"protest\",\"protests\",\"crisis\",\"disaster\",\"fire\",\"flames\",\"blaze\",\"explosion\",\"attack\",\"killed\",\"died\",\"injured\",\"infections\",\"infection\",\"virus\",\"coronavirus\",\"pandemic\",\"outbreak\",\"lockdown\",\"quarantine\",\"shutdown\",\"border\",\"refugee\",\"refugees\",\"military\",\"troops\",\"rebels\",\"militants\",\"sanctions\",\"summit\",\"treaty\",\"diplomat\",\"diplomatic\",\"foreign minister\",\"united nations\",\"residents\",\"citizens\",\"deaths\"]\n    score = 0\n    hits = 0\n    for w in core:\n        if w in t:\n            hits += 1\n            score += 2\n    neg = [\"business\",\"company\",\"stock\",\"market\",\"investor\",\"profit\",\"game\",\"season\",\"coach\",\"player\",\"athlete\",\"touchdown\",\"software\",\"device\",\"app\",\"facebook\",\"google\",\"apple\"]\n    for w in neg:\n        if w in t:\n            score -= 2\n    return 0 if score >= 4 and hits >= 2 and score > 0 else -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scitech_nature_archaeology_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "SciTech自然考古发现残差；物种/化石/博物馆/研究归因词净分。",
+      "code": "def lf_scitech_nature_archaeology_lex(text):\n    import re\n    t = text.lower()\n    fields = [\"scientists\",\"researchers\",\"study\",\"studies\",\"research\",\"discovered\",\"discovery\",\"discoveries\",\"findings\",\"fossil\",\"fossils\",\"species\",\"ancient\",\"archaeology\",\"archaeologist\",\"archaeologists\",\"museum\",\"remains\",\"skeleton\",\"dna\",\"evolution\",\"evolutionary\",\"animal\",\"animals\",\"insects\",\"spiders\",\"birds\",\"brain\",\"humans\",\"neanderthal\",\"dinosaur\",\"dinosaurs\",\"excavation\",\"artifacts\",\"artefacts\",\"mummy\",\"tombs\",\"tomb\",\"cave\",\"prehistoric\",\"years ago\"]\n    strong = [\"fossil\",\"fossils\",\"species\",\"ancient\",\"archaeology\",\"archaeologist\",\"archaeologists\",\"museum\",\"skeleton\",\"dna\",\"evolution\",\"evolutionary\",\"neanderthal\",\"dinosaur\",\"dinosaurs\",\"excavation\",\"artifacts\",\"artefacts\",\"prehistoric\"]\n    score = 0\n    hits = 0\n    for w in fields:\n        if w in t:\n            hits += 1\n            score += 2 if w in strong else 1\n    if re.search(r\"\\b(new research|study (shows|finds|suggests)|researchers? (say|found|discover|suggest)|scientists? (say|found|discover|suggest))\\b\", t):\n        score += 2\n    neg = [\"president\",\"government\",\"police\",\"killed\",\"war\",\"military\",\"election\",\"business\",\"company\",\"stock\",\"market\",\"game\",\"season\",\"coach\",\"player\",\"athlete\",\"touchdown\"]\n    for w in neg:\n        if w in t:\n            score -= 2\n    return 3 if score >= 3 and hits >= 2 and score > 0 else -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_diplomacy",
+      "paradigm": "surgery",
+      "rationale": "收紧议会/选举/大使触发，排除财经与品牌语境",
+      "code": "def lf_world_diplomacy(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:united nations|foreign minister|peace talks|diplomatic relations|diplomats?|embassy|embassies|treaty|summit)\\b\", t):\n        return 0\n    if re.search(r\"\\b(?:presidential election|parliamentary election|parliament)\\b\", t):\n        if re.search(r\"\\b(?:tax|taxes|bailout|budget|debt|deficit|economy|economic|market|markets|bank|banks|euro|currency|stock|stocks|unemployment|hiring|net worth|tax cuts)\\b\", t):\n            return ABSTAIN\n        return 0\n    if re.search(r\"\\bambassadors?\\b\", t):\n        if re.search(r\"\\b(?:brand|brands|company|companies|product|products|marketing|employee|employees)\\b\", t):\n            return ABSTAIN\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_world_diplomacy",
+      "paradigm": "surgery",
+      "rationale": "删除收益为正且难简单修复",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_events",
+      "paradigm": "surgery",
+      "rationale": "排除商业劳工、科技网络及灾难语境，防误伤",
+      "code": "def lf_sports_events(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|world series|grand slam|playoffs)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:union|unions|labor|labour|strike|collective bargaining|congress|working class|entrepreneurs?|business|companies|company|revenue|profit|marketing|marketers?|advertising|ads?)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:hacker|hackers|hacking|cyber|digital|internet|network|networks|smartphone|smartphones|app|apps|software|data|tweeting|twitter|texting|astronaut|nasa|spacecraft)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:earthquake|victims?|humanitarian|refugees?|famine|war|attack|bombing)\\b\", t):\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_new_tech_platform_lex",
+      "paradigm": "surgery",
+      "rationale": "分离公司名与核心技术词，排除商业/体育/事件语境",
+      "code": "def lf_new_tech_platform_lex(text):\n    import re\n    t = text.lower()\n    words = set(re.findall(r\"[a-z][a-z'-]+\", t))\n    company_w = {\"facebook\", \"google\", \"apple\", \"twitter\", \"youtube\", \"instagram\", \"snapchat\", \"amazon\", \"microsoft\", \"netflix\", \"whatsapp\"}\n    tech_w = {\"iphone\", \"android\", \"smartphone\", \"smartphones\", \"app\", \"apps\", \"software\", \"algorithm\", \"algorithms\", \"hacker\", \"hackers\", \"cyber\", \"cybersecurity\", \"malware\", \"encryption\", \"password\", \"passwords\", \"website\", \"websites\", \"internet\", \"digital\", \"gadget\", \"gadgets\", \"device\", \"devices\", \"streaming\", \"robot\", \"robots\", \"drone\", \"drones\", \"tech\", \"technology\"}\n    strong_phr = [\"social media\", \"data breach\", \"silicon valley\", \"self-driving\", \"virtual reality\", \"artificial intelligence\", \"tech company\", \"user data\", \"tech giant\"]\n    weak_w = {\"user\", \"users\", \"privacy\", \"data\", \"platform\", \"platforms\", \"profile\", \"post\", \"posts\", \"update\", \"updates\", \"account\", \"accounts\", \"mobile\", \"screen\", \"video\", \"videos\", \"web\", \"network\", \"networks\", \"computer\", \"computers\", \"phone\", \"phones\", \"camera\", \"wearable\", \"wireless\", \"chip\", \"chips\", \"server\", \"servers\", \"browser\", \"email\", \"online\", \"cloud\"}\n    business_w = {\"business\", \"companies\", \"company\", \"corporate\", \"co-founder\", \"cofounder\", \"ceo\", \"entrepreneur\", \"entrepreneurs\", \"startup\", \"startups\", \"marketing\", \"marketers\", \"advertising\", \"ads\", \"revenue\", \"profit\", \"profits\", \"growth\", \"acquisition\", \"merger\", \"investor\", \"investors\", \"stock\", \"stocks\", \"shares\", \"sale\", \"sales\", \"seller\", \"sellers\", \"buyer\", \"buyers\", \"purchased\", \"purchase\", \"employees\", \"hq\", \"workplace\"}\n    sports_w = {\"skiing\", \"snowboarding\", \"ski\", \"snowboard\", \"nfl\", \"nba\", \"mlb\", \"soccer\", \"basketball\", \"baseball\", \"football\", \"tennis\", \"golf\", \"athlete\", \"athletes\", \"coach\", \"olympics\", \"tournament\", \"championship\", \"quarterback\", \"pitcher\"}\n    incident_w = {\"shooting\", \"shootings\", \"gun\", \"guns\", \"violence\", \"apologizes\", \"apologized\"}\n    if words & business_w or words & sports_w or words & incident_w:\n        return ABSTAIN\n    tech_score = len(words & tech_w) + sum(1 for p in strong_phr if p in t)\n    company_score = len(words & company_w)\n    weak = len(words & weak_w)\n    if tech_score == 0 and company_score == 0:\n        return ABSTAIN\n    if tech_score == 0 and company_score >= 1 and weak < 2:\n        return ABSTAIN\n    s = tech_score + company_score\n    if tech_score >= 2:\n        return 3\n    if tech_score >= 1 and tech_score * 2 + weak >= 3:\n        return 3\n    if company_score >= 1 and tech_score >= 1 and s * 2 + weak >= 5:\n        return 3\n    if company_score >= 1 and weak >= 2:\n        return 3\n    return ABSTAIN\n"
+    }
+  ]
+}

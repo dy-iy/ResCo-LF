@@ -1,0 +1,200 @@
+{
+  "parent_q": 0.736597,
+  "compiled_q": 0.796732,
+  "delta_q": 0.060135,
+  "parent_obj": 0.712026,
+  "compiled_obj": 0.783936,
+  "delta_obj": 0.07191,
+  "fold_mean": 0.797261,
+  "fold_std": 0.025405,
+  "train_conflict": 0.00372,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 5,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_premium_sexual_number_spam",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "长数字串叠加性暗示/聊天邀约词，补漏spam残差。"
+    },
+    {
+      "action": "add",
+      "target": "lf_personal_affection_balance_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "覆盖ham个人情感与闲聊词，排除推广词，提高长尾ham召回。"
+    },
+    {
+      "action": "add",
+      "target": "lf_status_plan_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "覆盖状态/计划类ham，要求无数字与推广词，降低误报。"
+    },
+    {
+      "action": "add",
+      "target": "lf_informal_chat_access_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "覆盖ur/ya等非正式闲聊ham，排除性暗示和推广线索。"
+    },
+    {
+      "action": "add",
+      "target": "lf_emotional_support_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "覆盖情感支持类ham，强情感短语或双情绪词触发。"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_premium_sexual_number_spam:4",
+      "action": "add",
+      "target": "lf_premium_sexual_number_spam",
+      "marginal_delta_obj": 0.035542,
+      "marginal_delta_q": 0.023438,
+      "cumulative_delta_q": 0.023438
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_personal_affection_balance_ham:0",
+      "action": "add",
+      "target": "lf_personal_affection_balance_ham",
+      "marginal_delta_obj": 0.015648,
+      "marginal_delta_q": 0.016055,
+      "cumulative_delta_q": 0.039493
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_status_plan_ham:1",
+      "action": "add",
+      "target": "lf_status_plan_ham",
+      "marginal_delta_obj": 0.011859,
+      "marginal_delta_q": 0.011468,
+      "cumulative_delta_q": 0.05096
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_informal_chat_access_ham:2",
+      "action": "add",
+      "target": "lf_informal_chat_access_ham",
+      "marginal_delta_obj": 0.008642,
+      "marginal_delta_q": 0.008028,
+      "cumulative_delta_q": 0.058988
+    },
+    {
+      "step": 5,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_emotional_support_ham:3",
+      "action": "add",
+      "target": "lf_emotional_support_ham",
+      "marginal_delta_obj": 0.000219,
+      "marginal_delta_q": 0.001147,
+      "cumulative_delta_q": 0.060135
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_personal_affection_balance_ham:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_personal_affection_balance_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖ham个人情感与闲聊词，排除推广词，提高长尾ham召回。",
+      "selected": true,
+      "atomic_delta_q": 0.016055,
+      "atomic_delta_obj": 0.016123,
+      "valid_hits": 38,
+      "valid_correct": 38,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 229,
+      "train_new_cov_hits": 51,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_status_plan_ham:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_status_plan_ham",
+      "paradigm": "structural",
+      "rationale": "覆盖状态/计划类ham，要求无数字与推广词，降低误报。",
+      "selected": true,
+      "atomic_delta_q": 0.011468,
+      "atomic_delta_obj": 0.011051,
+      "valid_hits": 63,
+      "valid_correct": 63,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 561,
+      "train_new_cov_hits": 112,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_informal_chat_access_ham:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_informal_chat_access_ham",
+      "paradigm": "structural",
+      "rationale": "覆盖ur/ya等非正式闲聊ham，排除性暗示和推广线索。",
+      "selected": true,
+      "atomic_delta_q": 0.009174,
+      "atomic_delta_obj": 0.012168,
+      "valid_hits": 20,
+      "valid_correct": 20,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 201,
+      "train_new_cov_hits": 100,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_emotional_support_ham:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_emotional_support_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖情感支持类ham，强情感短语或双情绪词触发。",
+      "selected": true,
+      "atomic_delta_q": 0.011468,
+      "atomic_delta_obj": 0.01072,
+      "valid_hits": 20,
+      "valid_correct": 20,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 137,
+      "train_new_cov_hits": 27,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_premium_sexual_number_spam:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_premium_sexual_number_spam",
+      "paradigm": "structural",
+      "rationale": "长数字串叠加性暗示/聊天邀约词，补漏spam残差。",
+      "selected": true,
+      "atomic_delta_q": 0.023438,
+      "atomic_delta_obj": 0.035542,
+      "valid_hits": 5,
+      "valid_correct": 5,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 49,
+      "train_new_cov_hits": 3,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": [],
+  "beta_std": 0.5,
+  "gamma_conflict": 0.025
+}

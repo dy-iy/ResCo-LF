@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准spam频道/长文/刷屏引流簇与ham短评、怀旧时间簇，模式+结构+词汇平衡互补。",
+    "PrecisionSurgeon": "收紧 lf_video_opinion 中 like 的评价语义，排除填充/比较及推广语境。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_checkout_promo",
+      "paradigm": "pattern",
+      "rationale": "check+youtube/链接/频道/订阅/自宣词，覆盖引流请求。",
+      "code": "def lf_checkout_promo(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\bcheck\\b|\\bcheck\\s*out\\b|\\bcheckout\\b', t):\n        return -1\n    if 'youtube' in t or 'http' in t or 'www.' in t or '.com' in t:\n        return 1\n    if any(k in t for k in ['subscri', 'channel', 'mixtape', 'playlist', 'share our', 'share my']):\n        return 1\n    if re.search(r'\\b(my|our)\\s+(new\\s+)?(music|song|songs|video|videos|mix|channel|page)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_fan_pitch_long",
+      "paradigm": "structural",
+      "rationale": "长文出现粉丝称呼、感谢和自宣引导，覆盖软推销。",
+      "code": "def lf_fan_pitch_long(text):\n    t = text.lower()\n    if len(text) < 100:\n        return -1\n    openers = ['music fans', 'hey music', 'hey guys', 'hey everyone', 'hey all', 'appreciate', 'take the time', 'take time', 'read this', 'means a lot', 'few seconds']\n    if not any(k in t for k in openers):\n        return -1\n    cues = ['check', 'subscri', 'my music', 'my channel', 'my video', 'my videos', 'my song', 'my songs', 'comment', 'support', 'listen']\n    if any(c in t for c in cues):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_repeat_selfpromo",
+      "paradigm": "structural",
+      "rationale": "重复check out/subscribe/mixtape或check+share，覆盖刷屏引流。",
+      "code": "def lf_repeat_selfpromo(text):\n    t = text.lower()\n    if t.count('check out') >= 2 or t.count('subscribe') + t.count('subscription') >= 2 or t.count('mixtape') >= 2:\n        return 1\n    if 'check' in t and 'share' in t and ('our ' in t or 'my ' in t):\n        return 1\n    if 'mixtape' in t and ('check' in t or 'new' in t or 'listen' in t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_music_praise",
+      "paradigm": "lexicon_balance",
+      "rationale": "短评含歌曲或赞美词且无推广、链接线索，判ham。",
+      "code": "def lf_short_music_praise(text):\n    t = text.lower()\n    if len(text) > 90:\n        return -1\n    promo = ['check', 'subscribe', 'subscri', 'channel', 'http', 'www', '.com', 'playlist', 'mixtape', 'share', 'click', 'link', 'watch my', 'free', 'money']\n    if any(p in t for p in promo):\n        return -1\n    praise = ['love', 'luv', 'like', 'nice', 'good', 'great', 'best', 'amazing', 'awesome', 'beautiful', 'perfect', 'favorite', 'favourite', 'wow', 'pretty', 'cool', 'voice', 'singing', 'melody', 'song', 'music', 'happy', 'sweet', 'fantastic', 'wonderful', 'epic', 'masterpiece', 'hit']\n    if not any(p in t for p in praise):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_time_nostalgia_ham",
+      "paradigm": "structural",
+      "rationale": "数字years或怀旧时间表述且无推广线索，判ham。",
+      "code": "def lf_time_nostalgia_ham(text):\n    import re\n    t = text.lower()\n    promo = ['check', 'subscribe', 'subscri', 'channel', 'http', 'www', '.com', 'playlist', 'mixtape', 'share', 'click', 'free', 'money']\n    if any(p in t for p in promo):\n        return -1\n    if re.search(r'\\b\\d+\\s*(years?|yrs?)\\b', t):\n        return 0\n    if re.search(r'\\b(years? ago|years? old|felt old|nostalgia|nostalgic|childhood|back then|memories|remember when|old times|good old days)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_video_opinion",
+      "paradigm": "surgery",
+      "rationale": "like 限定为评价歌曲等宾语，并补充 sub me 等推广守卫。",
+      "code": "def lf_video_opinion(text):\n    import re\n    text = text.lower()\n    if re.search(r\"https?://|www\\.|\\b(?:subscribe|sub\\s+me|check\\s+out|my\\s+channel|follow\\s+me|earn|prize)\\b\", text):\n        return ABSTAIN\n    subject = r\"\\b(?:song|music|video|voice|dance|performance|singer|beat|lyrics)\\b\"\n    explicit = r\"\\b(?:love|hate|great|amazing|beautiful|awesome|best|worst|boring)\\b\"\n    like_eval = r\"\\b(?:i|we|you|they|he|she)?\\s*(?:really\\s+|very\\s+|so\\s+)?(?:do(?:n't|nt| not)?\\s+)?like\\s+(?:this|the|that|your|my|our)\\s+(?:song|music|video|voice|dance|performance|singer|beat|lyrics)\\b\"\n    if re.search(subject, text) and (re.search(explicit, text) or re.search(like_eval, text)):\n        return HAM\n    return ABSTAIN\n"
+    }
+  ]
+}

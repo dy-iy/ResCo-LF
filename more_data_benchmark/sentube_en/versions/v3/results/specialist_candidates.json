@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "non-spam闲聊笑声/价格吐槽/对话提问残差与spam混淆域名、搜索引流残差，3+2互补",
+    "PrecisionSurgeon": "收紧频道推广至明确请求，评价LF加引流守卫"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_casual_laughter_chat",
+      "paradigm": "pattern",
+      "rationale": "non-spam：笑声表情与玩笑标记，排除推广词后判定0",
+      "code": "def lf_casual_laughter_chat(text):\n    import re\n    t = text.lower().strip()\n    if len(t) < 3:\n        return -1\n    if re.search(r\"(free|giveaway|give away|subscribe|click|http|www\\.|\\.com|\\.net|download|win\\b|winner|gift ?card|channel|google search|promo|sign up|visit)\", t):\n        return -1\n    laugh = re.search(r\"\\b(lol+|lmao|rofl|lmfao|haha+|hehe+|heh|xd+|omg)\\b\", t)\n    face = re.search(r\"(:|;|=)[-']?[\\)\\(]|:d\\b|:p\\b|\\bx\\)\", t)\n    joke = re.search(r\"\\b(just joking|just kidding|jk|j/k|kidding|sarcasm|sarcastic)\\b\", t)\n    if (laugh or face or joke) and len(t) <= 220:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_price_value_quip",
+      "paradigm": "pattern",
+      "rationale": "non-spam：含金额数字+性价比评价，无推广与赚钱话术",
+      "code": "def lf_price_value_quip(text):\n    import re\n    t = text.lower()\n    if len(t) < 6:\n        return -1\n    if re.search(r\"(free|giveaway|subscribe|click|http|www\\.|\\.com|\\.net|download|gift ?card|winner|channel|google search|check out my|visit|sign up)\", t):\n        return -1\n    if re.search(r\"(earn|income|profit|wire|cash|bitcoin|per (day|week)|a week|weekly|investment|forex|loan)\", t):\n        return -1\n    money = re.search(r\"(\\$\\s?\\d[\\d,\\.]*|\\d[\\d,\\.]*\\s?(\\$|usd|bucks|dollars|euros|pounds|quid|grand)\\b|\\b\\d{3,}\\b|\\b\\d+\\s?(k|grand|bucks)\\b)\", t)\n    value = re.search(r\"\\b(overpriced|expensive|cheap|cheaper|cheapest|costly|worth|price|priced|pricing|costs?|costing|afford|rip-?off|value|money|pay|paid|paying|spend|spent|msrp|deal)\\b\", t)\n    if money and value:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_conversational_question_reply",
+      "paradigm": "structural",
+      "rationale": "non-spam：短评论以问句回应作者/他人，非推广问询",
+      "code": "def lf_conversational_question_reply(text):\n    import re\n    t = text.lower().strip()\n    if len(t) < 4 or len(t) > 200:\n        return -1\n    if re.search(r\"(free|giveaway|subscribe|click|http|www\\.|\\.com|\\.net|download|gift ?card|winner|channel|google search|promo|sign up|visit|check out my)\", t):\n        return -1\n    if \"?\" not in t[-8:]:\n        return -1\n    talk = re.search(r\"\\b(do you|did you|are you|have you|would you|can you|could you|you even|how do you know|why would|who else|anyone else|is it just me|am i the only|what do you mean|who cares|who's|where's|wher's|really)\\b\", t)\n    if talk:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_obfuscated_domain_spam",
+      "paradigm": "structural",
+      "rationale": "spam：括号dot混淆、可疑短域名与共享URL结构引流",
+      "code": "def lf_obfuscated_domain_spam(text):\n    import re\n    t = text.lower()\n    if len(t) < 5:\n        return -1\n    if re.search(r\"\\(\\s*dot\\s*\\)\", t):\n        return 1\n    if re.search(r\"\\b[a-z0-9\\-]*\\d[a-z0-9\\-]*\\.(us|ms|mn|info|biz|tk|pw|xyz)\\b\", t):\n        return 1\n    if re.search(r\"\\b[a-z][a-z0-9\\-]{2,}\\.(us|ms|mn|biz|tk|pw|xyz|info)\\b\", t):\n        return 1\n    if re.search(r\"(click (this|the) link|link in (the|this) (comment|description)|url/\\d)\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_search_bait_spam",
+      "paradigm": "pattern",
+      "rationale": "spam：引导去搜索+听闻/怀疑语气+获利或赠品诱饵",
+      "code": "def lf_search_bait_spam(text):\n    import re\n    t = text.lower()\n    if len(t) < 12:\n        return -1\n    bait = re.search(r\"(do a google search|google search|google for|search on google|look (it|this|them) up|search (it|this|for it)|do a search)\", t)\n    hype = re.search(r\"(heard about|have you (tried|heard|seen|considered)|anyone (heard|tried|used)|i was (skeptical|doubtful)|skeptical|made (a )?(lot|great|huge|good) (of )?(money|cash|income)|works?( for me| like magic)|helped me)\", t)\n    lure = re.search(r\"(money|cash|income|profit|earn|ipad|iphone|laptop|tablet|gift ?card|bitcoin|dollars|website|program|course|method|system|fortune|product)\", t)\n    claim = re.search(r\"(from this site|got (an?|my) (ipad|iphone|laptop|tablet|gift ?card)|here\\s*:|link below|check (the|this) link|it works)\", t)\n    if bait and (hype or lure):\n        return 1\n    if claim and (hype or lure):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "仅保留明确请求，排除防御性提及与无请求提及",
+      "code": "def lf_channel_promotion(text):\n    \"\"\"引导他人订阅或查看自己的频道（仅明确请求）。\"\"\"\n    import re\n    text = text.lower().replace(\"\\ufeff\", \"\")\n    if re.search(r\"\\b(?:telling|told)\\s+(?:someone|people|others)\\b.{0,80}\\b(?:watch|check out|visit)\\s+(?:my|our)\\s+(?:new\\s+)?(?:channel|videos?)\\b\", text):\n        return ABSTAIN\n    if re.search(r\"\\bplease\\s+(?:check out|visit|subscribe to|watch)\\s+(?:my|our)\\s+(?:new\\s+)?(?:channel|videos?)\\b\", text):\n        return 1\n    if re.search(r\"\\bsubscribe to\\s+(?:my|our)\\s+(?:new\\s+)?(?:channel|videos?)\\b\", text):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "删除收益正且覆盖低，直接删除",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_review_feedback",
+      "paradigm": "surgery",
+      "rationale": "遇链接/赠品/搜索引流线索时弃权",
+      "code": "def lf_review_feedback(text):\n    \"\"\"直接评价视频或感谢作者，排除含引流/赠品线索。\"\"\"\n    import re\n    text = text.lower().replace(\"\\ufeff\", \"\")\n    if re.search(r\"(?:https?://|www\\.|\\.(?:info|com|net|org)\\b|\\bgoogle\\s+for\\b|\\bfor\\s+free\\b|\\bfree\\s*(?:ipad|iphone|tablet|gift|giveaway)\\w*|\\bgiveaway\\b|\\bpls?\\b[^.]{0,40}\\bgoogle\\b)\", text):\n        return ABSTAIN\n    if re.search(r\"\\b(?:great|nice|awesome|good|helpful|thanks for the)\\s+(?:review|video|comparison)\\b\", text):\n        return 0\n    return ABSTAIN\n"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF (w/o Residual Guidance)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补非垃圾召回：比较评价、个人体验、规格讨论、真诚提问；另加推广码垃圾规则。；PrecisionSurgeon: lf_channel_promotion 精度为0、覆盖极低且删除可提升分数，建议删除；另给出收紧后的修改版。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_tech_spec_discussion",
+      "source_agent": "MicroRepair",
+      "paradigm": "micro_repair",
+      "reason": "新增通用域名与网站/搜索引流守卫，保留技术参数条件"
+    },
+    {
+      "action": "add",
+      "target": "lf_personal_ownership_experience",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "第一人称拥有/使用体验且无推广词，判非垃圾。"
+    },
+    {
+      "action": "add",
+      "target": "lf_comparative_eval_nonpromo",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "含比较/偏好标记且无引流词的长评论判非垃圾。"
+    },
+    {
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "覆盖仅0.0006，验证精度为0，删除可立即提升分数。"
+    }
+  ]
+}

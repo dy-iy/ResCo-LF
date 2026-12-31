@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准spam残差：订阅点赞互推、短链跳转、标价商品广告、频道招揽、促销CTA密度"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_like_subscribe_cta",
+      "paradigm": "pattern",
+      "rationale": "订阅+点赞/评论/分享组合CTA，覆盖互推残差簇",
+      "code": "def lf_like_subscribe_cta(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(subscribe|subscribed|subscribing|subscriber|subs|subcribe\\w*|suscribe\\w*|susbcribe\\w*|sub4sub|sub\\s*to\\s+(me|us|my))\\b', t):\n        return -1\n    if re.search(r'(like\\s*(&|and|&amp;|\\+)?\\s*(sub|this|my|the\\s*video|comment)|thumbs?\\s*up|bell\\s*icon|notification|click\\s*the\\s*bell|comment\\s*(and|below|on)|share\\s*(and|with|this|the\\s*video))', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_shortlink_redirect_spam",
+      "paradigm": "pattern",
+      "rationale": "adf.ly/短链跳转与去空格混淆链接，覆盖短链簇",
+      "code": "def lf_shortlink_redirect_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r'(adf\\.ly|adfly|shorte\\.st|ouo\\.io|bc\\.vc|linkbucks|linkvertise|adflee)', t):\n        return 1\n    if re.search(r'(delete|remove)\\s+(the\\s+)?space', t) and re.search(r'(\\.ly|\\.gl|\\.io|\\.st|\\.to|http|www)', t):\n        return 1\n    if re.search(r'(goo\\.gl|tinyurl\\.com|ow\\.ly|cutt\\.ly|is\\.gd|lnk\\.to|rebrand\\.ly|bit\\.do|t\\.co)', t) and re.search(r'(subscri|suscribe|subcribe|check|buy|purchase|download|click|free|win|money|giveaway|my\\s+(channel|video))', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_priced_product_ad_spam",
+      "paradigm": "pattern",
+      "rationale": "货币价格+数码商品/交易词或域名，覆盖商品广告簇",
+      "code": "def lf_priced_product_ad_spam(text):\n    import re\n    t = text.lower()\n    price = re.search(r'(\\$\\s?\\d{1,4}|\\b\\d{2,4}\\s?(usd|dollars|euro|eur|gbp)\\b|\\bprice\\s*:?\\s*\\$?\\s*\\d{1,4})', t)\n    product = re.search(r'(ipad|iphone|galaxy|ps[34]\\b|xbox|fifa|gta|laptop|ultrabook|console|unlocked|\\d{1,3}\\s?gb\\b|brand\\s*new|vaio|macbook|tablet|\\bapple\\b)', t)\n    deal = re.search(r'(purchase|buy|order|sale|discount|cheap|bargain|for\\s+sale|in\\s+stock|available|\\bmoney\\b|\\bcash\\b|\\bsold\\b)', t)\n    domain = re.search(r'([a-z0-9\\-]{2,}\\s?\\.\\s?(com|net|nl|info|biz|co|ru|de|fr|shop|store)\\b|\\b\\w+\\s+com\\b)', t)\n    if price and (product or deal or domain):\n        return 1\n    if product and deal and domain:\n        return 1\n    if domain and re.search(r'(money|cash|price|discount|sale|buy|purchase|order|cheap)', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_channel_solicit_spam",
+      "paradigm": "pattern",
+      "rationale": "互订/回订及明文招揽访问自己频道或视频",
+      "code": "def lf_channel_solicit_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r'(sub4sub|sub\\s*4\\s*sub|sub\\s*for\\s*sub|subscribe\\s*back|sub\\s*back\\b|subscribe\\s*to\\s*(me|us|my)|sub\\s*to\\s*(me|us|my))', t):\n        return 1\n    if re.search(r'(check\\s*(out\\s*)?my\\s*(channel|video|page|site|store|playlist)|come\\s*(on|to|over\\s*to)?\\s*my\\s*channel|my\\s*channel\\s*(to\\s*watch|please|link|for)|watch\\s*my\\s*(youtube\\s*)?(video|channel)|go\\s*to\\s*my\\s*(channel|page|video)|new\\s*video\\s*(is\\s*)?(up|out|on)\\s*(on\\s*)?my|please\\s*(come|check|watch)\\s*(to\\s*)?my|follow\\s*my\\s*(channel|page))', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_promo_cta_density_spam",
+      "paradigm": "lexicon_balance",
+      "rationale": "多促销线索计数+文本后段CTA加权，覆盖长引流文",
+      "code": "def lf_promo_cta_density_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r'(like\\s+this\\s+comment|sub4sub|sub\\s*for\\s*sub|link\\s+in\\s+(bio|description)|click\\s+(here|the\\s*link)|check\\s+out\\s+my|win\\s+(a|the|free)\\s+\\w+|claim\\s+(your|now)|sign\\s+up|subscribe\\s+to\\s+my\\s+(channel|page))', t):\n        return 1\n    cues = [\n        r'\\bsubscri\\w*\\b', r'\\bsuscri\\w*\\b', r'\\bsubcri\\w*\\b',\n        r'check\\s+my\\s+(channel|video|page|site|store)', r'my\\s+(channel|video|page|site)\\b',\n        r'link\\s+in\\s+(bio|description|below)', r'follow\\s+(me|us|my)',\n        r'thumbs?\\s*up', r'share\\s+(this|the)\\s+(video|comment|channel)',\n        r'sub\\s+to\\s+(me|us|my)', r'purchase', r'order\\s+(now|today)',\n        r'giveaway', r'\\bdownload\\s+(now|here|app)', r'free\\s+(gift|download|iphone|ipad|ps4)'\n    ]\n    hits = 0\n    for c in cues:\n        if re.search(c, t):\n            hits += 1\n    if hits == 0:\n        return -1\n    late = t[int(len(t) * 0.6):]\n    late_cta = bool(re.search(r'(subscri\\w*|suscribe\\w*|subcribe\\w*|thumbs?\\s*up|check\\s+out|check\\s+my|click|link\\s+in|order|purchase|subscribe)', late))\n    if hits >= 2 or (hits >= 1 and late_cta and len(t) > 60):\n        return 1\n    return -1\n"
+    }
+  ]
+}

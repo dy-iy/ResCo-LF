@@ -1,0 +1,35 @@
+{
+  "summary": "覆盖负类失望转折/制作缺陷与正类观看价值/工艺赞誉，三负两正词库与模式互补。",
+  "candidates": [
+    {
+      "target": "lf_neg_disappoint_tail_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "负类：尾段失望/低质词净分压制早期褒扬。",
+      "code": "def lf_neg_disappoint_tail_balance(text):\n    t = text.lower()\n    n = len(t)\n    tail = t[int(n * 0.62):]\n    neg = ('disappoint', 'letdown', 'let down', 'waste of time', 'wasted my time', 'not worth', 'mediocre', 'forgettable', 'boring', 'dull', 'terrible', 'awful', 'poor', 'predictable', 'contrived', 'annoying', 'unfunny', 'ridiculous', 'pointless', 'falls flat', 'fell flat', 'failed', 'failure', 'bad', 'weak', 'garbage', 'trash', 'avoid', 'no real story', 'nothing happens')\n    pos = ('enjoy', 'great', 'excellent', 'wonderful', 'gripping', 'compelling', 'fun', 'loved', 'brilliant', 'memorable', 'impressive', 'hidden gem', 'a gem', 'classic', 'masterpiece', 'superb', 'fantastic', 'delightful')\n    nh = sum(t.count(w) for w in neg)\n    ph = sum(t.count(w) for w in pos)\n    tnh = sum(tail.count(w) for w in neg)\n    tph = sum(tail.count(w) for w in pos)\n    if nh + tnh < 2:\n        return -1\n    negscore = nh + 1.5 * tnh\n    posscore = ph + 1.5 * tph\n    if negscore >= posscore + 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "target": "lf_pos_worth_verdict_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "正类：值得观看与喜爱词在尾段净占优。",
+      "code": "def lf_pos_worth_verdict_balance(text):\n    t = text.lower()\n    n = len(t)\n    tail = t[int(n * 0.62):]\n    pos = ('worth watching', 'worth seeing', 'worth a look', 'worth your time', 'well worth', 'must see', 'must-see', 'give it a try', 'give it a chance', 'pleasant surprise', 'hidden gem', 'a gem', 'a classic', 'classic film', 'classic movie', 'masterpiece', 'loved it', 'loved this', 'enjoy', 'fun', 'entertaining', 'charming', 'delightful', 'gripping', 'compelling', 'solid', 'memorable', 'impressive', 'beautifully', 'well acted', 'well written', 'well-crafted', 'hilarious', 'heartfelt', 'satisfying', 'great fun', 'great movie', 'great film')\n    neg = ('not worth', 'waste of time', 'wasted my time', 'boring', 'dull', 'disappoint', 'terrible', 'awful', 'bad', 'poor', 'avoid', 'unwatchable', 'pointless', 'fell asleep', 'hated', 'no story', 'nothing happens')\n    ph = sum(t.count(w) for w in pos)\n    nh = sum(t.count(w) for w in neg)\n    tph = sum(tail.count(w) for w in pos)\n    tnh = sum(tail.count(w) for w in neg)\n    if 'not worth' in t:\n        nh += 1\n        if 'not worth' in tail:\n            tnh += 1\n    if ph + tph < 2:\n        return -1\n    posscore = ph + 1.5 * tph\n    negscore = nh + 1.5 * tnh\n    if posscore >= negscore + 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "target": "lf_neg_frustration_pattern",
+      "paradigm": "pattern",
+      "rationale": "负类：明确第一人称厌恶/弃看短语模式。",
+      "code": "def lf_neg_frustration_pattern(text):\n    import re\n    t = text.lower()\n    pat = r'''i (really )?hated (this|it|the movie|the film|every minute)|i (didn't|did not|don't|do not) (really )?like (this|it|the movie|the film)|i (couldn't|could not|can't|cannot) stand|i was (so |really )?bored|(nearly |almost )?fell asleep|want(s|ed)? (my|the) money back|waste of (my )?time|wasted (my )?(time|two hours|a couple of hours|hours)|regret (watching|seeing)|avoid (this|the) (movie|film)|stay away from (this|the)|do(n't| not) bother|turn (it|this) off|unwatchable|not worth (watching|seeing|your time)|one of the worst|worst (movie|film) i|(absolute|complete|total) (garbage|trash|mess|disaster)|wish i (hadn't|didn't)|forget (this|the) (movie|film)'''\n    if re.search(pat, t):\n        return 0\n    return -1\n"
+    },
+    {
+      "target": "lf_pos_craft_praise_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "正类：表演与工艺赞誉词净分覆盖正残差。",
+      "code": "def lf_pos_craft_praise_balance(text):\n    t = text.lower()\n    n = len(t)\n    tail = t[int(n * 0.62):]\n    pos = ('excellent', 'amazing', 'wonderful', 'brilliant', 'superb', 'fantastic', 'terrific', 'impressive', 'remarkable', 'masterpiece', 'hidden gem', 'a gem', 'real gem', 'a classic', 'classic film', 'classic movie', 'delightful', 'charming', 'hilarious', 'powerful', 'heartfelt', 'satisfying', 'beautifully', 'well-crafted', 'well written', 'well acted', 'great performance', 'strong performance', 'standout', 'memorable', 'perfect', 'top-notch', 'first-rate', 'a joy to watch')\n    neg = ('terrible', 'awful', 'horrible', 'dreadful', 'boring', 'dull', 'bad', 'poor', 'weak', 'a mess', 'complete mess', 'total mess', 'disaster', 'garbage', 'trash', 'waste', 'disappoint', 'unwatchable', 'pointless', 'predictable', 'contrived', 'amateur', 'wooden')\n    ph = sum(t.count(w) for w in pos)\n    nh = sum(t.count(w) for w in neg)\n    tph = sum(tail.count(w) for w in pos)\n    tnh = sum(tail.count(w) for w in neg)\n    if ph + tph < 2:\n        return -1\n    posscore = ph + 1.5 * tph\n    negscore = nh + 1.5 * tnh\n    if posscore >= negscore + 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "target": "lf_neg_craft_critique_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "负类：剧本导演缺陷批评词净分覆盖技术负残差。",
+      "code": "def lf_neg_craft_critique_balance(text):\n    t = text.lower()\n    n = len(t)\n    tail = t[int(n * 0.62):]\n    neg = ('bad script', 'poor script', 'weak script', 'bad writing', 'poor writing', 'poorly written', 'badly written', 'bad acting', 'poor acting', 'wooden acting', 'wooden performance', 'bad direction', 'poor direction', 'poorly directed', 'badly directed', 'cliche', 'predictable', 'contrived', 'underdeveloped', 'pointless', 'nothing happens', 'no real story', 'no story', 'no plot', 'falls apart', 'falls flat', 'fell flat', 'fails to', 'failed to', 'wasted potential', 'missed opportunit', 'not funny', 'not scary', 'not interesting', 'never gets', 'doesn't work', 'does not work', 'didn't work', 'did not work', 'boring', 'dull', 'tedious', 'overlong', 'too long', 'dragged out', 'needs editing', 'could have been shorter', 'incoherent', 'muddled', 'amateurish', 'cheap')\n    pos = ('excellent', 'great', 'wonderful', 'brilliant', 'amazing', 'superb', 'fantastic', 'masterpiece', 'hidden gem', 'a gem', 'gripping', 'enjoyable', 'well written', 'well acted', 'well-crafted', 'well directed', 'memorable', 'impressive')\n    nh = sum(t.count(w) for w in neg)\n    ph = sum(t.count(w) for w in pos)\n    tnh = sum(tail.count(w) for w in neg)\n    tph = sum(tail.count(w) for w in pos)\n    if nh + tnh < 2:\n        return -1\n    negscore = nh + 1.5 * tnh\n    posscore = ph + 1.5 * tph\n    if negscore >= posscore + 2:\n        return 0\n    return -1\n"
+    }
+  ]
+}

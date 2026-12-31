@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "class1:女性条件限制/能力贬低/RT负评；class0:MKR话题/反歧视元评论",
+    "PrecisionSurgeon": "收紧三个LF的语境守卫：排除媒体/个体指代及性别角色贬损模式，保留原覆盖。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sexist_female_condition",
+      "paradigm": "pattern",
+      "rationale": "条件式女性应/不应做某事，扩展现有exclusion",
+      "code": "def lf_sexist_female_condition(text):\n    import re\n    t = text.lower()\n    guard = re.search(r\"\\b(equal|equality|rights|respect|paid|discriminat|empower|support|choose|strong|independent|powerful|smart|capable)\\b\", t)\n    if guard:\n        return -1\n    if re.search(r\"\\bif\\s+(you('?re| are)|u r|ur)\\s+(a\\s+)?(female|woman|girl|lady|chick)\\b\", t) and re.search(r\"\\b(need to|should|must|gotta|have to|can't|cannot|don't|know your|belong|never|only)\\b\", t):\n        return 1\n    if re.search(r\"\\b(women|woman|females|girls?)\\b[^.!?\\n]{0,25}\\b(can't|cannot|shouldn't|don't|do not|doesn't|must not|never)\\b\", t):\n        return 1\n    if re.search(r\"\\b(women|woman|females|girls?)\\s+(should|must|need to|gotta|have to)\\b[^.!?\\n]{0,40}\\b(kitchen|home|cook|clean|obey|serve|submit|quiet|pretty|belong|place|seen and not heard|not (work|lead|drive|referee|coach|fight|speak))\\b\", t):\n        return 1\n    if re.search(r\"\\b(women|woman|females|girls?)\\b[^.!?\\n]{0,30}\\b(don't|do not|doesn't|shouldn't|not)\\b[^.!?\\n]{0,20}\\b(belong|place|allowed|qualified)\\b\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sexist_gender_inferiority",
+      "paradigm": "pattern",
+      "rationale": "性别群体+贬损形容词或能力否定，跨事件泛化",
+      "code": "def lf_sexist_gender_inferiority(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(people|someone|some|they)\\s+(say|claim|think|assume)\\b|\\b(sexist|sexism|stereotype|myth)\\b\", t):\n        return -1\n    if re.search(r\"\\b(women|woman|females|girls)\\b[^.!?\\n]{0,30}\\b(are|is|r)\\b[^.!?\\n]{0,25}\\b(too|so|such|by far|most|the most)?\\s*(emotional|irrational|crazy|weak|stupid|dumb|lousy|inferior|shallow|fickle|incompetent|useless|bad|worse|less (smart|capable|intelligent|strong)|not as (smart|capable|intelligent|strong)|objects|property|baby|machines?)\\b\", t):\n        return 1\n    if re.search(r\"\\b(women|females|girls)\\b[^.!?\\n]{0,20}\\b(can't|cannot|couldn't|shouldn't|don't|do not|are not|aren't|never)\\b[^.!?\\n]{0,25}\\b(drive|driving|coach|referee|lead|think|logic|math|science|sport|compete|play|fight|fix|work)\\b\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sexist_rt_gender_putdown",
+      "paradigm": "structural",
+      "rationale": "RT+性别群体+贬损/排斥谓词，利用rt线索",
+      "code": "def lf_sexist_rt_gender_putdown(text):\n    import re\n    t = text.strip().lower()\n    if not (t.startswith(\"rt \") or t.startswith(\"rt@\") or t.startswith(\"rt:\")):\n        return -1\n    if not re.search(r\"\\b(women|woman|females?|girls?|men|males?)\\b\", t):\n        return -1\n    if re.search(r\"\\b(people|someone|when (people|someone|they)|if (people|someone|you))\\s+(say|claim|think|assume|tell)\\b|\\b(sexist|sexism|stereotype|misogyn|wrong to say)\\b\", t):\n        return -1\n    if re.search(r\"\\b(can't|cannot|shouldn't|not belong|don't belong|doesn't belong|lousy|inferior|stupid|dumb|emotional|irrational|too weak|not as good|bug me|make me sick|ruin|destroy|can't stand|hate|worse than|no place|bad at|incompetent|useless)\\b\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_nonsexist_mkr_topic",
+      "paradigm": "structural",
+      "rationale": "MKR话题为中性娱乐讨论，具高精度泛化信号",
+      "code": "def lf_nonsexist_mkr_topic(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"#mkr\\b|\\bmy kitchen rules\\b\", t):\n        return -1\n    if re.search(r\"\\b(women|woman|female|girls?)\\b[^.!?\\n]{0,30}\\b(can't|cannot|shouldn't|don't belong|not belong|inferior|stupid|dumb|too emotional|lousy|bad at|useless|should be in the kitchen|obey)\\b\", t):\n        return -1\n    if re.search(r\"\\b(sexist|sexism|misogyn)\\b\", t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_nonsexist_condemn_sexism",
+      "paradigm": "structural",
+      "rationale": "明确批评性别歧视的元评论，与否认式区分",
+      "code": "def lf_nonsexist_condemn_sexism(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(not|isn't|ain't|no)\\s+(a\\s+)?sexist\\b|#notsexist\\b|#nosexist\\b\", t):\n        return -1\n    if re.search(r\"\\b(that|this|it|he|she|they|you)(?:'s|\\s+(?:is|was|are|was being|are being))\\s+(?:so\\s+|really\\s+|very\\s+|such\\s+|being\\s+)?(?:sexist|misogyn\\w*|chauvinist\\w*|sexism)\\b\", t):\n        return 0\n    if re.search(r\"\\b(calling out|called out|call out|stop|against|end|fight|combat)\\s+(the\\s+)?(sexism|sexist|misogyny|patriarchy)\\b\", t):\n        return 0\n    if re.search(r\"\\b(sexist|sexism|misogyny)\\s+(to|is|are)\\s+(say|saying|think|wrong|bad|unacceptable)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_nonsexist_womensday_tag",
+      "paradigm": "surgery",
+      "rationale": "增加反女权与性别角色刻板守卫，避免节日标签误判",
+      "code": "def lf_nonsexist_womensday_tag(text):\n    import re\n    t = text.lower()\n    if not re.search(r'#\\s?(womensday|internationalwomensday|adaywithoutwomen|womensrights|girlpower|iwd|dayofthegirl|womenofimpact)', t):\n        return -1\n    if re.search(r'\\b(bitch|slut|whore|stupid|idiot|hate|kill|rape|disgusting|vile|kitchen|sandwich|shut up)\\b', t):\n        return -1\n    if re.search(r\"\\b(real man|good wife|wives and mothers|best man for the job|men can|woman(?:'|’)s?\\s+place|not supposed to)\\b\", t):\n        return -1\n    if re.search(r\"(?:don(?:'|’)t|doesn(?:'|’)t|shouldn(?:'|’)t|should not)\\s+(?:belong|do|fit|be|wrestle)\", t):\n        return -1\n    if re.search(r'\\b(?:insecure|stupid|dumb|ugly|hateful|radical|toxic|fake)\\s+feminist\\b', t):\n        return -1\n    if re.search(r'\\b(?:women|woman|girls?|females?)[^.!?\\n]{0,60}\\b(?:created|meant|supposed|designed|born)\\b', t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sexist_disclaimer",
+      "paradigm": "surgery",
+      "rationale": "排除影视角色语境与特指个体，保留群体说教触发",
+      "code": "def lf_sexist_disclaimer(text):\n    import re\n    t = text.lower()\n    m = re.search(r\"\\bnot (?:to be |being )?sexist[, ]+but\\b[^.!?\\n]{0,65}\\b(?:women|woman|girls?|females?)\\b\", t)\n    if not m:\n        return -1\n    if re.search(r'\\b(characters?|movies?|films?|casting|recast|remake|comics?|superhero|actors?|actresses?|hollywood|fictional?)\\b', t):\n        return -1\n    if re.search(r'\\b(?:that|this|the)\\s+(?:woman|girl|female)\\b', t):\n        return -1\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_nonsexist_url_report",
+      "paradigm": "surgery",
+      "rationale": "补充性别排斥/免责声明/思维定式守卫，URL不再放行",
+      "code": "def lf_nonsexist_url_report(text):\n    import re\n    t = text.lower()\n    if 'http' not in t:\n        return -1\n    if not re.search(r'\\b(women|woman|girls|girl|female|feminist|womensday|adaywithoutwomen)\\b', t):\n        return -1\n    if re.search(r'\\b(bitch|slut|whore|stupid|idiot|shut up|hate|kill|rape|disgusting|vile|pathetic)\\b', t):\n        return -1\n    if re.search(r\"\\b(?:shouldn(?:'|’)t|should not|don(?:'|’)t belong|doesn(?:'|’)t belong|not supposed to|wrong for|not sexist but|real man|good wife|wives and mothers|kitchen|sandwich|men can|woman(?:'|’)s?\\s+mindset|women do .{0,20}cook|women do .{0,20}clean)\\b\", t):\n        return -1\n    return 0\n"
+    }
+  ]
+}

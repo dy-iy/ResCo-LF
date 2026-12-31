@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "覆盖Business零售/债务市场、Sports得分叙事、World灾害伤亡、SciTech硬件标准",
+    "PrecisionSurgeon": "三LF删除均亏分，全部保留并收紧：去ticker与股市场词、限卫星语境、加产品/财务守卫"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_retail_consumer",
+      "paradigm": "lexicon_balance",
+      "rationale": "Business零售消费与价格线索，排除纯体育科技",
+      "code": "def lf_business_retail_consumer(text):\n    import re\n    t = text.lower()\n    retail = ['holiday shopping', 'shopping season', 'retail', 'retailer', 'consumer confidence', 'consumer spending', 'same-store', 'merchants', 'wal-mart', 'target corp', 'home depot', 'sales']\n    fin = ['prices', 'oil prices', 'shares', 'stocks', 'percent', 'billion', 'profit', 'revenue', 'investor', 'bankruptcy', 'chief executive', 'wall street', 'economy', 'inflation', 'interest rates']\n    r = sum(1 for w in retail if w in t)\n    f = sum(1 for w in fin if w in t)\n    if ('game' in t or 'scored' in t or 'coach' in t) and not ('shares' in t or 'percent' in t or 'company' in t):\n        return -1\n    if r >= 1 and f >= 1:\n        return 2\n    if f >= 2 and ('company' in t or 'reuters' in t or 'corp' in t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_scoring_narrative",
+      "paradigm": "lexicon_balance",
+      "rationale": "Sports得分/教练/赛事叙事，排除视频游戏",
+      "code": "def lf_sports_scoring_narrative(text):\n    import re\n    t = text.lower()\n    strong = ['scored', 'points', 'victory', 'coach', 'overtime', 'touchdown', 'rebound', 'home run', 'homer', 'goal', 'league', 'cup', 'tournament', 'innings', 'pitcher', 'quarterback', 'basket', 'free throw']\n    weak = ['game', 'night', 'season', 'team', 'playing', 'against', 'host', 'visit', 'friday', 'saturday', 'sunday', 'monday', 'thursday']\n    s = sum(1 for w in strong if w in t)\n    if re.search(r'\\bwin(s|ning)?\\b', t):\n        s += 1\n    if re.search(r'\\bmatch\\b', t):\n        s += 1\n    k = sum(1 for w in weak if w in t)\n    if 'video game' in t and s == 0:\n        return -1\n    if s >= 2 or (s >= 1 and k >= 1):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_disaster_casualty",
+      "paradigm": "lexicon_balance",
+      "rationale": "World灾害伤亡与官方信源，覆盖人道危机",
+      "code": "def lf_world_disaster_casualty(text):\n    import re\n    t = ' ' + text.lower() + ' '\n    disaster = ['flood', 'landslide', 'typhoon', 'hurricane', 'earthquake', 'heavy rain', 'storm', 'mudslide', 'drought', 'famine', 'epidemic', 'explosion', 'bomb', 'crash', 'wildfire', 'violence', 'clashes', 'fighting']\n    casualty = ['killed', 'dead', 'deaths', 'death toll', 'wounded', 'injured', 'casualties', 'missing']\n    official = ['officials said', 'police said', 'authorities', 'reuters', 'afp', 'government', 'minister', 'military', 'rebels', 'united nations', 'aid', 'refugees']\n    d = sum(1 for w in disaster if w in t)\n    c = sum(1 for w in casualty if w in t)\n    o = sum(1 for w in official if w in t)\n    if d >= 1 and c >= 1:\n        return 0\n    if c >= 1 and o >= 1 and (d >= 1 or 'attack' in t or 'war' in t or 'troops' in t):\n        return 0\n    if d >= 1 and o >= 1 and ('people' in t or 'region' in t or 'country' in t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_digital_hardware",
+      "paradigm": "lexicon_balance",
+      "rationale": "SciTech硬件/标准/网络，金融词主导则弃权",
+      "code": "def lf_tech_digital_hardware(text):\n    import re\n    t = text.lower()\n    core = ['microsoft', 'linux', 'hd dvd', 'blu-ray', 'optical disc', 'video game', 'handheld', 'game console', 'browser', 'firefox', 'operating system', 'windows', 'intel', 'microprocessor', 'spacecraft', 'satellite', 'genome', 'nanotech', 'broadband', 'wireless', 'search engine', 'web site', 'online service']\n    tech = ['web', 'technology', 'users', 'video', 'mobile', 'phones', 'version', 'digital', 'device', 'screen', 'chip', 'download', 'streaming', 'network', 'server', 'platform']\n    finance = ['profit', 'shares', 'revenue', 'earnings', 'percent', 'billion', 'sales', 'investor', 'stock']\n    c = sum(1 for w in core if w in t)\n    k = sum(1 for w in tech if w in t)\n    f = sum(1 for w in finance if w in t)\n    if f >= 2 and c == 0:\n        return -1\n    if c >= 1 and k >= 1:\n        return 3\n    if c >= 2:\n        return 3\n    if k >= 3 and ('new' in t or 'launch' in t or 'said' in t):\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_market_debt",
+      "paradigm": "pattern",
+      "rationale": "Business破产债务与股价波动，排除收购类过拟合词",
+      "code": "def lf_business_market_debt(text):\n    import re\n    t = text.lower()\n    distress = ['bankruptcy', 'liquidation', 'creditor', 'creditors', 'insolvent', 'default', 'debt', 'bondholder', 'restructuring', 'forced sale', 'up for sale', 'sell its', 'sell the', 'divest']\n    market = ['shares', 'stocks', 'stock', 'investor', 'investors', 'wall street', 'nyse', 'nasdaq']\n    finance = ['percent', 'billion', 'million', 'profit', 'revenue', 'sales', 'loss', 'prices']\n    if any(w in t for w in distress):\n        if ('company' in t or 'corp' in t or 'group' in t or 'shares' in t or 'reuters' in t or 'said' in t):\n            return 2\n    if any(w in t for w in market) and any(w in t for w in finance):\n        if re.search(r'\\b(rose|fell|gained|lost|closed|higher|lower|up|down|slipped|surged|dropped)\\b', t):\n            return 2\n    if re.search(r'\\b(shares?|stock)\\b.{0,40}\\b(percent|%)\\b', t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_business_corporate_action",
+      "paradigm": "surgery",
+      "rationale": "去nasdaq/nyse/裸takeover，需公司语境，术语改词边界",
+      "code": "def lf_business_corporate_action(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(?:hostile takeover|takeover bid|takeover offer|buyout|acquisition|merger|dividend|ipo|stock split|earnings per share|quarterly (?:profit|earnings|results|revenue|sales))\\b', t):\n        if re.search(r'\\b(?:galaxy|galaxies|astronomers|telescope|nebula|observatory)\\b', t) and not re.search(r'\\b(?:company|corp|inc|shareholders|stock)\\b', t):\n            return ABSTAIN\n        return 2\n    if re.search(r'\\btakeover\\b', t) and re.search(r'\\b(?:company|corp|inc|board|shareholders|stock|bid)\\b', t):\n        return 2\n    terms = ['shares', 'profit', 'revenue', 'earnings', 'sales', 'stake', 'analyst', 'chief executive', 'board of directors', 'quarterly', 'shareholders']\n    n = 0\n    for w in terms:\n        if re.search(r'\\b' + w + r'\\b', t):\n            n += 1\n    if n >= 3:\n        return 2\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "paradigm": "surgery",
+      "rationale": "财务/行情语境且无产品发布词时弃权；internet需非立法语境",
+      "code": "def lf_technology_computing(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(?:software|computer|computers|cybersecurity|operating system|search engine|microchip|semiconductors?|microprocessors?|internet security|internet service|internet company|web browser|smartphones?)\\b', t):\n        if re.search(r'\\b(?:stocks?|shares|revenue|profit|profits|earnings|forecast|analyst|downgrade|quarter|quarterly|billion|million|takeover|bid|merger|acquisition)\\b|\\$', t) and not re.search(r'\\b(?:launch|launches|launched|release|releases|released|unveil|unveiled|unveils|patch|update|upgrade|version|bug|virus|vulnerability)\\b', t):\n            return ABSTAIN\n        return 3\n    if re.search(r'\\binternet\\b', t):\n        if re.search(r'\\b(?:tax|taxes|taxing|taxation|bill|legislation|congress|congressional|senate|regulation|governments?)\\b', t):\n            return ABSTAIN\n        if re.search(r'\\b(?:broadband|website|web site|online|network|browser|portal|dot-com|e-commerce|email|e-mail)\\b', t):\n            return 3\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_science",
+      "paradigm": "surgery",
+      "rationale": "satellite仅在非广播/公司语境触发，科学词需研究语境",
+      "code": "def lf_technology_science(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(?:nasa|spacecraft|astronomers?|genome|mars rover|stem cells?|telescope|nebula|galaxy|galaxies|space station|asteroid|comet|dna|fossil|dinosaurs?|particle physics)\\b', t):\n        return 3\n    if re.search(r'\\bsatellites?\\b', t):\n        if re.search(r'\\bsatellites?\\s+(?:images?|photos?|pictures?|news conference|broadcasts?|tv|television|channels?|radio|dish|telephone|phone|feeds?)\\b', t):\n            return ABSTAIN\n        if re.search(r'\\b(?:stock|stocks|shares|inc|corp|company|analyst|trading|chief executive|revenue|profit|merger|acquisition)\\b', t):\n            return ABSTAIN\n        return 3\n    if re.search(r'\\b(?:scientists?|researchers?)\\b', t) and re.search(r'\\b(?:discover(?:ed|y)?|study|studies|research|experiment|molecule|cells?|dna|species|physics|biology|genetic)\\b', t):\n        return 3\n    return ABSTAIN\n"
+    }
+  ]
+}

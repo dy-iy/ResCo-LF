@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF (w/o Residual Guidance)",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 优先补足non-spam召回：新增测试请求、@对话、闲聊脏话、求助问答与反驳纠正规则，避开促销词。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_disagreement_correction",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "识别对视频或观点的反驳纠正，非广告"
+    },
+    {
+      "action": "add",
+      "target": "lf_tech_help_question",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "识别关于设备功能/兼容性的求助问句"
+    },
+    {
+      "action": "add",
+      "target": "lf_conversational_mention_reply",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "识别@用户展开的普通对话回复，排除广告词"
+    },
+    {
+      "action": "add",
+      "target": "lf_viewer_test_request",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "识别请作者测试/对比设备的长评论，排除促销词"
+    }
+  ]
+}

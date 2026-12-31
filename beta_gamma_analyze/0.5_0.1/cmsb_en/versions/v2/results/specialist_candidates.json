@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补齐非性别歧视(链接报道/女性话题标签/赞赏语境)与性别歧视(排斥性负面意见/群体贬损)残差子簇",
+    "PrecisionSurgeon": "收紧否认-转折型性别歧视LF：仅保留群体层面评论，排除指向特定个体及性别转换陈述"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_nonsexist_link_women_topic",
+      "paradigm": "structural",
+      "rationale": "带链接且谈女性议题、无贬损词的报道/中性分享",
+      "code": "def lf_new_nonsexist_link_women_topic(text):\n    import re\n    t = text.lower()\n    if not (\"http://\" in t or \"https://\" in t or \"www.\" in t or \"t.co/\" in t):\n        return -1\n    if not re.search(r\"\\b(women|woman|girls?|female|feminist|mothers?|mums?|moms?|wife|daughter|sister|she|her)\\b\", t):\n        return -1\n    hostile = (r\"(bitch|whore|slut|cunt|stupid|dumb|idiot|shut up|annoying|disgusting|vile|pathetic|useless|inferior\"\n               r\"|kitchen|sandwich|barefoot|real man|make a woman cry|women should|women belong|shouldn'?t|not capable|weaker sex)\")\n    if re.search(hostile, t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_nonsexist_womens_hashtag",
+      "paradigm": "pattern",
+      "rationale": "女性主题标签+正向庆祝/致敬语境且无贬损措辞",
+      "code": "def lf_new_nonsexist_womens_hashtag(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"#(women'?s?day\\w*|internationalwomensday|adaywithoutwomen|womensrights|girlpower|womenempowerment|equality|feminism|feminists?)\\b\", t):\n        return -1\n    hostile = (r\"(bitch|whore|slut|cunt|stupid|dumb|idiot|shut up|annoying|disgusting|vile|pathetic|useless|inferior\"\n               r\"|kitchen|sandwich|barefoot|real man|make a woman cry|protect women|women should|women belong|shouldn'?t|not capable|weaker sex|worse than)\")\n    if re.search(hostile, t):\n        return -1\n    pos = (r\"(happy|celebrat|proud|thank|love|respect|beautiful|powerful|amazing|strong|brilliant|salute\"\n           r\"|appreciate|empower|succeed|wish|joy|bless|inspiring|hero|great|champion|equal)\")\n    if re.search(pos, t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_nonsexist_appreciation_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "对女性的正面赞赏/爱意词组净分，无贬损线索才投票",
+      "code": "def lf_new_nonsexist_appreciation_lex(text):\n    t = text.lower()\n    pos = [\"love of a woman\", \"love women\", \"love of women\", \"love a woman\",\n           \"women are beautiful\", \"women are powerful\", \"women are strong\", \"women are amazing\",\n           \"women are awesome\", \"strong women\", \"amazing women\", \"powerful women\", \"brilliant women\",\n           \"respect women\", \"support women\", \"proud of women\", \"women's achievements\", \"women leaders\",\n           \"women are incredible\", \"beautiful women\", \"wonderful women\", \"women are the best\",\n           \"girls are amazing\", \"women deserve\", \"women's rights\", \"gender equality\",\n           \"women can do anything\", \"great women\", \"empowered women\", \"women are gems\"]\n    neg = [\"bitch\", \"whore\", \"slut\", \"cunt\", \"stupid\", \"dumb\", \"idiot\", \"shut up\", \"annoying\",\n           \"disgusting\", \"vile\", \"pathetic\", \"useless\", \"inferior\", \"kitchen\", \"sandwich\", \"barefoot\",\n           \"too emotional\", \"shouldn't be allowed\", \"women can't\", \"women drivers\", \"hate women\",\n           \"can't stand women\", \"bug me\", \"don't like women\", \"real man\", \"make a woman cry\", \"women belong\"]\n    p = 0\n    for w in pos:\n        if w in t:\n            p += 1\n    n = 0\n    for w in neg:\n        if w in t:\n            n += 1\n    if n > 0:\n        return -1\n    if p >= 1 and (p - n) >= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_sexist_negative_opinion_women",
+      "paradigm": "pattern",
+      "rationale": "针对女性/女性从业者的排斥性负面意见与不适合论",
+      "code": "def lf_new_sexist_negative_opinion_women(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(women|woman|females?|girls?|ladies|she|her|feminists?)\\b\", t):\n        return -1\n    if re.search(r\"(don'?t like|do not like|not a fan of|can'?t stand)\\s+(how|when|that|why|the way)\\b[^.]{0,30}\\b(women|woman|girls?|females?)\\b\", t):\n        return -1\n    gens = r\"\\b(women|woman|females?|girls?|ladies|commentator|sportscaster|referee|anchor|host|reporter|pundit|driver)\\b\"\n    pats = [\n        r\"(don'?t like|do not like|not a fan of|can'?t stand|can not stand|won'?t date|wouldn'?t date|never date)[^.]{0,45}\" + gens,\n        gens + r\"[\\w']{0,18}\\s+[^.]{0,30}\\b(bug me|bugs me|bother me|annoy|irritat|embarr?as{1,2}|a joke|too much|terrible|awful|useless|pathetic)\\b\",\n        r\"(can'?t see|wouldn'?t vote|would never vote|couldn'?t vote|never vote)[^.]{0,45}\\b(woman|women|female|girl)\\b\",\n        r\"\\b(woman|women|female|females?|girl)\\b[^.]{0,35}\\b(wouldn'?t vote|shouldn'?t be allowed|shouldn'?t be in|shouldn'?t be playing|should be at home|belong in the kitchen|make me a sandwich|inferior to men|less capable|too emotional|no business|know their place|their place is)\\b\",\n        r\"\\b(real man|make a woman cry|women belong|women should be|women must be)\\b\",\n    ]\n    for p in pats:\n        if re.search(p, t):\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_new_sexist_group_generalization",
+      "paradigm": "structural",
+      "rationale": "把负面特质/能力不足泛化到整个女性群体的断言",
+      "code": "def lf_new_sexist_group_generalization(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(women|woman|girls?|females?)\\b\", t):\n        return -1\n    if re.search(r\"(not|never|aren'?t)\\s+(inferior|weak|stupid|dumb|less capable|useless|incapable|less intelligent)\", t):\n        return -1\n    pats = [\n        r\"\\b(women|girls|females)\\s+(are|r|is|be|all|just|such|so|too|very|really|like|always)\\s+[^.]{0,20}\\b(stupid|dumb|emotional|drama|dramatic|annoying|inferior|incompetent|useless|weak|terrible|horrible|worse|irresponsible|pathetic|a joke|bad at|disgusting|nothing but|not capable|unfit|trouble)\\b\",\n        r\"\\ball (women|girls|females)\\b[^.]{0,30}\\b(are|be|like|want|need|think|do)\\b[^.]{0,20}\\b(stupid|dumb|emotional|drama|annoying|inferior|bad|terrible|worse|irresponsible|pathetic|a joke|nothing|useless|weak|incompetent|can'?t)\\b\",\n        r\"\\b(women|girls|females)\\s+(can'?t|cannot|could never|aren'?t capable of|are unable to)\\s+(drive|think|lead|cook|play|understand|handle|be leaders?|be president|be trusted|do anything|do the job|be in charge|compete|vote|read|write)\\b\",\n        r\"\\b(women|girls|females)\\s+(should|must|need to)\\s+(stay at home|be at home|be in the kitchen|learn to cook|know their place|be seen|obey|serve|submit|serve men)\\b\",\n        r\"\\b(barefoot|back to the kitchen|in the kitchen|women drivers|woman driver|make me a sandwich|women belong|their place is)\\b\",\n    ]\n    for p in pats:\n        if re.search(p, t):\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sexist_disclaimer",
+      "paradigm": "surgery",
+      "rationale": "排除that/a woman等个体指称与he's a woman式谓语，仅保留群体泛指评论",
+      "code": "def lf_sexist_disclaimer(text):\n    import re\n\n    t = text.lower()\n    m = re.search(r\"\\bnot (?:to be |being )?sexist[, ]+but\\b([^.!?\\n]{0,65})\", t)\n    if not m:\n        return ABSTAIN\n    tail = m.group(1)\n    if not re.search(r\"\\b(?:women|woman|girl|girls|female|females)\\b\", tail):\n        return ABSTAIN\n    if re.search(r\"\\b(?:is|was|were|are|be|been|being|become|becomes|became|now|[a-z]+'?s)\\s+a\\s+(?:woman|girl|female)\\b\", tail):\n        return ABSTAIN\n    plural = re.search(r\"\\b(?:women|girls|females)\\b\", tail)\n    generic_singular = re.search(\n        r\"\\b(?:every|any|each|no)\\s+(?:woman|girl|female)\\b\"\n        r\"|\\b(?:a|the)\\s+(?:woman|girl|female)'s\\b\"\n        r\"|\\bas a woman\\b\"\n        r\"|\\ba\\s+(?:woman|girl|female)\\s+(?:should|can|could|must|can't|cannot|needs|belongs|is expected)\\b\",\n        tail,\n    )\n    if re.search(r\"\\b(?:that|this|the|his|her|my|some|one|a)\\s+(?:woman|girl|female)\\b(?!')\", tail):\n        if not plural and not generic_singular:\n            return ABSTAIN\n    if plural or generic_singular:\n        return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

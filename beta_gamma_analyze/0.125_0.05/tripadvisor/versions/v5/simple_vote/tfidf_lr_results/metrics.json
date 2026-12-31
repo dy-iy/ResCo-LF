@@ -1,0 +1,149 @@
+{
+  "lf_version": "v5",
+  "aggregator": "simple_vote",
+  "model": "tfidf_logistic_regression",
+  "train": {
+    "total": 12815,
+    "used": 10559,
+    "abstained_removed": 2256,
+    "0": 2001,
+    "1": 8558
+  },
+  "config": {
+    "sklearn_version": "1.7.2",
+    "vectorizer": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 100000,
+      "sublinear_tf": true,
+      "vocabulary_size": 100000
+    },
+    "logistic_regression": {
+      "C": 10.0,
+      "solver": "liblinear",
+      "max_iter": 2000,
+      "random_state": 42,
+      "class_weight": null
+    },
+    "training_target": "non-abstained train hard weak_label",
+    "selection": "valid positive F1; ties use first C",
+    "prediction": "argmax; no abstention",
+    "class_order": [
+      "0",
+      "1"
+    ],
+    "upstream_label_model": {
+      "library": "simple_vote",
+      "fit_split": null,
+      "gold_used_for_fit": false,
+      "train_gold_used_for_fit": false,
+      "test_gold_used_for_fit": false,
+      "validation_gold_usage": "evaluation_only",
+      "class_balance_source": "not_used",
+      "probability_class_order": [
+        "0",
+        "1"
+      ],
+      "vote_weight": 1,
+      "tie_break_policy": "abstain",
+      "all_abstain_policy": "abstain",
+      "probability_meaning": "fraction_of_non_abstain_votes; all_abstain_placeholder=uniform"
+    }
+  },
+  "tuning": [
+    {
+      "C": 0.1,
+      "selection_score": 0.9046762589928058,
+      "macro_f1": 0.46159738875566214,
+      "accuracy": 0.8262295081967214
+    },
+    {
+      "C": 1.0,
+      "selection_score": 0.9622037155669443,
+      "macro_f1": 0.8714364302741784,
+      "accuracy": 0.9355191256830601
+    },
+    {
+      "C": 10.0,
+      "selection_score": 0.9712041884816754,
+      "macro_f1": 0.9127544121216324,
+      "accuracy": 0.9519125683060109
+    }
+  ],
+  "valid": {
+    "n_samples": 1830,
+    "accuracy": 0.9519125683060109,
+    "0": {
+      "support": 321,
+      "precision": 0.911660777385159,
+      "recall": 0.8037383177570093,
+      "f1": 0.8543046357615894
+    },
+    "1": {
+      "support": 1509,
+      "precision": 0.9592760180995475,
+      "recall": 0.9834327369118622,
+      "f1": 0.9712041884816754
+    },
+    "macro_f1": 0.9127544121216324,
+    "confusion_matrix": [
+      [
+        258,
+        63
+      ],
+      [
+        25,
+        1484
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 3662,
+    "accuracy": 0.9620425996723102,
+    "0": {
+      "support": 643,
+      "precision": 0.9359861591695502,
+      "recall": 0.8413685847589425,
+      "f1": 0.8861588861588862
+    },
+    "1": {
+      "support": 3019,
+      "precision": 0.9669260700389105,
+      "recall": 0.9877442861874793,
+      "f1": 0.9772243159102081
+    },
+    "macro_f1": 0.9316916010345471,
+    "confusion_matrix": [
+      [
+        541,
+        102
+      ],
+      [
+        37,
+        2982
+      ]
+    ]
+  },
+  "input_sha256": {
+    "versions/v5/simple_vote/weak_labels.csv": "6b98eaf4b184cfe3fcb3272de5f6b796a28f2009539846b1492e34cbf4777639",
+    "versions/v5/simple_vote/metrics.json": "df3d18d60a6862b06322a0a638af2e7ed541d0c2d68980bc683cbb74db642e35",
+    "versions/v5/lfs.py": "389a394ac0ba86dbc9506c51a64b8c40a71314e3fd643766f0ab08639955ae89",
+    "data/split.json": "5660246bf05c1818b39b17a858f9cf0be27e522a4ab62799a913888fff32bfb2",
+    "data/train.csv": "2a7f36967225ca1c47824187266b3dab6d917fd8f342ffc8da88a3fb01ecaf88",
+    "data/valid.csv": "91e51b9da0ea83d7b1d481ec1e95dd99c1e673cb64869b30b24dc1aed9e90476",
+    "data/test.csv": "34fbbef83dbfc4824fe193a999b75f8b7d27567e49f9a1270d1d06b95c84ecf8"
+  },
+  "status": "completed",
+  "source_csv_sha256": {
+    "train": "2a7f36967225ca1c47824187266b3dab6d917fd8f342ffc8da88a3fb01ecaf88",
+    "valid": "a9579a3d9b3ea3c6e43ca8cd25bed28e9af7e284fc2471c436882e7752a665c2",
+    "test": "8e0f41b178009de9bdadbdc5825ce31b8c7b4ae4f670a969ed34e5d511af512c"
+  },
+  "label_mapping": {
+    "0": "negative",
+    "1": "positive"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 本轮补 sexist 泛化、辱骂和本质化子簇，以及 not sexist 的性别讨论、短对话；优先用带语境排除的正则；PrecisionSurgeon: 收紧URL与引用LF的非性别歧视判定，补复数辱词与贬损/排除泛化守卫",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_sexist_profanity_female_insult",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "辱骂女性词与强度词、暴力威胁或指向性结构组合时判1"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_essentialist_desire",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "本质化女性欲望、物质化和能力贬低的刻板印象子簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_generic_female_generalization",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "识别对女性群体的全称贬损断言和去人性化断言，并排除新闻语境"
+    },
+    {
+      "action": "add",
+      "target": "lf_not_sexist_conversational_she",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "短对话含 she/her 的约会建议或回应，且没有辱骂词时判0"
+    },
+    {
+      "action": "modify",
+      "target": "lf_not_sexist_citation_context",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "补all-women/贬损词守卫，误伤到女性泛化时改弃权"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "本轮主攻Business残差：公司行动、能源零售、NY市场；补Sports阵容赛况与SciTech游戏光盘HTML。",
+    "PrecisionSurgeon": "收紧政治/体育/科研边界，剔除商业与政策误触发"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_corporate_actions",
+      "paradigm": "pattern",
+      "rationale": "瞄准Business公司并购、高管变动与破产，要求实体词+动作词共现",
+      "code": "def lf_business_corporate_actions(text):\n    import re\n    t = text.lower()\n    entity = r'\\b(?:company|companies|corp|corporation|inc|firm|group|bank|airways|retailer|manufacturer|producer|gas\\s+company)\\b'\n    action = r'\\b(?:acquisition|acquire|merger|merge|buyout|takeover|stake|bid|shareholder|shareholders|board|chief\\s+executive|ceo|chairman|vice\\s+chairman|bankruptcy|creditors|restructuring|layoffs?|lay\\s+off|job\\s+cuts|resigned|retire|retirement|appointed|named|hired|fired|profit\\s+warning|quarterly\\s+results)\\b'\n    if re.search(action, t) and re.search(entity, t):\n        return 2\n    if re.search(r'\\b(?:bankruptcy|creditors|merger|acquisition|buyout|takeover)\\b', t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_retail_energy",
+      "paradigm": "pattern",
+      "rationale": "瞄准Business能源价格、零售销售与宏观指标，多线索计数",
+      "code": "def lf_business_retail_energy(text):\n    import re\n    t = text.lower()\n    patterns = [\n        r'\\b(?:crude|oil\\s+prices?|heating\\s+oil|natural\\s+gas|gasoline|barrel|opec|refiner(?:y|ies)|output|production\\s+cuts?|supply|demand)\\b',\n        r'\\b(?:retail\\s+sales|chain\\s+store|same-store|consumer\\s+spending|shoppers?|holiday\\s+sales|store\\s+sales|retailer|department\\s+store|supermarket)\\b',\n        r'\\b(?:inflation|deflation|trade\\s+deficit|trade\\s+surplus|imports?|exports?|unemployment|jobless\\s+claims|factory\\s+orders|industrial\\s+output|manufacturing)\\b',\n        r'\\b(?:prices?|percent|fell|rose|slid|declined|gained|demand)\\b'\n    ]\n    hits = sum(1 for pat in patterns if re.search(pat, t))\n    strong = re.search(r'\\b(?:oil\\s+prices?|crude\\s+oil|heating\\s+oil|natural\\s+gas|retail\\s+sales|consumer\\s+spending|trade\\s+deficit|jobless\\s+claims)\\b', t)\n    if strong and hits >= 2:\n        return 2\n    if hits >= 3:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_ny_reuters_market",
+      "paradigm": "structural",
+      "rationale": "靠NEW YORK Reuters/--结构加市场词，覆盖Business行情",
+      "code": "def lf_business_ny_reuters_market(text):\n    import re\n    t = text.lower().strip()\n    if not (t.startswith('new york (reuters') or t.startswith('new york --') or t.startswith('new york - ')):\n        return -1\n    if re.search(r'\\b(?:oil|prices?|dollar|stock|stocks|bond|bonds|treasury|bank|company|corp|percent|sales|retail|economy|market|markets|airways|earnings|profit|federal\\s+reserve|interest\\s+rates?|crude|gasoline|consumer)\\b', t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_roster_gameplay",
+      "paradigm": "pattern",
+      "rationale": "瞄准Sports教练、阵容、比赛与伤病/判罚词共现",
+      "code": "def lf_sports_roster_gameplay(text):\n    import re\n    t = text.lower()\n    strong = r'\\b(?:coach|coaches|quarterback|pitcher|catcher|outfielder|roster|lineup|playoffs?|championship|league|match|scored|goals?|touchdown|innings?|rebounds?|assists?|ejected|suspended|penalty|guard|forward|defender)\\b'\n    context = r'\\b(?:team|teams|game|games|season|player|players|win|wins|won|loss|losses|lead|leads|beat|defeated|play|played|playing|start|started|starting|night|fans|referee|series|points|score|scores|scoring|manager|managers)\\b'\n    if re.search(strong, t) and re.search(context, t):\n        return 1\n    contexts = re.findall(r'\\b(?:team|teams|game|games|season|player|players|win|wins|won|loss|losses|beat|defeated|played|fans|referee|series|score|scores)\\b', t)\n    if len(contexts) >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_gaming_disc_html",
+      "paradigm": "pattern",
+      "rationale": "瞄准SciTech游戏、DVD/光盘与原始HTML标记线索",
+      "code": "def lf_tech_gaming_disc_html(text):\n    import re\n    t = text.lower()\n    if '&lt;strong&gt;' in t or '&lt;/strong&gt;' in t or '&lt;strong' in t:\n        return 3\n    if re.search(r'\\b(?:video\\s*games?|console|gaming|playstation|xbox|nintendo|hd\\s*dvd|dvd|blu-?ray|optical\\s+disc|next-generation\\s+dvd|pc\\s+game)\\b', t):\n        return 3\n    if ('&lt;p&gt;' in t or '&lt;/p&gt;' in t or '&lt;br' in t or '&lt;b&gt;' in t) and re.search(r'\\b(?:web|version|systems?|ibm|linux|pc|dvd|video|generation|service)\\b', t):\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_politics",
+      "paradigm": "surgery",
+      "rationale": "排除企业总裁头衔与非政治任命场景",
+      "code": "def lf_world_politics(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\bpresident\\s+(?:and\\s+)?(?:chief|ceo|coo|cfo)\\b', t):\n        return -1\n    if re.search(r'\\b(?:named|appointed|selecting|elected)\\s+(?:(?:a|new)\\s+){0,2}president\\b', t) and re.search(r'\\b(company|corp|inc|ltd|board|pension|fund|executive|ceo|chief)\\b', t):\n        return -1\n    if re.search(r'\\b(?:president|prime minister|parliament|elections?|diplomats?|united nations)\\b', t):\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_team_league",
+      "paradigm": "surgery",
+      "rationale": "区分强弱体育词并加商业收购守卫",
+      "code": "def lf_sports_team_league(text):\n    import re\n    t = text.lower()\n    unambig = ['touchdown', 'quarterback', 'pitcher', 'home run', 'playoffs', 'playoff', 'football', 'baseball', 'hockey', 'soccer', 'tennis', 'golf', 'nfl', 'nba', 'mlb', 'nhl', 'inning', 'innings', 'wicket', 'wickets', 'batting', 'bowler', 'goalkeeper', 'striker', 'rebounds', 'assists', 'semifinal', 'quarterfinal', 'roster']\n    ambig = ['coach', 'coaches', 'season', 'league', 'victory', 'scored', 'points', 'tournament', 'cup', 'defeated', 'defeat']\n    general = ['team', 'teams', 'game', 'games', 'win', 'wins', 'night', 'sports', 'player', 'players', 'match', 'final', 'club', 'athlete', 'athletes', 'injury', 'draft', 'franchise']\n    u = sum(1 for w in unambig if w in t)\n    a = sum(1 for w in ambig if w in t)\n    g = sum(1 for w in general if w in t)\n    if re.search(r'\\b(billion|million|yen|dollars|takeover|acquisition|merger|stocks?|shares|revenue|profit|corp|inc)\\b', t) and not re.search(r'\\b(scored|touchdown|home run|wicket|wickets|innings|goalkeeper|rebounds|assists|tournament|playoff|playoffs|defeated)\\b', t):\n        return -1\n    if u >= 2 or (u >= 1 and g >= 1) or (a >= 2 and (u >= 1 or g >= 1)):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_tech_science_research",
+      "paradigm": "surgery",
+      "rationale": "排除广告、政策、核技术与卫星广播",
+      "code": "def lf_tech_science_research(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(space allows|space available|parking space|office space|advertising space)\\b', t):\n        return -1\n    if re.search(r'\\b(endangered|threatened)\\s+species\\b', t) and re.search(r'\\b(service|agency|listing|recommended|government|fish and wildlife)\\b', t) and not re.search(r'\\b(study|research|scientists?|biolog|fossil|genome|dna)\\b', t):\n        return -1\n    hard = r'\\b(spacecraft|space station|orbit|orbiting|satellite|planets?|mars|moon|telescope|astronomers?|galaxy|universe|rocket launch|genome|genetic|dna|molecular|quantum|physics|biolog(?:y|ist|ists)|species|fossil|archaeolog(?:y|ist)|climate|researchers?|laboratory|scientific study)\\b'\n    if re.search(r'\\b(stock|shares|billion|million|merger|earnings|revenue|profit|bank|fund|company|corp|inc|ltd|firm|plans to|chief executive|takeover|acquisition)\\b', t) and not re.search(hard, t):\n        return -1\n    if re.search(r'\\b(nuclear|uranium|enrichment|weapons?)\\b', t) and not re.search(r'\\b(physics|quantum|molecular|biology|genome|dna|space|satellite|telescope)\\b', t):\n        return -1\n    if re.search(r'\\bsatellite\\b', t) and re.search(r'\\b(radio|broadcast|television|tv|ceo|chief executive|shares|stock|company)\\b', t) and not re.search(r'\\b(spacecraft|orbit|nasa|launch|telescope|astronomers?)\\b', t):\n        return -1\n    if re.search(r'\\b(space|spacecraft|space station|orbit|orbiting|satellite|planets?|mars|moon|telescope|astronomers?|galaxy|universe|rocket launch|genome|genetic|dna|molecular|quantum|physics|biolog(?:y|ist|ists)|species|fossil|archaeolog(?:y|ist)|climate|environmental study|researchers?|laboratory|discovery|invention|patent|scientific study)\\b', t):\n        return 3\n    return ABSTAIN\n"
+    }
+  ]
+}

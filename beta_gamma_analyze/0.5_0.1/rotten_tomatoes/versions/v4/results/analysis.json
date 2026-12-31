@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 针对负面/正面残差簇：净极性加权平衡、否定失联、平庸工艺与推荐句式，覆盖落后类别；PrecisionSurgeon: 收紧否定与转折守卫，修复never fails误报，保守处理观众褒义词。",
+  "operations": [
+    {
+      "action": "modify",
+      "target": "lf_negative_falls_short",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "排除never/not fail to，避免否定误报"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_audience_appeal",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "增加过度/条件/否定/强负面守卫，过滤褒义误报"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_lexicon_balance",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "本地否定窗口并扩充负面词，过滤误报"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_endorsement_pattern",
+      "source_agent": "MicroRepair",
+      "paradigm": "micro_repair",
+      "reason": "限定bravo须独立感叹，并对正向短语后出现的转折或贬义词设守卫"
+    }
+  ]
+}

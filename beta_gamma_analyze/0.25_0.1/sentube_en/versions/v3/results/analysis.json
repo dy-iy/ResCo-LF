@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补足非垃圾短评与问询类，新增搜索引流及混淆链接垃圾规则。；PrecisionSurgeon: 删除低价值误伤频道推广；评价反馈加垃圾引流守卫，另给删除候选。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_short_colloquial_banter",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "覆盖短小口语闲聊，用长度与垃圾线索排除广告。"
+    },
+    {
+      "action": "add",
+      "target": "lf_obfuscated_link_reward",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "覆盖用dot或异常短域名混淆链接的奖励类垃圾。"
+    },
+    {
+      "action": "add",
+      "target": "lf_search_bait_money_pitch",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "覆盖引导搜索、炫收益或听说的垃圾引流话术。"
+    },
+    {
+      "action": "add",
+      "target": "lf_curious_challenge_question",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "覆盖对视频内容好奇或质疑的非垃圾问句。"
+    },
+    {
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "覆盖极低且两例误伤，删除收益为正，直接移除"
+    }
+  ]
+}

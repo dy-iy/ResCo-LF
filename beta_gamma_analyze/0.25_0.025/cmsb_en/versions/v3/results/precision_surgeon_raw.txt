@@ -1,0 +1,17 @@
+{
+  "summary": "收紧免责声明LF的个体指代误伤，修复链接LF禁制性表达与弯引号漏判",
+  "candidates": [
+    {
+      "action": "modify",
+      "target": "lf_sexist_disclaimer",
+      "rationale": "要求群体泛化谓词并排除指向个体'that/this woman'，避免误伤具体女性评论",
+      "code": "def lf_sexist_disclaimer(text):\n    import re\n    t = text.lower().replace(\"\\u2019\", \"'\").replace(\"\\u2018\", \"'\")\n    m = re.search(r\"\\bnot (?:to be |being )?sexist[, ]+but\\b[^.!?\\n]{0,80}\", t)\n    if not m:\n        return ABSTAIN\n    seg = m.group(0)\n    if not re.search(r\"\\b(women|girls|females|ladies)\\b\", seg):\n        if not re.search(r\"\\b(?:a|any)\\s+(?:woman|girl|female)\\s+[^.!?\\n]{0,20}\\b(?:should|shouldn'?t|can'?t|cannot|belong|must)\\b\", seg):\n            return ABSTAIN\n    if re.search(r\"\\b(?:that|this|the)\\s+(?:woman|girl|female|lady)\\b\", seg):\n        return ABSTAIN\n    stereo = (r\"\\b(?:women|girls|females|ladies)\\b[^.!?\\n]{0,40}\"\n              r\"\\b(?:are|is|do|don'?t|should|shouldn'?t|belong|can'?t|cannot|always|never|need|must|can)\\b\")\n    if not re.search(stereo, seg):\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "action": "modify",
+      "target": "lf_new_nonsexist_link_women_topic",
+      "rationale": "补禁制/排斥性表达与弯引号规范化，避免为歧视性链接投0",
+      "code": "def lf_new_nonsexist_link_women_topic(text):\n    import re\n    t = text.lower().replace(\"\\u2019\", \"'\").replace(\"\\u2018\", \"'\")\n    if not (\"http://\" in t or \"https://\" in t or \"www.\" in t or \"t.co/\" in t):\n        return -1\n    if not re.search(r\"\\b(women|woman|girls?|female|feminist|mothers?|mums?|moms?|wife|daughter|sister|she|her)\\b\", t):\n        return -1\n    hostile = (r\"(bitch|whore|slut|cunt|stupid|dumb|idiot|shut up|annoying|disgusting|vile|pathetic|useless|inferior\"\n               r\"|kitchen|sandwich|barefoot|real man|make a woman cry|women should|women belong|shouldn'?t|\"\n               r\"don'?t belong|doesn'?t belong|not (?:supposed|allowed|meant) to|no place for|\"\n               r\"wrong for (?:a |an )?(?:h\\.?s\\.? )?(?:girl|woman|female)|\"\n               r\"not capable|weaker sex)\")\n    if re.search(hostile, t):\n        return -1\n    return 0\n"
+    }
+  ]
+}

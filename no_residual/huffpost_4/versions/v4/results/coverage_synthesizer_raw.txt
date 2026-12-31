@@ -1,0 +1,35 @@
+{
+  "summary": "瞄准商业经济短板，新增劳动/品牌/个人财务及科技数据、国际事件规则，采用词表净分与结构模式。",
+  "candidates": [
+    {
+      "target": "lf_business_labor_work_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖商业经济的劳动职场词群，如工资、雇佣、裁员、工会。",
+      "code": "def lf_business_labor_work_lex(text):\n    import re\n    tl = text.lower()\n    strong = [\"workers\", \"worker\", \"employees\", \"employee\", \"employer\", \"employers\", \"wages\", \"wage\", \"salary\", \"salaries\", \"hourly\", \"parental leave\", \"sick leave\", \"hiring\", \"layoffs\", \"laid off\", \"union\", \"labor\", \"labour\", \"workforce\", \"workplace\", \"staffing\", \"minimum wage\", \"pension\", \"retirement\", \"unemployment\", \"jobless\"]\n    weak = [\"company\", \"companies\", \"benefits\", \"paid\", \"pay\", \"fired\", \"staff\", \"manager\", \"boss\", \"executive\", \"executives\", \"ceo\", \"jobs\", \"job\"]\n    score = 0\n    for w in strong:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', tl):\n            score += 2\n    for w in weak:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', tl):\n            score += 1\n    if score >= 4:\n        return 2\n    return -1\n"
+    },
+    {
+      "target": "lf_business_corporate_brand_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖企业品牌、零售与产品销售词群，补充企业经营报道。",
+      "code": "def lf_business_corporate_brand_lex(text):\n    import re\n    tl = text.lower()\n    strong = [\"brand\", \"brands\", \"corporation\", \"corp\", \"ceo\", \"retailer\", \"retailers\", \"sales\", \"profit\", \"profits\", \"revenue\", \"revenues\", \"earnings\", \"manufacturer\", \"manufacturers\", \"factory\", \"factories\", \"recall\", \"startup\", \"startups\", \"entrepreneur\", \"entrepreneurs\", \"firm\", \"firms\", \"company\", \"companies\"]\n    weak = [\"product\", \"products\", \"customer\", \"customers\", \"consumer\", \"consumers\", \"shopper\", \"shoppers\", \"store\", \"stores\", \"chain\", \"restaurant\", \"restaurants\", \"airline\", \"airlines\", \"automaker\", \"drugmaker\", \"business\", \"businesses\", \"executive\", \"executives\", \"bottle\", \"bottles\", \"menu\", \"price\", \"prices\"]\n    score = 0\n    for w in strong:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', tl):\n            score += 2\n    for w in weak:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', tl):\n            score += 1\n    if score >= 4:\n        return 2\n    return -1\n"
+    },
+    {
+      "target": "lf_business_personal_finance_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖消费金融与个人财务词群，识别支出、借贷、零售消费报道。",
+      "code": "def lf_business_personal_finance_lex(text):\n    import re\n    tl = text.lower()\n    strong = [\"spending\", \"borrowing\", \"debt\", \"credit\", \"loan\", \"loans\", \"mortgage\", \"rent\", \"bills\", \"inflation\", \"paycheck\", \"savings\", \"budget\", \"shoppers\", \"shopping\", \"retail\", \"retailer\", \"sale\", \"sales\", \"discount\", \"purchase\", \"purchases\", \"consumer\", \"consumers\", \"subscription\", \"fee\", \"fees\", \"price\", \"prices\"]\n    weak = [\"cost\", \"costs\", \"income\", \"bill\", \"expensive\", \"cheap\", \"money\", \"pay\", \"paid\", \"buy\", \"buying\", \"bought\", \"deal\", \"deals\", \"store\", \"stores\", \"customer\", \"customers\", \"budgeting\"]\n    score = 0\n    for w in strong:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', tl):\n            score += 2\n    for w in weak:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', tl):\n            score += 1\n    if score >= 4:\n        return 2\n    return -1\n"
+    },
+    {
+      "target": "lf_tech_software_data_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖软件数据、网络平台与太空科研词群，补充科技类召回。",
+      "code": "def lf_tech_software_data_lex(text):\n    import re\n    tl = text.lower()\n    strong = [\"software\", \"app\", \"apps\", \"algorithm\", \"algorithms\", \"data\", \"cyber\", \"cybersecurity\", \"malware\", \"hacker\", \"hackers\", \"hacking\", \"encryption\", \"privacy\", \"cloud\", \"artificial intelligence\", \"machine learning\", \"neural\", \"robot\", \"robots\", \"robotics\", \"device\", \"devices\", \"smartphone\", \"smartphones\", \"android\", \"ios\", \"platform\", \"platforms\", \"online\", \"internet\", \"digital\", \"website\", \"websites\", \"computer\", \"computers\", \"chip\", \"chips\", \"semiconductor\", \"satellite\", \"spacecraft\", \"space\", \"nasa\", \"spacex\", \"scientist\", \"scientists\", \"research\", \"researchers\", \"physics\", \"particle physics\", \"biology\", \"chemistry\", \"genome\", \"dna\", \"climate\"]\n    weak = [\"technology\", \"tech\", \"google\", \"apple\", \"microsoft\", \"facebook\", \"twitter\", \"social media\", \"study\", \"studies\", \"experiment\", \"experiments\", \"laboratory\", \"discovery\", \"discovered\", \"energy\", \"battery\", \"electric\", \"solar\", \"particle\", \"particles\", \"capsule\", \"thruster\", \"thrusters\", \"iss\", \"orbit\", \"planet\", \"moon\", \"mars\"]\n    score = 0\n    for w in strong:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', tl):\n            score += 2\n    for w in weak:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', tl):\n            score += 1\n    if score >= 4:\n        return 3\n    return -1\n"
+    },
+    {
+      "target": "lf_world_foreign_authority_incident",
+      "paradigm": "pattern",
+      "rationale": "用外国地点加官方/事件词共现，识别国际突发事件报道。",
+      "code": "def lf_world_foreign_authority_incident(text):\n    import re\n    tl = text.lower()\n    loc = re.search(r'\\b(mexico|mexican|uk|britain|british|london|south africa|cape town|iran|iranian|iraq|syria|syrian|russia|russian|ukraine|china|chinese|japan|japanese|france|french|germany|german|israel|israeli|palestin\\w*|turkey|turkish|afghanistan|afghan|pakistan|pakistani|india|indian|nigeria|kenya|brazil|venezuela|canada|australia|europe|european|asia|asian|africa|african|middle east)\\b', tl)\n    inc = re.search(r'\\b(officials?|authorities|police|firefighters?|government|minister|president|prime minister|military|troops|killed|dead|injured|attack|blast|explosion|fire|flood|storm|earthquake|emergency|crisis|evacuat\\w*|rescue|refugees?|border|airstrike|missile)\\b', tl)\n    if loc and inc:\n        return 0\n    return -1\n"
+    }
+  ]
+}

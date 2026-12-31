@@ -1,0 +1,158 @@
+{
+  "lf_version": "v5",
+  "aggregator": "Snorkel",
+  "model": "tfidf_logistic_regression",
+  "train": {
+    "total": 11317,
+    "used": 8539,
+    "abstained_removed": 2778,
+    "0": 8408,
+    "1": 131
+  },
+  "config": {
+    "sklearn_version": "1.7.2",
+    "vectorizer": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 100000,
+      "sublinear_tf": true,
+      "vocabulary_size": 89605
+    },
+    "logistic_regression": {
+      "C": 10.0,
+      "solver": "liblinear",
+      "max_iter": 2000,
+      "random_state": 42,
+      "class_weight": null
+    },
+    "training_target": "non-abstained train hard weak_label",
+    "selection": "valid spam F1; ties use first C",
+    "prediction": "argmax; no abstention",
+    "class_order": [
+      "0",
+      "1"
+    ],
+    "upstream_label_model": {
+      "library": "snorkel",
+      "version": "0.10.0",
+      "device": "cpu",
+      "n_epochs": 500,
+      "seed": 42,
+      "fit_split": "train",
+      "gold_used_for_fit": true,
+      "train_gold_used_for_fit": false,
+      "test_gold_used_for_fit": false,
+      "validation_gold_usage": "class_balance_only",
+      "class_balance_source": "valid",
+      "class_balance_sample_count": 1602,
+      "class_balance_class_counts": {
+        "0": 1570,
+        "1": 32
+      },
+      "class_balance": [
+        0.9800249687890137,
+        0.019975031210986267
+      ],
+      "probability_class_order": [
+        "0",
+        "1"
+      ]
+    }
+  },
+  "tuning": [
+    {
+      "C": 0.1,
+      "selection_score": 0.0,
+      "macro_f1": 0.49495586380832285,
+      "accuracy": 0.9800249687890137
+    },
+    {
+      "C": 1.0,
+      "selection_score": 0.2222222222222222,
+      "macro_f1": 0.6066919191919191,
+      "accuracy": 0.982521847690387
+    },
+    {
+      "C": 10.0,
+      "selection_score": 0.2702702702702703,
+      "macro_f1": 0.6308724259466287,
+      "accuracy": 0.9831460674157303
+    }
+  ],
+  "valid": {
+    "n_samples": 1602,
+    "accuracy": 0.9831460674157303,
+    "0": {
+      "support": 1570,
+      "precision": 0.9830932999373826,
+      "recall": 1.0,
+      "f1": 0.9914745816229871
+    },
+    "1": {
+      "support": 32,
+      "precision": 1.0,
+      "recall": 0.15625,
+      "f1": 0.2702702702702703
+    },
+    "macro_f1": 0.6308724259466287,
+    "confusion_matrix": [
+      [
+        1570,
+        0
+      ],
+      [
+        27,
+        5
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 3206,
+    "accuracy": 0.9815970056144728,
+    "0": {
+      "support": 3138,
+      "precision": 0.9821484497337927,
+      "recall": 0.9993626513702996,
+      "f1": 0.9906807771284157
+    },
+    "1": {
+      "support": 68,
+      "precision": 0.8461538461538461,
+      "recall": 0.16176470588235295,
+      "f1": 0.2716049382716049
+    },
+    "macro_f1": 0.6311428577000103,
+    "confusion_matrix": [
+      [
+        3136,
+        2
+      ],
+      [
+        57,
+        11
+      ]
+    ]
+  },
+  "input_sha256": {
+    "versions/v5/Snorkel/weak_labels.csv": "9f70c4babd09bf4da3f961cd4b6d8a93a2c5d5cc7352f988dbcc2dee69448fdf",
+    "versions/v5/Snorkel/metrics.json": "4defcf88cc82d70087d12c8e17d94160f6bcc9f1a551a22ca17bf1aecc211be4",
+    "versions/v5/lfs.py": "ab006b26add41260a72208c5651bfcde9ca27917f960e053844d8cfa321c4747",
+    "data/split.json": "c6b0dd8e8d2ff787754ed32cc4228e3b7afc350caacf5df1e45bbbd9990dff84",
+    "data/train.csv": "352ec19f6ae99291adaf50dd31cbffae3c33aeed03780fb6d6f65be73c00c48c",
+    "data/valid.csv": "061cce2028954377ffe6bca60a4be4abdf662fb23587aa25d50944c1045132f3",
+    "data/test.csv": "1d10d9c3e4bf5a7053f99bc966648042c8817528236381e81b20a409c3733658"
+  },
+  "status": "completed",
+  "source_csv_sha256": {
+    "train": "352ec19f6ae99291adaf50dd31cbffae3c33aeed03780fb6d6f65be73c00c48c",
+    "valid": "1e5600547f74329b7cba33e2a6162339edd6d56d1b8ce455a8313c17a976ef5f",
+    "test": "cf0d9b8c02961fca08a46223a9fa9599e22e6c5fd352fdcbf39b5f2505bce609"
+  },
+  "label_mapping": {
+    "0": "non-spam",
+    "1": "spam"
+  }
+}

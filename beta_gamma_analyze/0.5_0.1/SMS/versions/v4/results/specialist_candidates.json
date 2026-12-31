@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "ham召回落后：补口语计划、短信缩写、温情社交、问候这四类ham，另补媒体下载spam"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_informal_future_ham",
+      "paradigm": "pattern",
+      "rationale": "ham：含 gonna/wanna 等口语计划词，且无数字、链接或促销",
+      "code": "def lf_informal_future_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\d{3,}|www\\.|http|\\.com|\\.net|free|txt|reply|prize|cash|ringtone|unsubscribe|£|\\$', t):\n        return -1\n    if re.search(r'\\b(cum|babe|sexy|horny)\\b', t):\n        return -1\n    if len(t) > 120:\n        return -1\n    if re.search(r'\\b(gonna|wanna|gotta|dunno|lemme|gimme|kinda|sorta|cuz|coz|imma|finna|hmm+)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_textspeak_warm_ham",
+      "paradigm": "pattern",
+      "rationale": "ham：短信缩写叠加叠字和温情词，排除数字与推广",
+      "code": "def lf_textspeak_warm_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\d{4,}|www|http|\\.com|\\.net|@|\\bfree\\b|\\btxt\\b|\\bsms\\b|call now|reply', t):\n        return -1\n    if len(t) > 170:\n        return -1\n    ts = len(re.findall(r'\\b(u|ur|wat|gud|dat|tat|dis|ya|pls|plz|thx|ty|coz|cuz|2nite|2moro|2day|abt|b4|gr8|l8r|k|n|y|r)\\b', t))\n    elong = bool(re.search(r'([a-z])\\1{2,}', t))\n    warm = bool(re.search(r'\\b(lol|haha|hehe|love|luv|miss|hugs?|kiss\\w*|mate|friend|dear|pal|xx+)\\b', t))\n    if warm and (ts >= 1 or elong):\n        return 0\n    if ts >= 2 and re.search(r'[?!.]', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_warm_social_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "ham：温情社交词加人称代词，严格排除促销和链接",
+      "code": "def lf_warm_social_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\d{4,}|www|http|\\.com|\\.net|@', t):\n        return -1\n    if re.search(r'\\b(free|offer|prize|win|winner|claim|ringtone|download|subscribe|subscription|urgent|cash|bonus|discount|guaranteed|txt|sms|reply|voucher|deal|sale|order)\\b', t):\n        return -1\n    warm = re.findall(r\"\\b(love|miss|luv|thanks|thank|sorry|happy|glad|great|nice|dear|sweet|hugs?|kiss\\w*|take care|cheers|mate|buddy|friend|pal|see u|see you|speak soon|catch up|lol|haha|hehe|hope|wish|congrats|congratulations|fun|enjoy|good luck|god bless|well done|bless|xx+)\\b\", t)\n    if warm and re.search(r\"\\b(i|i'm|im|me|my|u|you|we|us|ur)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_greeting_checkin_ham",
+      "paradigm": "structural",
+      "rationale": "ham：短问候带问号，或“u ok”“how r u”等探询",
+      "code": "def lf_greeting_checkin_ham(text):\n    import re\n    t = text.lower()\n    if len(t) > 90:\n        return -1\n    if re.search(r'\\d{3,}|www|http|\\.com|\\.net|@|prize|cash|txt|sms|reply|ringtone|offer|£|\\$', t):\n        return -1\n    if re.search(r'\\b(hey|hi|hello|yo|hiya)\\b', t) and '?' in t:\n        return 0\n    if re.search(r\"\\b(how r u|how are you|how u doin|how are u|what'?s up|whats up|wassup|u ok|u good|u there|u around|u up|u awake|r u up|r u there|r u ok|u free)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_media_promo_spam",
+      "paradigm": "pattern",
+      "rationale": "spam：铃声、下载、壁纸等媒体词叠加上回复指令",
+      "code": "def lf_media_promo_spam(text):\n    import re\n    t = text.lower()\n    media = re.findall(r'\\b(ringtone|ringtones|polyphonic|wallpaper|wallpapers|screensaver|logo|logos|tone|tones|horoscope|download|downloads)\\b', t)\n    if not media:\n        return -1\n    if re.search(r'\\b(reply|txt|sms|www|choose|send|order|click|download|get|free)\\b', t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

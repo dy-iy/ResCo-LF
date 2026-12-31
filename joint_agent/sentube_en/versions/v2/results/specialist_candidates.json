@@ -1,0 +1,97 @@
+{
+  "mode": "joint_agent",
+  "summaries": {
+    "JointAgent": "新增4条垃圾引流规则与1条闲聊观点规则，并对三条问题LF做收紧或删除。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_gift_voucher_offer",
+      "paradigm": "pattern",
+      "rationale": "免费礼品卡/ iTunes/亚马逊等加兑换码步骤，覆盖spam簇0",
+      "code": "def lf_gift_voucher_offer(text):\n    import re\n    t = text.lower().replace('\\ufeff', '')\n    if not re.search(r'\\b(?:free|for free|no cost|nothing)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:gift ?cards?|vouchers?|itunes|psn|playstation|amazon|starbucks|best buy|paypal)\\b', t):\n        if re.search(r'\\b(?:code|bonus|step\\s*\\d|download|app|sign ?up|register|enter|limited time|promo)\\b', t):\n            return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_shortlink_bait",
+      "paradigm": "pattern",
+      "rationale": "短链配合免费/领取/站点引导，覆盖spam簇2",
+      "code": "def lf_shortlink_bait(text):\n    import re\n    t = text.lower().replace('\\ufeff', '')\n    if re.search(r'(?:bit\\.ly|goo\\.gl|tinyurl\\.com|ow\\.ly|adf\\.ly|is\\.gd|tr\\.im|t\\.co/)', t):\n        if re.search(r'\\b(?:free|gift|voucher|site|sign ?up|click|check|offer|deal|download|get|got)\\b', t):\n            return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_search_promo",
+      "paradigm": "pattern",
+      "rationale": "引导搜索免费/赠品/盈利站点，覆盖spam簇1及变体",
+      "code": "def lf_search_promo(text):\n    import re\n    t = text.lower().replace('\\ufeff', '')\n    if re.search(r'\\bdo a google search\\b', t):\n        return 1\n    if re.search(r'\\b(?:google|search|look up)\\b.{0,40}\\b(?:for|up)\\b', t):\n        if re.search(r'\\b(?:free|giveaway|gift|offer|cash|money|earn|profit|fortune|promo|website|site|\\.info|\\.com)\\b', t):\n            return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_cash_opportunity",
+      "paradigm": "pattern",
+      "rationale": "赚钱/现金/在家工作加搜索链接，覆盖spam簇1",
+      "code": "def lf_cash_opportunity(text):\n    import re\n    t = text.lower().replace('\\ufeff', '')\n    if re.search(r'\\b(?:make|made|earn|earned|get|got)\\b.{0,25}\\b(?:money|cash|profit|income|fortune|\\$\\d+)\\b', t):\n        if re.search(r'\\b(?:google|search|link|site|website|program|system|method|online|sign ?up|offer)\\b', t):\n            return 1\n    if re.search(r'\\b(?:easy money|work from home|financial freedom|get rich|make money online)\\b', t):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_casual_opinion",
+      "paradigm": "lexicon_balance",
+      "rationale": "第一人称观点/闲聊反应且无引流词，覆盖non-spam",
+      "code": "def lf_casual_opinion(text):\n    import re\n    t = text.lower().replace('\\ufeff', '')\n    if re.search(r'(?:bit\\.ly|goo\\.gl|tinyurl|free\\s+(?:gift|itunes|ipad|iphone|voucher|card)|gift ?card|bonus code|google for|search for|download (?:the )?app|sign ?up|limited time)', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:i|im|my|me|we|you)\\b', t) and re.search(r'\\b(?:love|like|hate|want|think|know|feel|prefer|better|best|good|great|funny|awesome|sucks|bad|ugly|cool|favorite|fav)\\b', t):\n        return 0\n    if re.search(r'\\b(?:lol|haha|omg|wow|yeah|yes|no|well|just)\\b', t) and re.search(r'\\b(?:car|ipad|iphone|android|tablet|phone|video|review|apple|samsung)\\b', t):\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_feature_question",
+      "paradigm": "surgery",
+      "rationale": "要求疑问词并排除链接/免费/站点/下载等推广语境",
+      "code": "def lf_feature_question(text):\n    import re\n    t = text.lower().replace('\\ufeff', '')\n    if '?' not in t:\n        return ABSTAIN\n    if re.search(r'(?:bit\\.ly|goo\\.gl|http|www\\.|\\bfree\\b|gift ?card|voucher|bonus|code|google|search for|website|site|sign ?up|download (?:the )?app|cheap|offer)', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:can|could|does|do|is|are|will|would|what|how|where|which|anyone|anybody)\\b', t) and re.search(r'\\b(?:battery|screen|camera|storage|engine|speed|mileage|price|specs?|features?|app store|market)\\b', t):\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "delete",
+      "target": "lf_feature_question",
+      "paradigm": "surgery",
+      "rationale": "删除收益正且误伤spam含价格/速度/链接，可删",
+      "code": ""
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "仅保留频道推广与免费/抽奖/互订共现，减少误伤",
+      "code": "def lf_channel_promotion(text):\n    import re\n    t = text.lower().replace('\\ufeff', '')\n    if re.search(r'\\b(?:sub4?sub|subscribe to my channel|check out my channel|visit my channel|my channel)\\b', t):\n        if re.search(r'\\b(?:free|giveaway|gift|winner|sub ?back|sub4?sub|promo code|bonus)\\b', t):\n            return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "验证精度为0且删除收益正，直接删除",
+      "code": ""
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_review_feedback",
+      "paradigm": "surgery",
+      "rationale": "好评词前增加引流/免费/搜索/链接守卫，防spam误报",
+      "code": "def lf_review_feedback(text):\n    import re\n    t = text.lower().replace('\\ufeff', '')\n    if re.search(r'(?:bit\\.ly|goo\\.gl|http|www\\.|\\bfree\\b|gift ?card|voucher|bonus|code|google|search for|website|site|sign ?up|download (?:the )?app|giveaway|offer)', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:great|nice|awesome|good|helpful|thanks for the)\\s+(?:review|video|comparison)\\b', t):\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "delete",
+      "target": "lf_review_feedback",
+      "paradigm": "surgery",
+      "rationale": "删除收益正但覆盖核心；供编译器与修补版择优",
+      "code": ""
+    }
+  ]
+}

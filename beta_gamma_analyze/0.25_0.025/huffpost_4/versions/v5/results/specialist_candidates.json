@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准 Business 职场/贸易政策残差、World 外国政要与冲突、Sci/Tech 自然科研发现，采用模式+词典组合约束。",
+    "PrecisionSurgeon": "收紧体育赛事、数字科技、外交三类 LF 的触发条件，加入商业、劳工、体育、数字语境校验，外交 LF 需满足核心外事条件。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_workplace_career",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖Business职场/管理/职业建议残差簇，多线索才投票并排除体育科技。",
+      "code": "def lf_biz_workplace_career(text):\n    import re\n    t = text.lower()\n    core = [\"workplace\", \"career\", \"employee\", \"manager\", \"boss\", \"colleague\", \"coworker\",\n            \"hiring\", \"recruit\", \"productivity\", \"leadership\", \"entrepreneur\", \"startup\",\n            \"job interview\", \"internship\", \"work-life\", \"promotion\", \"mentor\", \"teamwork\",\n            \"office\", \"corporate culture\", \"habits of\", \"mistakes\"]\n    hits = 0\n    for w in core:\n        if w in t:\n            hits += 1\n    sports = [\"touchdown\", \"quarterback\", \"playoff\", \"nba\", \"nfl\", \"coach\", \"roster\", \"dunk\"]\n    for w in sports:\n        if w in t:\n            return -1\n    science = [\"nasa\", \"species\", \"asteroid\", \"quantum\", \"study finds\", \"scientists\"]\n    for w in science:\n        if w in t:\n            return -1\n    if hits >= 2:\n        return 2\n    if hits == 1 and re.search(r\"\\b\\d+\\s+(habits|mistakes|ways|things|tips|challenges|secrets|rules)\\b\", t):\n        return 2\n    if hits == 1 and (\"workplace\" in t or \"career\" in t or \"boss\" in t or \"employee\" in t or \"manager\" in t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_trade_policy",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖Business贸易关税、财政税收与宏观政策残差，双线索确保精度。",
+      "code": "def lf_biz_trade_policy(text):\n    import re\n    t = text.lower()\n    terms = [\"tariff\", \"trade deal\", \"trade war\", \"trade agreement\", \"exports\", \"imports\",\n             \"tax cut\", \"tax plan\", \"fiscal\", \"stimulus\", \"subsidies\", \"subsidy\", \"recession\",\n             \"inflation\", \"central bank\", \"interest rate\", \"gdp\", \"unemployment\", \"minimum wage\",\n             \"supply chain\", \"deregulation\", \"corporate tax\", \"nafta\", \"oil prices\", \"deficit\",\n             \"pension\", \"gig economy\", \"small business\", \"labor market\", \"wage growth\",\n             \"economic growth\", \"free trade\", \"protectionism\", \"trillion\", \"bond\"]\n    hits = 0\n    for w in terms:\n        if w in t:\n            hits += 1\n    if hits >= 2:\n        return 2\n    if hits == 1 and re.search(r\"\\b(econom\\w+|business\\w*|market\\w*|financial|industry|corporate|trade|spending)\\b\", t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_leader_attack",
+      "paradigm": "pattern",
+      "rationale": "覆盖World政要遇袭/政变/武装冲突簇，政要词+暴力词双约束。",
+      "code": "def lf_world_leader_attack(text):\n    import re\n    t = text.lower()\n    leaders = [\"president\", \"prime minister\", \"premier\", \"chancellor\", \"parliament\", \"regime\",\n               \"government\", \"monarch\", \"dictator\", \"junta\", \"minister\", \"royal\"]\n    has_leader = False\n    for w in leaders:\n        if w in t:\n            has_leader = True\n            break\n    if not has_leader:\n        return -1\n    violence = [\"killed\", \"killings\", \"assassinat\", \"shooting\", \"shot dead\", \"bombing\", \"bomb\",\n                \"deadly\", \"coup\", \"ousted\", \"overthrown\", \"militant\", \"insurgent\", \"troops\",\n                \"military\", \"uprising\", \"crackdown\", \"hostage\", \"ambush\", \"blast\", \"massacre\",\n                \"wounded\", \"airstrike\", \"gunmen\", \"siege\", \"offensive\"]\n    vh = 0\n    for w in violence:\n        if w in t:\n            vh += 1\n    if vh >= 2:\n        return 0\n    if vh == 1:\n        if re.search(r\"\\b(iran|iraq|syria|russia|ukraine|china|korea|israel|gaza|afghanistan|venezuela|turkey|haiti|egypt|libya|yemen|myanmar|pakistan|taiwan|france|germany|britain|saudi|lebanon|sudan|ethiopia|mali)\\b\", t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_foreign_geography",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖World国际事务残差：多外国地名共现且排除商业金融上下文。",
+      "code": "def lf_world_foreign_geography(text):\n    import re\n    t = text.lower()\n    pat = r\"\\b(iran|iraq|syria|russia|russian|ukraine|china|chinese|korea|korean|israel|israeli|gaza|cuba|venezuela|afghanistan|pakistan|turkey|haiti|egypt|libya|yemen|myanmar|taiwan|japan|germany|france|britain|british|canada|mexico|brazil|india|nigeria|kenya|philippines|indonesia|saudi|qatar|lebanon|jordan|greece|italy|spain|poland|european|africa|asia)\\b\"\n    found = set()\n    for m in re.findall(pat, t):\n        found.add(m)\n    if len(found) < 2:\n        return -1\n    biz = [\"tariff\", \"stock\", \"earnings\", \"shareholders\", \"quarterly\", \"ipo\", \"ceo\", \"profit\",\n           \"revenue\", \"supply chain\", \"investors\", \"acquisition\", \"bank of\", \"financial\", \"oil prices\",\n           \"jobs\", \"economy\", \"business\", \"corporate\", \"startup\"]\n    for w in biz:\n        if w in t:\n            return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scitech_nature_research",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖Sci/Tech自然生物研究与奇特发现残差，科研词配物种词。",
+      "code": "def lf_scitech_nature_research(text):\n    import re\n    t = text.lower()\n    sci = [\"study\", \"studies\", \"scientists\", \"researchers\", \"discover\", \"discovered\", \"dinosaur\",\n           \"dna\", \"genome\", \"biologist\", \"evolution\", \"astronomers\", \"nasa\", \"telescope\",\n           \"quantum\", \"laboratory\", \"experiment\", \"journal\", \"scientific\", \"anatomy\", \"brain\",\n           \"microbe\", \"bacteria\", \"virus\", \"evidence\", \"suggests\", \"according to a study\", \"new research\"]\n    s = 0\n    for w in sci:\n        if w in t:\n            s += 1\n    npat = r\"\\b(animals?|insects?|birds?|spiders?|snakes?|fish|whales?|sharks?|apes?|monkeys?|cats?|dogs?|frogs?|turtles?|bees?|caterpillars?|fossils?|dinosaurs?|plants?|trees?|wildlife|habitat|species|extinct|ocean|climate)\\b\"\n    n = len(re.findall(npat, t))\n    if s >= 1 and n >= 1:\n        return 3\n    if s >= 2:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_events",
+      "paradigm": "surgery",
+      "rationale": "加入商务、劳工、数字语境校验，须有体育赛事语境词才判体育",
+      "code": "def lf_sports_events(text):\n    import re\n    tl = text.lower()\n    if not re.search(r\"\\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|world series|grand slam|playoffs)\\b\", tl):\n        return ABSTAIN\n    other = re.search(r\"\\b(?:sales|revenue|profits?|earnings|ceo|ads?|advertising|sponsors?|sponsorship|labor|labour|workers?|migrants?|wages|unions?|bailout|budget|economy|stocks?)\\b|\\b(?:tweet|tweets|tweeting|texting|internet|websites?|networks?|smartphones?|cell phone|mobile|tv|television|broadcast)\\b|\\$\\d\", tl)\n    sport_ctx = re.search(r\"\\b(?:game|games|match|matches|team|teams|player|players|athletes?|coach|medals?|scores?|tournament|season|league|quarterback|goals?|race|finals?|won|wins|beat|defeat|banned|doping|drug test)\\b\", tl)\n    if other and not sport_ctx:\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_scitech_platform_digital",
+      "paradigm": "surgery",
+      "rationale": "商业/劳工或体育主导且无核心技术词时弃权，避免误投",
+      "code": "def lf_scitech_platform_digital(text):\n    import re\n    tl = text.lower()\n    strong = [\"apple\", \"google\", \"facebook\", \"microsoft\", \"amazon\", \"twitter\", \"youtube\", \"netflix\", \"android\", \"ios\", \"software\", \"internet\", \"online\", \"digital\", \"website\", \"websites\", \"smartphone\", \"smartphones\", \"tablet\", \"tablets\", \"laptop\", \"laptops\", \"computer\", \"computers\", \"phone\", \"phones\", \"mobile\", \"cloud\", \"algorithm\", \"algorithms\", \"artificial intelligence\", \"virtual reality\", \"robot\", \"robots\", \"gadget\", \"gadgets\", \"browser\", \"social media\", \"cybersecurity\", \"hacker\", \"hackers\", \"encryption\", \"ipad\", \"macbook\", \"tech\", \"technology\", \"technologies\", \"device\", \"devices\", \"app\", \"apps\", \"platform\", \"streaming\"]\n    support = [\"data\", \"network\", \"networks\", \"screen\", \"camera\", \"web\", \"startup\", \"startups\", \"research\", \"scientific\", \"study\", \"innovation\", \"video game\", \"software update\", \"operating system\"]\n    sh = sum(1 for t in strong if re.search(r\"\\b\" + re.escape(t) + r\"\\b\", tl))\n    sup = sum(1 for t in support if re.search(r\"\\b\" + re.escape(t) + r\"\\b\", tl))\n    if not (sh >= 2 or (sh >= 1 and sup >= 2)):\n        return ABSTAIN\n    business = re.search(r\"\\b(?:brand|branding|marketing|entrepreneurs?|commerce|e-?commerce|sales|revenue|profits?|ceo|investors?|investment|funding|bankability|economy|economic|business|advertisers?|advertising|workforce|job|jobs|hiring|workplace)\\b\", tl)\n    core = re.search(r\"\\b(?:device|devices|software|algorithm|algorithms|encryption|cybersecurity|artificial intelligence|operating system|browser|hardware|semiconductor|chips?|app|apps|api|robots?|virtual reality|scientist|scientists)\\b\", tl)\n    if business and not core:\n        return ABSTAIN\n    sports = re.search(r\"\\b(?:skier|skiing|snowboard\\w*|athletes?|match|matches|tournament|league|olympics?|quarterback|goals?)\\b\", tl)\n    if sports and not core:\n        return ABSTAIN\n    return 3\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_diplomacy",
+      "paradigm": "surgery",
+      "rationale": "要求满足核心外事条件，排除财经、科技、体育主语境",
+      "code": "def lf_world_diplomacy(text):\n    import re\n    tl = text.lower()\n    if not re.search(r\"\\b(?:prime minister|foreign minister|parliament|presidential election|united nations|ambassadors?|diplomats?|peace talks)\\b\", tl):\n        return ABSTAIN\n    if re.search(r\"\\b(?:united nations|security council|foreign minister|peace talks|treaty|sanctions|bilateral|state visit|foreign policy)\\b\", tl):\n        return 0\n    if re.search(r\"\\b(?:bailout|bailouts|budget|budgets|deficit|debt|euro|euro-?zone|stocks?|markets?|net worth|gdp|inflation|loans?|financial|finance|unemployment|pensions?|wages|unions?|strikes?|sales|revenue|profits?|prices?)\\b\", tl):\n        return ABSTAIN\n    if re.search(r\"\\b(?:social media|digital|internet|online|apps?|software|algorithm|technology|smartphones?|tweet|tweets|tweeting)\\b\", tl):\n        return ABSTAIN\n    if re.search(r\"\\b(?:olympian|olympics?|athletes?|coach|championship|medals?|match|tournament|league)\\b\", tl):\n        return ABSTAIN\n    return 0\n"
+    }
+  ]
+}

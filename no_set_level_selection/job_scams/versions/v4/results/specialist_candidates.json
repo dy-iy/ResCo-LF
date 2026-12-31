@@ -1,0 +1,81 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "覆盖scam申请链接/模板/海外中介子簇与非scam岗位细节子簇，3条词典平衡+2条模式",
+    "PrecisionSurgeon": "收紧三个高误报LF，增加正规岗位信号与诈骗线索门槛。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scam_apply_link_directive",
+      "paradigm": "pattern",
+      "rationale": "scam：以链接申请/下拉菜单/MS Word简历/致电为特征的招募流程",
+      "code": "def lf_scam_apply_link_directive(text):\n    import re\n    t = text.lower()\n    pats = [\n        r\"apply\\s+(?:using|via|through)\\s+(?:the\\s+)?(?:below\\s+)?link\",\n        r\"submit\\s+your\\s+application\\s+via\\s+this\\s+link\",\n        r\"job\\s+opening\\s+drop[-\\s]?down\",\n        r\"send\\s+your\\s+(?:latest\\s+)?resume\\s+in\\s+ms\\s+word\",\n        r\"greetings\\s+from\\s+[a-z]\",\n        r\"call\\s+us\\s+\\+?\\d\",\n        r\"at\\s+the\\s+earliest\\s+at\\s+or\\s+call\",\n    ]\n    for p in pats:\n        if re.search(p, t):\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scam_jobboard_template_fields",
+      "paradigm": "pattern",
+      "rationale": "scam：职位板模板字段与前置编号标识的拼凑式招聘条目",
+      "code": "def lf_scam_jobboard_template_fields(text):\n    import re\n    t = text\n    has_title = re.search(r\"\\bjob\\s+title\\s*:\", t, re.I)\n    has_reloc = re.search(r\"\\brelocation\\s+available\\s*:\", t, re.I)\n    has_ind = re.search(r\"\\bindustry\\s*:\", t, re.I)\n    lead_id = re.search(r\"^\\s*\\d{3,5}\\s+\\S\", t)\n    if has_reloc and (has_ind or has_title):\n        return 1\n    if has_title and has_ind and lead_id:\n        return 1\n    if lead_id and has_reloc:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_non_scam_jd_lexicon_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "non-scam：正规JD职责/资质词汇净分高，尾部加权",
+      "code": "def lf_non_scam_jd_lexicon_balance(text):\n    t = text.lower()\n    n = len(t)\n    cut = int(n * 0.65)\n    pos = [\"responsibilities\", \"qualifications\", \"requirements\", \"proficiency\",\n           \"experience in\", \"years of experience\", \"collaborate\", \"stakeholders\",\n           \"cross-functional\", \"you'll\", \"you will\", \"we're looking for\", \"our team\",\n           \"join our\", \"development\", \"design\", \"implementation\", \"benefits\",\n           \"compensation\", \"degree in\", \"ability to\", \"opportunity to\", \"product\",\n           \"customer\", \"management\", \"support\"]\n    neg = [\"apply using below link\", \"drop-down\", \"drop down menu\", \"greetings from\",\n           \"ms word format\", \"work from home\", \"no experience needed\", \"earn money\",\n           \"daily pay\", \"weekly pay\", \"unlimited earning\", \"sign on bonus\",\n           \"start immediately\", \"via this link\"]\n    ps = 0.0\n    for w in pos:\n        c = t.count(w)\n        if c:\n            ps += c + t[cut:].count(w)\n    ns = 0.0\n    for w in neg:\n        c = t.count(w)\n        if c:\n            ns += 2 * (c + t[cut:].count(w))\n    markers = [\"responsibilities\", \"qualifications\", \"requirements\",\n               \"years of experience\", \"benefits\", \"we offer\", \"equal opportunity\",\n               \"compensation\", \"the role\"]\n    m = 0\n    for w in markers:\n        if w in t:\n            m += 1\n    if ps >= 12 and ps - ns >= 10 and m >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scam_apply_process_lex_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "scam：海外中介问候语+简历索要词净压倒正规JD词",
+      "code": "def lf_scam_apply_process_lex_balance(text):\n    t = text.lower()\n    n = len(t)\n    cut = int(n * 0.6)\n    scam = [\"greetings from\", \"interested in this opportunity\", \"latest resume\",\n            \"ms word format\", \"at the earliest\", \"call us\", \"job opening drop-down\",\n            \"via this link\", \"apply using below link\", \"drop-down menu\",\n            \"business consulting\", \"it solutions and services\", \"operations in\",\n            \"full time and part-time\", \"please submit your application\",\n            \"position from the job opening\", \"send your latest resume\",\n            \"should you be interested\"]\n    ok = [\"responsibilities\", \"qualifications\", \"requirements\",\n          \"equal opportunity employer\", \"we're looking\", \"our team\", \"you'll\",\n          \"benefits\", \"compensation\", \"salary\", \"we offer\", \"reporting to\",\n          \"the role\", \"experience in\"]\n    s = 0.0\n    for w in scam:\n        c = t.count(w)\n        if c:\n            s += c + t[cut:].count(w)\n    k = 0.0\n    for w in ok:\n        c = t.count(w)\n        if c:\n            k += c + t[cut:].count(w)\n    if s >= 2 and s >= k + 1:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_non_scam_role_detail_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "non-scam：销售/客服/设计岗位细节与协作词加权净分高",
+      "code": "def lf_non_scam_role_detail_balance(text):\n    t = text.lower()\n    n = len(t)\n    cut = int(n * 0.6)\n    strong = [\"we're looking for\", \"we are looking for\", \"you'll\", \"you will\",\n              \"responsibilities\", \"qualifications\", \"requirements\", \"our team\",\n              \"join our\", \"the role\", \"this role\", \"work closely with\",\n              \"equal opportunity employer\", \"years of experience\", \"benefits\",\n              \"compensation\", \"reporting to\", \"collaborate with\"]\n    weak = [\"team\", \"looking\", \"work\", \"help\", \"experience\", \"support\",\n            \"new\", \"role\"]\n    neg = [\"apply using below link\", \"drop-down\", \"greetings from\", \"ms word format\",\n           \"make money\", \"work from home\", \"no experience needed\", \"weekly pay\",\n           \"daily pay\", \"earn up to\", \"immediate start\", \"guaranteed income\"]\n    s = 0.0\n    for w in strong:\n        c = t.count(w)\n        if c:\n            s += 2 * c + 2 * t[cut:].count(w)\n    for w in weak:\n        c = t.count(w)\n        if c:\n            s += c + t[cut:].count(w)\n    negs = 0.0\n    for w in neg:\n        c = t.count(w)\n        if c:\n            negs += 4 * (c + t[cut:].count(w))\n    if negs == 0 and s >= 14:\n        return 0\n    if s >= 18 and s - negs >= 14:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_scam_clerical_generic_lex",
+      "paradigm": "surgery",
+      "rationale": "通用文员套话误伤正规岗位，改需诈骗线索并惩罚正规结构信号",
+      "code": "def lf_scam_clerical_generic_lex(text):\n    t = text.lower()\n    cls = [\"performs other duties as assigned\", \"other duties as assigned\", \"as needed\", \"as required\", \"may answer\", \"may be required\", \"answer incoming calls\", \"answers incoming calls\", \"greets visitors\", \"direct calls\", \"take messages\", \"sort and distribute mail\", \"file correspondence\", \"front desk\", \"reception area\", \"multitask\", \"multitasking\", \"fax\", \"scan\"]\n    legit = [\"will be based in\", \"right candidate\", \"responsible for\", \"supervisor\", \"training\", \"safety\", \"customer care\", \"customer service\", \"spreadsheets\", \"billing\", \"full-time\", \"part-time\", \"hourly\", \"benefits\", \"equal opportunity\", \"reports to\", \"team environment\", \"attitude\", \"detail-oriented\"]\n    scam_cues = [\"work from home\", \"no experience\", \"no cost\", \"get paid\", \"extra income\", \"supplemental income\", \"flexible schedule\", \"own schedule\", \"start immediately\", \"immediate start\", \"be your own boss\", \"commission only\", \"weekly pay\", \"daily pay\", \"quick cash\", \"unlimited earning\", \"sign up\", \"enroll people\", \"free training\"]\n    hits = sum(1 for c in cls if c in t)\n    legit_hits = sum(1 for l in legit if l in t)\n    scam_hits = sum(1 for s in scam_cues if s in t)\n    if hits >= 3 and scam_hits >= 1 and legit_hits <= 1 and hits - 1.5 * legit_hits >= 2:\n        return 1\n    if hits >= 4 and scam_hits >= 2 and legit_hits <= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_scam_corp_overview_lex",
+      "paradigm": "surgery",
+      "rationale": "公司简介词误伤正常招聘，提高命中门槛并惩罚技术岗位信号",
+      "code": "def lf_scam_corp_overview_lex(text):\n    t = text.lower()\n    head = t[:500]\n    pos = [\"corporate overview\", \"products, systems and services\", \"products systems and services\", \"business segments\", \"industry leader\", \"employ approximately\", \"headquartered\", \"global provider\", \"operations in\", \"discoveries\"]\n    neg = [\"qualifications\", \"requirements\", \"key responsibilities\", \"you will\", \"we are seeking\", \"years of experience\", \"bachelor\", \"salary range\", \"benefits include\", \"apply now\", \"responsible for\", \"developer\", \"engineer\", \"programming\", \"software\", \"skills\", \"web site\", \"confidential\", \"applications\", \"monitoring\", \"infrastructure\", \"building\", \"standards\", \"senior\", \"position\", \"job\", \"team\"]\n    hits = 0\n    score = 0.0\n    for p in pos:\n        if p in head:\n            hits += 1\n            score += 2.0\n        elif p in t:\n            hits += 1\n            score += 1.0\n    for n in neg:\n        if n in t:\n            score -= 1.5\n    if hits >= 3 and score >= 4.0:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_scam_paid_gig_lex",
+      "paradigm": "surgery",
+      "rationale": "薪酬诱饵阈值过低，提高强线索与得分门槛减少误报",
+      "code": "def lf_scam_paid_gig_lex(text):\n    import re\n    if not isinstance(text, str) or len(text) < 80:\n        return -1\n    t = text.lower()\n    pos = ['get paid', 'paid to', 'earn money', 'make money', 'extra income', 'supplemental income', 'spare time', 'work from home', 'work your own schedule', 'set your own schedule', 'own schedule', 'flexible schedule', 'own hours', 'no experience necessary', 'no experience required', 'no cost', 'free training', 'commission based', 'commission only', 'performance bonus', 'unlimited earning', 'quick cash', 'weekly pay', 'daily pay', 'get paid daily', 'enroll people', 'sign up', 'start immediately', 'immediate start', 'be your own boss', 'home based', 'affiliate', 'online submission', 'fast processing']\n    neg = ['responsibilities', 'requirements', 'qualifications', 'equal opportunity', 'benefits', 'salary', 'years of experience', 'bachelor', 'degree', 'health insurance', '401(k)', 'paid time off', 'job description', 'we offer', 'team', 'company', 'stakeholders', 'engineering', 'management']\n    strong = ['get paid', 'paid to', 'enroll people', 'no cost', 'online submission', 'sign up', 'commission only', 'be your own boss', 'fast processing', 'weekly pay', 'daily pay', 'quick cash', 'unlimited earning', 'guaranteed income']\n    pos_score = 0\n    for p in pos:\n        c = t.count(p)\n        pos_score += min(c, 3) * 2\n    neg_score = 0\n    for q in neg:\n        c = t.count(q)\n        neg_score += min(c, 3)\n    n = len(t)\n    tail = t[int(n * 0.7):]\n    for p in pos:\n        if p in tail:\n            pos_score += 2\n    strong_hits = sum(1 for s in strong if s in t)\n    if strong_hits >= 3 and pos_score - neg_score >= 6 and neg_score <= 1:\n        return 1\n    if strong_hits >= 2 and pos_score >= 14 and neg_score <= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_scam_paid_gig_lex",
+      "paradigm": "surgery",
+      "rationale": "支持度极低且高误报，建议删除候选",
+      "code": ""
+    }
+  ]
+}

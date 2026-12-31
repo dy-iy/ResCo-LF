@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 聚焦负面残差：混合长评净负值、性价比失望、卫生舒适、无解决与结论尾段，采用加权词表与模式。；PrecisionSurgeon: 收紧三个误伤 LF：否定阳性加否定词和距离守卫；房况 LF 加温和措辞与推荐语守卫；员工正评 LF 扩否定守卫。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_hygiene_comfort_lexbal",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "卫生与舒适硬伤多线索，抑制正向词干扰"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_overall_verdict_tail_lexbal",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "结论尾段整体负面判定，覆盖正开头负结尾"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_no_resolution_pattern",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "服务无道歉/退款/解决等强拒斥模式"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_multiaspect_net_lexbal",
+      "source_agent": "MicroRepair",
+      "paradigm": "micro_repair",
+      "reason": "增加否定前缀排除、删中性词并提高阈值"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_helpful_staff",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "高分LF但员工友好出现在失望/非四星等负语境；扩否定守卫"
+    }
+  ]
+}

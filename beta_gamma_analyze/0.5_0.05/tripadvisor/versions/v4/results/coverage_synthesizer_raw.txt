@@ -1,0 +1,35 @@
+{
+  "summary": "补0类召回：房况、餐饮、预订、拒绝推荐及转折后净负极性，多用语篇净分。",
+  "candidates": [
+    {
+      "target": "lf_neg_room_cleanliness_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖0类房况卫生类长评，尾部加权提升隐晦差评召回。",
+      "code": "def lf_neg_room_cleanliness_balance(text):\n    import re\n    t = text.lower()\n    neg_words = [\"dirty\", \"filthy\", \"uncomfortable\", \"worn\", \"outdated\", \"stained\", \"smelly\", \"noisy\", \"cramped\", \"broken\", \"disappointing\", \"terrible\", \"horrible\", \"worst\", \"nasty\", \"disgusting\", \"rude\", \"unhelpful\", \"overpriced\", \"mediocre\", \"poor\", \"unacceptable\", \"shabby\", \"musty\", \"leaking\", \"lumpy\", \"stale\"]\n    pos_words = [\"clean\", \"comfortable\", \"great\", \"nice\", \"good\", \"excellent\", \"beautiful\", \"spacious\", \"helpful\", \"friendly\", \"perfect\", \"lovely\", \"enjoyed\", \"recommend\", \"best\"]\n    neg_all = sum(len(re.findall(r\"\\b\" + re.escape(w) + r\"\\b\", t)) for w in neg_words)\n    pos_all = sum(len(re.findall(r\"\\b\" + re.escape(w) + r\"\\b\", t)) for w in pos_words)\n    tail = t[int(len(t) * 0.65):]\n    neg_tail = sum(len(re.findall(r\"\\b\" + re.escape(w) + r\"\\b\", tail)) for w in neg_words)\n    pos_tail = sum(len(re.findall(r\"\\b\" + re.escape(w) + r\"\\b\", tail)) for w in pos_words)\n    score = neg_all - pos_all + (neg_tail - pos_tail)\n    if neg_all >= 2 and score >= 2:\n        return 0\n    if neg_tail >= 2 and neg_tail > pos_tail:\n        return 0\n    return -1\n"
+    },
+    {
+      "target": "lf_neg_food_resort_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖0类餐饮、度假村设施与组织混乱的净负评价。",
+      "code": "def lf_neg_food_resort_balance(text):\n    import re\n    t = text.lower()\n    neg_words = [\"mediocre\", \"disappointing\", \"awful\", \"terrible\", \"horrible\", \"cold\", \"lukewarm\", \"repetitive\", \"bland\", \"undercooked\", \"overcooked\", \"unorganized\", \"disorganized\", \"overpriced\", \"poor\", \"not worth\", \"waste of money\", \"ran out\", \"closed for\", \"under construction\", \"noise\", \"noisy\", \"mosquito\", \"mosquitos\", \"long wait\", \"waiting\"]\n    pos_words = [\"great\", \"good\", \"nice\", \"excellent\", \"delicious\", \"beautiful\", \"loved\", \"enjoyed\", \"perfect\", \"recommend\", \"best\", \"friendly\", \"helpful\"]\n    neg_all = sum(len(re.findall(r\"\\b\" + re.escape(w) + r\"\\b\", t)) for w in neg_words)\n    pos_all = sum(len(re.findall(r\"\\b\" + re.escape(w) + r\"\\b\", t)) for w in pos_words)\n    tail = t[int(len(t) * 0.65):]\n    neg_tail = sum(len(re.findall(r\"\\b\" + re.escape(w) + r\"\\b\", tail)) for w in neg_words)\n    pos_tail = sum(len(re.findall(r\"\\b\" + re.escape(w) + r\"\\b\", tail)) for w in pos_words)\n    score = neg_all - pos_all + (neg_tail - pos_tail)\n    if neg_all >= 2 and score >= 2:\n        return 0\n    if neg_tail >= 2 and neg_tail > pos_tail:\n        return 0\n    return -1\n"
+    },
+    {
+      "target": "lf_neg_not_recommend_phrases",
+      "paradigm": "pattern",
+      "rationale": "精准覆盖0类明确拒绝推荐、永不回头与不值表述。",
+      "code": "def lf_neg_not_recommend_phrases(text):\n    import re\n    t = text.lower()\n    patterns = [\n        r\"\\bnot worth (the )?(money|price|cost|it)\\b\",\n        r\"\\bnever (again|stay|return|going back)\\b\",\n        r\"\\bwould not (recommend|stay|return|go back)\\b\",\n        r\"\\bwouldn't (recommend|stay|return|go back)\\b\",\n        r\"\\bdo not (stay|book|recommend)\\b\",\n        r\"\\bdon't (stay|book|recommend)\\b\",\n        r\"\\bwill not (stay|return|be back)\\b\",\n        r\"\\bwon't (stay|return|be back)\\b\",\n        r\"\\bwaste of (money|time)\\b\",\n        r\"\\bnot up to (the )?(standard|standards|expectations)\\b\",\n        r\"\\bbelow (our|my) expectations\\b\",\n        r\"\\b(cannot|can't|can not) recommend\\b\",\n        r\"\\bnot recommend(ed)?\\b\"\n    ]\n    for p in patterns:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "target": "lf_neg_booking_failure_pattern",
+      "paradigm": "pattern",
+      "rationale": "覆盖0类预订失败、重复收费、押金不退等结构性抱怨。",
+      "code": "def lf_neg_booking_failure_pattern(text):\n    import re\n    t = text.lower()\n    patterns = [\n        r\"\\b(lost|no record of|could not find|did not have|didn't have).{0,40}reservation\\b\",\n        r\"\\breservation.{0,40}(lost|cancelled|canceled|missing|not found|wrong)\\b\",\n        r\"\\b(confirmed|confirmation).{0,50}(not|no|none|never).{0,40}(reservation|room|found)\\b\",\n        r\"\\b(charged|billed).{0,30}(twice|double|extra|again)\\b\",\n        r\"\\bovercharg(ed|e)\\b\",\n        r\"\\bhidden (fees|charges|costs)\\b\",\n        r\"\\b(deposit|refund).{0,40}(not returned|never returned|not received|not refunded)\\b\",\n        r\"\\bnot what (we|i) (booked|reserved|expected)\\b\",\n        r\"\\bwrong (room|reservation|booking)\\b\",\n        r\"\\bhad to (wait|pay extra).{0,40}\\b\"\n    ]\n    for p in patterns:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "target": "lf_neg_late_contrast_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "用转折与总结段净负极性覆盖0类长文隐晦差评。",
+      "code": "def lf_neg_late_contrast_lexicon(text):\n    import re\n    t = text.lower()\n    neg_words = [\"disappointed\", \"disappointing\", \"terrible\", \"horrible\", \"worst\", \"dirty\", \"uncomfortable\", \"rude\", \"poor\", \"bad\", \"nasty\", \"not worth\", \"never again\", \"waste\", \"mediocre\", \"overpriced\", \"noisy\", \"stale\", \"cold\", \"unacceptable\", \"mistake\", \"worn\", \"locked\"]\n    pos_words = [\"great\", \"good\", \"nice\", \"excellent\", \"beautiful\", \"loved\", \"enjoyed\", \"perfect\", \"helpful\", \"friendly\", \"recommend\", \"best\", \"comfortable\"]\n    markers = [\"but\", \"however\", \"unfortunately\", \"overall\", \"in the end\", \"needless to say\", \"sadly\", \"bottom line\"]\n    last = -1\n    for m in markers:\n        p = t.rfind(m)\n        if p > last:\n            last = p\n    seg = t[last:] if last >= 0 else t[int(len(t) * 0.65):]\n    neg_seg = sum(len(re.findall(r\"\\b\" + re.escape(w) + r\"\\b\", seg)) for w in neg_words)\n    pos_seg = sum(len(re.findall(r\"\\b\" + re.escape(w) + r\"\\b\", seg)) for w in pos_words)\n    if neg_seg >= 2 and neg_seg > pos_seg:\n        return 0\n    neg_all = sum(len(re.findall(r\"\\b\" + re.escape(w) + r\"\\b\", t)) for w in neg_words)\n    pos_all = sum(len(re.findall(r\"\\b\" + re.escape(w) + r\"\\b\", t)) for w in pos_words)\n    if neg_all >= 3 and neg_all > pos_all + 1:\n        return 0\n    return -1\n"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "ham召回落后，瞄准个人情感、日常自述、约定确认、关怀问候与情绪发泄五类残差子簇，采用模式与词典净分。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_emotion_affection_balance_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "情感/亲密词≥2且无推广/链接/短码，投ham，覆盖簇2情感子簇",
+      "code": "def lf_emotion_affection_balance_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'(https?://|www\\.|\\.com\\b|\\.net\\b|\\btxt\\b|\\bpremium\\b|\\bringtone|\\bprize\\b|\\bwinner\\b|\\bcash\\b|\\bclaim\\b|\\bsubscri|\\bshortcode\\b|\\burgent\\b)', t):\n        return -1\n    emo = ['love','miss','happy','feel','heart','kiss','hug','babe','sweet','cute','care','wish','hope','smile','sad','cry','friend','friendship','sorry','thank','adore','darling','honey','thinking of you','proud of you']\n    hits = 0\n    for w in emo:\n        if w in t:\n            hits += 1\n    if hits >= 2:\n        return 0\n    if re.search(r'\\b(love you|miss you|thinking of you|proud of you|care about you|happy for you|sweet dreams|good night|take care)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_mundane_self_action_ham",
+      "paradigm": "pattern",
+      "rationale": "第一人称日常自述（i'm gonna/on my way等）且无推广，投ham，覆盖簇0",
+      "code": "def lf_mundane_self_action_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'(https?://|www\\.|\\.com\\b|\\btxt\\b|\\bpremium\\b|\\bringtone|\\bprize\\b|\\bwinner\\b|\\bcash\\b|\\bclaim\\b|\\bsubscri|\\bshortcode\\b)', t):\n        return -1\n    if re.search(r\"\\b(?:i'?m|i am|im)\\b(?:\\s+\\w+){0,3}\\s+(?:gonna|going to|about to|on my way|just got|just finished|so tired|so happy|not sure|not going|at home|in bed|stuck|bored|hungry|sleepy|almost there|back home|coming home)\\b\", t):\n        return 0\n    if re.search(r\"\\b(?:i just|i've just|i have just|i've got|i got)\\b(?:\\s+\\w+){0,2}\\s+(?:home|back|done|finished|here|there|a new|my|your|the)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_plan_confirm_ham",
+      "paradigm": "pattern",
+      "rationale": "确认词+计划/地点/时间词且无链接短码，投ham，补足约定确认",
+      "code": "def lf_plan_confirm_ham(text):\n    import re\n    t = text.lower()\n    if len(t) > 120:\n        return -1\n    if re.search(r'(https?://|www\\.|\\.com\\b|\\.net\\b|\\btxt\\b|\\bpremium\\b|\\bringtone|\\bprize\\b|\\bwinner\\b|\\bcash\\b|\\bclaim\\b|\\bsubscri|\\bshortcode\\b|\\b\\d{5,}\\b)', t):\n        return -1\n    if re.search(r'\\b(ok|okay|yeah|yes|yep|sure|alright)\\b', t) and re.search(r\"\\b(see you|on my way|be there|will be|i'll be|coming|tomorrow|tonight|today|home|work|school|meet|pick you up|come over|at \\d)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_relational_care_phrase_ham",
+      "paradigm": "pattern",
+      "rationale": "关系关怀短语（想念/晚安/保重等）且无推广，投ham，覆盖情感问候",
+      "code": "def lf_relational_care_phrase_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'(https?://|www\\.|\\.com\\b|\\.net\\b|\\btxt\\b|\\bpremium\\b|\\bringtone|\\bprize\\b|\\bwinner\\b|\\bcash\\b|\\bclaim\\b|\\bsubscri|\\bshortcode\\b|\\burgent\\b)', t):\n        return -1\n    if re.search(r\"\\b(miss (?:you|u)|love (?:you|ya|u)|thinking of (?:you|u)|how are (?:you|u)|how r (?:you|u)|what'?s up|whats up|how was|hope (?:you|u|you're|ur)|take care|good night|good morning|sweet dreams|can'?t wait to see (?:you|u)|see (?:you|u) soon|wish (?:you|u) (?:were|were here|well)|hug(?:s)?|kiss(?:es)?|love ya|miss ya)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_profanity_venting_ham",
+      "paradigm": "pattern",
+      "rationale": "粗口/泄愤词且无推广/短码，投ham，区分垃圾营销",
+      "code": "def lf_profanity_venting_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'(https?://|www\\.|\\.com\\b|\\.net\\b|\\btxt\\b|\\bpremium\\b|\\bringtone|\\bprize\\b|\\bwinner\\b|\\bcash\\b|\\bclaim\\b|\\bsubscri|\\bshortcode\\b|\\bcall now\\b|\\btext now\\b)', t):\n        return -1\n    if re.search(r'\\b(fuck(?:ing|ed|er)?|shit(?:ty)?|bitch(?:es)?|asshole|cocksucker|motherfucker|damn|wtf|piss(?:ed)?|crap|sucks|hate|stupid|idiot|moron|dumbass)\\b', t) and len(t) <= 180:\n        return 0\n    return -1\n"
+    }
+  ]
+}

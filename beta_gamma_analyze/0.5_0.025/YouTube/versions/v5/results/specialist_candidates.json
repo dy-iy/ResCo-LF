@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准spam残差：裸链/域名、指令+商业词、社交关注、泄露诱饵、创作者自推；以结构+模式+词表互补。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_bare_link_or_domain_spam",
+      "paradigm": "structural",
+      "rationale": "裸URL/域名且无实质评论，覆盖未覆盖链接簇。",
+      "code": "def lf_bare_link_or_domain_spam(text):\n    import re\n    if not text:\n        return -1\n    t = text.lower()\n    url_pat = re.compile(r'(?:https?://|www\\.)[^\\s<>]+|\\b[a-z0-9][a-z0-9-]{1,}\\.(?:com|net|org|co|uk|be|gl|io|me|tv|info|ru|br|fr|de)(?:/[^\\s<>]*)?')\n    urls = url_pat.findall(t)\n    if not urls:\n        return -1\n    rem = url_pat.sub(' ', t)\n    rem = re.sub(r'<[^>]+>', ' ', rem)\n    words = re.findall(r'[a-z]+', rem)\n    if len(words) <= 2:\n        return 1\n    direct = set('check checkout visit click watch see go follow subscribe like share link links below here download more full video videos new my channel page profile'.split())\n    filler = set('out it this that the a an to of and or in on at for here below now please'.split())\n    if len(words) <= 5 and any(w in direct for w in words):\n        return 1\n    if len(words) <= 8 and any(w in direct for w in words) and sum((w in filler or w in direct) for w in words) >= len(words) - 1:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_promo_directive_lexicon_spam",
+      "paradigm": "lexicon_balance",
+      "rationale": "指令词+频道/音乐/链接等商业词双信号，广覆盖。",
+      "code": "def lf_promo_directive_lexicon_spam(text):\n    import re\n    if not text:\n        return -1\n    t = ' ' + text.lower() + ' '\n    t = re.sub(r'<[^>]+>', ' ', t)\n    directives = ['check', 'checkout', 'check out', 'visit', 'go to', 'click', 'download', 'subscribe', 'follow', 'add me', 'watch my', 'listen to my', 'look at', 'buy', 'order', 'join', 'sign up', 'contact', 'message me']\n    commercial = ['my channel', 'my page', 'my music', 'my song', 'my video', 'my track', 'my mix', 'my cover', 'my profile', 'new song', 'new video', 'new track', 'new mix', 'link below', 'link in', 'description', 'link', 'free', 'money', 'offer', 'deal', 'promotion', 'giveaway', 'prize', 'contest', 'support my', 'channel', 'thumbs up', 'like and', 'share and']\n    social = ['instagram', 'twitter', 'facebook', 'tiktok', 'snapchat', 'soundcloud', 'spotify', 'itunes', 'ig', 'fb', 'tw']\n    d = sum(1 for p in directives if p in t)\n    c = sum(1 for p in commercial if p in t)\n    s = sum(1 for p in social if p in t)\n    if d >= 1 and (c + s) >= 1:\n        return 1\n    if c >= 2 and s >= 1:\n        return 1\n    if s >= 2 and d >= 1:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_follow_social_handle_spam",
+      "paradigm": "pattern",
+      "rationale": "引导关注/添加社交平台账号或主页，精准推广。",
+      "code": "def lf_follow_social_handle_spam(text):\n    import re\n    if not text:\n        return -1\n    t = text.lower()\n    socials = r'(?:instagram|twitter|facebook|tiktok|snapchat|soundcloud|spotify|ig|fb|tw)'\n    pats = [\n        r'(?:follow|add|find|contact|message)\\s+(?:me|us|my\\s+\\w+)?\\s*(?:on|at)?\\s*' + socials,\n        r'my\\s+' + socials + r'(?:\\s+is|\\s*[:@])',\n        socials + r'\\s*[:@]\\s*[a-z0-9_.]+',\n        r'(?:facebook|instagram|twitter|tiktok)\\.com/[a-z0-9_.]+',\n        r'(?:check|see|visit)\\s+my\\s+(?:' + socials + r'|profile|page)'\n    ]\n    for p in pats:\n        if re.search(p, t):\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_celebrity_leak_bait_spam",
+      "paradigm": "pattern",
+      "rationale": "秘密/泄露/色情诱饵配观看或链接，覆盖长垃圾。",
+      "code": "def lf_celebrity_leak_bait_spam(text):\n    import re\n    if not text:\n        return -1\n    t = text.lower()\n    bait = ['secret video', 'secret tape', 'leaked', 'leak', 'sex tape', 'nude', 'naked', 'exposed', 'caught on camera', 'shocking', 'sucking', 'porn', 'xxx', 'onlyfans', 'uncensored', 'full video', 'watch full', 'private video']\n    action = ['watch', 'see', 'check', 'click', 'link', 'video', 'view', 'download', 'here']\n    if any(b in t for b in bait):\n        if ('secret video' in t or 'sex tape' in t or 'leaked' in t or 'nude' in t or 'naked' in t or 'porn' in t or 'xxx' in t or 'uncensored' in t):\n            if any(a in t for a in action) or 'link' in t or 'http' in t or '.com' in t:\n                return 1\n        if any(a in t for a in action):\n            return 1\n    if re.search(r'\\b(see|watch)\\s+(her|him|them|this)\\b', t) and ('video' in t or 'link' in t or 'http' in t or '.com' in t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_creator_self_plug_pattern",
+      "paradigm": "pattern",
+      "rationale": "自称创作音乐视频并邀请观看/进主页，补自推变体。",
+      "code": "def lf_creator_self_plug_pattern(text):\n    import re\n    if not text:\n        return -1\n    t = text.lower()\n    t = re.sub(r'<[^>]+>', ' ', t)\n    pats = [\n        r'\\bi\\s+(?:make|produce|upload|post|record|create|do)\\s+(?:my\\s+)?(?:own\\s+)?(?:music|songs|videos|beats|tracks|content|art|remix|mixes)\\b',\n        r'\\b(?:listen|check|watch|see|view|download)\\s+(?:out\\s+|to\\s+)?my\\s+(?:new\\s+)?(?:music|song|video|track|channel|page|mix|cover|beats|remix|content|profile)\\b',\n        r'\\b(?:go\\s+to|visit|check\\s+out|subscribe\\s+to|follow)\\s+my\\s+(?:channel|page|music|video|profile|account)\\b',\n        r'\\bsupport\\s+my\\s+(?:channel|music|page|video|work|art)\\b',\n        r'\\b(?:on|from)\\s+my\\s+(?:channel|page|profile|account)\\b',\n        r'\\bmy\\s+(?:new\\s+)?(?:music|song|video|track|mix|cover|beats)\\s+(?:is\\s+)?(?:out|up|available)\\b'\n    ]\n    for p in pats:\n        if re.search(p, t):\n            return 1\n    return -1\n"
+    }
+  ]
+}

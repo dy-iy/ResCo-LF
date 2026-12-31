@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准负面残差簇：失望判词/性价比星级/员工态度/欺骗外观/客房舒适，3条净极性+2条结构模式。；PrecisionSurgeon: 收紧员工/推荐/LF词典的否定与负面守卫，删除低收益LF",
+  "operations": [
+    {
+      "action": "modify",
+      "target": "lf_pos_lexicon_net",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "改词边界计数并加否定与强负面权重，防子串误计"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_room_comfort_lb",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "净极性结合客房不适/脏乱/噪音/无景观等强负词，抵消正面客房词。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_staff_attitude_lb",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "净极性聚焦员工态度贬义，服务正面词抵消，覆盖服务失败残差。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_value_star_rating",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "精准匹配不值、超价、不达星级、非五星标准等性价比否定表述。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_helpful_staff",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "加负面词守卫，避免负面点评因员工词误判"
+    }
+  ]
+}

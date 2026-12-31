@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "非垃圾残差长讨论/情感评测/纠错三类，加网址购买与短链引流两广告类",
+    "PrecisionSurgeon": "收紧频道引流触发条件，排除转述/防御语境，需强索求信号；同时保留删除候选。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_no_promo_topic_talk",
+      "paradigm": "structural",
+      "rationale": "长话题讨论+转折词且无引流信号→非垃圾，覆盖最大残差簇",
+      "code": "def lf_no_promo_topic_talk(text):\n    import re\n    t = text.lower()\n    if len(t) < 40:\n        return -1\n    if re.search(r\"http|www\\.|\\.(?:com|net|org|ly|us|ms|me|info|biz|tv)\\b|giveaway|give away|giving away|subscribe|click|visit|purchase|buy online|order online|website|price\\s*[:=]|\\$\\s*\\d|earn |winner|claim|download|my channel|follow me\", t):\n        return -1\n    topic_re = r\"\\b(?:car|cars|vehicle|vehicles|engine|engines|motor|horsepower|torque|gear|gears|gearbox|clutch|exhaust|turbo|wheel|wheels|tire|tires|brake|brakes|suspension|chassis|spoiler|driver|drivers|driving|drive|race|racing|lap|laps|track|speed|mph|coupe|sedan|hatchback|suv|truck|petrol|diesel|ipad|iphone|ipod|tablet|laptop|macbook|imac|android|samsung|apple|ios|screen|display|resolution|camera|lens|battery|charger|usb|bluetooth|wifi|app|apps|software|update|processor|ram|storage|video|videos|footage|audio|sound|music|song|songs|edit|editing|scene|episode)\\b\"\n    ms = re.findall(topic_re, t)\n    if len(ms) < 2:\n        return -1\n    if len(ms) < 3 and len(set(ms)) < 2:\n        return -1\n    if re.search(r\"\\b(?:but|because|since|though|although|however|actually|really|just|think|thought|opinion|better|worse|instead|still|doesn'?t|didn'?t|isn'?t|don'?t|can'?t|won'?t|it's|that's|i'm|i've)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_evaluative_contrast_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "净情感评分+转折/尾段加权，宽松长评测→非垃圾",
+      "code": "def lf_evaluative_contrast_balance(text):\n    import re\n    t = text.lower()\n    n = len(t)\n    if n < 30:\n        return -1\n    if re.search(r\"http|www\\.|\\.(?:com|net|org|ly|us|ms|me|info|biz|co|tv)\\b|giveaway|give away|giving away|subscribe|click|visit|purchase|website|price\\s*[:=]|\\$\\s*\\d\", t):\n        return -1\n    pos = (\"good\", \"great\", \"love\", \"loved\", \"awesome\", \"amazing\", \"nice\", \"cool\", \"best\", \"favorite\", \"favourite\", \"impressive\", \"perfect\", \"beautiful\", \"solid\", \"better\", \"enjoy\", \"excellent\", \"fun\", \"worth\", \"prefer\", \"smooth\", \"fantastic\")\n    neg = (\"bad\", \"worst\", \"hate\", \"ugly\", \"boring\", \"slow\", \"terrible\", \"awful\", \"poor\", \"broken\", \"fail\", \"fails\", \"sucks\", \"suck\", \"disappointed\", \"useless\", \"annoying\", \"stupid\", \"dumb\", \"weak\", \"crap\", \"garbage\", \"overpriced\", \"noisy\", \"wrong\")\n    pos_re = r\"(?<![a-z])(?:\" + \"|\".join(pos) + r\")(?![a-z])\"\n    neg_re = r\"(?<![a-z])(?:\" + \"|\".join(neg) + r\")(?![a-z])\"\n    cm = re.search(r\"\\b(?:but|however|though|although|yet|overall|unfortunately|still|tho)\\b\", t)\n    cut = cm.start() if cm else -1\n    tail = int(n * 0.65)\n    score = 0\n    hits = 0\n    for pat, sign in ((pos_re, 1), (neg_re, -1)):\n        for m in re.finditer(pat, t):\n            wt = 1\n            i = m.start()\n            if cut >= 0 and i > cut:\n                wt = wt * 2\n            if i >= tail:\n                wt = wt * 2\n            score += sign * wt\n            hits += 1\n    if hits < 2 or abs(score) < 2:\n        return -1\n    if not re.search(r\"\\bi\\b|\\bi'm\\b|\\bmy\\b|\\bme\\b|\\byou\\b|\\byour\\b|\\blol\\b|\\blmao\\b|\\bhaha\\b|\\bman\\b|\\bdude\\b|\\bhonestly\\b|\\btbh\\b|\\bimo\\b\", t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_disagreement_correction",
+      "paradigm": "pattern",
+      "rationale": "纠错/反驳/否定话语→非垃圾，覆盖短对话簇",
+      "code": "def lf_disagreement_correction(text):\n    import re\n    t = text.lower()\n    if len(t) < 20:\n        return -1\n    if re.search(r\"http|www\\.|\\.(?:com|net|org|ly|us|ms|me|info|biz)\\b|giveaway|give away|giving away|subscribe|click|visit|purchase|website|price\\s*[:=]|\\$\\s*\\d|earn |winner|claim|download\", t):\n        return -1\n    if re.search(r\"\\b(?:actually|not quite|you'?re wrong|you are wrong|that'?s not|thats not|that is not|i disagree|disagree|incorrect|is wrong|was wrong|nooo+|nah|nope|not true|false|misleading|overrated|underrated|wrong about|don'?t think so|i don'?t think|doesn'?t mean|didn'?t mean|not right)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_website_purchase_solicit",
+      "paradigm": "structural",
+      "rationale": "谷歌搜索、网站、在线购买等引流句式→广告",
+      "code": "def lf_website_purchase_solicit(text):\n    import re\n    t = text.lower()\n    if re.search(r\"(?:do a google search|google search|search for it|search it up|search for the (?:app|product|program|website|site)|on (?:their|his|her|my|our|this) (?:website|site|web ?page|blog)|website is|visit (?:the|my|our|this|their) (?:website|site|page|channel)|purchase online|buy (?:it )?online|order online|shop online|online store|online shop|check out (?:my|our|this) (?:website|site|channel|page)|click (?:the|this) link|link in (?:the )?description)\", t):\n        return 1\n    if re.search(r\"price\\s*[:=]\\s*\\$|\\$\\s?\\d{2,}.*(?:purchase|order|buy|website)\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_shortlink_bait",
+      "paradigm": "structural",
+      "rationale": "短链域名或带促销语网址→广告，覆盖短链残差",
+      "code": "def lf_shortlink_bait(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:bit\\.ly|tinyurl|goo\\.gl|ow\\.ly|cutt\\.ly|adf\\.ly|is\\.gd|lnk\\.to|shorturl|rb\\.gy|shorte\\.st|t\\.co)\\b\", t):\n        return 1\n    if re.search(r\"(?:https?://|www\\.|\\.(?:com|net|us|ms|info|biz)\\b)\", t):\n        if re.search(r\"\\b(?:click|visit|check|watch|download|claim|grab|win|free|hack|hacker|password|generator|crack|verify|purchase|order|buy|here|link)\\b\", t):\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "排除转述防御语境，并要求明确索求信号，降低误伤。",
+      "code": "def lf_channel_promotion(text):\n    import re\n    text = text.lower().replace(\"\\ufeff\", \"\")\n    if re.search(r\"(?:for telling|for asking|told|asked|tells)\\b[^.!?\\n]{0,80}\\b(?:watch|check out|visit|subscribe to)\\s+(?:my|our)\\b\", text):\n        return ABSTAIN\n    m = re.search(r\"\\b(?:check out|visit|watch|go and (?:check out|visit)|subscribe to)\\s+(?:my|our)\\s+(?:new )?(?:channel|videos?)\\b\", text)\n    if not m:\n        return ABSTAIN\n    ctx = text[max(0, m.start() - 25):m.end() + 60]\n    if re.search(r\"\\b(?:please|now|be sure|subscribe|like this comment|top comments|go and|check it out)\\b\", ctx):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "删除收益为正，边界与标签冲突且覆盖极低，直接删除。",
+      "code": ""
+    }
+  ]
+}

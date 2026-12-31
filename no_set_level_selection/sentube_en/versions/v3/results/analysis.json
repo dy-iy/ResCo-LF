@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准非垃圾残余愿望、直接提问、比较权衡及折扣码、搜索式软广垃圾。；PrecisionSurgeon: 删除低精度频道推广与评测反馈LF，后者加链接/赠品守卫",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_promo_code_price_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "折扣码、限时价与价格清单结构，判垃圾"
+    },
+    {
+      "action": "modify",
+      "target": "lf_review_feedback",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "含链接/赠品广告语时弃权，避免给spam投0"
+    },
+    {
+      "action": "add",
+      "target": "lf_comparison_deliberation_non_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "比较/权衡后缀主观措辞，覆盖产品讨论判非垃圾"
+    },
+    {
+      "action": "add",
+      "target": "lf_wish_ownership_non_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "覆盖未覆盖簇1的愿望/持有表达，排链接促销后判非垃圾"
+    },
+    {
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "precision 0、覆盖极小，误伤反问与正常分享"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "覆盖non-spam残差：观点词典、个人立场、短互动、对比评价，并补价格折扣垃圾。",
+    "PrecisionSurgeon": "删除低精度LF，并为保留候选加否定/广告守卫"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_opinion_lexicon_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "非垃圾长评净极性词典，转折后加权，含垃圾守卫。",
+      "code": "def lf_opinion_lexicon_balance(text):\n    t = text.lower()\n    spam_markers = [\"http\", \"www.\", \".com\", \"subscribe\", \"giveaway\", \"free ipad\", \"free gift\", \"check out my\", \"visit my\", \"channel\", \"promo code\", \"discount code\", \"dollars\", \"$\", \"£\", \"€\"]\n    for m in spam_markers:\n        if m in t:\n            return -1\n    pos = [\"good\", \"great\", \"better\", \"best\", \"like\", \"love\", \"nice\", \"awesome\", \"amazing\", \"recommend\", \"prefer\", \"worth\", \"excellent\", \"perfect\", \"happy\", \"fun\", \"cool\", \"solid\", \"reliable\", \"useful\", \"efficient\"]\n    neg = [\"bad\", \"worse\", \"worst\", \"hate\", \"ugly\", \"terrible\", \"awful\", \"boring\", \"useless\", \"slow\", \"broken\", \"disappointing\", \"overpriced\", \"stupid\", \"annoying\", \"poor\"]\n    import re\n    tokens = re.findall(r\"[a-z]+\", t)\n    if len(tokens) < 4:\n        return -1\n    pos_count = sum(1 for w in tokens if w in pos)\n    neg_count = sum(1 for w in tokens if w in neg)\n    total = pos_count + neg_count\n    if total < 1:\n        return -1\n    score = pos_count - neg_count\n    bits = re.split(r\"\\b(?:but|however|though|although|yet|unfortunately|overall|still)\\b\", t)\n    if len(bits) > 1:\n        tail_tokens = re.findall(r\"[a-z]+\", bits[-1])\n        tail_pos = sum(1 for w in tail_tokens if w in pos)\n        tail_neg = sum(1 for w in tail_tokens if w in neg)\n        score += (tail_pos - tail_neg)\n        total += tail_pos + tail_neg\n    if total >= 1 and score >= 0:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_personal_opinion_pattern",
+      "paradigm": "pattern",
+      "rationale": "第一人称立场短语模式，排除推广标记。",
+      "code": "def lf_personal_opinion_pattern(text):\n    t = text.lower()\n    if any(s in t for s in [\"http\", \"www.\", \".com\", \"subscribe\", \"giveaway\", \"promo\", \"discount code\", \"check out my\", \"visit my\", \"channel\"]):\n        return -1\n    import re\n    pat = re.compile(r\"\\b(i think|i'd say|i would|i gotta say|i guess|i wish|i hope|i wonder|i've had|i own|i bought|in my opinion|imo|imho|for me|personally|i really|i love|i like|i prefer|i recommend|i don't think)\\b\")\n    if pat.search(t):\n        if len(t.split()) >= 3:\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_casual_banter_short",
+      "paradigm": "pattern",
+      "rationale": "短互动/语气词模式，排除商业与链接。",
+      "code": "def lf_casual_banter_short(text):\n    t = text.lower().strip()\n    if len(t) == 0 or len(t) > 90:\n        return -1\n    if any(s in t for s in [\"http\", \"www.\", \".com\", \"subscribe\", \"giveaway\", \"promo\", \"discount\", \"coupon\", \"sale\", \"offer\", \"free\", \"channel\", \"check out\", \"visit my\", \"click\"]):\n        return -1\n    import re\n    markers = [\"lol\", \"lmao\", \"haha\", \"hehe\", \"rofl\", \"wtf\", \"omg\", \"smh\", \"ikr\", \"me too\", \"same here\", \"true\", \"agreed\", \"indeed\", \"yeah\", \"yep\", \"nope\", \"nah\", \"dude\", \"bro\", \"m8\", \"mate\", \"funny\", \"well said\", \"exactly\"]\n    hits = sum(1 for m in markers if re.search(r\"\\b\" + re.escape(m) + r\"\\b\", t))\n    if hits >= 1 and len(t.split()) <= 12:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_comparison_evaluation",
+      "paradigm": "pattern",
+      "rationale": "对比与购买评价结构，区分促销。",
+      "code": "def lf_comparison_evaluation(text):\n    t = text.lower()\n    if any(s in t for s in [\"http\", \"www.\", \".com\", \"subscribe\", \"giveaway\", \"promo\", \"discount\", \"coupon\", \"channel\", \"visit my\", \"click\", \"price:\", \"$\"]):\n        return -1\n    import re\n    pat = re.compile(r\"\\b(better than|worse than|compared to|compared with|vs\\.?|versus|instead of|more than|less than|worth it|not worth|recommend(ed)?|should (buy|get)|don't buy|do not buy|i bought|i own|i had|had one|switched to|upgrade(d)? from)\\b\")\n    if pat.search(t) and len(t.split()) >= 4:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_price_discount_listing",
+      "paradigm": "pattern",
+      "rationale": "价格+折扣+商业结构识别商品清单推广。",
+      "code": "def lf_price_discount_listing(text):\n    t = text.lower()\n    import re\n    if not re.search(r\"(\\$|£|€|\\busd\\b|\\baud\\b|\\bprice\\b|\\bdiscount\\b|\\bpromo code\\b|\\bcoupon\\b|\\bdeal\\b|\\btoday only\\b)\", t):\n        return -1\n    if not re.search(r\"\\d\", t):\n        return -1\n    commercial = [\"purchase\", \"website\", \"discount code\", \"promo code\", \"today only\", \"limited time\", \"shop now\", \"order online\", \"buy online\", \"special today\", \"for only\"]\n    hits = sum(1 for w in commercial if w in t)\n    if hits >= 1 and \"?\" not in t:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "删后涨分，精度0且覆盖极低",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "加转述/指责语境守卫，防误伤",
+      "code": "def lf_channel_promotion(text):\n    import re\n    t = text.lower().replace(\"\\ufeff\", \"\")\n    if re.search(r\"\\b(?:telling|told|tell|ask(?:ed|ing)?|said|say)\\b[^.]{0,80}\\b(?:check out|visit|subscribe to|watch)\\s+(?:my|our)\\s+(?:new )?(?:channel|videos?)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:check out|visit|subscribe to|watch)\\s+(?:my|our)\\s+(?:new )?(?:channel|videos?)\\b\", t):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_feature_question",
+      "paradigm": "surgery",
+      "rationale": "删后涨分明显，收益高",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_feature_question",
+      "paradigm": "surgery",
+      "rationale": "排除URL/广告引流，仅问句判正常",
+      "code": "def lf_feature_question(text):\n    import re\n    t = text.lower()\n    if re.search(r\"(https?://|www\\.|\\bbit\\.ly\\b|\\.com\\b|\\bgoogle search\\b|\\bsearch for\\b|\\bcheck out\\b|\\bvisit\\b)\", t):\n        return ABSTAIN\n    if \"?\" in t and re.search(r\"\\b(?:battery|screen|camera|storage|engine|speed|mileage|price)\\b\", t):\n        return 0\n    return ABSTAIN\n"
+    }
+  ]
+}

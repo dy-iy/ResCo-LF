@@ -1,0 +1,310 @@
+"""IMDb 冷启动规则。使用明确的影片评价和推荐信号。"""
+
+ABSTAIN = -1
+
+
+def lf_positive_strong_review(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    pattern = (
+        r"\b((?:not|never|hardly)(?:\s+\w+){0,2}\s+)?"
+        r"(?:excellent|wonderful|brilliant|fantastic|superb|outstanding)\s+(?:movie|film|cinema)\b"
+    )
+    if any(match.group(1) is None for match in re.finditer(pattern, text)):
+        return 1
+    return ABSTAIN
+
+
+
+
+
+def lf_positive_enjoyment(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    if re.search(
+        r"\bi (?:really |absolutely |thoroughly )?(?:loved|enjoyed) (?:this|the) (?:movie|film)\b"
+        r"|\bi (?:really |absolutely )?loved (?:every minute|every moment) of (?:it|this film)\b",
+        text,
+    ):
+        return 1
+    return ABSTAIN
+
+
+def lf_negative_strong_review(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    pattern = (
+        r"\b((?:not|never|isn't|wasn't)(?:\s+\w+){0,2}\s+)?"
+        r"(?:terrible|awful|horrible|dreadful|boring|disappointing)\s+(?:movie|film|cinema)\b"
+        r"|\b(?:this|the) (?:movie|film) (?:is|was) (?:just |really |very )?"
+        r"(?:terrible|awful|dreadful|unwatchable)\b"
+    )
+    if any(match.group(1) is None for match in re.finditer(pattern, text)):
+        return 0
+    return ABSTAIN
+
+
+def lf_negative_waste(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    pattern = (
+        r"\b((?:not|never|isn't|wasn't)(?:\s+\w+){0,2}\s+)?"
+        r"(?:waste of (?:my |your |the )?(?:time|money)|worst (?:movie|film)|unwatchable)\b"
+    )
+    if any(match.group(1) is None for match in re.finditer(pattern, text)):
+        return 0
+    return ABSTAIN
+
+
+def lf_negative_recommendation(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    if re.search(
+        r"\b(?:avoid this (?:movie|film)|not worth (?:watching|seeing)|"
+        r"i hated (?:this|the) (?:movie|film)|would not recommend (?:this|the) (?:movie|film)|"
+        r"(?:do not|don't) (?:watch|see) (?:this|the) (?:movie|film))\b",
+        text,
+    ):
+        return 0
+    return ABSTAIN
+
+
+
+
+def lf_pos_net_tail(text):
+    import re
+    t = text.lower()
+    pos = ['great','excellent','wonderful','amazing','brilliant','superb','perfect','enjoyable','enjoyed','love','loved','favorite','best','beautiful','touching','charming','fun','funny','interesting','compelling','masterpiece','recommend','worth','impressive','delightful','memorable','entertaining','engaging','refreshing','satisfying','moving','heartwarming','clever','solid','powerful','captivating','fascinating','gem','nice','good']
+    neg = ['worst','awful','terrible','horrible','boring','stupid','ridiculous','dreadful','pathetic','lame','pointless','annoying','disappointing','disappointed','waste','crap','garbage','trash','dull','predictable','unfunny','wooden','tedious','poorly','badly','fails','failed','laughable','insulting','mess','disaster','unwatchable','forgettable','weak','cheesy','silly','contrived','nonsense','idiotic','abysmal','atrocious','bad','poor','bland','stinker','cheated','sucks','sucked','hated','disappointment','unbearable','overrated','confusing']
+    neg_pat = r'(?:not|never|no|hardly|barely|isn.?t|wasn.?t|aren.?t|weren.?t|don.?t|doesn.?t|didn.?t|can.?t|couldn.?t|won.?t|wouldn.?t)(?:\s+\w+){0,3}\s*$'
+    pos_c = 0
+    neg_c = 0
+    score = 0
+    for w in pos:
+        for m in re.finditer(r'\b' + w + r'\b', t):
+            pre = t[max(0, m.start()-40):m.start()]
+            if re.search(neg_pat, pre):
+                score -= 1
+                neg_c += 1
+            else:
+                score += 1
+                pos_c += 1
+    for w in neg:
+        for m in re.finditer(r'\b' + w + r'\b', t):
+            pre = t[max(0, m.start()-40):m.start()]
+            if re.search(neg_pat, pre):
+                score += 1
+                pos_c += 1
+            else:
+                score -= 1
+                neg_c += 1
+    tail_start = int(len(t) * 0.65)
+    tail = t[tail_start:]
+    tail_pos = 0
+    tail_neg = 0
+    for w in pos:
+        for m in re.finditer(r'\b' + w + r'\b', tail):
+            g = tail_start + m.start()
+            pre = t[max(tail_start, g - 40):g]
+            if re.search(neg_pat, pre):
+                tail_neg += 1
+            else:
+                tail_pos += 1
+    for w in neg:
+        for m in re.finditer(r'\b' + w + r'\b', tail):
+            g = tail_start + m.start()
+            pre = t[max(tail_start, g - 40):g]
+            if re.search(neg_pat, pre):
+                tail_pos += 1
+            else:
+                tail_neg += 1
+    score += tail_pos
+    score -= tail_neg
+    if tail_neg > tail_pos and tail_neg > 0:
+        return ABSTAIN
+    if score >= 4 and pos_c >= 4 and pos_c > neg_c:
+        return 1
+    return ABSTAIN
+
+def lf_neg_net_tail(text):
+    import re
+    t = text.lower()
+    neg = ["worst","awful","terrible","horrible","boring","stupid","ridiculous","dreadful","pathetic","lame","pointless","annoying","disappointing","disappointed","waste","crap","garbage","trash","dull","predictable","unfunny","wooden","tedious","poorly","badly","fails","failed","laughable","insulting","mess","disaster","unwatchable","forgettable","weak","cheesy","silly","contrived","nonsense","idiotic","abysmal","atrocious","bad","poor","bland"]
+    pos = ["great","excellent","wonderful","amazing","brilliant","superb","perfect","enjoyable","enjoyed","love","loved","favorite","best","beautiful","touching","charming","fun","funny","interesting","compelling","masterpiece","recommend","worth","impressive","delightful","solid","powerful","memorable","nice","good"]
+    neg_c = 0
+    pos_c = 0
+    score = 0
+    for w in neg:
+        c = len(re.findall(r'\b' + w + r'\b', t))
+        if c:
+            neg_c += c
+            n_neg = len(re.findall(r'(?:not |never |no )' + w + r'\b', t))
+            score += c - 2 * n_neg
+    for w in pos:
+        c = len(re.findall(r'\b' + w + r'\b', t))
+        if c:
+            pos_c += c
+            p_neg = len(re.findall(r'(?:not |never |no )' + w + r'\b', t))
+            score -= c - 2 * p_neg
+    tail = t[int(len(t) * 0.65):]
+    for w in neg:
+        score += len(re.findall(r'\b' + w + r'\b', tail))
+    if score >= 4 and neg_c >= 4 and neg_c > pos_c:
+        return 0
+    return -1
+
+def lf_neg_verdict_phrase(text):
+    import re
+    t = text.lower()
+    pats = ["not worth (?:watching|seeing|your time|the time)","save your (?:money|time)","don.?t bother","do not bother","stay away","avoid (?:this|it)","skip (?:this|it)","waste of (?:time|money)","one of the worst","complete waste","utter waste","total waste","not worth it","would not recommend","wouldn.?t recommend","cannot recommend","can.?t recommend","do not recommend","don.?t recommend","not recommend","never watch again","wouldn.?t watch again"]
+    for p in pats:
+        if re.search(p, t):
+            return 0
+    return -1
+
+def lf_neg_contrast_conclusion(text):
+    import re
+    t = text.lower()
+    if not re.search(r'\b(?:but|however|although|though|unfortunately|sadly|yet|overall|in the end|all in all|bottom line)\b', t):
+        return -1
+    neg = ["disappointing","disappointed","letdown","fails","failed","waste","boring","dull","bad","poor","weak","mess","predictable","forgettable","mediocre","uninspired","lifeless","flat","wooden","contrived","ridiculous","stupid","annoying","tedious","pointless"]
+    pos = ["great","excellent","wonderful","amazing","brilliant","good","enjoyable","enjoyed","love","loved","best","beautiful","fun","interesting","compelling","impressive","solid","memorable","recommend","worth"]
+    tail = t[int(len(t) * 0.55):]
+    tn = 0
+    for w in neg:
+        tn += len(re.findall(r'\b' + w + r'\b', tail))
+    tp = 0
+    for w in pos:
+        tp += len(re.findall(r'\b' + w + r'\b', tail))
+    if tn >= 2 and tn - tp >= 2:
+        return 0
+    return -1
+
+def lf_pos_verdict_phrase(text):
+    import re
+    t = text.lower()
+    pats = ["worth (?:watching|seeing|your time|the time)","must see","a must see","must watch","a must watch","don.?t miss","do not miss","one of the best","loved it","loved this","loved every minute","enjoyed every minute","had a great time","a real gem","hidden gem","pleasantly surprised","blown away","highly recommend","strongly recommend","definitely recommend","well worth"]
+    for p in pats:
+        if re.search(p, t):
+            return 1
+    return -1
+
+
+
+def lf_neg_bal_dismiss(text):
+    import re
+    t = " " + text.lower() + " "
+    n = len(t)
+    strong_neg = ["awful", "terrible", "horrible", "dreadful", "atrocious", "abysmal", "worst", "waste", "wasted", "pointless", "stupid", "ridiculous", "lame", "mess", "pathetic", "nonsense", "fails", "failed", "failure", "garbage", "trash", "insulting", "torture", "painful", "unfunny", "unbearable", "disaster", "boring"]
+    mild_neg = ["dull", "bad", "worse", "weak", "poor", "poorly", "silly", "predictable", "forgettable", "tedious", "cheesy", "mediocre", "shallow", "contrived", "confusing", "incoherent", "pretentious", "amateurish", "laughable", "annoying", "irritating", "disappointing", "disappointed", "bland", "stale", "lifeless", "wooden", "generic", "derivative", "redundant", "disjointed", "uninteresting", "unconvincing", "cheated", "dragged"]
+    strong_pos = ["excellent", "amazing", "wonderful", "brilliant", "masterpiece", "superb", "outstanding", "flawless", "phenomenal", "extraordinary", "stellar", "unforgettable", "mesmerizing", "captivating", "riveting", "fantastic"]
+    mild_pos = ["good", "great", "enjoyable", "entertaining", "fun", "funny", "hilarious", "interesting", "charming", "touching", "memorable", "smart", "clever", "original", "refreshing", "solid", "love", "loved", "enjoyed", "favorite", "favourite", "beautiful", "powerful", "moving", "impressive", "best", "worth", "cool"]
+    nscore = 0.0
+    pscore = 0.0
+    groups = ((strong_neg, 1.5, 0), (mild_neg, 1.0, 0), (strong_pos, 1.5, 1), (mild_pos, 1.0, 1))
+    for terms, base, kind in groups:
+        pat = re.compile(r"\b(?:" + "|".join(terms) + r")\b")
+        for m in pat.finditer(t):
+            st = m.start()
+            wt = base * (1.8 if st > 0.62 * n else 1.0)
+            before = t[max(0, st - 22):st]
+            negated = bool(re.search(r"(?:\b(?:not(?!\s+only)|never|hardly)\b|\bn t\b|\bisn t\b|\bwasn t\b|\bdidn t\b|\bdon t\b|\bdoesn t\b)(?:\s+\w+){0,2}\s*$", before))
+            if kind == 0:
+                if negated:
+                    pscore += 0.6 * wt
+                else:
+                    nscore += wt
+            else:
+                if negated:
+                    nscore += 0.7 * wt
+                else:
+                    pscore += wt
+    if nscore + pscore < 3.5:
+        return -1
+    if nscore >= 2.5 and nscore >= pscore * 1.25 + 0.8:
+        return 0
+    return -1
+
+def lf_pos_bal_impact(text):
+    import re
+    t = " " + text.lower() + " "
+    n = len(t)
+    strong_pos = ["masterpiece", "brilliant", "excellent", "amazing", "wonderful", "superb", "outstanding", "stellar", "phenomenal", "extraordinary", "flawless", "perfect", "unforgettable", "riveting", "gripping", "captivating", "mesmerizing", "breathtaking", "delightful", "enchanting", "terrific", "marvelous", "magnificent", "fantastic"]
+    mild_pos = ["enjoyable", "entertaining", "fun", "funny", "hilarious", "interesting", "charming", "touching", "memorable", "smart", "clever", "original", "refreshing", "solid", "love", "loved", "enjoyed", "favorite", "favourite", "beautiful", "powerful", "moving", "impressive", "best", "cool", "satisfying", "believable", "convincing", "nuanced", "talented"]
+    phrases_pos = ["well worth", "worth watching", "worth seeing", "a must see", "must see", "don t miss", "one of the best", "one of my fav", "loved it", "love this movie", "love this film", "blew me away", "tour de force", "edge of my seat", "still holds up", "holds up well", "a joy to watch", "great fun", "so much fun", "pure fun", "underrated", "overlooked", "hidden gem", "real gem", "a classic", "true classic", "cult classic", "top notch", "made me cry", "tears to my eyes", "stayed with me", "left me wanting more", "strongly recommend", "would recommend", "well acted", "well written", "well made", "beautifully shot", "beautifully made", "worth every minute", "enjoyed every minute", "loved every minute"]
+    strong_neg = ["awful", "terrible", "horrible", "dreadful", "atrocious", "abysmal", "worst", "waste", "wasted", "pointless", "stupid", "ridiculous", "lame", "mess", "pathetic", "nonsense", "fails", "failed", "failure", "garbage", "trash", "insulting", "torture", "painful", "unfunny", "unbearable", "disaster", "boring", "overrated"]
+    mild_neg = ["dull", "bad", "worse", "weak", "silly", "predictable", "forgettable", "tedious", "cheesy", "mediocre", "shallow", "contrived", "confusing", "incoherent", "pretentious", "amateurish", "laughable", "annoying", "irritating", "disappointing", "disappointed", "bland", "stale", "lifeless", "wooden", "generic", "derivative", "redundant", "disjointed", "uninteresting", "unconvincing", "bored"]
+    nscore = 0.0
+    pscore = 0.0
+    groups = ((strong_pos, 1.5, 1), (mild_pos, 1.0, 1), (strong_neg, 1.5, 0), (mild_neg, 1.0, 0))
+    for terms, base, kind in groups:
+        pat = re.compile(r"\b(?:" + "|".join(terms) + r")\b")
+        for m in pat.finditer(t):
+            st = m.start()
+            wt = base * (1.7 if st > 0.62 * n else 1.0)
+            before = t[max(0, st - 22):st]
+            negated = bool(re.search(r"(?:\b(?:not(?!\s+only)|never|hardly)\b|\bn t\b|\bisn t\b|\bwasn t\b|\bdidn t\b|\bdon t\b|\bdoesn t\b)(?:\s+\w+){0,2}\s*$", before))
+            if kind == 1:
+                if negated:
+                    nscore += 0.7 * wt
+                else:
+                    pscore += wt
+            else:
+                if negated:
+                    pscore += 0.5 * wt
+                else:
+                    nscore += wt
+    phr_alt = "|".join(p.replace(" ", r"[ \-]?") for p in phrases_pos)
+    pat_phr = re.compile(r"\b(?:" + phr_alt + r")\b")
+    for m in pat_phr.finditer(t):
+        st = m.start()
+        wt = 1.5 * (1.7 if st > 0.62 * n else 1.0)
+        before = t[max(0, st - 22):st]
+        negated = bool(re.search(r"(?:\b(?:not(?!\s+only)|never|hardly)\b|\bn t\b|\bisn t\b|\bwasn t\b|\bdidn t\b|\bdon t\b|\bdoesn t\b)(?:\s+\w+){0,2}\s*$", before))
+        if negated:
+            nscore += 0.8 * wt
+        else:
+            pscore += wt
+    if pscore + nscore < 3.0:
+        return -1
+    if pscore >= 2.5 and pscore >= nscore * 1.5 + 0.8:
+        return 1
+    return -1
+
+def lf_neg_promise_fail(text):
+    import re
+    t = " " + text.lower() + " "
+    promise = ["good premise", "great premise", "interesting premise", "promising", "sounded like", "looked like", "had potential", "had the potential", "wanted to like", "really wanted to like", "could have been", "should have been", "i expected", "was expecting", "started out", "starts out", "starts off", "begins well", "first half", "first hour", "in theory", "good idea", "great idea"]
+    fail_single = ["but", "unfortunately", "however", "though", "yet", "failed", "fails", "flat", "apart", "disappointment", "disappointed", "mess", "boring", "dull", "pointless", "ruined", "wasted", "waste", "stupid", "lame", "awful", "terrible", "bland", "slow", "dragged", "nowhere"]
+    fail_multi = ["falls flat", "fell flat", "falls apart", "fell apart", "did not", "didn t", "does not", "doesn t", "let down", "goes nowhere", "went nowhere", "turned into", "ends up", "turns into"]
+    hits = 0
+    for p in promise:
+        pat = re.compile(r"\b" + p.replace(" ", r"\s+") + r"\b")
+        for m in pat.finditer(t):
+            st = m.start()
+            win = t[st:st + 260]
+            cnt = 0
+            for f in fail_multi:
+                if re.search(f.replace(" ", r"\s+"), win):
+                    cnt += 1
+            for f in fail_single:
+                if re.search(r"\b" + f + r"\b", win):
+                    cnt += 1
+            if cnt >= 2:
+                hits += 1
+    nscore = len(re.findall(r"\b(?:awful|terrible|horrible|boring|bored|dull|pointless|stupid|ridiculous|lame|waste|wasted|mess|disappointing|disappointed|fails|failed|flat|bad|worst|worse|weak|pathetic|nonsense|atrocious|mediocre|shallow|contrived|tedious|bland|stale|predictable|forgettable|unfunny|ruined)\b", t))
+    pscore = len(re.findall(r"\b(?:excellent|amazing|wonderful|brilliant|masterpiece|superb|outstanding|perfect|love|loved|enjoyed|favorite|favourite|great|entertaining|enjoyable|fun|funny|best|beautiful|powerful|moving|impressive|memorable|gripping|compelling|riveting|captivating|delightful|terrific)\b", t))
+    if hits >= 2 and nscore >= 2:
+        return 0
+    if hits == 1 and nscore >= 2 and nscore >= pscore:
+        return 0
+    if nscore >= 4 and nscore >= pscore * 1.5 + 1:
+        return 0
+    return -1
+
+LFS = [lf_positive_strong_review, lf_positive_enjoyment, lf_negative_strong_review, lf_negative_waste, lf_negative_recommendation, lf_pos_net_tail, lf_neg_net_tail, lf_neg_verdict_phrase, lf_neg_contrast_conclusion, lf_pos_verdict_phrase, lf_neg_bal_dismiss, lf_pos_bal_impact, lf_neg_promise_fail]

@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 主攻ham残差：占位符红包、闲聊词表、短个人笔记、致歉亲昵；附一条计费通知spam。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_ham_short_personal_note",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "短句含人称+口语动作词、无链接与短号码投ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_placeholder_redacted",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "含被替换号码占位符且无推广线索的私人短信投ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_chat_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "短文本含2个以上口语闲聊词且无推广词投ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_affection_apology",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "含致歉/问候/亲昵短语且无链接号码的私人情感短信投ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_charge_notice",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "计费/续费+渠道+金额+娱乐类词共现投spam"
+    }
+  ]
+}

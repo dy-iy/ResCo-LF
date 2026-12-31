@@ -1,0 +1,57 @@
+{
+  "mode": "joint_agent",
+  "summaries": {
+    "JointAgent": "新增5条非垃圾互补规则，删除零精度频道推广规则。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_vehicle_tech_opinion",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖车辆/数码产品观点，排除赠品链接与频道推广。",
+      "code": "def lf_vehicle_tech_opinion(text):\n    import re\n    t = text.lower().replace(\"\\ufeff\", \"\")\n    if re.search(r\"\\b(?:free|giveaway|give away|win|winner|prize|subscribe|sub4sub|channel|link|http|www|bit\\.ly|discount|promo|code|click|visit|check out)\\b\", t):\n        return -1\n    if not re.search(r\"\\b(?:car|cars|vehicle|engine|ferrari|ipad|tablet|galaxy|laptop|phone|camera|sound)\\b\", t):\n        return -1\n    if re.search(r\"\\b(?:like|love|hate|prefer|better|best|worse|looks?|sounds?|new|old|nice|cool|awesome|great|good|bad|amazing|powerful|fast|slow|buy|bought)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_at_mention_banter",
+      "paradigm": "structural",
+      "rationale": "覆盖@回复中的短促玩笑互动，排除推广话术。",
+      "code": "def lf_at_mention_banter(text):\n    import re\n    t = text.lower().replace(\"\\ufeff\", \"\")\n    if re.search(r\"\\b(?:free|giveaway|win|prize|subscribe|channel|link|http|www|bit\\.ly|discount|promo|code|click|visit|check out)\\b\", t):\n        return -1\n    if len(t) <= 140 and re.search(r\"@[a-z0-9_]+\", t) and re.search(r\"\\b(?:lol|lmao|rofl|haha|omg|wow|yeah|yes|no|true)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_device_spec_question",
+      "paradigm": "pattern",
+      "rationale": "覆盖数码规格与设备询问类非垃圾评论。",
+      "code": "def lf_device_spec_question(text):\n    import re\n    t = text.lower().replace(\"\\ufeff\", \"\")\n    if re.search(r\"\\b(?:free|giveaway|win|prize|subscribe|channel|link|http|www|bit\\.ly|discount|promo|code|click|visit|check out)\\b\", t):\n        return -1\n    if re.search(r\"\\b(?:ipad|tablet|galaxy|phone|laptop|camera|gb|mb|inch|hz|ram)\\b\", t) and re.search(r\"\\?|\\b(?:which|what|how|is|does|can|anyone|any)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_critical_reaction",
+      "paradigm": "pattern",
+      "rationale": "覆盖反问/批评式讨论，不把吐槽误判为垃圾。",
+      "code": "def lf_critical_reaction(text):\n    import re\n    t = text.lower().replace(\"\\ufeff\", \"\")\n    if re.search(r\"\\b(?:free|giveaway|win|prize|subscribe|channel|link|http|www|bit\\.ly|discount|promo|code|click|visit|check out)\\b\", t):\n        return -1\n    if re.search(r\"\\b(?:retarded|stupid|dumb|ridiculous|absurd|understatement|nonsense|terrible|awful|wrong)\\b\", t):\n        if re.search(r\"\\?|\\b(?:why|where|what|how|that's|it's|is|are|was|were)\\b\", t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_third_person_declaration",
+      "paradigm": "structural",
+      "rationale": "覆盖第三人称/群体陈述式对话，补足长尾正常评论。",
+      "code": "def lf_third_person_declaration(text):\n    import re\n    t = text.lower().replace(\"\\ufeff\", \"\")\n    if re.search(r\"\\b(?:free|giveaway|win|prize|subscribe|channel|link|http|www|bit\\.ly|discount|promo|code|click|visit|check out)\\b\", t):\n        return -1\n    if len(t) < 12 or len(t) > 160:\n        return -1\n    if re.search(r\"\\b(?:they|we|people|someone|everyone|you)\\b\", t) and re.search(r\"\\b(?:always|never|just|really|actually|do|does|did|have|has|are|is|was|were|like|love|hate|think)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "验证集零精度且删后涨分，覆盖价值低，直接删除。",
+      "code": ""
+    }
+  ]
+}

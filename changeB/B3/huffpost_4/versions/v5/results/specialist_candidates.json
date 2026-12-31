@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "主攻World伤亡报道与外交政治残差,兼顾科技科研与Business职场文",
+    "PrecisionSurgeon": "收紧体育赛事、运动项目、外交词表边界，加入科技/商业/地缘否定守卫"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_casualty_report",
+      "paradigm": "pattern",
+      "rationale": "World:伤亡数字+官方通报跨事件高泛化线索",
+      "code": "def lf_world_casualty_report(text):\n    import re\n    t = text.lower()\n    cas = re.search(r'\\b(?:\\d[\\d,]*|dozens|hundreds|thousands|many)\\s+(?:people\\s+|others\\s+)?(?:were\\s+|are\\s+)?(?:killed|dead|died|missing|injured|wounded|displaced)\\b', t)\n    if not cas:\n        cas = re.search(r'\\b(killed\\s+(?:at\\s+least\\s+)?\\d+|death\\s+toll|deadly\\s+(?:attack|blast|storm|fire|crash|shooting|outbreak)|capsiz\\w*)\\b', t)\n    if not cas:\n        return -1\n    off = re.search(r'\\b(officials?|authorities|police|ministry|government|rescue|agency|united\\s+nations|who\\s+said|according\\s+to)\\b', t)\n    if off:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_nation_politics",
+      "paradigm": "lexicon_balance",
+      "rationale": "World:外国政要+国名+外交政务词组合,排除体育商业",
+      "code": "def lf_world_nation_politics(text):\n    import re\n    t = text.lower()\n    gov = re.findall(r'\\b(president|prime\\s+minister|chancellor|foreign\\s+minister|government|parliament|election|diplomat\\w*|summit|sanctions|treaty|border|refugees?|military|troops|coalition|leader|presidency|regime|opposition)\\b', t)\n    nation = re.findall(r'\\b(congo|myanmar|rohingya|india|russia|china|france|germany|britain|iran|iraq|syria|israel|palestin\\w*|afghanistan|pakistan|ukraine|venezuela|korea|japan|turkey|nigeria|kenya|somalia|yemen|libya|egypt|philippines|london|paris|moscow|beijing|cuba|greece|spain|italy|brazil|mexico)\\b', t)\n    if len(gov) >= 1 and len(nation) >= 1 and len(gov) + len(nation) >= 2:\n        return 0\n    if len(nation) >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_crisis_cues",
+      "paradigm": "lexicon_balance",
+      "rationale": "World:灾难/冲突/人道多线索计数,双线索即投票",
+      "code": "def lf_world_crisis_cues(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(cyberattack|cybersecurity|data\\s+breach|algorithm|smartphone|software|app\\s+store)\\b', t):\n        return -1\n    cues = re.findall(r'\\b(killed|dead|deaths?|attack\\w*|bombing|blast|violence|protest\\w*|rights|refugees?|displaced|famine|outbreak|epidemic|storm|ferry|quake|earthquake|clashes|militants?|coup|ceasefire|humanitarian|airstrikes?|extremists?|insurgent\\w*|migrants?|asylum|condemn\\w*|evacuat\\w*)\\b', t)\n    off = re.search(r'\\b(officials?|authorities|ministry|government|police|united\\s+nations|human\\s+rights|aid\\s+groups?|rescue|who\\s+said|statement)\\b', t)\n    if len(cues) >= 2:\n        return 0\n    if len(cues) == 1 and off:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_science_cues",
+      "paradigm": "lexicon_balance",
+      "rationale": "Sci/Tech:科研/自然/太空强线索+弱语境词组合",
+      "code": "def lf_tech_science_cues(text):\n    import re\n    t = text.lower()\n    strong = re.findall(r'\\b(scientists?|science|studies|study|research\\w*|discover\\w*|species|evolution|genetic\\w*|dna|brain|neuroscience|vaccine|virus|bacteria|fossil\\w*|archaeolog\\w*|astronom\\w*|nasa|telescope|planet|galaxy|spacecraft|physics|chemistry|quantum|molecules?|experiments?|dinosaurs?|ice\\s+age|ancient|exoplanet\\w*|black\\s+hole)\\b', t)\n    soft = re.findall(r'\\b(new|found|finds|shows|reveals|how|why|could|may|museum|animals?|plants?|oceans?|climate|universe|moon|mars|asteroid\\w*|cells?|genes?|medical|medication|drug)\\b', t)\n    if len(strong) >= 2:\n        return 3\n    if len(strong) == 1 and len(soft) >= 1:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_career_work",
+      "paradigm": "structural",
+      "rationale": "Business:职场/创业/生产力与商业词共现的指导文",
+      "code": "def lf_business_career_work(text):\n    import re\n    t = text.lower()\n    work = re.findall(r'\\b(workplace|career|jobs?|hiring|employees?|employers?|salary|salaries|wages|managers?|productivity|networking|resume|freelanc\\w*|entrepreneurs?|startup\\w*|small\\s+business|profession\\w*|colleagues?|work-life|workload|promotion|internship\\w*|coworkers?|entrepreneurship|burnout|commute|boss)\\b', t)\n    bizw = re.findall(r'\\b(business|companies|company|market\\w*|customers?|clients?|sales|revenue|profits?|invest\\w*|economy|economic|tax\\w*|prices?|stocks?|retail\\w*|industry|corporate|firms?|budget|spending|consumers?|brand\\w*|advertis\\w*)\\b', t)\n    if len(work) >= 2:\n        return 2\n    if len(work) == 1 and len(bizw) >= 1:\n        return 2\n    if len(bizw) >= 2 and re.search(r'\\b(how|tips|guide|advice|know|need|way|should|steps?)\\b', t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_events",
+      "paradigm": "surgery",
+      "rationale": "奥运/世界杯需排除科技、地缘、商业语境，仅保留体育语境触发",
+      "code": "def lf_sports_events(text):\n    \"\"\"职业联赛和大型赛事。\"\"\"\n    import re\n\n    t = text.lower()\n    if re.search(r\"\\b(?:nfl|nba|mlb|nhl|super bowl|world series|grand slam|playoffs)\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:olympics?|world cup)\\b\", t):\n        if re.search(r\"\\b(?:tweet|tweeting|texting|website|web|internet|google|network|digital|tech|online|broadband)\\b\", t):\n            return ABSTAIN\n        if re.search(r\"\\b(?:talks|tensions|sanctions|labor|workers|reform|reforms|diplomat|president|minister|government|nuclear|military|peace|summit)\\b\", t):\n            return ABSTAIN\n        if re.search(r\"\\b(?:company|business|marketing|executive|ceo|director|investment|fund|profit|revenue|stock|market|sales)\\b\", t):\n            return ABSTAIN\n        if re.search(r\"\\b(?:athlete|medal|team|player|coach|match|game|competition|stadium|referee|tournament|league|championship|race|swimmer|runner)\\b\", t):\n            return 1\n        return ABSTAIN\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_play",
+      "paradigm": "surgery",
+      "rationale": "运动词遇商业、科技、科研、疫情、政治语境时弃权",
+      "code": "def lf_sports_play(text):\n    \"\"\"运动项目、场上角色和得分方式。\"\"\"\n    import re\n\n    t = text.lower()\n    if not re.search(r\"\\b(?:football|soccer|baseball|basketball|tennis|hockey|quarterbacks?|goalkeepers?|touchdowns?|home runs?)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:business|company|companies|server|servers|data|investment|investor|energy|grid|market|stock|profit|revenue|ceo|executive|davos|climate|summit|space|nasa|astronaut|research|scientist|study|brain|cte|concussion|disease|covid|coronavirus|pandemic|mask|protest|ultras|sisi|government|president|minister|talks|tensions|sanctions|labor|workers)\\b\", t):\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_diplomacy",
+      "paradigm": "surgery",
+      "rationale": "外交词遇财政、商业、品牌八卦或奥运体育语境时弃权",
+      "code": "def lf_world_diplomacy(text):\n    \"\"\"政府首脑、国际组织和外交活动。\"\"\"\n    import re\n\n    t = text.lower()\n    if not re.search(r\"\\b(?:prime minister|foreign minister|parliament|presidential election|united nations|ambassadors?|diplomats?|peace talks)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:budget|bailout|euro|euro-zone|debt|deficit|economy|economic|market|markets|stocks?|bank|banking|ceo|chief executive|company|business|net worth|wealth|investment|fund|finance|financial|trade|sales|profit|revenue|brand)\\b\", t):\n        if re.search(r\"\\b(?:foreign minister|peace talks|diplomats?|embassy|treaty|sanctions)\\b\", t):\n            return 0\n        return ABSTAIN\n    if re.search(r\"\\b(?:olympics?|world cup|super bowl|nba|nfl|mlb|nhl)\\b\", t):\n        if re.search(r\"\\b(?:foreign minister|diplomats?|peace talks)\\b\", t):\n            return 0\n        return ABSTAIN\n    return 0\n"
+    }
+  ]
+}

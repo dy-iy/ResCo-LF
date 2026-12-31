@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 补ham残差：占位符/短确认/第一人称闲聊/know询问；1条补付费与铃声链接spam",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_ham_short_ack_confirm",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "短文本含ok/got/da确认语且无推广/数字，投ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_premium_or_ringtone",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "付费按分钟/090号码/铃声链接/官方声明式spam"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_casual_first_person",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "第一人称加日常动词的私人叙事短句，排除引流词"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_placeholder_ctx",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "含&lt;/&gt;占位符短信多为ham，排除推广与数字"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_know_question",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "含know与人称代词的私人询问，排除推广/数字"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "聚焦负类残差：尾部加权净极性、星级落差与性价比、否定信号、房间卫浴、员工态度五类互补LF。",
+    "PrecisionSurgeon": "修复员工与推荐 LF 的正面误伤，并重构正负词典的词边界与否定语境。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_tail_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "负类长文；尾部加权净极性抵消零散正面词。",
+      "code": "def lf_neg_tail_lex(text):\n    import re\n    t = text.lower()\n    neg = [r\"\\bhorrible\\b\", r\"\\bterrible\\b\", r\"\\bdisappointing\\b\", r\"\\bworst\\b\", r\"\\bdirty\\b\", r\"\\bfilthy\\b\", r\"\\brude\\b\", r\"\\bunhelpful\\b\", r\"\\boverpriced\\b\", r\"\\bover-priced\\b\", r\"\\bwaste\\b\", r\"\\bmistake\\b\", r\"\\bnightmare\\b\", r\"\\bunacceptable\\b\", r\"\\bawful\\b\", r\"\\bpoor\\b\", r\"\\bmediocre\\b\", r\"\\bshabby\\b\", r\"\\boutdated\\b\", r\"\\bdeceiving\\b\", r\"\\bavoid\\b\", r\"\\bnever again\\b\", r\"\\bnot worth\\b\", r\"\\bnot clean\\b\", r\"\\bnot comfortable\\b\", r\"\\bnot recommended\\b\"]\n    pos = [r\"\\bgreat\\b\", r\"\\bexcellent\\b\", r\"\\blovely\\b\", r\"\\bwonderful\\b\", r\"\\bbeautiful\\b\", r\"\\bclean\\b\", r\"\\bfriendly\\b\", r\"\\bhelpful\\b\", r\"\\bcomfortable\\b\", r\"\\bperfect\\b\", r\"\\bdelicious\\b\", r\"\\bamazing\\b\", r\"\\bfantastic\\b\", r\"\\bpleasant\\b\", r\"\\bconvenient\\b\", r\"\\benjoyed\\b\", r\"\\brecommend\\b\", r\"\\bgood value\\b\", r\"\\bexcellent value\\b\", r\"\\bnice\\b\", r\"\\bgood\\b\", r\"\\bbest\\b\"]\n    neg_count = sum(len(re.findall(p, t)) for p in neg)\n    pos_count = sum(len(re.findall(p, t)) for p in pos)\n    tail = t[int(len(t) * 0.65):]\n    tail_neg = sum(len(re.findall(p, tail)) for p in neg)\n    tail_pos = sum(len(re.findall(p, tail)) for p in pos)\n    score = (neg_count + tail_neg) - (pos_count + tail_pos)\n    if (neg_count + tail_neg) >= 2 and score >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_standard_value",
+      "paradigm": "pattern",
+      "rationale": "负类；星级落差、不实描述、性价比与不推荐表达。",
+      "code": "def lf_neg_standard_value(text):\n    import re\n    t = text.lower()\n    pats = [\n        r\"\\bnot (?:a |an |the )?(?:4|5|four|five)[- ]?star\\b\",\n        r\"\\b(?:4|5|four|five)[- ]?star (?:hotel )?(?:not|no)\\b\",\n        r\"\\bdid not warrant\\b|\\bdoes not warrant\\b|\\bnot warrant\\b\",\n        r\"\\bnot up to (?:the )?(?:standard|standards|expectations)\\b\",\n        r\"\\bnothing like (?:a |the )?(?:4|5|four|five)\\b\",\n        r\"\\bnot worth (?:the )?(?:price|money|cost|night)\\b\",\n        r\"\\bnot worth it\\b\",\n        r\"\\bwaste of money\\b\",\n        r\"\\bpoor value\\b|\\bbad value\\b|\\bnot good value\\b\",\n        r\"\\brip[- ]?off\\b\",\n        r\"\\bdeceiv\\w+\\b|\\bmisleading\\b|\\bfalse advertising\\b\",\n        r\"\\bnever again\\b|\\bwill not (?:return|stay|be back)\\b|\\bwould not (?:return|stay|recommend|go back)\\b\",\n        r\"\\bdo not (?:stay|book|recommend)\\b|\\bdon't (?:stay|book|recommend)\\b\",\n        r\"\\bnot what (?:we|i) expected\\b|\\bnot as advertised\\b|\\bnot as described\\b\",\n        r\"\\b(?:2|two)[- ]?star (?:at best|hotel)\\b\"\n    ]\n    hits = 0\n    for p in pats:\n        if re.search(p, t):\n            hits += 1\n    if hits >= 2:\n        return 0\n    if re.search(r\"\\bnot worth (?:the )?(?:money|price|cost|night)\\b|\\bwaste of money\\b|\\brip[- ]?off\\b|\\bfalse advertising\\b|\\bnot as advertised\\b|\\bnot what (?:we|i) expected\\b|\\bdeceiv\\w+\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_negation_signals",
+      "paradigm": "lexicon_balance",
+      "rationale": "负类；否定+正面或缺失服务的关键否定信号。",
+      "code": "def lf_neg_negation_signals(text):\n    import re\n    t = text.lower()\n    strong = [\n        r\"\\b(?:do not|don't|would not|wouldn't|did not|didn't|will not|won't) (?:stay|book|recommend|return|go back)\\b\",\n        r\"\\bnever (?:again|return|stay|book|go back)\\b\",\n        r\"\\bn't recommend\\b|\\bnot recommended\\b\",\n        r\"\\bnot worth\\b\",\n        r\"\\bno (?:hot water|air conditioning|a/c|heating|shower|towels|internet|wifi|toiletries)\\b\",\n        r\"\\bnot (?:very |so |that )?(?:clean|comfortable|friendly|helpful|impressed|happy|good|nice)\\b\",\n        r\"\\bnot up to (?:the )?(?:standard|standards|expectations)\\b\",\n        r\"\\bnothing (?:special|great|fancy|to write home about)\\b\",\n        r\"\\b(?:lacked|missing|no) (?:hot water|air conditioning|heating|shower|towels)\\b\"\n    ]\n    weak = [\n        r\"\\bunable to\\b\",\n        r\"\\bfailed to\\b\",\n        r\"\\bn't (?:work|matter|care|help)\\b\",\n        r\"\\bnot at all\\b\",\n        r\"\\bno (?:help|attempt|apology|service)\\b\"\n    ]\n    s = sum(len(re.findall(p, t)) for p in strong)\n    w = sum(len(re.findall(p, t)) for p in weak)\n    if s >= 2 or (s >= 1 and w >= 1) or w >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_room_condition_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "负类；房间脏污、异味、虫害、破旧与施工噪音。",
+      "code": "def lf_neg_room_condition_lex(text):\n    import re\n    t = text.lower()\n    terms = [r\"\\bdirty\\b\", r\"\\bfilthy\\b\", r\"\\bgrimy\\b\", r\"\\bstained\\b\", r\"\\bmold\\b\", r\"\\bmould\\b\", r\"\\bmildew\\b\", r\"\\bsmelled\\b\", r\"\\bstank\\b\", r\"\\bstink\\b\", r\"\\bodou?r\\b\", r\"\\bdamp\\b\", r\"\\bmusty\\b\", r\"\\bcockroach\\w*\\b\", r\"\\broach\\w*\\b\", r\"\\bbed ?bugs?\\b\", r\"\\bants\\b\", r\"\\bbroken\\b\", r\"\\bleak\\w*\\b\", r\"\\bthreadbare\\b\", r\"\\bworn\\b\", r\"\\bdated\\b\", r\"\\brun down\\b\", r\"\\bshabby\\b\", r\"\\bunder construction\\b\", r\"\\bconstruction\\b\", r\"\\bnoisy\\b\", r\"\\bthin walls\\b\", r\"\\bpaper thin walls\\b\", r\"\\boutdated\\b\", r\"\\brusted\\b\", r\"\\bpeeling\\b\", r\"\\bneeds renovation\\b\", r\"\\bneed(?:s|ed)? updating\\b\"]\n    hits = 0\n    for p in terms:\n        for m in re.finditer(p, t):\n            prefix = t[max(0, m.start() - 20):m.start()]\n            if re.search(r\"(?:\\bno\\b|\\bnot\\b|\\bnever\\b|\\bwithout\\b|n't)[^.]{0,12}$\", prefix):\n                continue\n            hits += 1\n    if re.search(r\"\\b(?:filthy|mold|mould|cockroach\\w*|roach\\w*|bed ?bugs?|stank|stink)\\b\", t):\n        return 0\n    if hits >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_staff_attitude",
+      "paradigm": "pattern",
+      "rationale": "负类；员工粗鲁、拒绝帮助及配套服务失败。",
+      "code": "def lf_neg_staff_attitude(text):\n    import re\n    t = text.lower()\n    strong = [r\"\\brude\\b\", r\"\\bunhelpful\\b\", r\"\\bignored\\b\", r\"\\brefused\\b\", r\"\\bunprofessional\\b\", r\"\\bno attempt\\b\", r\"\\bcouldn't care less\\b\", r\"\\bcould not care less\\b\", r\"\\bunwilling\\b\", r\"\\binefficient\\b\", r\"\\bincompetent\\b\", r\"\\bunfriendly\\b\", r\"\\bnot helpful\\b\", r\"\\bdid not help\\b\", r\"\\bwould not help\\b\", r\"\\bno help\\b\"]\n    context = [r\"\\bpoor service\\b\", r\"\\bbad service\\b\", r\"\\bservice was poor\\b\", r\"\\bpoor customer service\\b\", r\"\\blong queues?\\b\", r\"\\bovercharged\\b\", r\"\\bhidden charges?\\b\", r\"\\bextra charges?\\b\", r\"\\bcharged extra\\b\", r\"\\bwrong room\\b\", r\"\\blost reservation\\b\", r\"\\breservation lost\\b\", r\"\\bconfirmed reservation\\b\", r\"\\blocked out\\b\", r\"\\bwaited\\b\", r\"\\battitude\\b\"]\n    s = sum(1 for p in strong if re.search(p, t))\n    c = sum(1 for p in context if re.search(p, t))\n    if s >= 2 or (s >= 1 and c >= 1):\n        return 0\n    if re.search(r\"\\brude\\b|\\bunhelpful\\b|\\bunprofessional\\b|\\brefused\\b|\\bno attempt\\b\", t) and c >= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_helpful_staff",
+      "paradigm": "surgery",
+      "rationale": "增加整体负面词校验，避免正文出现正面员工词时仍误报正面",
+      "code": "def lf_positive_helpful_staff(text):\n    import re\n    text = text.lower().replace(\"’\", \"'\")\n    pattern = (\n        r\"\\b((?:not|never|hardly|n't|wasn't|weren't)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:(?:friendly|helpful|attentive) staff|staff (?:very |really )?(?:friendly|helpful|attentive))\\b\"\n    )\n    neg_guard = re.compile(r\"\\b(?:horrible|worst|terrible|ashamed|let-down|letdown|disappointed|disappointing|not recommend|avoid|unfortunately|rude|bad experience|never again|overpriced|short fallings?|shortcoming)\\b\")\n    if neg_guard.search(text):\n        return ABSTAIN\n    if any(m.group(1) is None for m in re.finditer(pattern, text)):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_positive_helpful_staff",
+      "paradigm": "surgery",
+      "rationale": "删除该 LF 后略涨分，且其误伤集中于整体负面文本",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_lexicon_net",
+      "paradigm": "surgery",
+      "rationale": "按词边界计数，把否定前缀计为负面并扩充负面词，减少子串误匹配",
+      "code": "def lf_pos_lexicon_net(text):\n    import re\n    t = text.lower()\n    pos = ['great', 'excellent', 'clean', 'comfortable', 'friendly', 'helpful', 'wonderful', 'loved', 'best', 'perfect', 'beautiful', 'amazing', 'superb', 'enjoyed', 'lovely', 'recommend', 'spacious', 'good value', 'value for money', 'well located', 'great location', 'pleasant', 'fantastic', 'delightful', 'impeccable', 'spotless', 'attentive', 'courteous']\n    neg = ['dirty', 'horrible', 'worst', 'terrible', 'broken', 'uncomfortable', 'disappointing', 'disgusting', 'unacceptable', 'rude', 'overpriced', 'smell', 'noisy', 'avoid', 'not worth', 'never again', 'poor', 'mediocre', 'shabby', 'stained', 'filthy', 'problem', 'complaint', 'unhelpful', 'awful', 'unfriendly', 'disappointed', 'not recommend', 'not impressed', 'unsafe', 'unpleasant', 'dreadful']\n    pos_pat = r\"\\b(?:\" + \"|\".join(re.escape(w) for w in pos) + r\")\\b\"\n    neg_pat = r\"\\b(?:\" + \"|\".join(re.escape(w) for w in neg) + r\")\\b\"\n    neg_before = re.compile(r\"(?:\\b(?:not|no|never|hardly|barely|isn't|wasn't|aren't|weren't|don't|doesn't|didn't|can't|couldn't|wouldn't|n't)\\s+(?:\\w+\\s+){0,3})$\")\n    p = 0\n    n = 0\n    for m in re.finditer(pos_pat, t):\n        prefix = t[max(0, m.start() - 30):m.start()]\n        if neg_before.search(prefix):\n            n += 1\n        else:\n            p += 1\n    n += len(re.findall(neg_pat, t))\n    if p < 2:\n        return -1\n    tail = t[int(len(t) * 0.65):]\n    p_tail = 0\n    n_tail = 0\n    for m in re.finditer(pos_pat, tail):\n        prefix = tail[max(0, m.start() - 30):m.start()]\n        if neg_before.search(prefix):\n            n_tail += 1\n        else:\n            p_tail += 1\n    n_tail += len(re.findall(neg_pat, tail))\n    score = p + p_tail * 2 - (n + n_tail * 2)\n    if score >= 3:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_recommend_or_return",
+      "paradigm": "surgery",
+      "rationale": "增加整体强负面词校验，减少正文强负面时的正面误报",
+      "code": "def lf_positive_recommend_or_return(text):\n    import re\n    text = text.lower().replace(\"’\", \"'\").replace(\"`\", \"'\")\n    neg_guard = re.compile(r\"\\b(?:not impressed|disappointed|disappointing|terrible|horrible|worst|awful|bad experience|rude|mediocre|not recommend|avoid|waste|nightmare|never again|no way)\\b\")\n    if neg_guard.search(text):\n        return ABSTAIN\n    pattern = (\n        r\"\\b((?:not|never|n't|wouldn't|don't)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:(?:highly|strongly|definitely) recommend|definitely (?:stay(?! away)|return|come back))\\b\"\n        r\"(?:\\s+(not|n't|avoid|against|elsewhere))?\"\n    )\n    for m in re.finditer(pattern, text):\n        if m.group(1) is None and m.group(2) is None:\n            return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_positive_recommend_or_return",
+      "paradigm": "surgery",
+      "rationale": "删除该 LF 的收益为正，且精度已高，误伤难通用修复",
+      "code": ""
+    }
+  ]
+}

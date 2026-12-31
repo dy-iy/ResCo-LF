@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 两类召回均低；补语篇净极性、明确贬损与力荐模式、转折后段结构判别。；PrecisionSurgeon: 用更通用的比较、否定、后置负面语境守卫收紧三条 LF，减少误伤。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_lb_positive_praise_net",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正向语篇净极性，转折后段加权并处理否定翻转"
+    },
+    {
+      "action": "add",
+      "target": "lf_lb_negative_pan_net",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负向贬损词净值，强贬损优先并加权转折后段"
+    },
+    {
+      "action": "add",
+      "target": "lf_struct_contrast_flip_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "but/though转折后段定调，实现正负互补覆盖"
+    },
+    {
+      "action": "add",
+      "target": "lf_pat_positive_strong_endorse",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "强力推荐与精良制作短语补正类高精度"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_audience_appeal",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "过滤 than/nor/too-to-be、自指动词及后置负面语境"
+    }
+  ]
+}

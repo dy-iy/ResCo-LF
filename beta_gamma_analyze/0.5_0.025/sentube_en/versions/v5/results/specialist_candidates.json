@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "主攻非垃圾残差：歌曲时间点问答、短肯定回复、设备性价比对比、第一人称使用体验、音乐短赞。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_song_timestamp_curiosity",
+      "paradigm": "pattern",
+      "rationale": "识别含时间戳/询问曲名的音乐类正常评论，排除引流。",
+      "code": "def lf_song_timestamp_curiosity(text):\n    import re\n    if not text:\n        return -1\n    t = text.lower()\n    if re.search(r'https?:|www\\.|bit\\.ly|\\.com|giveaway|discount|promo|subscribe', t):\n        return -1\n    music = re.search(r'\\b(song|music|track|tune|soundtrack|remix|melody|beat|band|artist)\\b', t)\n    if not music:\n        return -1\n    if re.search(r'\\b\\d{1,2}:\\d{2}\\b', t):\n        return 0\n    if len(t) < 120 and re.search(r'\\b(what|which|who|name|anyone|need|please|pls|know|find|beginning|start|intro)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_music_praise_short",
+      "paradigm": "lexicon_balance",
+      "rationale": "音乐/音频词叠加正面评价词的短评，排除广告。",
+      "code": "def lf_music_praise_short(text):\n    import re\n    if not text:\n        return -1\n    t = text.lower()\n    if re.search(r'https?:|www\\.|bit\\.ly|\\.com|giveaway|discount|promo|subscribe|buy now|code\\b', t):\n        return -1\n    if len(t) > 140:\n        return -1\n    music = re.search(r'\\b(song|music|track|tune|soundtrack|beat|melody|instrumental|audio|vocal|guitar|drum)\\b', t)\n    if not music:\n        return -1\n    praise = re.search(r'\\b(awesome|amazing|great|love|beautiful|nice|good|perfect|best|cool|epic|brilliant|fantastic|incredible|chill|relaxing|catchy)\\b', t)\n    if not praise:\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_affirmative_reply_short",
+      "paradigm": "structural",
+      "rationale": "以yes/no/that's开头的简短回应讨论，排除链接与推广。",
+      "code": "def lf_affirmative_reply_short(text):\n    import re\n    if not text:\n        return -1\n    t = text.strip().lower()\n    if len(t) > 170:\n        return -1\n    if re.search(r'https?:|www\\.|bit\\.ly|\\.com|giveaway|discount|promo|subscribe|free|code\\b|visit|link|click|profile|channel|check', t):\n        return -1\n    if not re.match(r\"^(yes|yeah|yep|yup|no|nope|true|exactly|agreed|right|correct|indeed|same|that'?s|it'?s|this|well yes)\\b\", t):\n        return -1\n    if re.search(r'\\b(it|that|this|he|she|they|you|i|would|will|can|could|is|are|was|possible|done|true|right|wrong|correct|better|work|car|engine|speed|km/h|mph)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_device_comparison_value",
+      "paradigm": "lexicon_balance",
+      "rationale": "设备或车辆参数与价格对比评论，无链接与促销码。",
+      "code": "def lf_device_comparison_value(text):\n    import re\n    if not text:\n        return -1\n    t = text.lower()\n    if re.search(r'https?:|www\\.|bit\\.ly|\\.com|giveaway|discount|promo|subscribe|purchase|order now|website|click|\\bcode\\b', t):\n        return -1\n    if len(t) < 30 or t.count('|') >= 2 or t.count('$') >= 2:\n        return -1\n    device = re.search(r'\\b(ipad|iphone|tablet|phone|laptop|macbook|nexus|kindle|android|computer|screen|battery|camera|processor|device|gadget|car|engine|sportiness|handling|acceleration|horsepower|speed|driving|model|brand)\\b', t)\n    if not device:\n        return -1\n    compare = re.search(r'\\b(better|worse|faster|lighter|bigger|smaller|cheaper|expensive|price|pricing|value|worth|compared|versus|vs|instead|half the|twice|more than|less than|upgrade|marketing|popular|not included|lacks|missing|without)\\b', t)\n    if not compare:\n        return -1\n    cues = re.search(r'\\b(better|faster|lighter|cheaper|worth|value|brilliant|blown away|love|hate|prefer|recommend|disappointed|overpriced|marketing|popular|opinion|honestly|trust me|great|good|bad|poor|sportiness)\\b', t)\n    if not cues:\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_first_person_experience_review",
+      "paradigm": "lexicon_balance",
+      "rationale": "第一人称持有/使用经历加评价与理由的正常长评论。",
+      "code": "def lf_first_person_experience_review(text):\n    import re\n    if not text:\n        return -1\n    t = text.lower()\n    if re.search(r'https?:|www\\.|bit\\.ly|\\.com|giveaway|discount|promo|subscribe|purchase|order now|website|click|free', t):\n        return -1\n    if len(t) < 40:\n        return -1\n    fp = re.search(r\"\\b(i have|i've|i got|i bought|i own|i used|i use|i had|my ipad|my phone|my car|my laptop|i'm|i am|i was|i tried|i switched|i prefer)\\b\", t)\n    if not fp:\n        return -1\n    react = re.search(r'\\b(blown away|love|loved|hate|hated|liked|disappointed|impressed|amazing|brilliant|great|terrible|worst|best|better|recommend|worth|perfect|awesome|happy|trust me|surprised|glad)\\b', t)\n    if not react:\n        return -1\n    ctx = re.search(r'\\b(because|since|but|however|also|only reason|price|money|marketing|battery|screen|faster|lighter|size|software|feature|using|used|compared|instead|than)\\b', t)\n    if not ctx:\n        return -1\n    return 0\n"
+    }
+  ]
+}

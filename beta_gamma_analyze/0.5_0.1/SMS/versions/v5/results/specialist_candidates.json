@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "覆盖ham残差：口语反应、故事闲聊、个人问句；补spam付费电话与成人引流。",
+    "PrecisionSurgeon": "lf_media_promo_spam 需区分咨询下载与推广，加入疑问/个人求助守卫并仅对推广类媒体词加CTA触发"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_casual_reaction_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "口语反应词净分，覆盖yeah/ok/got类短聊。",
+      "code": "def lf_casual_reaction_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'www|http|\\.com|\\.net|@|\\d{5,}', t):\n        return -1\n    pos = [\"yeah\",\"yep\",\"okay\",\"ok\",\"oh\",\"oooh\",\"wow\",\"lol\",\"haha\",\"hehe\",\"cool\",\"nice\",\"right\",\"sure\",\"gotcha\",\"dude\",\"yo\",\"mate\",\"cheers\",\"props\",\"guess\",\"whatever\",\"nah\",\"nope\",\"fine\",\"alright\"]\n    neg = [\"free\",\"offer\",\"win\",\"winner\",\"prize\",\"cash\",\"urgent\",\"claim\",\"ringtone\",\"subscribe\",\"subscription\",\"chat now\",\"call now\",\"text now\",\"txt now\",\"discount\",\"promo\",\"bonus\",\"credit\",\"loan\",\"txt stop\",\"unsubscribe\"]\n    p = sum(1 for w in pos if re.search(r'\\b' + w + r'\\b', t))\n    n = sum(1 for w in neg if w in t)\n    if n > 0:\n        return -1\n    if p >= 2:\n        return 0\n    if p >= 1 and len(t) <= 45 and not re.search(r'\\d', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_casual_chat_structure_ham",
+      "paradigm": "structural",
+      "rationale": "口语故事多标记且无链接数字，覆盖dude/guess类。",
+      "code": "def lf_casual_chat_structure_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'www|http|\\.com|\\.net|@|\\d{4,}', t):\n        return -1\n    if re.search(r'\\b(sex|explicit|naked|cum|porn|subscribe|prize|winner|cash|claim|urgent|txt stop|ringtone)\\b', t):\n        return -1\n    if re.search(r'\\b(chat|call|text|ring)\\b\\s*(now|2)', t):\n        return -1\n    markers = [\"guess who\",\"dude\",\"bro\",\"mate\",\"yo \",\"omg\",\"wtf\",\"lol\",\"haha\",\"you know\",\"i'm\",\"i got\",\"gonna\",\"wanna\",\"kinda\",\"sorta\",\"nah\",\"whatever\",\"plenty\",\"stuff\",\"thing\",\"ok then\"]\n    hits = sum(1 for m in markers if m in t)\n    if hits >= 2 and len(t) <= 110:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_personal_query_ham",
+      "paradigm": "structural",
+      "rationale": "个人问句/计划，含I/u/you与time/ok，排除推广。",
+      "code": "def lf_personal_query_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'www|http|\\.com|\\.net|@|\\b\\d{4,}\\b', t):\n        return -1\n    if re.search(r'\\b(free|offer|win|winner|prize|cash|urgent|claim|ringtone|subscribe|unsubscribe|stop|sex|explicit|cum|porn|naked|chat now|call now|ring now|txt now|text now)\\b', t):\n        return -1\n    if len(t) > 120:\n        return -1\n    words = set(re.findall(r\"[a-z']+\", t))\n    pron = [\"i'm\",\"i'll\",\"i've\",\"you\",\"your\",\"we\",\"my\",\"me\",\"us\",\"our\",\"u\",\"ur\",\"r\"]\n    chat = [\"like\",\"got\",\"ok\",\"time\",\"just\",\"what\",\"when\",\"where\",\"how\",\"doing\",\"think\",\"want\",\"going\",\"sure\",\"alright\",\"alrite\"]\n    phits = sum(1 for w in pron if w in words)\n    chits = sum(1 for w in chat if w in words)\n    if phits >= 2 and chits >= 1 and (\"?\" in t or \"ok\" in t):\n        return 0\n    if phits >= 1 and chits >= 2 and len(t) <= 80:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_premium_call_pattern",
+      "paradigm": "pattern",
+      "rationale": "长号码或按分钟计费+呼叫动作，抓付费短信。",
+      "code": "def lf_spam_premium_call_pattern(text):\n    import re\n    t = text.lower()\n    pat = r'(?:\\b0\\d{9,10}\\b|\\b0\\d{2,4}\\s?\\d{6,8}\\b|\\bcalls?[^a-z0-9]{0,3}\\d+\\s*(?:p|pence)?\\s*/\\s*min|\\b\\d{1,2}\\s*p\\s*/\\s*min)'\n    if not re.search(pat, t):\n        return -1\n    if re.search(r'\\b(chat|ring|call|text|txt|sms|now|meet|per|min)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_adult_invite_combo",
+      "paradigm": "structural",
+      "rationale": "成人/约会词结合长号码或强CTA，抓引流。",
+      "code": "def lf_spam_adult_invite_combo(text):\n    import re\n    t = text.lower()\n    adult_words = [\"sex\",\"explicit\",\"sexy\",\"naked\",\"horny\",\"porn\",\"cum\",\"singles\",\"dating\",\"babe\",\"videos\",\"girls\",\"boys\"]\n    adult_hits = sum(1 for w in adult_words if re.search(r'\\b' + w + r'\\b', t))\n    if adult_hits == 0:\n        return -1\n    if re.search(r'(?:\\b0\\d{7,}\\b|\\b\\d{5,}\\b)', t):\n        return 1\n    if re.search(r'\\b(chat now|call now|ring now|text now|txt now|sms now|choose|web|www|http|\\.net|@|videos|singles|dating)\\b', t):\n        return 1\n    if adult_hits >= 2 and re.search(r'\\b(chat|call|ring|meet|come over|cum over|now)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_media_promo_spam",
+      "paradigm": "surgery",
+      "rationale": "误判咨询下载为垃圾；拆分为推广媒体词+CTA与下载+服务框架，疑问/求助句型弃权",
+      "code": "def lf_media_promo_spam(text):\n    import re\n    t = text.lower()\n    promo_media = re.findall(r'\\b(ringtone|ringtones|polyphonic|wallpaper|wallpapers|screensaver|logo|logos|horoscope|tones)\\b', t)\n    download_word = re.findall(r'\\b(download|downloads)\\b', t)\n    cta = re.search(r'\\b(reply|txt|text|sms|choose|order|send|click|www|wap|subscribe|get|free)\\b', t)\n    question = re.search(r'\\b(where|which|how|can i|can you|could you|wondering|tell me|help me|pls help|please help|might come|had to|been able|jealous)\\b', t)\n    if question:\n        return -1\n    if promo_media and (cta or re.search(r'\\b\\d{4,6}\\b', t)):\n        return 1\n    if download_word and re.search(r'\\b(service msg|wap|order|subscribe|content|mobile internet)\\b', t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

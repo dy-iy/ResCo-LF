@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "针对negative类残差簇0/1/2，以lexicon_balance为主，新增失望、房间、服务、性价比净极性及有证据的不推荐规则，降低误报。",
+    "PrecisionSurgeon": "删除两个低收益高冲突短句LF，重写净词典LF：词边界、否定守卫与语境排除。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_lex_disappoint_net",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准簇0/2整体失望与欺骗性描述，净极性加权，要求负面线索充分。",
+      "code": "def lf_neg_lex_disappoint_net(text):\n    import re\n    t = text.lower()\n    neg = [\"horrible\", \"dirty\", \"disappointing\", \"disappointed\", \"terrible\", \"worst\", \"filthy\", \"disgusting\", \"unacceptable\", \"nightmare\", \"disaster\", \"waste of\", \"not worth\", \"rip off\", \"misleading\", \"deceiving\", \"refused\", \"unable\", \"mistake\", \"soul-less\", \"soulless\"]\n    pos = [\"great\", \"excellent\", \"wonderful\", \"best\", \"nice\", \"clean\", \"comfortable\", \"helpful\", \"friendly\", \"perfect\", \"amazing\", \"good\"]\n    neg_hits = 0\n    for p in neg:\n        neg_hits += t.count(p)\n    pos_hits = 0\n    for p in pos:\n        pos_hits += t.count(p)\n    tail = t[-max(200, len(t) // 3):]\n    tail_neg = 0\n    for p in neg:\n        tail_neg += tail.count(p)\n    tail_pos = 0\n    for p in pos:\n        tail_pos += tail.count(p)\n    score = neg_hits + tail_neg - pos_hits - tail_pos\n    if neg_hits >= 2 and score >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_lex_room_condition_net",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准簇1房间狭小、陈旧、脏污、噪音等条件抱怨，尾部加权净负判定。",
+      "code": "def lf_neg_lex_room_condition_net(text):\n    import re\n    t = text.lower()\n    neg = [\"tiny room\", \"small room\", \"rooms small\", \"cramped\", \"outdated\", \"dated\", \"worn\", \"tired\", \"shabby\", \"damp\", \"mold\", \"mould\", \"smelly\", \"stained\", \"broken\", \"leaking\", \"no hot water\", \"no air conditioning\", \"air conditioning not\", \"uncomfortable\", \"hard bed\", \"thin walls\", \"noisy\", \"jail cell\", \"bare\", \"dingy\", \"grimy\", \"dirty\", \"filthy\", \"musty\", \"old carpet\", \"soul-less\", \"soulless\"]\n    pos = [\"clean\", \"spacious\", \"comfortable\", \"renovated\", \"updated\", \"modern\", \"nice room\", \"great room\", \"lovely room\", \"huge room\", \"good size\"]\n    neg_hits = 0\n    for p in neg:\n        neg_hits += t.count(p)\n    pos_hits = 0\n    for p in pos:\n        pos_hits += t.count(p)\n    tail = t[-max(200, len(t) // 3):]\n    tail_neg = 0\n    for p in neg:\n        tail_neg += tail.count(p)\n    tail_pos = 0\n    for p in pos:\n        tail_pos += tail.count(p)\n    score = neg_hits + tail_neg - pos_hits - tail_pos\n    if neg_hits >= 2 and score >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_lex_service_attitude_net",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准簇1/2服务态度差、无帮助、低效等抱怨，净负且线索充分才判负。",
+      "code": "def lf_neg_lex_service_attitude_net(text):\n    import re\n    t = text.lower()\n    neg = [\"rude\", \"unhelpful\", \"unfriendly\", \"indifferent\", \"ignored\", \"dismissed\", \"refused\", \"no attempt\", \"poor service\", \"bad service\", \"terrible service\", \"awful service\", \"inefficient\", \"incompetent\", \"lazy\", \"unpleasant\", \"hassle\", \"frustrating\", \"frustration\", \"not helpful\", \"no help\", \"lack of service\", \"unprofessional\", \"attitude\"]\n    pos = [\"polite\", \"attentive\", \"welcoming\", \"accommodating\", \"went out of their way\", \"great service\", \"excellent service\", \"good service\"]\n    neg_hits = 0\n    for p in neg:\n        neg_hits += t.count(p)\n    pos_hits = 0\n    for p in pos:\n        pos_hits += t.count(p)\n    tail = t[-max(200, len(t) // 3):]\n    tail_neg = 0\n    for p in neg:\n        tail_neg += tail.count(p)\n    tail_pos = 0\n    for p in pos:\n        tail_pos += tail.count(p)\n    score = neg_hits + tail_neg - pos_hits - tail_pos\n    if neg_hits >= 2 and score >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_lex_value_net",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准簇0/2不值、浪费钱、性价比低与误导性定价，强短语加权净负。",
+      "code": "def lf_neg_lex_value_net(text):\n    import re\n    t = text.lower()\n    strong = [\"not worth\", \"waste of money\", \"rip off\", \"rip-off\", \"overpriced\", \"not recommend\", \"never stay\", \"avoid this hotel\", \"false advertising\", \"misleading\", \"deceiving\", \"deceptive\", \"waste time\", \"waste of time\"]\n    weak = [\"disappointing\", \"disappointed\", \"expected better\", \"expected more\", \"poor value\", \"not good value\", \"not value for money\", \"bad value\", \"over priced\", \"over-priced\", \"expensive for what\"]\n    pos = [\"worth it\", \"good value\", \"great value\", \"reasonable\", \"bargain\", \"excellent\", \"perfect\", \"loved\", \"love\", \"fantastic\", \"amazing\", \"great\"]\n    strong_hits = 0\n    for p in strong:\n        strong_hits += t.count(p)\n    weak_hits = 0\n    for p in weak:\n        weak_hits += t.count(p)\n    pos_hits = 0\n    for p in pos:\n        pos_hits += t.count(p)\n    tail = t[-max(200, len(t) // 3):]\n    tail_strong = 0\n    for p in strong:\n        tail_strong += tail.count(p)\n    tail_weak = 0\n    for p in weak:\n        tail_weak += tail.count(p)\n    tail_pos = 0\n    for p in pos:\n        tail_pos += tail.count(p)\n    score = strong_hits * 2 + weak_hits + tail_strong * 2 + tail_weak - pos_hits - tail_pos\n    if strong_hits >= 1 and score >= 2:\n        return 0\n    if weak_hits >= 2 and score >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_nonrecommend_evidence",
+      "paradigm": "structural",
+      "rationale": "瞄准明确不推荐、不再来或避免类表述，并要求伴随负面证据，提高精度。",
+      "code": "def lf_neg_nonrecommend_evidence(text):\n    import re\n    t = text.lower()\n    nonrec = [\"would not recommend\", \"wouldn't recommend\", \"will not stay\", \"won't stay\", \"never stay\", \"not stay again\", \"not returning\", \"not coming back\", \"won't return\", \"do not stay\", \"don't stay\", \"avoid this hotel\", \"avoid this place\", \"would not return\", \"wouldn't return\", \"not recommend this\", \"certainly not\", \"definitely not\", \"no way i would\"]\n    evid = [\"poor\", \"dirty\", \"rude\", \"disappointing\", \"disappointed\", \"terrible\", \"worst\", \"awful\", \"horrible\", \"issue\", \"problem\", \"complaint\", \"unfriendly\", \"overpriced\", \"filthy\", \"nightmare\", \"disaster\", \"not worth\", \"waste\", \"unacceptable\", \"no hot water\", \"broken\"]\n    has_nonrec = False\n    for p in nonrec:\n        if p in t:\n            has_nonrec = True\n            break\n    if not has_nonrec:\n        return -1\n    for w in evid:\n        if w in t:\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_positive_helpful_staff",
+      "paradigm": "surgery",
+      "rationale": "删后涨分，跨句/环境友好等正面片段误伤，难简单边界修复",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_lexicon_net",
+      "paradigm": "surgery",
+      "rationale": "改用词边界与否定窗口，排除unfriendly、not recommend等误计",
+      "code": "def lf_pos_lexicon_net(text):\n    import re\n    t = text.lower().replace(chr(8217), chr(39)).replace(chr(96), chr(39))\n    pos = ['great', 'excellent', 'clean', 'comfortable', 'friendly', 'helpful', 'wonderful', 'loved', 'best', 'perfect', 'beautiful', 'amazing', 'superb', 'enjoyed', 'lovely', 'recommend', 'recommended', 'spacious', 'good value', 'value for money', 'well located', 'great location', 'pleasant', 'fantastic', 'delightful', 'impeccable', 'spotless', 'attentive', 'courteous']\n    neg = ['dirty', 'horrible', 'worst', 'terrible', 'broken', 'uncomfortable', 'disappointing', 'disappointed', 'disgusting', 'unacceptable', 'rude', 'overpriced', 'smell', 'smells', 'smelly', 'noisy', 'avoid', 'not worth', 'never again', 'poor', 'mediocre', 'shabby', 'stained', 'filthy', 'problem', 'problems', 'complaint', 'complaints', 'unhelpful', 'unfriendly', 'awful', 'bad', 'unsafe', 'not recommend', 'never recommend', 'not impressed', 'frustrating', 'frustrated']\n    neg_re = re.compile(r'(?:\\b(?:not|never|no|hardly|cannot|isn|aren|wasn|weren|don|doesn|didn|wouldn|couldn|shouldn)\\b|\\b(?:can|won|n)[^a-z]t\\b)(?:\\s+\\w+){0,2}\\s*$')\n    p = 0\n    n = 0\n    for w in pos:\n        for m in re.finditer(r'\\b' + re.escape(w) + r'\\b', t):\n            ctx = t[max(0, m.start() - 28):m.start()]\n            if neg_re.search(ctx):\n                continue\n            if w == 'friendly' and re.search(r'(?:environmental(?:ly)?|eco|user|kid|child|pet)[\\s-]*$', ctx):\n                continue\n            p += 1\n    for w in neg:\n        for m in re.finditer(r'\\b' + re.escape(w) + r'\\b', t):\n            ctx = t[max(0, m.start() - 28):m.start()]\n            if neg_re.search(ctx):\n                continue\n            n += 1\n    if p < 2:\n        return -1\n    tail = t[int(len(t) * 0.65):]\n    p_tail = 0\n    n_tail = 0\n    for w in pos:\n        for m in re.finditer(r'\\b' + re.escape(w) + r'\\b', tail):\n            ctx = tail[max(0, m.start() - 28):m.start()]\n            if neg_re.search(ctx):\n                continue\n            if w == 'friendly' and re.search(r'(?:environmental(?:ly)?|eco|user|kid|child|pet)[\\s-]*$', ctx):\n                continue\n            p_tail += 1\n    for w in neg:\n        for m in re.finditer(r'\\b' + re.escape(w) + r'\\b', tail):\n            ctx = tail[max(0, m.start() - 28):m.start()]\n            if neg_re.search(ctx):\n                continue\n            n_tail += 1\n    score = p + p_tail * 2 - (n + n_tail * 2)\n    if score >= 3:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_positive_recommend_or_return",
+      "paradigm": "surgery",
+      "rationale": "删后涨分，误伤否定/异地回访等语义对比，边界难修",
+      "code": ""
+    }
+  ]
+}

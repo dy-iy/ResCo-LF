@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 覆盖ham残差：口语反应、故事闲聊、个人问句；补spam付费电话与成人引流。；PrecisionSurgeon: lf_media_promo_spam 需区分咨询下载与推广，加入疑问/个人求助守卫并仅对推广类媒体词加CTA触发",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_spam_premium_call_pattern",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "长号码或按分钟计费+呼叫动作，抓付费短信。"
+    },
+    {
+      "action": "add",
+      "target": "lf_casual_reaction_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "口语反应词净分，覆盖yeah/ok/got类短聊。"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_adult_invite_combo",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "成人/约会词结合长号码或强CTA，抓引流。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_media_promo_spam",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "误判咨询下载为垃圾；拆分为推广媒体词+CTA与下载+服务框架，疑问/求助句型弃权"
+    },
+    {
+      "action": "add",
+      "target": "lf_personal_query_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "个人问句/计划，含I/u/you与time/ok，排除推广。"
+    }
+  ]
+}

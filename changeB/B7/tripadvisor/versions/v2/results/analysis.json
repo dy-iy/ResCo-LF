@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 针对负面预算/陈旧房与正面位置价值簇，新增净极性、设施与故障模式规则。；PrecisionSurgeon: 三项均保留并收紧边界：为否定推荐加餐饮/正向强化守卫，为正推荐加后接否定守卫，为员工好评加整体拒绝守卫。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_lexicon_net",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正面长文净极性，后段加权覆盖位置、清洁与舒适综合好评。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_lexicon_net",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负面长文净极性，后段加权覆盖误导、脏乱与极差体验。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_tired_room",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "瞄准预算/陈旧房间簇：小、旧、磨损与设施差净负面。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_service_failure",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "服务故障模式：无热水、空调坏、乱收费、投诉无回应。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_recommend_or_return",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "排除 recommend not/avoid 等否定后接误判"
+    }
+  ]
+}

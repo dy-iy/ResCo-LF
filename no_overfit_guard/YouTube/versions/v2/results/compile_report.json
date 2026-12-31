@@ -1,0 +1,182 @@
+{
+  "parent_q": 0.291295,
+  "compiled_q": 0.632812,
+  "delta_q": 0.341518,
+  "parent_obj": 0.291295,
+  "compiled_obj": 0.632812,
+  "delta_obj": 0.341518,
+  "fold_mean": 0.632812,
+  "fold_std": 0.0,
+  "train_conflict": 0.00474,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 4,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_short_praise",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "ham：短文本只含夸赞词且无引流页面线索，覆盖 praise 残差簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_checkout_solicit",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "spam：check out/my music/our channel 等引流短语与媒体词结合"
+    },
+    {
+      "action": "add",
+      "target": "lf_promo_listing_repeat",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "spam：价格促销清单/重复粘贴语段/星号轰炸+引流词"
+    },
+    {
+      "action": "add",
+      "target": "lf_address_praise",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "ham：主语+is/u are+正面称誉的短句，覆盖对表演者直接评价"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_short_praise:3",
+      "action": "add",
+      "target": "lf_short_praise",
+      "marginal_delta_obj": 0.155134,
+      "marginal_delta_q": 0.155134,
+      "cumulative_delta_q": 0.155134
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_checkout_solicit:0",
+      "action": "add",
+      "target": "lf_checkout_solicit",
+      "marginal_delta_obj": 0.151786,
+      "marginal_delta_q": 0.151786,
+      "cumulative_delta_q": 0.30692
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_promo_listing_repeat:2",
+      "action": "add",
+      "target": "lf_promo_listing_repeat",
+      "marginal_delta_obj": 0.026786,
+      "marginal_delta_q": 0.026786,
+      "cumulative_delta_q": 0.333705
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_address_praise:4",
+      "action": "add",
+      "target": "lf_address_praise",
+      "marginal_delta_obj": 0.007812,
+      "marginal_delta_q": 0.007812,
+      "cumulative_delta_q": 0.341518
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_checkout_solicit:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_checkout_solicit",
+      "paradigm": "pattern",
+      "rationale": "spam：check out/my music/our channel 等引流短语与媒体词结合",
+      "selected": true,
+      "atomic_delta_q": 0.151786,
+      "atomic_delta_obj": 0.151786,
+      "valid_hits": 23,
+      "valid_correct": 23,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 399,
+      "train_new_cov_hits": 241,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_subscribe_solicit:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_subscribe_solicit",
+      "paradigm": "pattern",
+      "rationale": "spam：subscribe/follow/share 支配自己的频道页面等引流",
+      "selected": false,
+      "atomic_delta_q": 0.053571,
+      "atomic_delta_obj": 0.053571,
+      "valid_hits": 8,
+      "valid_correct": 8,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 108,
+      "train_new_cov_hits": 35,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_promo_listing_repeat:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_promo_listing_repeat",
+      "paradigm": "structural",
+      "rationale": "spam：价格促销清单/重复粘贴语段/星号轰炸+引流词",
+      "selected": true,
+      "atomic_delta_q": 0.044643,
+      "atomic_delta_obj": 0.044643,
+      "valid_hits": 5,
+      "valid_correct": 5,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 19,
+      "train_new_cov_hits": 14,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_short_praise:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_praise",
+      "paradigm": "lexicon_balance",
+      "rationale": "ham：短文本只含夸赞词且无引流页面线索，覆盖 praise 残差簇",
+      "selected": true,
+      "atomic_delta_q": 0.155134,
+      "atomic_delta_obj": 0.155134,
+      "valid_hits": 40,
+      "valid_correct": 38,
+      "valid_wrong": 2,
+      "valid_precision": 0.95,
+      "train_hits": 305,
+      "train_new_cov_hits": 185,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_address_praise:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_address_praise",
+      "paradigm": "structural",
+      "rationale": "ham：主语+is/u are+正面称誉的短句，覆盖对表演者直接评价",
+      "selected": true,
+      "atomic_delta_q": 0.03125,
+      "atomic_delta_obj": 0.03125,
+      "valid_hits": 4,
+      "valid_correct": 4,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 7,
+      "train_new_cov_hits": 4,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

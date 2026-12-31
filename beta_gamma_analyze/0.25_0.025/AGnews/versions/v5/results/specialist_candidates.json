@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "针对商业法律与零售统计、科技自然与数字媒体、世界外交冲突残差，采用高精度词表+金额/标记结构互补",
+    "PrecisionSurgeon": "三类LF均保留并收紧边界：为科技/游戏网络LF加商业财经守卫，为体育战报LF加市场数字与灾难语境守卫。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_legal_distress",
+      "paradigm": "lexicon_balance",
+      "rationale": "商业残差：公司破产诉讼监管与财务词共现",
+      "code": "def lf_business_legal_distress(text):\n    import re\n    t = text.lower()\n    legal = re.search(r'\\b(bankruptcy|bankrupt|lawsuit|sued|regulators?|investigation|antitrust|settlement|fraud|liquidation|creditors|chapter 11)\\b', t)\n    corp = re.search(r'\\b(company|corp|firm|insurance|financial|bank|securities|shares|stock|revenue|profit|sales|debt|financing|billion|million|dollar)\\b', t)\n    if legal and corp:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_retail_stats",
+      "paradigm": "lexicon_balance",
+      "rationale": "商业零售/市场研究：消费词与百分比金额数字共现",
+      "code": "def lf_business_retail_stats(text):\n    import re\n    t = text.lower()\n    retail = re.search(r'\\b(retail|consumer|shoppers?|restaurants?|stores?|sales|market research|survey|prices?|inflation|spending|growth)\\b', t)\n    numeric = re.search(r'\\b\\d+(?:\\.\\d+)?\\s*(?:percent|%)|\\b(?:billion|million|dollars?)\\b', t)\n    if retail and numeric:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scitech_nature_signals",
+      "paradigm": "lexicon_balance",
+      "rationale": "科技自然残差：太空、地质、生命科学高精词",
+      "code": "def lf_scitech_nature_signals(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(researchers?|astronomers?|telescope|orbit|satellite|planet|species|genome|gene|dna|climate|earthquake|volcano|crater|magnitude|fossil|virus|cells?|moon|mars|spacecraft|space|universe|experiment)\\b', t):\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scitech_media_telecom",
+      "paradigm": "structural",
+      "rationale": "科技数字媒体：在线/音视频/电信与服务平台共现，含HTML强标记",
+      "code": "def lf_scitech_media_telecom(text):\n    import re\n    t = text.lower()\n    if '&lt;strong&gt;' in t or '<strong>' in t:\n        return 3\n    product = re.search(r'\\b(online|web|website|music|video|broadband|wireless|mobile|cell phone|telecom|telecommunications?|cable|television|digital|streaming|download|gadget|device|network)\\b', t)\n    context = re.search(r'\\b(media|service|technology|users?|subscribers?|launch|subscription|provider|platform)\\b', t)\n    if product and context:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_diplomacy_conflict",
+      "paradigm": "lexicon_balance",
+      "rationale": "世界外交冲突：政府、外交、军事与伤亡高精词并排除体育",
+      "code": "def lf_world_diplomacy_conflict(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(foreign minister|government officials?|ambassador|diplomat|peace talks|summit|treaty|sanctions|human rights|international court|united nations|security council|military|troops|insurgents|militants|killed|bombing)\\b', t):\n        if re.search(r'\\b(team|game|coach|season|league|cup|football|basketball|baseball|player|players|sports)\\b', t):\n            return -1\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "paradigm": "surgery",
+      "rationale": "科技词落入财报/股价/订单语境时弃权，避免把商业新闻判成科技",
+      "code": "def lf_technology_computing(text):\n    import re\n    t = text.lower()\n    tech = r'\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|semiconductors?)\\b'\n    biz = r'\\b(shares?|stocks?|revenue|revenues|earnings|profits?|quarter|quarterly|brokerage|investors?|dividend|takeover|bids?|merger|acquisition|sales|estimates|orders|demand|dow jones|nasdaq|wall street|markets?)\\b'\n    if not re.search(tech, t):\n        return ABSTAIN\n    if len(re.findall(biz, t)) >= 2:\n        return ABSTAIN\n    return 3\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_game_report",
+      "paradigm": "surgery",
+      "rationale": "排除涨跌点数与伤亡报道语境，并避免缩写词误触",
+      "code": "def lf_sports_game_report(text):\n    import re\n    t = text.lower().replace(\"#39;\", \"'\").replace(\"&#39;\", \"'\")\n    deaths = r'\\b(killed|killing|dies|died|dead|deaths?|mourners?|funeral|fatalit\\w*|slain|murder\\w*)\\b'\n    gameplay = r'\\b(points|scored|touchdown|home run|goals?|innings?|quarterback|pitcher|rebounds|assists|defeated)\\b'\n    mkt = r'\\b(dow jones|nasdaq|stocks?|wall street|futures|crude|inventor(?:y|ies)|investors?|traders?|brokerage|federal reserve|treasury|market)\\b'\n    strong = [\"points\",\"scored\",\"victory\",\"coach\",\"coaches\",\"season\",\"league\",\"win\",\"won\",\"winning\",\"defeated\",\"beat\",\"game-winning\",\"touchdown\",\"home run\",\"goal\",\"goals\",\"rebounds\",\"assists\",\"quarterback\",\"pitcher\",\"manager\",\"roster\",\"playoff\",\"playoffs\",\"inning\",\"innings\",\"nfl\",\"nba\",\"mlb\",\"nhl\"]\n    team_terms = [\"team\",\"teams\",\"game\",\"games\",\"night\",\"sports\",\"football\",\"basketball\",\"baseball\",\"hockey\",\"tennis\",\"golf\",\"scores\",\"scoring\",\"athlete\",\"athletes\",\"mets\",\"yankees\",\"red sox\",\"sox\",\"cubs\",\"dodgers\",\"lakers\",\"knicks\"]\n    sports_ctx = re.search(r'\\b(team|teams|game|games|football|basketball|baseball|hockey|tennis|golf|athlete|athletes|mets|yankees|red sox|cubs|dodgers|lakers|knicks|nfl|nba|mlb|nhl)\\b', t)\n    if re.search(deaths, t) and not re.search(gameplay, t):\n        return ABSTAIN\n    if re.search(mkt, t) and not sports_ctx:\n        return ABSTAIN\n    s = sum(1 for w in strong if re.search(r'\\b' + w + r\"\\b(?!')\", t))\n    tm = sum(1 for w in team_terms if re.search(r'\\b' + w + r'\\b', t))\n    if s >= 2:\n        return 1\n    if s >= 1 and tm >= 2:\n        return 1\n    if re.search(r'\\b\\d+\\s+points\\b', t) and sports_ctx:\n        return 1\n    if \"victory over\" in t:\n        return 1\n    if \"scored\" in t and (\"game\" in t or \"season\" in t):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_scitech_gaming_network",
+      "paradigm": "surgery",
+      "rationale": "去掉泛泛的 telecom 触发词，并在财报/并购/赌场语境下弃权",
+      "code": "def lf_scitech_gaming_network(text):\n    import re\n    t = text.lower()\n    biz = r'\\b(revenue|revenues|profits?|earnings|sales|forecasts?|shares|stocks?|merger|acquisition|takeover|privatisation|privatization|quarter|quarterly|investors?|brokerage|dividend|casinos?|gambling|betting)\\b'\n    gaming = r'(video[- ]?game|video games|gaming|game console|console maker|playstation|xbox|nintendo|handheld game|game title|game industry|game developer)'\n    network = r'(3g|third generation|mobile network|wireless network|broadband|network operator|handsets?|next-generation network|high-speed network|mobile phone maker)'\n    if re.search(biz, t):\n        return ABSTAIN\n    if re.search(gaming, t) or re.search(network, t):\n        return 3\n    return ABSTAIN\n"
+    }
+  ]
+}

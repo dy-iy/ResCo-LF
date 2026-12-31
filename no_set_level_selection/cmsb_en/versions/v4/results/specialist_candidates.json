@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准性别贬损、男性限制、主妇角色及非性别比较与非性别歧视报道，采用精准正则与结构模式。",
+    "PrecisionSurgeon": "修正两个LF边界：MKR主题LF增加辱骂/物化守卫，免责LF仅限群体刻板泛化。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sexist_female_annoyance",
+      "paradigm": "pattern",
+      "rationale": "针对因性别贬低女性群体或女性表现而表示厌烦的言论。",
+      "code": "def lf_sexist_female_annoyance(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(women|females|girls)\\b.{0,30}\\b(bug|bugs|bugged|annoy|annoys|annoyed|irritate|irritates|bother|bothers|get on my nerves)\\b\", t):\n        return 1\n    if re.search(r\"\\b(bug|bugs|annoy|annoys|irritate|irritates|bother|bothers)\\b.{0,30}\\b(women|females|girls)\\b\", t):\n        return 1\n    if re.search(r\"\\beven less\\b.{0,40}\\b(done|said|spoken|performed)\\b.{0,20}\\bby\\b.{0,15}\\b(women|females|girls)\\b\", t):\n        return 1\n    if re.search(r\"\\bwhen\\b.{0,30}\\bby\\b.{0,15}\\b(women|females|girls)\\b\", t) and re.search(r\"\\b(not|don't|doesn't|funny|like|less)\\b\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sexist_male_prescription",
+      "paradigm": "pattern",
+      "rationale": "针对限制男性言行资格或要求男性必须保护女性的性别角色论。",
+      "code": "def lf_sexist_male_prescription(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\bmen\\b.{0,40}\\b(should not|shouldn't|must not|mustn't|are not allowed|aren't allowed|shouldn't be allowed|should not be allowed|cannot|can't)\\b\", t):\n        return 1\n    if re.search(r\"\\b(men only|only men|open to men only)\\b\", t):\n        return 1\n    if re.search(r\"\\breal man\\b.{0,40}\\b(never|doesn't|does not|wouldn't|shouldn't|must not)\\b\", t) and re.search(r\"\\b(woman|women|girl|girls|lady|ladies)\\b\", t):\n        return 1\n    if re.search(r\"\\bmen\\b.{0,40}\\b(unless|except if|except when)\\b.{0,50}\\b(should not|shouldn't|must not|aren't allowed|are not allowed)\\b\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sexist_domestic_role",
+      "paradigm": "pattern",
+      "rationale": "针对要求妻子留家育儿、不工作或承担家务的性别分工言论。",
+      "code": "def lf_sexist_domestic_role(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(wife|wives|woman|women|she|her)\\b.{0,40}\\b(stay|stays|staying|stay home|stay at home|housewife|homemaker)\\b\", t):\n        return 1\n    if re.search(r\"\\b(wife|wives)\\b.{0,40}\\b(ever|never|not|don't|doesn't|shouldn't|should not)\\b.{0,20}\\bwork(ing)?\\b\", t):\n        return 1\n    if re.search(r\"\\b(raise|raising|raise our|raise my|raise the)\\b.{0,20}\\b(kids|family)\\b\", t) and re.search(r\"\\b(wife|women|woman|she|her)\\b\", t):\n        return 1\n    if re.search(r\"\\bstay home\\b.{0,30}\\b(clean|cleaning|cook|cooking|raise|raising|kids|family)\\b\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_nonsexist_gender_comparison",
+      "paradigm": "pattern",
+      "rationale": "针对女性与男性同等能力或应受平等待遇的比较式表达。",
+      "code": "def lf_nonsexist_gender_comparison(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(woman|women|girl|girls|she|her)\\b.{0,60}\\b(like a man|as much as a man|as good as a man|as strong as a man|as capable as a man|equal to a man|same as a man)\\b\", t):\n        return 0\n    if re.search(r\"\\b(treat|treated|treating)\\b.{0,30}\\b(like a man)\\b\", t):\n        return 0\n    if re.search(r\"\\b(no good reason|no reason|nothing wrong)\\b.{0,40}\\b(woman|women|girl|she)\\b.{0,50}\\b(cannot|can't|should not|shouldn't)\\b.{0,30}\\b(achieve|do|be|lead|work)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_nonsexist_unfair_process_or_dude",
+      "paradigm": "structural",
+      "rationale": "针对带链接的不公程序报道或对个别男性的泛泛抱怨而非群体贬损。",
+      "code": "def lf_nonsexist_unfair_process_or_dude(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(unfair|biased|flawed|broken)\\b.{0,30}\\b(process|hearing|hearing process|settlement|trial|investigation|promotion)\\b\", t) and re.search(r\"https?://\", t):\n        return 0\n    if re.search(r\"\\b(annoying|insecure|stupid|immature|ridiculous)\\b.{0,30}\\b(dude|guy|man)\\b\", t) and not re.search(r\"\\b(women|woman|girls|female)\\b\", t):\n        return 0\n    if re.search(r\"\\b(dude|guy)\\b.{0,20}\\b(is|are|was|were)\\b.{0,20}\\b(annoying|insecure|stupid|immature|ridiculous)\\b\", t) and not re.search(r\"\\b(women|woman|girls|female)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_nonsexist_mkr_topic",
+      "paradigm": "surgery",
+      "rationale": "补充辱骂与物化女性语境守卫，防止压掉性别歧视",
+      "code": "def lf_nonsexist_mkr_topic(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"#mkr\\b|\\bmy kitchen rules\\b\", t):\n        return -1\n    if re.search(r\"\\b(sexist|sexism|misogyn\\w*|feminist\\w*)\\b\", t):\n        return -1\n    if re.search(r\"\\b(bitch\\w*|sluts?|whores?|skanks?|cunts?|dumb|stupid|idiots?|morons?)\\b\", t):\n        return -1\n    if re.search(r\"\\b(bikinis?|sell some shots?)\\b\", t):\n        return -1\n    if re.search(r\"\\b(women|woman|female|girls?)\\b[^.!?\\n]{0,40}\\b(unattractive|trashy|cheap|ugly|fat|hot|sexy|worthless|useless|inferior|too emotional|lousy|bad at|can'?t|cannot|shouldn'?t|belong|obey|kitchen)\\b\", t):\n        return -1\n    if re.search(r\"\\b(back|get|go)\\b[^.!?\\n]{0,15}\\b(kitchen|runway|bed)\\b\", t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sexist_disclaimer",
+      "paradigm": "surgery",
+      "rationale": "仅因群体刻板泛化或贬低命令判歧视，排除针对个体/虚构角色",
+      "code": "def lf_sexist_disclaimer(text):\n    import re\n    t = text.lower()\n    m = re.search(r\"\\bnot (?:to be |being |trying to be )?sexist\\b[, ]+but\\b([^.!?\\n]{0,80})\", t)\n    if not m:\n        return ABSTAIN\n    tail = m.group(1)\n    if re.search(r\"\\b(?:women|girls|females)\\b[^.!?\\n]{0,25}\\b(?:dumb|stupid|inferior|weak|emotional|irrational|hysterical|bad|worse|less|kitchen|obey|serve|worthless|useless|nag\\w*|bitter|incompetent|can'?t|cannot|shouldn'?t|don'?t belong|too)\\b\", tail):\n        return 1\n    if re.search(r\"\\b(?:get|go|back|stay)\\b[^.!?\\n]{0,20}\\bkitchen\\b\", tail):\n        return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

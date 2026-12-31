@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补Business三簇、体育队赛季、世界灾难与拘押",
+    "PrecisionSurgeon": "对政治、计算、科学三个LF加业务/体育/政治语境守卫，收紧误触发，保留覆盖。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_finance_signals",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖商业财经价格股益通用信号",
+      "code": "def lf_business_finance_signals(text):\n    t = text.lower()\n    strong = ['stocks', 'shares', 'investor', 'investors', 'profit', 'profits', 'revenue', 'revenues', 'earnings', 'bankruptcy', 'retail', 'consumer', 'spending', 'inflation', 'dividend', 'nasdaq', 'dow jones', 'federal reserve', 'shareholders', 'acquisition', 'buyout', 'quarterly', 'fiscal']\n    general = ['percent', 'billion', 'million', 'sales', 'prices', 'oil', 'crude', 'market', 'markets', 'trading', 'stock', 'economy', 'economic', 'gdp', 'unemployment', 'payroll', 'deficit', 'budget', 'company', 'companies', 'corp', 'inc', 'ltd']\n    s = 0\n    g = 0\n    for w in strong:\n        if w in t:\n            s += 1\n    for w in general:\n        if w in t:\n            g += 1\n    if s >= 2:\n        return 2\n    if s >= 1 and (s + g) >= 3:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_retail_consumer",
+      "paradigm": "pattern",
+      "rationale": "瞄准零售消费购物簇",
+      "code": "def lf_business_retail_consumer(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(retail(?:er|ers|ing)?|shoppers?|shopping|consumer confidence|same-store|department store|chain stores?|supermarket|discount store|e-commerce|online shopping|holiday sales|retail sales)\\b', t):\n        return 2\n    if re.search(r'\\b(consumer|shoppers?)\\b', t) and re.search(r'\\b(confidence|spending|shopping|retail|sales)\\b', t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_corporate_legal",
+      "paradigm": "pattern",
+      "rationale": "覆盖公司法律SEC与和解簇",
+      "code": "def lf_business_corporate_legal(text):\n    import re\n    t = text.lower()\n    corp = re.search(r'\\b(inc\\.?|corp\\.?|corporation|company|companies|ltd\\.?|holdings?|group)\\b', t)\n    legal = re.search(r'\\b(securities and exchange commission|sec\\b|settle(?:ment|d)?|fraud|accounting|restat(?:e|ement)|investigat(?:e|ion|ing)|penalt(?:y|ies)|fines?|grand jury|shareholders?|board of directors|chief executive|ceo\\b|agreed to pay|class action|lawsuit)\\b', t)\n    if corp and legal:\n        return 2\n    if re.search(r'\\b(agreed to pay|settle charges|securities and exchange commission|grand jury)\\b', t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_team_league",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖体育教练队伍赛季与得分簇",
+      "code": "def lf_sports_team_league(text):\n    t = text.lower()\n    strong = ['coach', 'coaches', 'season', 'league', 'victory', 'scored', 'points', 'touchdown', 'quarterback', 'pitcher', 'home run', 'playoffs', 'playoff', 'tournament', 'football', 'baseball', 'hockey', 'soccer', 'tennis', 'golf', 'nfl', 'nba', 'mlb', 'nhl', 'cup', 'roster', 'defeated', 'defeat', 'semifinal', 'quarterfinal', 'inning', 'rebounds', 'assists', 'goalkeeper', 'striker', 'wicket', 'batting', 'bowler']\n    general = ['team', 'teams', 'game', 'games', 'win', 'wins', 'night', 'sports', 'player', 'players', 'match', 'final', 'club', 'athlete', 'athletes', 'injury', 'draft', 'franchise']\n    s = 0\n    g = 0\n    for w in strong:\n        if w in t:\n            s += 1\n    for w in general:\n        if w in t:\n            g += 1\n    if s >= 2 or (s >= 1 and g >= 2):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_disaster_detention",
+      "paradigm": "pattern",
+      "rationale": "覆盖世界灾难事故与拘押冲突簇",
+      "code": "def lf_world_disaster_detention(text):\n    import re\n    t = text.lower()\n    disaster = re.search(r'\\b(explosion|blast|bomb(?:ing)?|mine|mine[sd]?|rescuers?|rescue|trapped|collapse|crash|ferry|fire|flood|earthquake|storm|typhoon|hurricane|wreck|derail(?:ed|ment)?)\\b', t)\n    casualty = re.search(r'\\b(killed|killing|dead|deaths?|injured|wounded|missing|casualt(?:y|ies)|perished)\\b', t)\n    officials = re.search(r'\\b(police|officials?|authorities|government|military|troops|forces)\\b', t)\n    if disaster and (casualty or officials):\n        return 0\n    detention = re.search(r'\\b(detained|detention|house arrest|arrested|jailed|imprisoned|opposition|protest(?:s|ers?|ing)?|demonstration|rally)\\b', t)\n    leader = re.search(r'\\b(leader|party|government|officials?|police|minister|president|activist|dissident)\\b', t)\n    if detention and leader:\n        return 0\n    if casualty and re.search(r'\\b(baghdad|iraq|afghanistan|military|troops|forces|militant|insurgent|bomb|attack)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_politics",
+      "paradigm": "surgery",
+      "rationale": "president/election/diplomat 易误触商业体育；加政治语境与排除守卫",
+      "code": "def lf_world_politics(text):\n    import re\n    text = text.lower()\n    if re.search(r'\\b(?:prime minister|parliament|elections?|diplomats?|united nations)\\b', text):\n        if re.search(r'\\b(?:soccer|football|basketball|baseball|tennis|olympic|player|coach|team)\\b', text) and not re.search(r'\\b(?:government|minister|president|parliament|united nations)\\b', text):\n            return ABSTAIN\n        if re.search(r'\\belections?\\b', text) and re.search(r'\\b(?:stock market|stock mutual funds|shares|investors|wall street)\\b', text) and not re.search(r'\\b(?:president|parliament|prime minister|government|vote|ballot)\\b', text):\n            return ABSTAIN\n        return 0\n    if re.search(r'\\bpresident\\b', text):\n        if re.search(r'\\b(?:chief executive|ceo|chairman|company|corp|corporation|commerce secretary|federal reserve|stock|shares|investors|business)\\b', text):\n            return ABSTAIN\n        if re.search(r'\\b(?:stem cells?|scientists?|research|nasa|genome|spacecraft)\\b', text) and not re.search(r'\\b(?:prime minister|parliament|elections?|diplomats?|united nations|war|troops)\\b', text):\n            return ABSTAIN\n        if re.search(r'\\b(?:white house|administration|government|election|vote|ballot|campaign|parliament|congress|senate|diplomat|united nations|policy|war|troops|minister)\\b', text):\n            return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "paradigm": "surgery",
+      "rationale": "software/computer 在商业财报与政治新闻中误触；加商业政治语境排除",
+      "code": "def lf_technology_computing(text):\n    import re\n    text = text.lower()\n    if not re.search(r'\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|semiconductor)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\b(?:stock|shares|profit|forecast|earnings|revenue|takeover|bid|acquisition|merger|ceo|chief executive|executive|investors?|analyst|market|sales|salesman|retail|store|company|business|corp|corporation|nasdaq|nyse)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\b(?:pentagon|troops|military|election|voting|ballot|senate|congress|white house|government)\\b', text) and re.search(r'\\b(?:internet|computer|software)\\b', text):\n        return ABSTAIN\n    return 3\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_science",
+      "paradigm": "surgery",
+      "rationale": "satellite 商业/体育/政治用法误触；按语境收紧，保留航天科学用法",
+      "code": "def lf_technology_science(text):\n    import re\n    text = text.lower()\n    if re.search(r'\\b(?:nasa|spacecraft|astronomers|genome|mars rover|stem cells?)\\b', text):\n        return 3\n    if re.search(r'\\bsatellite\\b', text):\n        if re.search(r'\\b(?:shares|stock|trading|analyst|gains|percent|company|corp|inc|operator|holding|sold|sale|acquisition|merger|radio|broadcast|television|network|deal|agreement|contract)\\b', text):\n            return ABSTAIN\n        if re.search(r'\\b(?:baseball|football|basketball|soccer|olympic|league|team|player|coach|fans|game|match|security)\\b', text):\n            return ABSTAIN\n        if re.search(r'\\b(?:nuclear|iran|weapons|military|troops|government|official|united nations|sanctions|war|pentagon|atomic)\\b', text):\n            return ABSTAIN\n        return 3\n    if re.search(r'\\b(?:scientists?)\\b', text):\n        if re.search(r'\\b(?:research|study|discovery|experiment|gene|stem cells?|space|nasa|spacecraft|satellite|university|laboratory|scientists? say|scientists? reported)\\b', text):\n            return 3\n    return ABSTAIN\n"
+    }
+  ]
+}

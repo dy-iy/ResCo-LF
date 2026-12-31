@@ -1,0 +1,81 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "聚焦non-spam汽车讨论、情感净评与笑声闲聊三大残差；辅以赠机自述、搜索引流两类spam。",
+    "PrecisionSurgeon": "收紧频道推广与评测反馈边界，加垃圾链接/语境守卫并提交删除候选"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_vehicle_opinion_thread",
+      "paradigm": "pattern",
+      "rationale": "汽车话题词+观点词+人称，覆盖类0大型残差",
+      "code": "def lf_vehicle_opinion_thread(text):\n    import re\n    t = text.lower()\n    if re.search(r'(https?://|www\\.|\\.com\\b|\\.net\\b|\\.info\\b|bit\\.ly|subscribe|giveaway|free ipad|promo code|discount)', t):\n        return -1\n    if not re.search(r'\\b(volvo|audi|bmw|mercedes|porsche|ferrari|mazda|dodge|viper|honda|toyota|lexus|mustang|corvette|car|cars|engine|v8|turbo|horsepower|sedan|coupe|suspension|exhaust|transmission|driving|drove|drive)\\b', t):\n        return -1\n    if not re.search(r'\\b(better|worse|best|worst|prefer|like|love|hate|overrated|underrated|impressive|impressed|slow|fast|reliable|comfortable|choose|compare|comparison|versus|vs|instead|sucks|great|good|nice)\\b', t):\n        return -1\n    if len(t) >= 25 and re.search(r'\\b(i|my|me|we|you|he|she|they)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_first_person_product_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "净极性评分+第一人称产品评价，覆盖类0长评",
+      "code": "def lf_first_person_product_balance(text):\n    import re\n    t = text.lower().strip()\n    if re.search(r'(https?://|www\\.|\\.com\\b|\\.net\\b|\\.info\\b|\\.us\\b|\\.mn\\b|\\.ms\\b|bit\\.ly|subscribe|giveaway|free ipad|click here|google search|earn money|discount code)', t):\n        return -1\n    if len(t) < 30 or not re.search(r'\\b(i|my|me|we|our)\\b', t):\n        return -1\n    pos = ('good','great','awesome','love','like','nice','better','best','reliable','comfortable','impressive','recommend','fantastic','smooth','solid','worth','powerful','cool','amazing','favorite','prefer','excellent','happy','glad')\n    neg = ('bad','slow','worse','worst','boring','ugly','hate','dislike','overrated','underrated','broken','loose','problem','issue','returned','cheap','poor','terrible','awful','annoying','sucks','disappointed','regret')\n    negpre = re.compile(r\"(?:not|n't|never|no)\\s*$\")\n    p = 0\n    n = 0\n    for w in pos:\n        m = re.search(r'\\b' + w + r'\\b', t)\n        if m:\n            pre = t[max(0, m.start() - 10):m.start()]\n            if negpre.search(pre):\n                n += 1\n            else:\n                p += 1\n    for w in neg:\n        if re.search(r'\\b' + w + r'\\b', t):\n            n += 1\n    if p >= 1 and p >= n:\n        return 0\n    if n >= 2 and p == 0:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_laughter_conversational",
+      "paradigm": "structural",
+      "rationale": "笑声口语标记+无推广线索，覆盖类0闲聊",
+      "code": "def lf_laughter_conversational(text):\n    import re\n    t = text.lower().strip()\n    if len(t) < 10 or len(t) > 260:\n        return -1\n    if re.search(r'(https?://|www\\.|\\.com\\b|\\.net\\b|\\.info\\b|bit\\.ly|subscribe|giveaway|free ipad|promo|discount|check out my)', t):\n        return -1\n    if not re.search(r'\\b(lol|lmao|rofl|haha+|hehe|omg)\\b|:p\\b|:\\)|:d\\b', t):\n        return -1\n    if re.search(r'\\b(i|my|me|you|your|it|this|that|he|she|they|car|video|review|tablet|phone|ipad|looks|seems|think|know)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_free_device_testimonial",
+      "paradigm": "pattern",
+      "rationale": "自述免费获得设备并指向站点，覆盖类1赠机",
+      "code": "def lf_free_device_testimonial(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(got|get|receive|received|scored|grabbed|claimed)\\b', t):\n        return -1\n    if not re.search(r'\\b(ipad|tablet|macbook|laptop|iphone|gift card|giftcard|kindle)\\b', t):\n        return -1\n    if not re.search(r'\\b(free|giveaway|no cost)\\b', t):\n        return -1\n    if re.search(r'(\\.[a-z]{2,4}\\b|site|website|link|here|online|offer|skeptical|worked|works|minutes|questions)', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_search_money_scheme",
+      "paradigm": "structural",
+      "rationale": "搜索指引+赚钱/免费设备话术，覆盖类1引流",
+      "code": "def lf_search_money_scheme(text):\n    import re\n    t = text.lower()\n    if re.search(r'(google (search|for)|search (it|this|for)|search on google|look (it |this )?up|do a search)', t):\n        if re.search(r'\\b(money|cash|income|profit|earn|earnings|fortune|rich|wealth|dollars)\\b', t) and re.search(r'\\b(made|make|making|earn|earned|got|receive|received)\\b', t):\n            return 1\n        if re.search(r'(free\\s?ipad|giveaway|free gift|\\bprize\\b)', t):\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "追加语境与加强令牌守卫；增加强化推广词要求，避免误伤",
+      "code": "def lf_channel_promotion(text):\n    import re\n    text = text.lower().replace(\"\\ufeff\", \"\")\n    if not re.search(r\"\\b(?:check out|visit|subscribe to|watch)\\s+(?:my|our)\\s+(?:new )?(?:channel|videos?)\\b\", text):\n        return ABSTAIN\n    if re.search(r\"\\b(?:telling|told|asked|interested in|don'?t|never|stupid people)\\b\", text):\n        return ABSTAIN\n    if re.search(r\"\\b(?:subscribe|like this|help me|be sure to|support|check it out|more (?:videos|tech|content)|top comments)\\b\", text):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "删除即涨分且误伤难以泛化修复",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_review_feedback",
+      "paradigm": "surgery",
+      "rationale": "评测语后加赠品/链接/免费语境守卫，垃圾例改弃权",
+      "code": "def lf_review_feedback(text):\n    import re\n    text = text.lower().replace(\"\\ufeff\", \"\")\n    if re.search(r\"\\b(?:great|nice|awesome|good|helpful|thanks for the)\\s+(?:review|video|comparison)\\b\", text):\n        if re.search(r\"https?://|www\\.|\\.(?:info|com|net|org)\\b|\\bgoogle\\s+for\\b|\\bgiveaway\\b|\\bfree\\s+(?:ipad|iphone|tablet|gift)|\\bvisit\\b|\\bsimply\\s+(?:visit|google)\\b\", text):\n            return ABSTAIN\n        if re.search(r\"\\b(?:i just got|for free|got my)\\b\", text):\n            return ABSTAIN\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_review_feedback",
+      "paradigm": "surgery",
+      "rationale": "delete_delta_q为正，交编译器择优",
+      "code": ""
+    }
+  ]
+}

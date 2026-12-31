@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准性歧视类的女性刻板、辱称、性别嘲讽框架，以及非歧视类的分析性话语与社媒无攻击结构。；PrecisionSurgeon: 收紧三个LF：URL与建议LF扩词加守卫；女性负面断言加特指/反讽守卫",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_new_sexist_slur_insult",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "性歧视：贬义词+女性辱称及第二/第三人称指向。"
+    },
+    {
+      "action": "add",
+      "target": "lf_new_not_sexist_social_media",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "非性歧视：含URL/用户/话题标签且无性别攻击判0。"
+    },
+    {
+      "action": "add",
+      "target": "lf_new_sexist_gender_mock",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "性歧视：典型女性、像女孩、女性逻辑等嘲讽框架。"
+    },
+    {
+      "action": "add",
+      "target": "lf_new_not_sexist_analytical",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "非性歧视：无攻击时分析/讨论标记≥阈值判0。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_not_sexist_advice_no_insult",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "扩展侮辱词并收紧建议触发，移除过宽Yes/No返回"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准混合评论、怀旧回忆、推荐与pros/cons残差，3负2正，主用净极性平衡与结构模式",
+    "PrecisionSurgeon": "收紧正面判决否定/负尾守卫，负面平衡加尾部正判与让步守卫"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_wasted_potential_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "负类：落差、浪费潜力、平庸等净负向，尾部加权",
+      "code": "def lf_neg_wasted_potential_balance(text):\n    t = text.lower()\n    neg_phrases = ['could have been', 'wasted potential', 'missed opportunity', 'fell flat', 'falls flat', 'disappointing', 'disappointment', 'let down', 'letdown', 'fails to', 'failed to', 'not worth', 'never gets', 'pointless', 'poorly', 'mediocre', 'tedious', 'boring', 'dull', 'lacks', 'lacking', 'no real', 'does not work', 'did not work', 'supposed to be', 'wasted']\n    pos_phrases = ['good', 'great', 'excellent', 'wonderful', 'enjoyed', 'liked', 'love', 'best', 'recommend', 'worth watching', 'well done', 'solid', 'fun', 'entertaining', 'interesting', 'promising', 'brilliant', 'amazing', 'classic', 'satisfying', 'charming']\n    neg_hits = 0\n    pos_hits = 0\n    score = 0\n    for p in neg_phrases:\n        c = t.count(p)\n        if c:\n            neg_hits += c\n            score += c\n    for p in pos_phrases:\n        c = t.count(p)\n        if c:\n            pos_hits += c\n            score -= c\n    if neg_hits < 2:\n        return -1\n    tail = t[-max(1, int(len(t) * 0.35)):]\n    tail_neg = sum(tail.count(p) for p in neg_phrases)\n    tail_pos = sum(tail.count(p) for p in pos_phrases)\n    score += tail_neg - tail_pos\n    if score >= 2 and tail_neg >= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_nostalgia_warmth",
+      "paradigm": "lexicon_balance",
+      "rationale": "正类：怀旧童年与温暖回忆，正词净分高则投正",
+      "code": "def lf_pos_nostalgia_warmth(text):\n    t = text.lower()\n    nostalgia = ['remember seeing', 'remember watching', 'when i was a kid', 'as a kid', 'childhood', 'grew up watching', 'grew up with', 'fond memories', 'nostalgia', 'nostalgic', 'used to watch', 'saturday morning', 'matinee', 'from my youth', 'back in the day', 'i remember', 'saw this when', 'years ago', 'still love', 'still holds up', 'my favorite', 'my favourite']\n    pos = ['love', 'loved', 'enjoy', 'enjoyed', 'great', 'wonderful', 'hilarious', 'funny', 'fun', 'favorite', 'favourite', 'classic', 'charming', 'delightful', 'recommend', 'grateful', 'glad', 'happy', 'best', 'amazing', 'excellent', 'enjoyable', 'treasure', 'gem', 'satisfying', 'beautiful', 'moving', 'memorable']\n    neg = ['worst', 'awful', 'terrible', 'boring', 'dull', 'hate', 'hated', 'disappointed', 'disappointing', 'waste', 'bad', 'poor', 'annoying', 'stupid', 'pointless', 'horrible']\n    nost_hits = sum(1 for p in nostalgia if p in t)\n    if nost_hits < 1:\n        return -1\n    pos_hits = 0\n    neg_hits = 0\n    score = 0\n    for p in pos:\n        c = t.count(p)\n        if c:\n            pos_hits += c\n            score += c\n    for p in neg:\n        c = t.count(p)\n        if c:\n            neg_hits += c\n            score -= c\n    if pos_hits < 2:\n        return -1\n    tail = t[-max(1, int(len(t) * 0.35)):]\n    score += sum(tail.count(p) for p in pos) - sum(tail.count(p) for p in neg)\n    if score >= 2 and pos_hits > neg_hits:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_only_good_concession",
+      "paradigm": "pattern",
+      "rationale": "负类：唯一亮点/好设定后转折，模式化识别",
+      "code": "def lf_neg_only_good_concession(text):\n    import re\n    t = text.lower()\n    pat = r'\\b(the only (good|redeeming|likable|likeable|enjoyable|decent|positive|saving) (thing|part|aspect|character|element|performance|scene)|only good (thing|part|scene|moment)|few (good|decent|redeeming) (things|parts|moments|scenes)|good (premise|idea|concept|lesson) (but|though|however|unfortunately)|wanted to like|really wanted to like|tried to like|had high hopes|sounded like a good|looked promising)\\b'\n    if not re.search(pat, t):\n        return -1\n    neg_terms = ['but', 'unfortunately', 'however', 'though', 'failed', 'fails', 'let down', 'disappointing', 'disappointment', 'bad', 'poor', 'awful', 'terrible', 'boring', 'dull', 'waste', 'pointless', 'annoying', 'mess', 'lacks', 'lacking', 'not good', 'did not like', 'not worth', 'could not', 'cannot', 'never']\n    neg_count = sum(1 for w in neg_terms if w in t)\n    if neg_count >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_fan_recommend",
+      "paradigm": "lexicon_balance",
+      "rationale": "正类：条件推荐/值得一看，否定感知净正",
+      "code": "def lf_pos_fan_recommend(text):\n    t = text.lower()\n    triggers = ['if you like', 'if you enjoy', 'if you love', 'if you are a fan', 'for fans of', 'fans of', 'those who enjoy', 'anyone who enjoys', 'anyone who likes', 'worth checking out', 'worth a look', 'well worth', 'you will not be disappointed', 'give it a try', 'give it a chance', 'do yourself a favor', 'not to be missed', 'must see', 'must-see', 'must watch', 'recommended']\n    neg_phrases = ['do not bother', 'avoid', 'waste of time', 'worst', 'awful', 'terrible', 'boring', 'dull', 'pointless', 'not worth', 'would not recommend', 'cannot recommend', 'skip it', 'miss this', 'do not waste', 'you will not like']\n    pos_phrases = ['enjoy', 'enjoyed', 'love', 'loved', 'like', 'liked', 'great', 'good', 'excellent', 'wonderful', 'fun', 'funny', 'hilarious', 'entertaining', 'worth', 'recommend', 'classic', 'gem', 'favorite', 'best', 'satisfying', 'solid', 'amazing', 'brilliant', 'charming', 'delightful']\n    trig_hits = sum(1 for p in triggers if p in t)\n    if trig_hits == 0:\n        return -1\n    pos_hits = 0\n    neg_hits = 0\n    score = 0\n    for p in pos_phrases:\n        c = t.count(p)\n        if c:\n            pos_hits += c\n            score += c\n    for p in neg_phrases:\n        c = t.count(p)\n        if c:\n            neg_hits += c\n            score -= c\n    if pos_hits < 2:\n        return -1\n    tail = t[-max(1, int(len(t) * 0.35)):]\n    score += sum(tail.count(p) for p in pos_phrases) - sum(tail.count(p) for p in neg_phrases)\n    if score >= 2 and pos_hits > neg_hits:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_pros_cons_verdict",
+      "paradigm": "structural",
+      "rationale": "负类：pros/cons结构评论，尾部负向占优投负",
+      "code": "def lf_neg_pros_cons_verdict(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(pros and cons|pros|cons|good points|bad points|the good and the bad|the pros|the cons)\\b', t):\n        return -1\n    neg_terms = ['cons', 'the bad', 'bad points', 'weaknesses', 'flaws', 'problem', 'problems', 'poorly', 'bad acting', 'wooden', 'boring', 'dull', 'pointless', 'mess', 'waste', 'annoying', 'terrible', 'awful', 'horrible', 'fails', 'failed', 'lacks', 'predictable', 'stupid', 'nonsense', 'does not work', 'did not work', 'too long', 'slow', 'not good', 'bad']\n    pos_terms = ['pros', 'the good', 'good points', 'strengths', 'redeeming', 'likable', 'likeable', 'liked', 'enjoyed', 'good acting', 'good performance', 'great performance', 'nice', 'funny', 'interesting', 'good', 'great', 'excellent', 'wonderful', 'love', 'fun', 'entertaining', 'recommend', 'worth', 'best', 'amazing', 'brilliant', 'classic', 'satisfying', 'charming']\n    neg_hits = 0\n    pos_hits = 0\n    score = 0\n    for w in neg_terms:\n        c = t.count(w)\n        if c:\n            neg_hits += c\n            score += c\n    for w in pos_terms:\n        c = t.count(w)\n        if c:\n            pos_hits += c\n            score -= c\n    tail = t[-max(1, int(len(t) * 0.35)):]\n    score += sum(tail.count(w) for w in neg_terms) - sum(tail.count(w) for w in pos_terms)\n    if neg_hits >= 2 and score >= 2 and neg_hits >= pos_hits:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_verdict_phrase",
+      "paradigm": "surgery",
+      "rationale": "加前置否定与后置负判守卫，防误伤",
+      "code": "def lf_pos_verdict_phrase(text):\n    import re\n    t = text.lower()\n    pats = [\"worth (?:watching|seeing|your time|the time)\",\"must see\",\"a must see\",\"must watch\",\"a must watch\",\"don.?t miss\",\"do not miss\",\"one of the best\",\"loved it\",\"loved this\",\"loved every minute\",\"enjoyed every minute\",\"had a great time\",\"a real gem\",\"hidden gem\",\"pleasantly surprised\",\"blown away\",\"highly recommend\",\"strongly recommend\",\"definitely recommend\",\"well worth\"]\n    neg_pre = r\"\\b(not|no|never|nothing|isn't|wasn't|aren't|don't|doesn't|hardly|barely)\\b\"\n    neg_post = r\"\\b(waste of|complete waste|a waste|not worth|nothing worth|don't get too excited|how bad|too bad|terrible|awful|boring|dull|disappointing|unimaginative)\\b\"\n    for p in pats:\n        for m in re.finditer(p, t):\n            pre = t[max(0, m.start() - 35):m.start()]\n            if re.search(neg_pre, pre):\n                continue\n            post = t[m.end():m.end() + 90]\n            if re.search(neg_post, post):\n                continue\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_neg_subtle_balance",
+      "paradigm": "surgery",
+      "rationale": "加尾部正判与轻微让步守卫，减少正向误伤",
+      "code": "def lf_neg_subtle_balance(text):\n    import re\n    t = text.lower()\n    if len(t) < 300:\n        return -1\n    neg = [\"boring\",\"dull\",\"tedious\",\"pointless\",\"predictable\",\"ridiculous\",\"stupid\",\"awful\",\"terrible\",\"poor\",\"bad\",\"mess\",\"waste\",\"disappointing\",\"lame\",\"annoying\",\"contrived\",\"weak\",\"flat\",\"fails\",\"failed\",\"unfunny\",\"silly\",\"cheap\",\"slow\",\"abysmal\",\"crap\",\"horrible\",\"worst\"]\n    pos = [\"good\",\"great\",\"excellent\",\"amazing\",\"wonderful\",\"brilliant\",\"enjoyable\",\"entertaining\",\"love\",\"loved\",\"favorite\",\"best\",\"perfect\",\"fun\",\"nice\",\"interesting\",\"impressive\",\"moving\",\"touching\",\"worthwhile\",\"kudos\",\"masterpiece\",\"recommend\",\"recommended\",\"grade a\",\"grade b\",\"hit\",\"captivating\",\"fascinating\",\"charming\",\"delightful\",\"solid\",\"decent\"]\n    split = int(len(t) * 0.65)\n    body = t[:split]\n    tail = t[split:]\n    nb = sum(len(re.findall(r\"\\b\" + w + r\"\\b\", body)) for w in neg)\n    pb = sum(len(re.findall(r\"\\b\" + w + r\"\\b\", body)) for w in pos)\n    nt = sum(len(re.findall(r\"\\b\" + w + r\"\\b\", tail)) for w in neg)\n    pt = sum(len(re.findall(r\"\\b\" + w + r\"\\b\", tail)) for w in pos)\n    total_neg = nb + nt\n    score = (nb - pb) + 2 * (nt - pt)\n    if total_neg >= 2 and score >= 3:\n        if pt > nt and pt >= 1:\n            return -1\n        if pt >= 1 and re.search(r\"\\b(but|though|although)\\s+(a bit|a little|somewhat|slightly|minor|sort of|kind of)\\b\", tail):\n            return -1\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_neg_density_verdict",
+      "paradigm": "surgery",
+      "rationale": "扩展正词并加尾部正判守卫，避免负词误触",
+      "code": "def lf_neg_density_verdict(text):\n    import re\n    t = text.lower()\n    if len(t) < 250:\n        return -1\n    strong_neg = [\"awful\",\"terrible\",\"horrible\",\"worst\",\"garbage\",\"crap\",\"waste\",\"stupid\",\"ridiculous\",\"boring\",\"dull\",\"painful\",\"mess\",\"disaster\",\"failure\",\"disappointing\",\"laughable\",\"predictable\",\"pointless\",\"tedious\",\"pathetic\",\"atrocious\",\"fails\",\"failed\",\"poorly\",\"abysmal\"]\n    pos_words = [\"excellent\",\"amazing\",\"wonderful\",\"brilliant\",\"great\",\"perfect\",\"superb\",\"fantastic\",\"enjoyable\",\"entertaining\",\"loved\",\"favorite\",\"good\",\"worthwhile\",\"kudos\",\"recommend\",\"recommended\",\"grade a\",\"grade b\",\"epic\",\"fun\",\"funny\",\"masterpiece\",\"captivating\",\"charming\",\"delightful\",\"moving\",\"touching\",\"solid\",\"decent\",\"love\"]\n    neg = sum(len(re.findall(r\"\\b\" + w + r\"\\b\", t)) for w in strong_neg)\n    pos = sum(len(re.findall(r\"\\b\" + w + r\"\\b\", t)) for w in pos_words)\n    tail = t[int(len(t) * 0.6):]\n    pos_tail = sum(len(re.findall(r\"\\b\" + w + r\"\\b\", tail)) for w in pos_words)\n    neg_tail = sum(len(re.findall(r\"\\b\" + w + r\"\\b\", tail)) for w in strong_neg)\n    if neg >= 3 and neg >= 2 * pos:\n        if pos_tail > neg_tail and pos_tail >= 1:\n            return -1\n        return 0\n    return -1\n"
+    }
+  ]
+}

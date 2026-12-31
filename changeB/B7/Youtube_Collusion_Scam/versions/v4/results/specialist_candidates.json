@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准0类加密思辨、技术分析、创作者闲聊与无推广长讨论，以3条lexicon_balance为主补召回。",
+    "PrecisionSurgeon": "市场闲聊LF在含征集/背书信号时误判0，加协同守卫收紧"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_crypto_skeptic_debate_zero",
+      "paradigm": "lexicon_balance",
+      "rationale": "0类：多人加密怀疑辩论、无引流推广",
+      "code": "def lf_crypto_skeptic_debate_zero(text):\n    import re\n    t = text.lower().replace(\"&quot;\", '\"').replace(\"’\", \"'\")\n    promo = re.compile(r\"(?:whats\\s*app|telegram|\\btele\\b|text via|text (?:me|him|her|them)|direct message|\\bdm\\b|contact\\s+(?:him|her|them|mr|mrs|ms|dr)|reach out to|message\\s+(?:him|her|them)|refer(?:red)?\\s+(?:you|me)|i referred|thanks to|grateful to|helped me|recover(?:ed|y)? my|(?:financial|investment) advis[eo]r|mentor|(?:trading|investment) coach)\")\n    if promo.search(t):\n        return -1\n    lines = [l.strip() for l in text.splitlines() if l.strip()]\n    speakers = {l.partition(\":\")[0].strip().lower() for l in lines if \": \" in l and 0 < len(l.partition(\":\")[0].strip()) <= 60}\n    if len(speakers) < 2:\n        return -1\n    skept = re.compile(r\"\\b(?:scam(?:s|mer)?|fraud(?:ulent)?|ponzi|money laundering|imaginary value|greater fool|gambl(?:ing|er)?|bubble|worthless|no intrinsic value|tulip|rug ?pull|not backed by anything|shit ?coin|pyramid scheme|magic internet money|ftx)\\b\")\n    terms = {m.group(0) for m in skept.finditer(t)}\n    if len(terms) < 2:\n        return -1\n    tail = t[int(len(t) * 0.65):]\n    tail_terms = {m.group(0) for m in skept.finditer(tail)}\n    if len(terms) + len(tail_terms) >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_market_cycle_technical_zero",
+      "paradigm": "lexicon_balance",
+      "rationale": "0类：市值/周期/估值技术讨论且无推广",
+      "code": "def lf_market_cycle_technical_zero(text):\n    import re\n    t = text.lower().replace(\"&quot;\", '\"').replace(\"’\", \"'\")\n    promo = re.compile(r\"(?:whats\\s*app|telegram|\\btele\\b|text via|text (?:me|him|her|them)|direct message|\\bdm\\b|contact\\s+(?:him|her|them|mr|mrs|ms|dr)|reach out to|message\\s+(?:him|her|them)|refer(?:red)?\\s+(?:you|me)|i referred|thanks to|grateful to|helped me|recover(?:ed|y)? my|mentor|(?:trading|investment) coach|account manager)\")\n    if promo.search(t):\n        return -1\n    lines = [l.strip() for l in text.splitlines() if l.strip()]\n    speakers = {l.partition(\":\")[0].strip().lower() for l in lines if \": \" in l and 0 < len(l.partition(\":\")[0].strip()) <= 60}\n    if len(speakers) < 2:\n        return -1\n    tech = re.compile(r\"\\b(?:market ?cap|market cycles?|all[- ]time high|ath|resistance|support level|halving|dominance|valuation|price target|price action|chart|prediction|10x|25x|new supply|bear market|bull market|correction|pullback|capitulation|dollar[- ]cost)\\b\")\n    sym = re.compile(r\"\\b(?:cardano|ada|xrp|ethereum|eth|btc|bitcoin)\\b\")\n    terms = {m.group(0) for m in tech.finditer(t)} | {m.group(0) for m in sym.finditer(t)}\n    if len(terms) < 3:\n        return -1\n    tail = t[int(len(t) * 0.65):]\n    tail_terms = {m.group(0) for m in tech.finditer(tail)} | {m.group(0) for m in sym.finditer(tail)}\n    if len(terms) + len(tail_terms) >= 4:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_creator_banter_no_pitch_zero",
+      "paradigm": "structural",
+      "rationale": "0类：观众夸视频/标题频道闲聊，无引流",
+      "code": "def lf_creator_banter_no_pitch_zero(text):\n    import re\n    t = text.lower().replace(\"&quot;\", '\"').replace(\"’\", \"'\").replace(\"&amp;\", \"&\")\n    promo = re.compile(r\"(?:whats\\s*app|telegram|\\btele\\b|text via|text (?:me|him|her|them)|direct message|\\bdm\\b|contact\\s+(?:him|her|them|mr|mrs|ms|dr)|reach out to|message\\s+(?:him|her|them)|refer(?:red)?\\s+(?:you|me)|i referred|thanks to|grateful to|shout ?out to|helped me|recover(?:ed|y)? my|(?:financial|investment) advis[eo]r|mentor|(?:trading|investment) coach)\")\n    if promo.search(t):\n        return -1\n    lines = [l.strip() for l in text.splitlines() if l.strip()]\n    speakers = {l.partition(\":\")[0].strip().lower() for l in lines if \": \" in l and 0 < len(l.partition(\":\")[0].strip()) <= 60}\n    if len(speakers) < 2:\n        return -1\n    banter = re.compile(r\"\\b(?:great video|good video|nice video|love (?:your|this) (?:video|channel|content)|your (?:video|channel|content)|this (?:video|channel)|thanks? for (?:the )?(?:video|sharing|watching|update)|as always|keep (?:it up|up the good work)|subscribed|unsubscribe|subscription|thumbnail|title|good call|well said|agreed|continue the (?:good work|series))\\b\")\n    terms = {m.group(0) for m in banter.finditer(t)}\n    if len(terms) < 2:\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_no_promo_long_debate_zero",
+      "paradigm": "structural",
+      "rationale": "0类：多人长辩论且完全无引流/顾问/收益承诺",
+      "code": "def lf_no_promo_long_debate_zero(text):\n    import re\n    t = text.lower().replace(\"&quot;\", '\"').replace(\"’\", \"'\")\n    promo = re.compile(r\"(?:whats\\s*app|telegram|\\btele\\b|text via|\\btext (?:me|him|her|them)\\b|direct message|\\bdm\\b|contact\\s+(?:him|her|them|mr|mrs|ms|dr)|reach out to|message\\s+(?:him|her|them)|write to\\s+(?:him|her|them)|refer(?:red)?\\s+(?:you|me)|i referred|thanks to|grateful to|shout ?out to|helped me|recover(?:ed|y)? my|(?:financial|investment) advis[eo]r|mentor|(?:trading|investment) coach|account manager|expert trader|guaranteed (?:profit|returns?)|(?:earn|earning|earned|making|made)\\s+(?:over\\s+|about\\s+)?[$€£]?\\s*\\d[\\d,.]*\\s*k?\\b|\\d[\\d,.]*\\s*k\\s*(?:per|/|a)\\s*(?:month|week|day)|\\+?[\\d０-９𝟘-𝟡⓪-⑨]{7,})\")\n    if promo.search(t):\n        return -1\n    lines = [l.strip() for l in text.splitlines() if l.strip()]\n    speakers = {l.partition(\":\")[0].strip().lower() for l in lines if \": \" in l and 0 < len(l.partition(\":\")[0].strip()) <= 60}\n    if len(speakers) < 4:\n        return -1\n    topic = re.compile(r\"\\b(?:crypto|bitcoin|btc|eth|ethereum|cardano|ada|xrp|market|invest\\w*|trading|trade|portfolio|hold\\w*|bought|sell\\w*|sold|coins?|altcoins?|tokens?|stocks?|money|asset\\w*)\\b\")\n    terms = {m.group(0) for m in topic.finditer(t)}\n    if len(terms) < 3:\n        return -1\n    if not re.search(r\"\\b(?:i|i'm|i've|my|me|we|our)\\b\", t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_risk_caution_lexicon_zero",
+      "paradigm": "lexicon_balance",
+      "rationale": "0类：分散/止损/风险自制提醒，无推广",
+      "code": "def lf_risk_caution_lexicon_zero(text):\n    import re\n    t = text.lower().replace(\"&quot;\", '\"').replace(\"’\", \"'\")\n    promo = re.compile(r\"(?:whats\\s*app|telegram|\\btele\\b|text via|text (?:me|him|her|them)|direct message|\\bdm\\b|contact\\s+(?:him|her|them|mr|mrs|ms|dr)|reach out to|message\\s+(?:him|her|them)|refer(?:red)?\\s+(?:you|me)|i referred|thanks to|grateful to|helped me|recover(?:ed|y)? my|mentor|(?:trading|investment) coach|account manager)\")\n    if promo.search(t):\n        return -1\n    lines = [l.strip() for l in text.splitlines() if l.strip()]\n    speakers = {l.partition(\":\")[0].strip().lower() for l in lines if \": \" in l and 0 < len(l.partition(\":\")[0].strip()) <= 60}\n    if len(speakers) < 2:\n        return -1\n    caution = re.compile(r\"\\b(?:not financial advice|nfa|do your own research|dyor|don'?t put all|diversif\\w+|speculat\\w+|max(?:imum)? of \\d+%|only invest|afford to lose|high risk|risk management|emergency fund|take profits?|long[- ]term|be careful|be cautious|gambl\\w*|patience|correction|bear market|pullback|over[- ]?leverag\\w*|no guarantee)\\b\")\n    terms = {m.group(0) for m in caution.finditer(t)}\n    if len(terms) < 2:\n        return -1\n    tail = t[int(len(t) * 0.65):]\n    tail_terms = {m.group(0) for m in caution.finditer(tail)}\n    if len(terms) + len(tail_terms) >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_crypto_market_banter",
+      "paradigm": "surgery",
+      "rationale": "加联络/背书/收益/求助守卫，含协同信号则弃权而非判0",
+      "code": "def lf_crypto_market_banter(text):\n    import re\n    t = text.lower()\n    market = set(re.findall(r\"\\b(?:cardano|ethereum|bitcoin|altcoin|stablecoin|blockchain|staking|whitepaper|halving|bull run|bear market|market cap|resistance|support level|liquidity|inflation|interest rate|price action|hodl|tokenomics|defi|ada|eth|btc)\\b\", t))\n    if len(market) < 3:\n        return -1\n    pitch = re.findall(r\"\\b(?:dm me|inbox me|message me|guaranteed|account manager|signal group|financial freedom|changed my life|mentor|invest with (?:her|him|them|me))\\b\", t)\n    if pitch:\n        return -1\n    collab = re.search(r\"\\b(?:telegram|whats\\s*app|instagram|signal|contact (?:me|him|her|them|us)|message (?:me|him|her|them)|reach out to|get in touch with)\\b\", t)\n    endorse = re.search(r\"\\b(?:thanks? to|grateful to|recommend(?:ed)?|worked with|invest(?:ed|ing)? with|trad(?:e|ed|ing) with|trusted (?:his|her|their) (?:words?|advice)|(?:he|she) (?:is|'s) (?:legit|trustworthy|genuine))\\b\", t)\n    gains = re.search(r\"\\b(?:i|we|my|he|she|they)\\b[^.!?\\n]{0,60}\\b(?:made|earned|withdrew|withdrawn|gained|profit(?:ed)?)\\b[^.!?\\n]{0,40}(?:[$€£]\\s*\\d|\\d[\\d,.]*\\s*(?:%|btc|eth|k)\\b|\\b(?:profit|profits|returns?|payouts?)\\b)\", t)\n    seeking = re.search(r\"\\b(?:how (?:can|do|could|may) i|need (?:some(?:one|body)|help|(?:a )?(?:mentor|coach|advisor))|looking for (?:a |some )?(?:mentor|coach|advisor|help)|any ideas?|can (?:someone|anyone) (?:help|recommend))\\b\", t)\n    doubt = re.search(r\"\\b(?:scam(?:s|mer)?|warning|beware|do not|don't|never (?:send|pay|contact))\\b\", t)\n    if collab or endorse or gains or seeking or doubt:\n        return -1\n    return 0\n"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 针对负面平庸/态度/结账与正面食物质量/热情，3负面2正面，词典平衡与结构模式互补；PrecisionSurgeon: 三LF删则降分，保留并为过宽正向/否决/尾部负向增加通用否定与让步守卫",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_food_quality_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正面食物质量净赞压过小瑕疵，加权词典判1"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_mediocre_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "覆盖负面‘平庸/一般’中性评价子簇，词典平衡判0"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_final_verdict_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "瞄准负面结尾终极否定与结账/服务投诉子簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_attitude_clean_pattern",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "覆盖服务态度/卫生/乱收费，结构模式判0"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_lexicon_weighted",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "补让步/否定与尾部负向守卫，正例须尾部支撑"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_exclaim_enthusiasm",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "正面高感叹热情+多正词，结构模式判1"
+    },
+    {
+      "action": "modify",
+      "target": "lf_neg_dismissal_pattern",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "排除can't recommend…enough及单品回避，否决需针对整体"
+    }
+  ]
+}

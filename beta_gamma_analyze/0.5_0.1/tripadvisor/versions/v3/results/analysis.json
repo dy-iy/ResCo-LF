@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 针对负面残差簇：混合长评尾部净负、卫生质量、性价比和房间缺陷，采用加权词表与结论结构。；PrecisionSurgeon: 对三个问题LF收紧边界：加负面语境守卫、词边界计数与否定正向处理，delete_delta_q>0者并列删除候选",
+  "operations": [
+    {
+      "action": "modify",
+      "target": "lf_pos_lexicon_net",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "词边界计数+否定正向扣减+强负面加权"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_lexicon_tail",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "长文本净负词表，尾部35%加权，覆盖混合差评。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_hygiene_quality",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "卫生/房间质量强负面词与正向抵消，瞄准脏乱差。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_value_expectation",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "性价比和星级落差短语，捕捉不值/不推荐。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_recommend_or_return",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "加句级负面语境守卫，排除推荐他处"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补齐短评点赞类ham与链接/订阅/求赞类spam残差"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_solo_positive_ham",
+      "paradigm": "pattern",
+      "rationale": "极短纯正面反应词归ham，避开推广词与特有人名",
+      "code": "def lf_solo_positive_ham(text):\n    import re\n    t = text.lower().replace('\\ufeff', ' ').strip()\n    t = re.sub(r'[^a-z\\s]', ' ', t)\n    t = re.sub(r'\\s+', ' ', t).strip()\n    if not t or len(t) > 25:\n        return -1\n    phrases = {\n        'like', 'i like', 'i like it', 'i like this', 'like it',\n        'love', 'love it', 'love this', 'i love', 'i love it', 'i love this',\n        'nice', 'so nice', 'very nice', 'good', 'so good', 'very good',\n        'great', 'cool', 'awesome', 'amazing', 'beautiful', 'wow',\n        'super', 'superb', 'best', 'perfect'\n    }\n    if t in phrases:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_link_engagement_bait",
+      "paradigm": "structural",
+      "rationale": "链接加求赞/评论/订阅/投票互动，覆盖链接型引流",
+      "code": "def lf_link_engagement_bait(text):\n    import re\n    t = text.lower()\n    link = re.search(r'https?://|www\\.|\\.com/|\\.net/|\\.org/|facebook\\.com|youtube\\.com|/watch\\?', t)\n    if not link:\n        return -1\n    solicit = re.search(r'\\b(please\\s+like|like\\s*(and|&|,)?\\s*(comment|subscribe|share)|comment\\s*(and|&|,)?\\s*(like|subscribe)|please\\s+(comment|subscribe|share|vote|check)|vote\\s+me|check\\s+the\\s+link|click\\s+(here|the\\s+link|link)|subscribe\\s+to\\s+my|like\\s+my|follow\\s+me|support\\s+me)\\b', t)\n    engagement = re.findall(r'\\b(like|comment|subscribe|share|vote|follow)\\b', t)\n    if solicit or len(engagement) >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_imperative_subscribe",
+      "paradigm": "pattern",
+      "rationale": "显式祈使订阅请求，覆盖非自频道式订阅垃圾",
+      "code": "def lf_imperative_subscribe(text):\n    import re\n    t = text.lower()\n    pat = r\"\\b(please\\s+subscribe|subscribe\\s+please|subscribe\\s+to\\s+my|subscribe\\s+to\\s+our|don'?t\\s+forget\\s+to\\s+subscribe|like\\s*(and|&|,)?\\s*subscribe|subscribe\\s*(and|&|,)?\\s*like|subscribe\\s+for\\s+more|hit\\s+subscribe|suscr[ií]base|suscribete|abonnez)\\b\"\n    if re.search(pat, t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_critical_reflective_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "带反思/评价/个人观点的非推广评论归ham",
+      "code": "def lf_critical_reflective_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\.com|subscribe|check\\s+out|my\\s+(channel|page|video)|like\\s+my|free|money|click|promo', t):\n        return -1\n    if len(t) < 15:\n        return -1\n    opinion = re.search(r\"\\b(i\\s+think|i\\s+believe|in\\s+my\\s+opinion|imo|honestly|makes\\s+me|never\\s+liked|not\\s+good|bad\\s+choice|too\\s+bad|worst|boring|weird|overrated|disappointed|dislike|hate|sad|miss|years?\\s+ago|still\\s+love|remember|nostalgia|reminds\\s+me)\\b\", t)\n    if opinion:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_like_request_bait",
+      "paradigm": "pattern",
+      "rationale": "明确求赞/点赞我的内容，排除个人喜欢表达",
+      "code": "def lf_like_request_bait(text):\n    import re\n    t = text.lower()\n    pat = r'\\b(please\\s+like|like\\s+my\\s+(video|page|channel|post|comment)|give\\s+(me\\s+|us\\s+)?a\\s+like|thumbs?\\s+up|drop\\s+a\\s+like|show\\s+some\\s+love|like\\s+and\\s+subscribe|like\\s*&\\s*subscribe|like\\s+for\\s+more|like\\s+if\\s+you)\\b'\n    if not re.search(pat, t):\n        return -1\n    if re.search(r'\\bi\\s+(really\\s+)?like\\s+this\\b', t) and not re.search(r'\\b(please|subscribe|my\\s+(page|channel))\\b', t):\n        return -1\n    return 1\n"
+    }
+  ]
+}

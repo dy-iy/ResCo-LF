@@ -1,0 +1,85 @@
+{
+  "epsilon": 0.05,
+  "domain": "transfer",
+  "case": "RottenTomatoes_to_IMDb",
+  "source": "rotten_tomatoes",
+  "macro_f1_pct": 72.56862029374315,
+  "delta_pp": -7.4962353758119065,
+  "fit_key": "T_2",
+  "train_labels_changed": 2550,
+  "prediction_classes": 2,
+  "dataset": "IMDb",
+  "matched_setting": "T_2",
+  "k": 2,
+  "inputs": {
+    "train": "9855f175ad08be3a22d654455df3163f13759eb1be86f93c5c0d98b9f88a7b88",
+    "valid": "c6a6fd30f5443750e688e7df676c23acaa2d70aaab94403fa918ad80d99843ae",
+    "test": "75b2501dfd2934a6c0fb1b92b07eb4d857ea1e1991a093d5a9ed7ec2c4082734",
+    "valid_gold": "9024462db49bf98c795e652f121677cfcc30bcec523cb0045ce9cebb04b51221",
+    "test_gold": "9024462db49bf98c795e652f121677cfcc30bcec523cb0045ce9cebb04b51221"
+  },
+  "setup": {
+    "sklearn": "1.7.2",
+    "numpy": "2.3.3",
+    "tfidf": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 100000,
+      "sublinear_tf": true
+    },
+    "grid": [
+      0.1,
+      1.0,
+      10.0
+    ],
+    "criterion": "class 1 F1",
+    "solver": "liblinear",
+    "seed": 42,
+    "max_iter": 2000
+  },
+  "fit": {
+    "status": "completed",
+    "counts": [
+      4787,
+      10696
+    ],
+    "selected_c": 10.0,
+    "tuning": [
+      {
+        "C": 0.1,
+        "selection_score": 0.6764069264069265,
+        "macro_f1": 0.3796145061482485,
+        "accuracy": 0.5216
+      },
+      {
+        "C": 1.0,
+        "selection_score": 0.7735907816879477,
+        "macro_f1": 0.6836092533369866,
+        "accuracy": 0.7092
+      },
+      {
+        "C": 10.0,
+        "selection_score": 0.7937974265918839,
+        "macro_f1": 0.7381887082172218,
+        "accuracy": 0.75
+      }
+    ],
+    "test_f1": 0.7256862029374316,
+    "test_accuracy": 0.7404,
+    "valid_f1": 0.7381887082172218,
+    "valid_accuracy": 0.75,
+    "vocabulary_size": 100000,
+    "valid_class_f1": [
+      0.6825799898425596,
+      0.7937974265918839
+    ],
+    "test_class_f1": [
+      0.6621551275377408,
+      0.7892172783371224
+    ],
+    "train_y_sha256": "df1a3a37976b6acbe37324243c616a80b1ffc07f4cd53d9bdaba9a1dd303e51d"
+  }
+}

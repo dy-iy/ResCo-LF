@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准0类残差：长评转折观点、占有分享、短赞同、时长体验、指标解释，均加垃圾守卫。",
+    "PrecisionSurgeon": "收紧搜索漏斗型推广：去除裸search/it与works弱共现，改为金钱/网址强信号"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_contrastive_opinion_non_spam",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖长评中转折+评价的混合观点，带垃圾词守卫，补0类残差。",
+      "code": "def lf_contrastive_opinion_non_spam(text):\n    import re\n    t = text.lower()\n    if len(t) < 25:\n        return -1\n    if re.search(r'(https?://|www\\.|\\.com\\b|\\.us\\b|\\.net\\b|giveaway|free\\s+(?:ipad|phone|car|laptop|device|gift)|discount\\s+code|promo\\s+code|prize|winner|click\\s+here|visit\\s+my|subscribe\\s+to\\s+my)', t):\n        return -1\n    contrast = bool(re.search(r'\\b(but|however|though|although|honestly|to be fair|on the other hand|overall|still|yet)\\b', t))\n    cues = re.findall(r'\\b(love|like|better|good|bad|nice|awesome|great|prefer|worth|problem|issue|worse|fun|boring|amazing|excellent|solid|decent|disappointing|fine|okay|ok)\\b', t)\n    prod = bool(re.search(r'\\b(car|phone|device|product|video|review|engine|battery|screen|laptop|tablet|camera)\\b', t))\n    if contrast and (len(cues) >= 2 or (len(cues) >= 1 and prod)):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_first_person_possession_non_spam",
+      "paradigm": "pattern",
+      "rationale": "匹配第一人称占有或使用某产品，覆盖设备分享类0类评论。",
+      "code": "def lf_first_person_possession_non_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r'(https?://|www\\.|\\.com\\b|\\.us\\b|\\.net\\b|giveaway|free\\s+(?:ipad|phone|car|laptop|device|gift)|discount\\s+code|promo\\s+code|prize|winner|click\\s+here|visit\\s+my|subscribe\\s+to\\s+my)', t):\n        return -1\n    poss = re.search(r'\\b(?:i|we)\\s+(?:have|have got|own|drive|use|got|bought)\\b', t)\n    myprod = re.search(r'\\bmy\\s+(?:car|truck|vehicle|phone|ipad|iphone|laptop|device|camera|pc|computer|tablet|tv|monitor|engine|battery|screen|model|unit)\\b', t)\n    if poss or myprod:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_approval_non_spam",
+      "paradigm": "pattern",
+      "rationale": "短文本中的赞同、惊叹或笑声，覆盖短反应类0类评论。",
+      "code": "def lf_short_approval_non_spam(text):\n    import re\n    t = text.lower()\n    if len(text.strip()) > 80:\n        return -1\n    if re.search(r'(https?://|www\\.|\\.com\\b|\\.us\\b|\\.net\\b|giveaway|free\\s+(?:ipad|phone|car|laptop|device|gift)|discount\\s+code|promo\\s+code|prize|winner|click|subscribe|visit|download)', t):\n        return -1\n    if re.search(r'\\b(nice|cool|wow|awesome|great|amazing|love it|well said|agreed|exactly|true|same|yeah|yes|lol|haha|good one|respect|beautiful|perfect)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_owner_duration_experience_non_spam",
+      "paradigm": "structural",
+      "rationale": "第一人称+时长+产品/使用词，覆盖车主长期体验类0类评论。",
+      "code": "def lf_owner_duration_experience_non_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r'(https?://|www\\.|\\.com\\b|\\.us\\b|\\.net\\b|giveaway|discount\\s+code|promo\\s+code|prize|winner|click\\s+here|visit\\s+my|subscribe\\s+to\\s+my)', t):\n        return -1\n    dur = re.search(r'\\b(?:for|after|since|in|over)\\s+(?:about\\s+|over\\s+|almost\\s+|nearly\\s+)?(?:\\d+|a|one|two|three|four|five|six|seven|eight|nine|ten|few|couple|several)\\s*(?:years?|yrs?|months?|weeks?|days?|miles?|km|kilometers?)\\b', t)\n    own = re.search(r'\\b(i|we|my|our|mine)\\b', t)\n    prod = re.search(r'\\b(car|truck|vehicle|phone|ipad|iphone|laptop|computer|device|camera|tablet|engine|battery|screen|model|unit|machine|headphones|tv)\\b', t)\n    usage = re.search(r'\\b(using|used|owned|driven|had|kept|riding|running)\\b', t)\n    if dur and own and (prod or usage):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_technical_metric_explanation_non_spam",
+      "paradigm": "lexicon_balance",
+      "rationale": "因果或建议词+技术指标或部件词，覆盖参数解释类0类评论。",
+      "code": "def lf_technical_metric_explanation_non_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r'(https?://|www\\.|\\.com\\b|\\.us\\b|\\.net\\b|giveaway|free\\s+(?:ipad|phone|car|laptop|device|gift)|discount\\s+code|promo\\s+code|prize|winner|click\\s+here|visit\\s+my|subscribe\\s+to\\s+my)', t):\n        return -1\n    causal = re.search(r'\\b(because|since|so that|if you|when you|depends|means|due to|as long as|in order to|make sure|need to|should|regularly)\\b', t)\n    metric = re.search(r'\\b\\d+\\s*(?:mpg|mph|km/h|hp|bhp|kw|cc|litre|liter|gb|mb|ghz|mhz|mm|inch|inches|miles|km|kilometers?|pixels?|fps)\\b', t) or re.search(r'\\b(mileage|fuel economy|horsepower|torque|battery life|engine|turbo|transmission|manual|automatic|diesel|petrol|gas|screen|resolution|ram|storage|processor|update|firmware)\\b', t)\n    if causal and metric:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_search_funnel_testimonial_spam",
+      "paradigm": "surgery",
+      "rationale": "移除裸works/it共现，提升为金钱、网址、引流短语强信号，防误伤正常提问与夸赞",
+      "code": "def lf_search_funnel_testimonial_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(made a great amount|made (a lot of )?money|made a fortune|earned (a lot|cash|money)|make (money|cash) (online|from home))\\b', t):\n        if re.search(r'\\b(buddy|friend|website|site|google|search|program|method|system|course|guide)\\b', t):\n            return 1\n    if re.search(r'\\b(anyone heard about|have you heard about|heard about the)\\b', t) and re.search(r'\\b(website|site|program|method|system|course|guide|cash|money|profit)\\b', t):\n        return 1\n    if re.search(r'\\b(on their website|from this site|check out this site|visit (the |this )?site)\\b', t):\n        return 1\n    if re.search(r'\\b(do a google search|google search|search for it|search it|look it up)\\b', t) and re.search(r'\\b(website|site|program|method|system|course|guide)\\b', t):\n        return 1\n    if re.search(r'\\b(it (really )?works|works (great|well|for me))\\b', t) and re.search(r'\\b(website|site|link|check out|visit|my buddy|my friend)\\b', t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "负面补失望、拖沓、劝退指令；正面补推荐再看、表演制作褒奖；均为尾段加权词库配合模式规则",
+    "PrecisionSurgeon": "删强赞误触LF；收紧否定评价的他人归因/转折守卫；排除非评价性贬义词组。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_craft_disappoint_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "负面：尾部加权统计失望、制作粗糙、未达预期等净负分",
+      "code": "def lf_neg_craft_disappoint_lex(text):\n    import re\n    t = text.lower()\n    pos = [\"great\",\"excellent\",\"wonderful\",\"amazing\",\"brilliant\",\"superb\",\"enjoyed\",\"enjoyable\",\"loved\",\"love\",\"best\",\"good\",\"fun\",\"perfect\",\"impressive\",\"recommend\",\"favorite\",\"masterpiece\",\"delightful\",\"charming\",\"well done\",\"solid\"]\n    neg = [\"disappointing\",\"disappointed\",\"disappointment\",\"letdown\",\"let down\",\"fell flat\",\"falls flat\",\"fails to\",\"failed to\",\"lacks\",\"lacking\",\"missed opportunity\",\"wasted\",\"poorly written\",\"poorly made\",\"bad acting\",\"wooden\",\"predictable\",\"forgettable\",\"pointless\",\"mediocre\",\"unfunny\",\"doesn't work\",\"does not work\",\"didn't work\",\"did not work\",\"could have been\",\"what a mess\",\"cheap\",\"bland\",\"flat\",\"uninspired\"]\n    cut = int(len(t) * 0.65)\n    head = t[:cut]\n    tail = t[cut:]\n    p = sum(head.count(w) for w in pos) + 2 * sum(tail.count(w) for w in pos)\n    n = sum(head.count(w) for w in neg) + 2 * sum(tail.count(w) for w in neg)\n    if n >= 2 and n - p >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_pacing_plot_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "负面：无聊拖沓、情节崩坏、可预测等节奏抱怨尾段加权",
+      "code": "def lf_neg_pacing_plot_lex(text):\n    import re\n    t = text.lower()\n    neg = [\"boring\",\"bored\",\"dull\",\"slow paced\",\"too slow\",\"drags\",\"dragged\",\"tedious\",\"overlong\",\"too long\",\"predictable\",\"contrived\",\"paper thin\",\"nonsensical\",\"confusing\",\"convoluted\",\"pointless\",\"lame\",\"cheesy\",\"stupid\",\"ridiculous\",\"falls apart\",\"fell apart\",\"goes nowhere\",\"went nowhere\",\"nothing happens\",\"couldn't wait\",\"could not wait\",\"fell asleep\",\"turned it off\",\"walked out\",\"not funny\",\"lacks\"]\n    pos = [\"fun\",\"exciting\",\"engaging\",\"gripping\",\"interesting\",\"great\",\"love\",\"loved\",\"enjoyed\",\"enjoy\",\"best\",\"awesome\",\"clever\",\"witty\",\"charming\",\"fantastic\",\"superb\",\"excellent\"]\n    cut = int(len(t) * 0.65)\n    head = t[:cut]\n    tail = t[cut:]\n    n = sum(head.count(w) for w in neg) + 2 * sum(tail.count(w) for w in neg)\n    p = sum(head.count(w) for w in pos) + 2 * sum(tail.count(w) for w in pos)\n    if n >= 2 and n - p >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_warning_imperative",
+      "paradigm": "pattern",
+      "rationale": "负面：劝退祈使句（别费心、避开、不推荐、别错过反而上当）",
+      "code": "def lf_neg_warning_imperative(text):\n    import re\n    t = text.lower()\n    pats = [\"don'?t bother\",\"do not bother\",\"stay away\",\"avoid this\",\"skip this\",\"save your money\",\"save your time\",\"can'?t recommend\",\"cannot recommend\",\"not recommend\",\"wouldn'?t recommend\",\"don'?t watch\",\"do not watch\",\"don'?t see this\",\"don'?t rent\",\"be afraid to miss\",\"feel free to miss\",\"not worth your time\",\"not worth the price\",\"at your own risk\",\"my money back\"]\n    hits = 0\n    for p in pats:\n        if re.search(p, t):\n            hits += 1\n    if hits >= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_watch_recommend_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "正面：推荐观看、愿意重看、惊喜有趣等尾段加权",
+      "code": "def lf_pos_watch_recommend_lex(text):\n    import re\n    t = text.lower()\n    pos = [\"watch it again\",\"watch this again\",\"watch it twice\",\"worth watching\",\"well worth\",\"worth a look\",\"must see\",\"must-see\",\"pleasantly surprised\",\"loved it\",\"loved this\",\"enjoyed every\",\"enjoyed it\",\"great fun\",\"so much fun\",\"hidden gem\",\"a gem\",\"heartwarming\",\"delightful\",\"fantastic\",\"wonderful\",\"thumbs up\",\"highly recommend\",\"recommend it\",\"recommend this\",\"give it a try\",\"check it out\",\"won't be disappointed\",\"didn't disappoint\",\"don't miss\"]\n    neg = [\"don't bother\",\"not worth\",\"waste of time\",\"waste of money\",\"boring\",\"dull\",\"terrible\",\"awful\",\"worst\",\"hated\",\"disappointed\",\"recommend against\",\"avoid this\",\"skip this\"]\n    cut = int(len(t) * 0.65)\n    head = t[:cut]\n    tail = t[cut:]\n    p = sum(head.count(w) for w in pos) + 2 * sum(tail.count(w) for w in pos)\n    n = sum(head.count(w) for w in neg) + 2 * sum(tail.count(w) for w in neg)\n    if p >= 2 and p - n >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_performance_praise_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "正面：表演、导演与制作类褒奖词尾段加权",
+      "code": "def lf_pos_performance_praise_lex(text):\n    import re\n    t = text.lower()\n    pos = [\"great acting\",\"excellent acting\",\"good acting\",\"well acted\",\"great performance\",\"excellent performance\",\"amazing performance\",\"wonderful performance\",\"solid performance\",\"outstanding\",\"superb\",\"brilliant\",\"captivating\",\"compelling\",\"impressive\",\"masterpiece\",\"well written\",\"well directed\",\"great direction\",\"standout\",\"tour de force\",\"breathtaking\",\"stunning\",\"memorable\",\"powerful\",\"top notch\",\"first rate\"]\n    neg = [\"bad acting\",\"wooden\",\"terrible acting\",\"poorly written\",\"boring\",\"dull\",\"awful\",\"horrible\",\"waste\",\"disappointing\",\"laughable\",\"stiff\",\"amateurish\",\"unconvincing\",\"forgettable\"]\n    cut = int(len(t) * 0.7)\n    head = t[:cut]\n    tail = t[cut:]\n    p = sum(head.count(w) for w in pos) + 2 * sum(tail.count(w) for w in pos)\n    n = sum(head.count(w) for w in neg) + 2 * sum(tail.count(w) for w in neg)\n    if p >= 2 and p - n >= 3:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_positive_strong_review",
+      "paradigm": "surgery",
+      "rationale": "删后净涨分且多为假设/他人影片误触，难简单修",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_neg_overrated_didnt_enjoy",
+      "paradigm": "surgery",
+      "rationale": "排除他人负面归因及转折后正面结论",
+      "code": "def lf_neg_overrated_didnt_enjoy(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    pat = re.compile(r'\\b(?:overrated|over hyped|overhyped|not as good as|didn.?t live up to|doesn.?t live up to|not my (?:cup of tea|kind of|type of)|not for me|didn.?t (?:like|enjoy|care for)|don.?t (?:like|enjoy)|couldn.?t (?:get into|finish|stand|sit through|take)|can.?t (?:recommend|say i (?:like|liked|enjoyed))|wouldn.?t recommend|not worth|failed to (?:impress|entertain|deliver)|fails to (?:impress|entertain|deliver))\\b')\n    pos = re.compile(r'\\b(?:love|loved|enjoy|enjoyed|adorable|great|excellent|wonderful|brilliant|favorite|favourite|beautiful|good|fun|funny|charming|recommend|recommended|worth|liked)\\b')\n    for m in pat.finditer(t):\n        before = t[max(0, m.start() - 80):m.start()]\n        after = t[m.end():m.end() + 110]\n        if re.search(r'\\b(?:people|reviewers|critics|audiences|many|others|some)\\b(?:\\s+\\w+){0,5}\\s*$', before):\n            continue\n        if re.search(r'\\b(?:but|however|yet|although|though)\\b', after) and pos.search(after):\n            continue\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_neg_bal_dismiss",
+      "paradigm": "surgery",
+      "rationale": "忽略bad guys/reviews/language等非影片评价用法",
+      "code": "def lf_neg_bal_dismiss(text):\n    import re\n    t = \" \" + text.lower() + \" \"\n    t = re.sub(r\"\\bbad\\s+(?:guys?|reviews?|language|dreams?|news)\\b\", \" \", t)\n    t = re.sub(r\"\\b(?:artistic|commercial|critical)\\s+failures?\\b\", \" \", t)\n    n = len(t)\n    strong_neg = [\"awful\", \"terrible\", \"horrible\", \"dreadful\", \"atrocious\", \"abysmal\", \"worst\", \"waste\", \"wasted\", \"pointless\", \"stupid\", \"ridiculous\", \"lame\", \"mess\", \"pathetic\", \"nonsense\", \"fails\", \"failed\", \"failure\", \"garbage\", \"trash\", \"insulting\", \"torture\", \"painful\", \"unfunny\", \"unbearable\", \"disaster\", \"boring\"]\n    mild_neg = [\"dull\", \"bad\", \"worse\", \"weak\", \"poor\", \"poorly\", \"silly\", \"predictable\", \"forgettable\", \"tedious\", \"cheesy\", \"mediocre\", \"shallow\", \"contrived\", \"confusing\", \"incoherent\", \"pretentious\", \"amateurish\", \"laughable\", \"annoying\", \"irritating\", \"disappointing\", \"disappointed\", \"bland\", \"stale\", \"lifeless\", \"wooden\", \"generic\", \"derivative\", \"redundant\", \"disjointed\", \"uninteresting\", \"unconvincing\", \"cheated\", \"dragged\"]\n    strong_pos = [\"excellent\", \"amazing\", \"wonderful\", \"brilliant\", \"masterpiece\", \"superb\", \"outstanding\", \"flawless\", \"phenomenal\", \"extraordinary\", \"stellar\", \"unforgettable\", \"mesmerizing\", \"captivating\", \"riveting\", \"fantastic\"]\n    mild_pos = [\"good\", \"great\", \"enjoyable\", \"entertaining\", \"fun\", \"funny\", \"hilarious\", \"interesting\", \"charming\", \"touching\", \"memorable\", \"smart\", \"clever\", \"original\", \"refreshing\", \"solid\", \"love\", \"loved\", \"enjoyed\", \"favorite\", \"favourite\", \"beautiful\", \"powerful\", \"moving\", \"impressive\", \"best\", \"worth\", \"cool\"]\n    nscore = 0.0\n    pscore = 0.0\n    groups = ((strong_neg, 1.5, 0), (mild_neg, 1.0, 0), (strong_pos, 1.5, 1), (mild_pos, 1.0, 1))\n    for terms, base, kind in groups:\n        pat = re.compile(r\"\\b(?:\" + \"|\".join(terms) + r\")\\b\")\n        for m in pat.finditer(t):\n            st = m.start()\n            wt = base * (1.8 if st > 0.62 * n else 1.0)\n            before = t[max(0, st - 22):st]\n            negated = bool(re.search(r\"(?:\\b(?:not(?!\\s+only)|never|hardly)\\b|\\bn t\\b|\\bisn t\\b|\\bwasn t\\b|\\bdidn t\\b|\\bdon t\\b|\\bdoesn t\\b)(?:\\s+\\w+){0,2}\\s*$\", before))\n            if kind == 0:\n                if negated:\n                    pscore += 0.6 * wt\n                else:\n                    nscore += wt\n            else:\n                if negated:\n                    nscore += 0.7 * wt\n                else:\n                    pscore += wt\n    if nscore + pscore < 3.5:\n        return -1\n    if nscore >= 2.5 and nscore >= pscore * 1.25 + 0.8:\n        return 0\n    return -1\n"
+    }
+  ]
+}

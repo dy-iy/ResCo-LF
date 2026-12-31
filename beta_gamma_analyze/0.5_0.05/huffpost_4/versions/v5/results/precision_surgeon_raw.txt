@@ -1,0 +1,23 @@
+{
+  "summary": "收紧三LF边界：互联网媒体排除商业/广告，赛事排除政治灾难，运动项目排除科技/商业隐喻。",
+  "candidates": [
+    {
+      "action": "modify",
+      "target": "lf_scitech_internet_media",
+      "rationale": "排除商业/广告语境下的偶发科技词，并加业务与强科技线索守卫。",
+      "code": "def lf_scitech_internet_media(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(?:super bowl|oscars?)\\b', t) and re.search(r'\\b(?:ads?|advertising|advertisers?|marketers?|commercials?|spots?|viewers?|ratings?)\\b', t) and not re.search(r'\\b(?:cyber|software|apps?|devices?|smartphones?|algorithm|hackers?|robots?)\\b', t):\n        return ABSTAIN\n    biz = re.search(r'\\b(?:business(?:es)?|business owners?|terms & conditions|privacy policy|merger reviews?|mergers?|acquisitions?|advertis\\w*|marketers?|revenue|profits?|investors?|stocks?|deal|billion|analysts?|patents?|ceo|profitable)\\b', t)\n    strong_tech = re.search(r'\\b(?:smartphones?|algorithm|cybersecurity|hacking|hackers?|software|apps?|social media|robots?|drones?|virtual reality|streaming|devices?|gadgets?|data breach|operating system)\\b', t)\n    if biz and not strong_tech:\n        return ABSTAIN\n    cues = 0\n    for w in ('facebook','google','apple','twitter','youtube','instagram','snapchat','internet','online','app','apps','website','web','social media','digital','privacy','hackers','hacking','cyber','cybersecurity','data','algorithm','software','smartphone','device','streaming','platform','technology','tech','startup','startups','robot','robots','drone','virtual reality'):\n        if re.search(r'\\b' + w + r'\\b', t):\n            cues += 1\n    if cues >= 2 and not re.search(r'\\b(coach|touchdown|quarterback|playoffs?|roster|dunk|scoreless)\\b', t):\n        return 3\n    if cues >= 1 and re.search(r'\\b(tech|technology|digital|internet|social media|software|app)\\b', t) and re.search(r'\\b(launch|launched|update|users?|company|companies|feature|features)\\b', t):\n        return 3\n    return ABSTAIN\n"
+    },
+    {
+      "action": "modify",
+      "target": "lf_sports_events",
+      "rationale": "赛事词遇广告/商业或政治灾难语境转弃权，保留纯赛事。",
+      "code": "def lf_sports_events(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|world series|grand slam|playoffs)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\bsuper bowl\\b', t) and re.search(r'\\b(?:ads?|advertising|advertisers?|marketers?|commercials?|spots?|viewers?|ratings?|audience)\\b', t) and not re.search(r'\\b(?:quarterbacks?|touchdowns?|nfl|coach|roster|playoffs?)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:olympics?|world cup)\\b', t) and re.search(r'\\b(?:protest\\w*|demonstrat\\w*|invasion|stormed|earthquake|victims?|covid|coronavirus|pandemic|virus|tested positive|sanctions|refugee\\w*|elections?|president|war)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:olympics?|world cup)\\b', t) and re.search(r'\\b(?:breaks even|financially|economy|economic|business|costs?|budget|investors?|revenue)\\b', t) and not re.search(r'\\b(?:match|team|athletes?|coach|medal|score|win|lose)\\b', t):\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "action": "modify",
+      "target": "lf_sports_play",
+      "rationale": "运动词在科研、太空、能源/商业隐喻或节日经济语境中弃权。",
+      "code": "def lf_sports_play(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(?:football|soccer|baseball|basketball|tennis|hockey|quarterbacks?|goalkeepers?|touchdowns?|home runs?)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:researchers?|scientists?|stud(?:y|ies)|genetic|genes?|brain|concussions?|space|orbit|nasa|astronauts?)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:servers?|data centers?|data centres?|energy|investment|economy|economic|business|thanksgiving|holidays?)\\b', t) and not re.search(r'\\b(?:touchdowns?|quarterbacks?|goals?|scored|score|match|season|league|championship|tournament|coach|team|win|lose|lost)\\b', t):\n        return ABSTAIN\n    return 1\n"
+    }
+  ]
+}

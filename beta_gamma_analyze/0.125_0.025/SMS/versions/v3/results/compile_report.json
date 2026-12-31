@@ -1,0 +1,200 @@
+{
+  "parent_q": 0.577838,
+  "compiled_q": 0.739607,
+  "delta_q": 0.161769,
+  "parent_obj": 0.573191,
+  "compiled_obj": 0.731578,
+  "delta_obj": 0.158388,
+  "fold_mean": 0.738835,
+  "fold_std": 0.063049,
+  "train_conflict": 0.00591,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 5,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_personal_chitchat_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "短文本含两个以上第一人称闲聊线索且无引流词，投ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_premium_rate_spam",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "短码090开头、按分钟计费、回复短码或www+计费词，投spam。"
+    },
+    {
+      "action": "add",
+      "target": "lf_short_no_promo_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "短文本无URL/长数字/推广/色情引流词且有对话线索，投ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_greeting_wellwish_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "问候与感谢类短句无免费/链接/长号码，投ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_placeholder_chat_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "占位符或lt/gt与口语词共现且无推广线索，投ham。"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_personal_chitchat_ham:1",
+      "action": "add",
+      "target": "lf_personal_chitchat_ham",
+      "marginal_delta_obj": 0.072703,
+      "marginal_delta_q": 0.072248,
+      "cumulative_delta_q": 0.072248
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_premium_rate_spam:4",
+      "action": "add",
+      "target": "lf_premium_rate_spam",
+      "marginal_delta_obj": 0.037557,
+      "marginal_delta_q": 0.039062,
+      "cumulative_delta_q": 0.11131
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_short_no_promo_ham:3",
+      "action": "add",
+      "target": "lf_short_no_promo_ham",
+      "marginal_delta_obj": 0.034802,
+      "marginal_delta_q": 0.036697,
+      "cumulative_delta_q": 0.148007
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_greeting_wellwish_ham:2",
+      "action": "add",
+      "target": "lf_greeting_wellwish_ham",
+      "marginal_delta_obj": 0.0096,
+      "marginal_delta_q": 0.010321,
+      "cumulative_delta_q": 0.158329
+    },
+    {
+      "step": 5,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_placeholder_chat_ham:0",
+      "action": "add",
+      "target": "lf_placeholder_chat_ham",
+      "marginal_delta_obj": 0.003725,
+      "marginal_delta_q": 0.00344,
+      "cumulative_delta_q": 0.161769
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_placeholder_chat_ham:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_placeholder_chat_ham",
+      "paradigm": "pattern",
+      "rationale": "占位符或lt/gt与口语词共现且无推广线索，投ham。",
+      "selected": true,
+      "atomic_delta_q": 0.008028,
+      "atomic_delta_obj": 0.007867,
+      "valid_hits": 9,
+      "valid_correct": 9,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 68,
+      "train_new_cov_hits": 42,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_personal_chitchat_ham:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_personal_chitchat_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "短文本含两个以上第一人称闲聊线索且无引流词，投ham。",
+      "selected": true,
+      "atomic_delta_q": 0.072248,
+      "atomic_delta_obj": 0.072703,
+      "valid_hits": 123,
+      "valid_correct": 122,
+      "valid_wrong": 1,
+      "valid_precision": 0.9919,
+      "train_hits": 1058,
+      "train_new_cov_hits": 536,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_greeting_wellwish_ham:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_greeting_wellwish_ham",
+      "paradigm": "pattern",
+      "rationale": "问候与感谢类短句无免费/链接/长号码，投ham。",
+      "selected": true,
+      "atomic_delta_q": 0.019495,
+      "atomic_delta_obj": 0.019563,
+      "valid_hits": 37,
+      "valid_correct": 37,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 324,
+      "train_new_cov_hits": 206,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_short_no_promo_ham:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_no_promo_ham",
+      "paradigm": "structural",
+      "rationale": "短文本无URL/长数字/推广/色情引流词且有对话线索，投ham。",
+      "selected": true,
+      "atomic_delta_q": 0.068807,
+      "atomic_delta_obj": 0.067114,
+      "valid_hits": 113,
+      "valid_correct": 113,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 1024,
+      "train_new_cov_hits": 626,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_premium_rate_spam:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_premium_rate_spam",
+      "paradigm": "structural",
+      "rationale": "短码090开头、按分钟计费、回复短码或www+计费词，投spam。",
+      "selected": true,
+      "atomic_delta_q": 0.039062,
+      "atomic_delta_obj": 0.038993,
+      "valid_hits": 40,
+      "valid_correct": 40,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 307,
+      "train_new_cov_hits": 13,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": [],
+  "beta_std": 0.125,
+  "gamma_conflict": 0.025
+}

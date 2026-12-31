@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 聚焦ham：占位符、个人短聊、问候及净极性，辅以长数字促销spam。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_short_personal_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "短消息含第一/二人称或请求且无推广，补ham短聊。"
+    },
+    {
+      "action": "add",
+      "target": "lf_personal_net_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "个人口语词净分高且无垃圾词，覆盖ham簇1/0。"
+    },
+    {
+      "action": "add",
+      "target": "lf_promo_digit_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "长文本含长数字与促销动作，补spam长消息。"
+    },
+    {
+      "action": "add",
+      "target": "lf_placeholder_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "HTML占位符且无推广词，精准补ham残差簇0。"
+    },
+    {
+      "action": "add",
+      "target": "lf_greeting_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "含问候语且无推广词，覆盖ham问候簇。"
+    }
+  ]
+}

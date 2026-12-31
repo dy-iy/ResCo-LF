@@ -1,0 +1,182 @@
+{
+  "parent_q": 0.619626,
+  "compiled_q": 0.706608,
+  "delta_q": 0.086982,
+  "parent_obj": 0.604908,
+  "compiled_obj": 0.691332,
+  "delta_obj": 0.086424,
+  "fold_mean": 0.709584,
+  "fold_std": 0.060011,
+  "train_conflict": 0.00548,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 4,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_obfuscated_domain_bait",
+      "source_agent": "JointAgent",
+      "rationale": "混淆(dot)域名、短链或裸域名加诱导词，覆盖垃圾。"
+    },
+    {
+      "action": "add",
+      "target": "lf_laughter_chat_lex",
+      "source_agent": "JointAgent",
+      "rationale": "笑声/情绪闲聊词加对话框架，排除推广，覆盖非垃圾。"
+    },
+    {
+      "action": "add",
+      "target": "lf_discount_code_offer",
+      "source_agent": "JointAgent",
+      "rationale": "折扣码/限时优惠/免费竞拍，覆盖垃圾广告。"
+    },
+    {
+      "action": "add",
+      "target": "lf_timestamp_commentary",
+      "source_agent": "JointAgent",
+      "rationale": "含时间戳并带评论/反应词，排除推广链接，覆盖非垃圾。"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "JointAgent:add:lf_obfuscated_domain_bait:4",
+      "action": "add",
+      "target": "lf_obfuscated_domain_bait",
+      "marginal_delta_obj": 0.030648,
+      "marginal_delta_q": 0.030932,
+      "cumulative_delta_q": 0.030932
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "JointAgent:add:lf_laughter_chat_lex:1",
+      "action": "add",
+      "target": "lf_laughter_chat_lex",
+      "marginal_delta_obj": 0.025904,
+      "marginal_delta_q": 0.028961,
+      "cumulative_delta_q": 0.059893
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "JointAgent:add:lf_discount_code_offer:3",
+      "action": "add",
+      "target": "lf_discount_code_offer",
+      "marginal_delta_obj": 0.018805,
+      "marginal_delta_q": 0.015625,
+      "cumulative_delta_q": 0.075518
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "JointAgent:add:lf_timestamp_commentary:0",
+      "action": "add",
+      "target": "lf_timestamp_commentary",
+      "marginal_delta_obj": 0.011067,
+      "marginal_delta_q": 0.011465,
+      "cumulative_delta_q": 0.086982
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "JointAgent:add:lf_timestamp_commentary:0",
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_timestamp_commentary",
+      "paradigm": "structural",
+      "rationale": "含时间戳并带评论/反应词，排除推广链接，覆盖非垃圾。",
+      "selected": true,
+      "atomic_delta_q": 0.012739,
+      "atomic_delta_obj": 0.012351,
+      "valid_hits": 44,
+      "valid_correct": 44,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 313,
+      "train_new_cov_hits": 261,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "JointAgent:add:lf_laughter_chat_lex:1",
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_laughter_chat_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "笑声/情绪闲聊词加对话框架，排除推广，覆盖非垃圾。",
+      "selected": true,
+      "atomic_delta_q": 0.028961,
+      "atomic_delta_obj": 0.027526,
+      "valid_hits": 378,
+      "valid_correct": 376,
+      "valid_wrong": 2,
+      "valid_precision": 0.9947,
+      "train_hits": 2511,
+      "train_new_cov_hits": 1014,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "JointAgent:add:lf_profanity_banter:2",
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_profanity_banter",
+      "paradigm": "structural",
+      "rationale": "粗口加第二人称/对象词，排除推广后判非垃圾。",
+      "selected": false,
+      "atomic_delta_q": 0.003483,
+      "atomic_delta_obj": 0.008666,
+      "valid_hits": 174,
+      "valid_correct": 173,
+      "valid_wrong": 1,
+      "valid_precision": 0.9943,
+      "train_hits": 1037,
+      "train_new_cov_hits": 325,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "JointAgent:add:lf_discount_code_offer:3",
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_discount_code_offer",
+      "paradigm": "pattern",
+      "rationale": "折扣码/限时优惠/免费竞拍，覆盖垃圾广告。",
+      "selected": true,
+      "atomic_delta_q": 0.015625,
+      "atomic_delta_obj": 0.013923,
+      "valid_hits": 4,
+      "valid_correct": 4,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 10,
+      "train_new_cov_hits": 4,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "JointAgent:add:lf_obfuscated_domain_bait:4",
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_obfuscated_domain_bait",
+      "paradigm": "pattern",
+      "rationale": "混淆(dot)域名、短链或裸域名加诱导词，覆盖垃圾。",
+      "selected": true,
+      "atomic_delta_q": 0.030932,
+      "atomic_delta_obj": 0.030648,
+      "valid_hits": 10,
+      "valid_correct": 9,
+      "valid_wrong": 1,
+      "valid_precision": 0.9,
+      "train_hits": 59,
+      "train_new_cov_hits": 17,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准协同诈骗残差：平台求助+交易服务推荐、多账号推广净极性、telegram见证、模板呼应。",
+    "PrecisionSurgeon": "两个LF删分均有害，保持并收紧边界：新增获利见证/点名策略/多倍收益/how-to-buy排除，删去泛化调侃词与裸问号触发。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_platform_seeker_service_reco",
+      "paradigm": "pattern",
+      "rationale": "求助找专业交易者+他人推荐交易服务，服务推荐子簇",
+      "code": "def lf_platform_seeker_service_reco(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return ABSTAIN\n    seek = re.compile(\n        r\"(?:how|where)\\s+(?:do|can|should|would)\\s+i\\s+(?:find|get|locate|reach|choose)\\b\"\n        r\"|(?:trade|invest)\\s+(?:on|for)\\s+my\\s+behalf\"\n        r\"|(?:professional|trusted|reliable|good)\\s+(?:trader|fund manager|account manager|advis[eo]r)\\s+(?:that|who|to)\\s+(?:can\\s+|will\\s+|could\\s+|would\\s+)?(?:help|trade|invest|manage)\"\n        r\"|(?:need|looking for|want)\\s+(?:someone|somebody)\\s+(?:to\\s+)?(?:help\\s+me\\s+)?(?:trade|invest|manage)\"\n    )\n    reco = re.compile(\n        r\"(?:trading services|investment services|professional trading|investment platform\"\n        r\"|you\\s+(?:can|may|should|could)\\s+(?:get|acquire|obtain|find)\\s+(?:good\\s+|great\\s+|the\\s+best\\s+)?(?:suggestions|recommendations|advice|help)\\s+(?:for|from|about|on)\"\n        r\"|i\\s+(?:tried|used|worked\\s+with|contacted|reached\\s+out\\s+to)\\s+(?:a\\s+few|some|several|them|her|him|this|that)\"\n        r\"|helped\\s+me|made\\s+it\\s+possible|made\\s+everything\\s+easy|never\\s+thought\"\n        r\"|(?:best|trusted|reliable|legit|genuine|good)\\s+(?:trader|mentor|coach|expert|account\\s+manager|advis[eo]r))\"\n    )\n    seekers = {s for s, b in turns if seek.search(b)}\n    if not seekers:\n        return ABSTAIN\n    for s, b in turns:\n        if s in seekers:\n            continue\n        if reco.search(b) and not _SKEPTICISM.search(b):\n            return COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_testimonial_solicit_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "长文本推广见证净极性，尾段加权，覆盖高占比残差",
+      "code": "def lf_testimonial_solicit_balance(text):\n    import re\n    body = _HTML_BREAK.sub(\" \", text).casefold()\n    if len(body) < 600:\n        return ABSTAIN\n    promo = [\"thanks to\", \"grateful to\", \"helped me\", \"helped my\", \"never thought\", \"worked for me\",\n             \"made everything easy\", \"recovered my\", \"get back my lost\", \"withdrew\", \"payout\", \"paid out\",\n             \"legit\", \"trustworthy\", \"genuine\", \"recommend\", \"professional trader\", \"fund manager\",\n             \"account manager\", \"trading services\", \"investment platform\", \"signals\", \"mentor\", \"coach\",\n             \"financial freedom\", \"passive income\", \"direct message\", \"reach out to\", \"get in touch\",\n             \"contact him\", \"contact her\", \"contact them\", \"best trader\", \"expert trader\", \"good profit\",\n             \"made profit\", \"invest with\", \"trade with\", \"trading with\", \"help of a good trader\",\n             \"secure online investment\", \"make big money\", \"withdraw my\", \"investment guides\"]\n    counter = [\"scam\", \"scammer\", \"fake\", \"beware\", \"warning\", \"avoid\", \"do not send\", \"don't send\",\n               \"never send\", \"bot\", \"bots\", \"ponzi\", \"fraud\", \"stole\", \"stolen\", \"be careful\",\n               \"not financial advice\", \"lose money\", \"lost money\", \"gambling\", \"too good to be true\",\n               \"reported\", \"police\", \"joke\", \"bull market\", \"bear market\", \"support level\",\n               \"resistance\", \"price target\", \"market cap\", \"inflation\", \"stop loss\", \"risk management\",\n               \"buy and hold\", \"dca\", \"halving\"]\n    pat_p = re.compile(r\"\\b(?:\" + \"|\".join(re.escape(p) for p in promo) + r\")\\b\")\n    pat_c = re.compile(r\"\\b(?:\" + \"|\".join(re.escape(p) for p in counter) + r\")\\b\")\n    cut = int(len(body) * 0.6)\n    head, tail = body[:cut], body[cut:]\n    hp = len(pat_p.findall(head))\n    hc = len(pat_c.findall(head))\n    tp = len(pat_p.findall(tail))\n    tc = len(pat_c.findall(tail))\n    total_p = hp + tp\n    total_c = hc + tc\n    if total_p < 5:\n        return ABSTAIN\n    if total_p <= 1.5 * total_c:\n        return ABSTAIN\n    score = (hp - hc) + 2 * (tp - tc)\n    if score >= 4:\n        return COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_telegram_handle_testimonial",
+      "paradigm": "structural",
+      "rationale": "telegram/私信昵称+获利见证，瞄准handle子簇",
+      "code": "def lf_telegram_handle_testimonial(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return ABSTAIN\n    chan = re.compile(r\"\\b(?:on\\s+tele(?:gram)?|telegram|via\\s+whats\\s*app|whats\\s*app|dm\\s+me|direct\\s+message|text\\s+me\\s+on)\\b\")\n    testi = re.compile(\n        r\"\\b(?:never\\s+thought\\s+(?:this|it)\\s+(?:was|is)\\s+real|until\\s+i\\s+met\"\n        r\"|thanks\\s+to\\s+[a-z0-9_]{3,}|made\\s+everything\\s+easy|made\\s+(?:me|us|my\\s+family)\"\n        r\"|helped\\s+me\\s+(?:get\\s+back|recover|regain|earn|make)\"\n        r\"|get\\s+back\\s+(?:all\\s+)?(?:of\\s+)?my\\s+lost|regain\\s+(?:all\\s+)?(?:of\\s+)?(?:my\\s+)?lost\"\n        r\"|send\\s+(?:a\\s+)?direct\\s+message|more\\s+investment\\s+(?:guides|tips|advice)\"\n        r\"|investment\\s+guides\\s+and\\s+tips)\\b\"\n    )\n    for speaker, body in turns:\n        if _SKEPTICISM.search(body):\n            continue\n        if testi.search(body) and (chan.search(speaker) or chan.search(body)):\n            return COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_promo_template_overlap",
+      "paradigm": "structural",
+      "rationale": "不同账号近重复推广模板，跨账号复制话术",
+      "code": "def lf_promo_template_overlap(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return ABSTAIN\n    promo = re.compile(r\"\\b(?:trad(?:e|es|ed|ing|er|ers)|invest\\w*|profit\\w*|crypto\\w*|bitcoin|btc|forex|signals?|portfolio|mentor|coach(?:ing)?|fund\\s+manager|account\\s+manager|earn\\w*|income|payout\\w*|withdraw\\w*)\\b\")\n    stop = set(\"this that with have will your from they them then than what when where which while been being would could should about there their these those just like very much also into over such most only some more\".split())\n    items = []\n    for speaker, body in turns:\n        if _SKEPTICISM.search(body):\n            continue\n        if not promo.search(body):\n            continue\n        toks = {w for w in re.findall(r\"[a-z0-9']+\", body) if len(w) >= 4 and w not in stop}\n        if len(toks) >= 5:\n            items.append((speaker, toks))\n    for i in range(len(items)):\n        s1, t1 = items[i]\n        for j in range(i + 1, len(items)):\n            s2, t2 = items[j]\n            if s1 == s2:\n                continue\n            inter = len(t1 & t2)\n            union = len(t1 | t2)\n            if inter >= 5 and union > 0 and inter >= 0.6 * union:\n                return COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_multispeaker_pitch_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "多账号共同鼓吹forex/投资获利，净压倒谨慎分析",
+      "code": "def lf_multispeaker_pitch_balance(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return ABSTAIN\n    pitch = re.compile(\n        r\"\\b(?:forex(?:\\s+trading)?|lucrative|profitab\\w+|wisest\\s+thing|best\\s+investment\"\n        r\"|best\\s+(?:way|place|platform)\\s+(?:to\\s+)?(?:invest|trade|investing|trading)\"\n        r\"|guaranteed\\s+(?:profit|returns?|income)|steady\\s+income|financial\\s+freedom\"\n        r\"|change\\s+your\\s+life|double\\s+your|big\\s+money|professional\\s+(?:trader|trading)\"\n        r\"|expert\\s+(?:trader|trading)|trading\\s+signals|good\\s+profit|make\\s+money|making\\s+money\"\n        r\"|invest\\s+now|start\\s+investing|wise\\s+(?:decision|thing|choice))\\b\"\n    )\n    caution = re.compile(\n        r\"\\b(?:scam\\w*|fake|beware|warning|avoid|risky|gambling|lose\\s+money|lost\\s+my\"\n        r\"|not\\s+financial\\s+advice|too\\s+good\\s+to\\s+be\\s+true|bear\\s+market|support\\s+level\"\n        r\"|resistance|price\\s+target|market\\s+cap|inflation|interest\\s+rates?|recession\"\n        r\"|volatility|halving|stop\\s+loss|buy\\s+and\\s+hold|dca|bot|bots)\\b\"\n    )\n    promoters = set()\n    pitch_hits = 0\n    caution_hits = 0\n    for speaker, body in turns:\n        if _SKEPTICISM.search(body):\n            caution_hits += 2\n            continue\n        hits = len(pitch.findall(body))\n        if hits:\n            promoters.add(speaker)\n            pitch_hits += hits\n        caution_hits += len(caution.findall(body))\n    if len(promoters) >= 2 and pitch_hits >= 3 and pitch_hits > caution_hits:\n        return COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_ticker_question_banter_zero",
+      "paradigm": "surgery",
+      "rationale": "补收益见证/策略/多倍守卫，去裸问号触发与泛化调侃词",
+      "code": "def lf_ticker_question_banter_zero(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:whats\\s*app|what'?sapp|telegram|signal group|dm me|contact (?:him|her|them|us|me)|message (?:him|her|them|me)|reach out|mentor|fund manager|financial advis[eo]r|account manager|guaranteed|good profit|made \\$|earned \\$|withdrew|payout|trading with|invest with|invest(?:ed|ing) (?:in|with)|professional trading|trading services|investment platform|subscribe|subscription bell)\\b\", t):\n        return -1\n    if re.search(r\"\\b(?:thanks to|grateful to|recommend(?:ed)?|worked with|my experience with|best in the market|very reliable|accurate analysis)\\b\", t):\n        return -1\n    if re.search(r\"(?:grow|grew|growing|doubl\\w+|tripl\\w+)\\s+(?:my|our)\\s+(?:portfolio|account|investment)|\\bable to grow\\b|\\bwith\\s+(?:the\\s+)?[a-z][a-z\\s]{1,25}strategy\\b|\\bwithin\\s+\\d+\\s*(?:weeks?|days?|months?)|\\b\\d{2,}x\\b|\\bhow to buy\\b\", t):\n        return -1\n    speakers = set()\n    for line in text.splitlines():\n        s, sep, body = line.strip().partition(\":\")\n        if sep and 0 < len(s.strip()) <= 80:\n            speakers.add(s.strip().casefold())\n    if len(speakers) < 2:\n        return -1\n    if not re.search(r\"\\b(?:ada|cardano|btc|bitcoin|eth|ethereum|xrp|doge|shiba|sol|solana|coinbase|binance|kraken|ledger|wallet|market cap|cycle|bull|bear|delist|exchange)\\b\", t):\n        return -1\n    if re.search(r\"\\b(?:lol|lmao|haha|joke|funny|meme|bro|maybe|probably|not sure|i think|yeah|exactly|true)\\b|😂|😹|😅\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_crypto_banter_no_solicit_balance",
+      "paradigm": "surgery",
+      "rationale": "补收益见证/策略/多倍与how-to-buy排除，收紧调侃触发",
+      "code": "def lf_crypto_banter_no_solicit_balance(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:whats\\s*app|what'?sapp|telegram|signal group|dm me|contact (?:him|her|them|us|me)|message (?:him|her|them|me)|reach out|mentor|fund manager|financial advis[eo]r|account manager|guaranteed|good profit|made \\$|earned \\$|withdrew|payout|trading with|invest with|invest(?:ed|ing) (?:in|with)|professional trading|trading services|investment platform|subscribe|subscription bell)\\b\", t):\n        return -1\n    if re.search(r\"\\b(?:thanks to|grateful to|recommend(?:ed)?|worked with|my experience with|best in the market|very reliable|accurate analysis)\\b\", t):\n        return -1\n    if re.search(r\"(?:grow|grew|growing|doubl\\w+|tripl\\w+)\\s+(?:my|our)\\s+(?:portfolio|account|investment)|\\bable to grow\\b|\\bwith\\s+(?:the\\s+)?[a-z][a-z\\s]{1,25}strategy\\b|\\bwithin\\s+\\d+\\s*(?:weeks?|days?|months?)|\\b\\d{2,}x\\b|\\bhow to buy\\b\", t):\n        return -1\n    topic = re.compile(r\"\\b(?:cardano|ada|bitcoin|btc|ethereum|eth|xrp|doge|shiba|crypto|coin|token|market|cycle|bull|bear|pump|dump|wallet|exchange|coinbase|binance|kraken|ledger|market cap|support|resistance|delist|price|holding|hold)\\b\")\n    banter = re.compile(r\"\\b(?:lol|lmao|haha|joke|funny|meme|bro|mate|maybe|i think|not sure|probably|yeah|exactly|true)\\b|😂|😹|😅\")\n    if len(topic.findall(t)) >= 2 and len(banter.findall(t)) >= 1:\n        return 0\n    return -1\n"
+    }
+  ]
+}

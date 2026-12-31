@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (Joint Agent)",
+  "action": "mixed",
+  "summary": "JointAgent: 新增5条正负互补规则，并收紧3条问题LF边界。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_positive_lexicon_balance",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "正向词净极性评分，正负词净差"
+    },
+    {
+      "action": "add",
+      "target": "lf_negative_lexicon_balance",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "负向词净极性评分，转折后总结加权"
+    },
+    {
+      "action": "add",
+      "target": "lf_negative_too_more_contrast",
+      "source_agent": "JointAgent",
+      "paradigm": "structural",
+      "reason": "识别too/more/neither负向比较"
+    },
+    {
+      "action": "add",
+      "target": "lf_negative_execution_failure",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "识别执行失败、无价值等负向表达"
+    },
+    {
+      "action": "modify",
+      "target": "lf_negative_critical_pan",
+      "source_agent": "JointAgent",
+      "paradigm": "surgery",
+      "reason": "仅保留影片评价语境，排除事件/awful lot"
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+"""Yelp 冷启动规则。使用服务、商品和回访意向的明确表达。"""
+
+ABSTAIN = -1
+
+
+def lf_positive_service(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    pattern = (
+        r"\b((?:not|never|hardly|wasn't|isn't)(?:\s+\w+){0,2}\s+)?"
+        r"(?:excellent|wonderful|amazing|great|outstanding)\s+(?:service|staff|experience|customer service)\b"
+        r"|\b(?:the|our) (?:staff|waiter|waitress) (?:was|were) "
+        r"(?:very |really )?(?:friendly|helpful|attentive)\b"
+    )
+    if any(match.group(1) is None for match in re.finditer(pattern, text)):
+        return 1
+    return ABSTAIN
+
+
+def lf_positive_product(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    pattern = (
+        r"\b((?:not|never|hardly|wasn't|isn't)(?:\s+\w+){0,2}\s+)?"
+        r"(?:delicious|fantastic|amazing|excellent|great)\s+(?:food|meal|pizza|sushi|coffee|burger|haircut|repair)\b"
+        r"|\b(?:the|my) (?:food|meal|pizza|sushi|coffee|burger) (?:was|is) "
+        r"(?:really |absolutely )?(?:delicious|excellent|fantastic)\b"
+    )
+    if any(match.group(1) is None for match in re.finditer(pattern, text)):
+        return 1
+    return ABSTAIN
+
+
+def lf_positive_return(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    pattern = (
+        r"\b((?:not|never|wouldn't|don't)(?:\s+\w+){0,2}\s+)?"
+        r"(?:highly recommend|will (?:definitely |certainly )?(?:be back|return)|"
+        r"can't wait to (?:go back|return)|love this place)\b"
+    )
+    if any(match.group(1) is None for match in re.finditer(pattern, text)):
+        return 1
+    return ABSTAIN
+
+
+def lf_negative_service(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    pattern = (
+        r"\b((?:not|never|wasn't|isn't)(?:\s+\w+){0,2}\s+)?"
+        r"(?:terrible|awful|horrible|rude|unprofessional|slow)\s+"
+        r"(?:service|staff|waiter|waitress|experience|customer service)\b"
+        r"|\b(?:the|our) (?:service|staff|waiter|waitress) (?:is|was|were) (?:very |really )?"
+        r"(?:terrible|awful|horrible|rude|unprofessional)\b"
+    )
+    if any(match.group(1) is None for match in re.finditer(pattern, text)):
+        return 0
+    return ABSTAIN
+
+
+def lf_negative_quality(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    pattern = (
+        r"\b((?:not|never|wasn't|isn't)(?:\s+\w+){0,2}\s+)?"
+        r"(?:disgusting|inedible|stale|undercooked|overcooked)\s+(?:food|meal|pizza|sushi|chicken|burger)\b"
+        r"|\b(?:the|my) (?:food|meal|pizza|sushi|chicken|burger) (?:was|came out) "
+        r"(?:completely |still )?(?:cold|inedible|undercooked|overcooked|burnt)\b"
+    )
+    if any(match.group(1) is None for match in re.finditer(pattern, text)):
+        return 0
+    return ABSTAIN
+
+
+def lf_negative_return(text):
+    import re
+
+    text = text.lower().replace("’", "'")
+    if re.search(
+        r"\b(?:never (?:go|going|come|coming) back|will (?:not|never) (?:return|be back)|"
+        r"won't be back|do not recommend|don't recommend|avoid this place|"
+        r"worst (?:service|experience|restaurant))\b",
+        text,
+    ):
+        return 0
+    return ABSTAIN
+
+
+
+
+def lf_lex_pos_overall(text):
+    import re
+    t = text.lower()
+    pos_words = ["great","delicious","amazing","awesome","excellent","fantastic","wonderful","friendly","love","loved","perfect","tasty","fresh","best","favorite","recommend","recommended","impressed","impressive","glad","happy","helpful","knowledgeable","professional","cozy","clean","efficient","superb","yum","yummy","gem"]
+    pos_phrases = ["highly recommend","definitely recommend","would recommend","will be back","definitely be back","can't wait","worth every penny","new favorite","must try","5 star","five star","two thumbs up","hit the spot","made my day","on my radar"]
+    neg_words = ["terrible","horrible","awful","bad","worst","poor","disappointing","disappointed","mediocre","rude","overpriced","inedible","bland","soggy","stale","unacceptable","gross","nasty","underwhelming","waste"]
+    neg_phrases = ["not worth","not good","not great","not impressed","not happy","not a fan","don't recommend","do not recommend","wouldn't recommend","will not be back","won't be back","never again","save your money","look elsewhere","stay away","not what i expected"]
+    tokens = re.findall(r"[a-z']+", t)
+    pos_hits = sum(1 for w in tokens if w in pos_words)
+    pos_hits += sum(2 for p in pos_phrases if p in t)
+    neg_hits = sum(1 for w in tokens if w in neg_words)
+    neg_hits += sum(3 for p in neg_phrases if p in t)
+    tail = t[int(len(t) * 0.62):]
+    ttok = re.findall(r"[a-z']+", tail)
+    pos_tail = sum(1 for w in ttok if w in pos_words) + sum(2 for p in pos_phrases if p in tail)
+    neg_tail = sum(1 for w in ttok if w in neg_words) + sum(3 for p in neg_phrases if p in tail)
+    pos_hits += pos_tail * 2
+    neg_hits += neg_tail * 2
+    if pos_hits >= neg_hits + 3 and pos_hits >= 4:
+        return 1
+    return -1
+
+def lf_lex_neg_overall(text):
+    import re
+    t = text.lower()
+    neg_words = ["terrible","horrible","awful","bad","worst","poor","disappointing","disappointed","mediocre","rude","unprofessional","overpriced","inedible","bland","soggy","stale","unacceptable","ridiculous","gross","nasty","underwhelming","forgettable","waste","avoid","complaint"]
+    neg_phrases = ["not worth","not good","not great","not impressed","not happy","not a fan","don't recommend","do not recommend","wouldn't recommend","will not be back","won't be back","never again","never coming back","save your money","waste of money","look elsewhere","stay away","not what i expected","poor service","bad service","bad food","bad experience","too long","too slow","took forever"]
+    pos_words = ["great","delicious","amazing","awesome","excellent","fantastic","wonderful","friendly","love","loved","perfect","tasty","fresh","best","favorite","recommend","impressed","glad","happy","helpful","professional","worth","good"]
+    pos_phrases = ["highly recommend","will be back","definitely be back","can't wait","worth every penny","hidden gem"]
+    tokens = re.findall(r"[a-z']+", t)
+    neg_hits = sum(1 for w in tokens if w in neg_words)
+    neg_hits += sum(3 for p in neg_phrases if p in t)
+    pos_hits = sum(1 for w in tokens if w in pos_words)
+    pos_hits += sum(2 for p in pos_phrases if p in t)
+    tail = t[int(len(t) * 0.62):]
+    ttok = re.findall(r"[a-z']+", tail)
+    neg_tail = sum(1 for w in ttok if w in neg_words) + sum(3 for p in neg_phrases if p in tail)
+    pos_tail = sum(1 for w in ttok if w in pos_words) + sum(2 for p in pos_phrases if p in tail)
+    neg_hits += neg_tail * 2
+    pos_hits += pos_tail * 2
+    if neg_hits >= pos_hits + 3 and neg_hits >= 4:
+        return 0
+    return -1
+
+def lf_lex_neg_service_wait(text):
+    import re
+    t = text.lower()
+    cue_phrases = ["told us","told me","asked for","asked us","he said","she said","they said","didn't get","didn't bring","didn't come","didn't ask","never got","never came","never brought","wrong order","forgot","forgot about","took forever","wait too long","waited too long","waited over","waited for","20 minutes","30 minutes","45 minutes","an hour","over an hour","too long","no apology","ignored","never again","not worth","will not be back","won't be back","don't waste"]
+    neg_words = ["disappointing","disappointed","bad","poor","terrible","horrible","awful","rude","slow","soggy","cold","stale","bland","overpriced","unacceptable","mediocre","worst"]
+    pos_words = ["great","delicious","amazing","awesome","excellent","fantastic","wonderful","friendly","love","loved","perfect","tasty","fresh","best","favorite","recommend","happy","impressed","glad"]
+    tokens = re.findall(r"[a-z']+", t)
+    cue_hits = sum(1 for p in cue_phrases if p in t)
+    neg = sum(1 for w in tokens if w in neg_words) + cue_hits * 2
+    pos = sum(1 for w in tokens if w in pos_words)
+    if neg - pos >= 3 and cue_hits >= 2:
+        return 0
+    return -1
+
+def lf_final_verdict_negative(text):
+    import re
+    t = text.lower()
+    tail = t[int(len(t) * 0.55):]
+    strong = ["save your money","save your time","don't waste","do not waste","look elsewhere","stay away","avoid this","avoid at all costs","will not be back","won't be back","will never go back","never going back","never coming back","wouldn't recommend","would not recommend","do not recommend","don't recommend","not worth the","not worth it","waste of money","waste of time","one star","1 star","give it zero","zero stars","worst place","worst experience","should have gone elsewhere","better off going somewhere else","much better places","better options"]
+    hits = sum(1 for p in strong if p in tail)
+    hits_all = sum(1 for p in strong if p in t)
+    pos_tail_phrases = ["highly recommend","will be back","would recommend","definitely be back","can't wait","love this place","new favorite","five star","5 star"]
+    pos_hits = sum(1 for p in pos_tail_phrases if p in tail)
+    if hits >= 1 and pos_hits == 0:
+        return 0
+    if hits_all >= 2 and hits >= 1 and pos_hits == 0:
+        return 0
+    if hits_all >= 3 and pos_hits == 0:
+        return 0
+    return -1
+
+def lf_lex_pos_staff_clean(text):
+    import re
+    t = text.lower()
+    pos_words = ["friendly","helpful","knowledgeable","professional","clean","courteous","attentive","welcoming","accommodating","efficient","polite","wonderful","amazing","awesome","great","excellent","impressed","love","loved","happy"]
+    pos_phrases = ["well stocked","customer service","super helpful","very helpful","answered all my questions","great service","excellent service","friendly staff","helpful staff","clean store","clean and well stocked","went above and beyond","will be back","highly recommend"]
+    neg_words = ["rude","dirty","filthy","unhelpful","unprofessional","terrible","horrible","awful","bad","worst","disappointing","disappointed","unfriendly","ignored","overpriced"]
+    neg_phrases = ["not friendly","not helpful","not clean","poor service","bad service","won't be back","will not be back","don't recommend","do not recommend","never again"]
+    tokens = re.findall(r"[a-z']+", t)
+    pos = sum(1 for w in tokens if w in pos_words) + sum(2 for p in pos_phrases if p in t)
+    neg = sum(1 for w in tokens if w in neg_words) + sum(3 for p in neg_phrases if p in t)
+    if pos >= neg + 2 and pos >= 2:
+        return 1
+    return -1
+
+LFS = [lf_positive_service, lf_positive_product, lf_positive_return, lf_negative_service, lf_negative_quality, lf_negative_return, lf_lex_pos_overall, lf_lex_neg_overall, lf_lex_neg_service_wait, lf_final_verdict_negative, lf_lex_pos_staff_clean]

@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 覆盖spam点赞乞求、好奇链接、社群拉人，及ham短评/怀旧时间簇，模式与结构规则互补。；PrecisionSurgeon: 给视频观点LF补互动诱导守卫，避免把求赞求订阅当正常评价。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_short_clean_exclamation_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "瞄准ham短评、重复歌词回声、单名与短评价，排除推广词。"
+    },
+    {
+      "action": "add",
+      "target": "lf_social_join_promo",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "瞄准spam社群拉人、交友推广与全大写检查/订阅命令。"
+    },
+    {
+      "action": "add",
+      "target": "lf_nostalgia_time_song",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "瞄准ham中歌曲年龄、岁月怀旧与回忆时间线评论。"
+    },
+    {
+      "action": "add",
+      "target": "lf_like_begging_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "瞄准spam中求赞、求顶、无广告预算式情感乞求。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_video_opinion",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "补sub me/点赞本评论/条件求订阅等诱导守卫，收紧误判。"
+    }
+  ]
+}

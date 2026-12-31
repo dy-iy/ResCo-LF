@@ -1,0 +1,203 @@
+{
+  "parent_q": 0.577838,
+  "compiled_q": 0.673954,
+  "delta_q": 0.096115,
+  "parent_obj": 0.568543,
+  "compiled_obj": 0.665318,
+  "delta_obj": 0.096775,
+  "fold_mean": 0.673714,
+  "fold_std": 0.033666,
+  "train_conflict": 0.00438,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 5,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_ham_short_personal_note",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "短句含人称+口语动作词、无链接与短号码投ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_placeholder_redacted",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "含被替换号码占位符且无推广线索的私人短信投ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_chat_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "短文本含2个以上口语闲聊词且无推广词投ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_affection_apology",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "含致歉/问候/亲昵短语且无链接号码的私人情感短信投ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_charge_notice",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "计费/续费+渠道+金额+娱乐类词共现投spam"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_short_personal_note:2",
+      "action": "add",
+      "target": "lf_ham_short_personal_note",
+      "marginal_delta_obj": 0.050047,
+      "marginal_delta_q": 0.051606,
+      "cumulative_delta_q": 0.051606
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_placeholder_redacted:0",
+      "action": "add",
+      "target": "lf_ham_placeholder_redacted",
+      "marginal_delta_obj": 0.018028,
+      "marginal_delta_q": 0.017202,
+      "cumulative_delta_q": 0.068807
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_chat_lexicon:1",
+      "action": "add",
+      "target": "lf_ham_chat_lexicon",
+      "marginal_delta_obj": 0.013071,
+      "marginal_delta_q": 0.011468,
+      "cumulative_delta_q": 0.080275
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_affection_apology:4",
+      "action": "add",
+      "target": "lf_ham_affection_apology",
+      "marginal_delta_obj": 0.00841,
+      "marginal_delta_q": 0.008028,
+      "cumulative_delta_q": 0.088303
+    },
+    {
+      "step": 5,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_charge_notice:3",
+      "action": "add",
+      "target": "lf_spam_charge_notice",
+      "marginal_delta_obj": 0.007219,
+      "marginal_delta_q": 0.007812,
+      "cumulative_delta_q": 0.096115
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_placeholder_redacted:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_placeholder_redacted",
+      "paradigm": "pattern",
+      "rationale": "含被替换号码占位符且无推广线索的私人短信投ham",
+      "selected": true,
+      "atomic_delta_q": 0.018349,
+      "atomic_delta_obj": 0.018163,
+      "valid_hits": 19,
+      "valid_correct": 19,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 172,
+      "train_new_cov_hits": 137,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_chat_lexicon:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_chat_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "短文本含2个以上口语闲聊词且无推广词投ham",
+      "selected": true,
+      "atomic_delta_q": 0.021789,
+      "atomic_delta_obj": 0.022628,
+      "valid_hits": 48,
+      "valid_correct": 48,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 471,
+      "train_new_cov_hits": 214,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_short_personal_note:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_short_personal_note",
+      "paradigm": "structural",
+      "rationale": "短句含人称+口语动作词、无链接与短号码投ham",
+      "selected": true,
+      "atomic_delta_q": 0.051606,
+      "atomic_delta_obj": 0.050047,
+      "valid_hits": 98,
+      "valid_correct": 98,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 937,
+      "train_new_cov_hits": 475,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_charge_notice:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_charge_notice",
+      "paradigm": "pattern",
+      "rationale": "计费/续费+渠道+金额+娱乐类词共现投spam",
+      "selected": true,
+      "atomic_delta_q": 0.007812,
+      "atomic_delta_obj": 0.007779,
+      "valid_hits": 14,
+      "valid_correct": 14,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 115,
+      "train_new_cov_hits": 11,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_affection_apology:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_affection_apology",
+      "paradigm": "lexicon_balance",
+      "rationale": "含致歉/问候/亲昵短语且无链接号码的私人情感短信投ham",
+      "selected": true,
+      "atomic_delta_q": 0.014908,
+      "atomic_delta_obj": 0.016439,
+      "valid_hits": 24,
+      "valid_correct": 24,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 288,
+      "train_new_cov_hits": 151,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": [],
+  "beta_std": 0.25,
+  "gamma_conflict": 0.05,
+  "max_lf_changes": 9,
+  "max_add_candidates": 5,
+  "max_surgeon_targets": 3
+}

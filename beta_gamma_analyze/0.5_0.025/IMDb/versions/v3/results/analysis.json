@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 针对负面落后类，用吐槽/期望落差/续集翻拍三类互补规则；正面补充被低估佳作与情感收尾。；PrecisionSurgeon: 删除低收益推荐LF，收紧净尾与判词LF的否定和尾段守卫",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_rehash_sequel",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负面：续集/翻拍冗余、无剧情、不如原作等批评"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_emotional_payoff",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正面：感动落泪、满意结局、难忘与强烈共鸣"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_expectation_gap",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负面：好前提未兑现、未看懂、失望与冗长等落差"
+    },
+    {
+      "action": "delete",
+      "target": "lf_positive_recommendation",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "删后立刻涨分，误伤多为否定/混合语境，难通用修补"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_net_tail",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "尾段负向计权并加最终否定守卫，减少混合评论误判"
+    }
+  ]
+}

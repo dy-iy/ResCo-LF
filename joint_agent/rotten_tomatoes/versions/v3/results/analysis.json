@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (Joint Agent)",
+  "action": "mixed",
+  "summary": "JointAgent: 本轮补齐负类召回：强化转折净极性、比较退让与工艺缺陷模式；正类补推荐与情感共鸣；三条问题LF做边界守卫与降噪。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_negative_craft_flaws",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "负类：缺乏实质、未达预期、工艺缺陷模式"
+    },
+    {
+      "action": "add",
+      "target": "lf_negative_concessive_verdict",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "负类净极性：转折末段3倍加权，否定短语计负"
+    },
+    {
+      "action": "add",
+      "target": "lf_positive_emotional_resonance",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "正类：情感共鸣净分+末段加权，拒否定"
+    },
+    {
+      "action": "add",
+      "target": "lf_positive_endorsement_phrases",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "正类：推荐短语+双赞美词，拒否定比较"
+    },
+    {
+      "action": "delete",
+      "target": "lf_positive_audience_appeal",
+      "source_agent": "JointAgent",
+      "paradigm": "surgery",
+      "reason": "删除：精度仅0.68且删除净收益为正"
+    }
+  ]
+}

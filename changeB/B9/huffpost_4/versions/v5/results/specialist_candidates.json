@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准Business/World主要残差，兼顾Sci/Tech与Sports媒体视频；采用组合关键词、职业网络、国际事件与地球科学模式。",
+    "PrecisionSurgeon": "收紧三个LF边界：科技平台补商业词守卫并修正化石/古老误触；赛事LF增政治、灾难、网络语境守卫；公司LF避开科技与体育机构语境。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_career_networking",
+      "paradigm": "pattern",
+      "rationale": "Business职业网络/求职/职场建议残留子簇，短语+双词组合。",
+      "code": "def lf_business_career_networking(text):\n    import re\n    t = text.lower()\n    strong = r'\\b(business networking|networking event|professional networking|job interview|job search|job hunting|career advice|career tips|career change|work-life balance|work life balance|work from home|side hustle|cover letter|hiring manager|salary negotiation|professional development|performance review|glass ceiling)\\b'\n    if re.search(strong, t):\n        return 2\n    weak = r'\\b(career|promotion|manager|boss|coworker|coworkers|workplace|recruiter|hiring|salary|resume|résumé|networking|freelance|freelancer|burnout|mentor|mentorship)\\b'\n    hits = set(re.findall(weak, t))\n    if len(hits) >= 2:\n        if re.search(r'\\b(game|team|coach|player|season|league|match|tournament|nba|nfl|mlb|nhl)\\b', t):\n            return -1\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_broad_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "Business泛化词干与出行、零售、餐饮互补，高精度强词优先。",
+      "code": "def lf_business_broad_lexicon(text):\n    import re\n    t = text.lower()\n    strong = r'\\b(business|businesses|corporate|marketing|wall st|wall street|startup|startups|revenue|profits?|earnings|investors?|shareholders?|ride-hailing|ride-for-hire|sharing economy|gig economy|e-commerce|online shopping|retail|retailers?|franchise|franchises)\\b'\n    if re.search(strong, t):\n        return 2\n    weak = r'\\b(company|companies|firm|firms|economy|economic|financial|tax|taxes|jobs|hiring|customers?|consumers?|markets?|industry|sales|brand|brands|taxi|taxis|uber|lyft|airbnb|contractor|contractors|salary|wages|prices|inflation|trade|exports?|imports?|manufacturing|factory|factories|restaurants?|fast food|supermarkets?|groceries|delivery)\\b'\n    hits = set(re.findall(weak, t))\n    if len(hits) >= 2:\n        if re.search(r'\\b(app|apps|software|device|devices|smartphone|internet|online|tech|technology|science|scientists?|research|study|space|nasa)\\b', t):\n            return -1\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_country_incident_lex",
+      "paradigm": "pattern",
+      "rationale": "World国家/地区+冲突权威事件互补，覆盖朝鲜、难民等残差。",
+      "code": "def lf_world_country_incident_lex(text):\n    import re\n    t = text.lower()\n    countries = r'\\b(north korea|north korean|south korea|syria|syrian|rohingya|myanmar|burma|india|indian|pakistan|afghanistan|iraq|iran|yemen|ukraine|russia|russian|israel|israeli|palestine|palestinian|gaza|chile|china|chinese|japan|japanese|mexico|mexican|france|french|germany|german|britain|british|venezuela|libya|egypt|nigeria|kenya|philippines|indonesia|thailand|vietnam|brazil|colombia|kurds?|kurdish)\\b'\n    incidents = r'\\b(killed|dies|died|death|dead|attack|attacks|bomb|bombing|explosion|shooting|military|troops|airstrike|refugees?|rights|probe|authorities|amid|election|leader|sanctions?|defected|seized|claim|blackout|snow|storm|flood|arrested|protest|protesters|coup|border|missile|war|government|president|parliament)\\b'\n    if re.search(countries, t) and re.search(incidents, t):\n        return 0\n    high_inc = r'\\b(killed|dies|died|death|attack|attacks|military|troops|airstrike|refugees?|human rights|authorities|president|election|sanctions?|defected|seized|protesters|coup|missile)\\b'\n    if re.search(r'\\b(world|international|foreign|global)\\b', t) and len(set(re.findall(high_inc, t))) >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_science_earth_history",
+      "paradigm": "pattern",
+      "rationale": "Sci/Tech考古、化石、基因与地球生命科学子簇。",
+      "code": "def lf_science_earth_history(text):\n    import re\n    t = text.lower()\n    direct = r'\\b(fossils?|archaeolog\\w*|prehistoric|hominid|hominin|neanderthals?|genomes?|subglacial|ice sheet|glaciers?|antarctic|antarctica|microbes?|organisms?|evolutionary|molecules?|proteins?|bacteria|bacterium)\\b'\n    if re.search(direct, t):\n        return 3\n    soft = r'\\b(dna|genes?|genetic|species)\\b'\n    context = r'\\b(scientist|scientists|researchers?|study|studies|discovered|discovery|ancient|museum|earth|ocean|species|dna|genes?|genetic|life|human|humans|ancestors?)\\b'\n    if re.search(soft, t) and len(set(re.findall(context, t))) >= 2:\n        return 3\n    if re.search(r'\\b\\d[\\d,]* years ago\\b', t) and re.search(r'\\b(museum|ancient|human|humans|life|fossil|archaeolog\\w*|ancestors?)\\b', t):\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_media_highlight",
+      "paradigm": "pattern",
+      "rationale": "Sports体育媒体/集锦/视频子簇，排除电子游戏语境。",
+      "code": "def lf_sports_media_highlight(text):\n    import re\n    t = text.lower()\n    strong = r'\\b(highlight reel|sports highlights?|sportscenter|sports network|fox sports|espn|nbc sports|cbs sports|game recap|posterized|buzzer-beater|buzzer beater|slam dunk|touchdown|home run|walk-off|hat trick)\\b'\n    if re.search(strong, t):\n        return 1\n    sports = r'\\b(sports?|nba|nfl|mlb|nhl|ncaa|game|games|player|players|team|teams|coach|athlete|athletes|lebron|curry|quarterback|pitcher|goalkeeper|dunk|touchdown|home run)\\b'\n    media = r'\\b(video|watch|clip|highlights?|reel|footage|compilation)\\b'\n    if re.search(sports, t) and re.search(media, t):\n        if re.search(r'\\b(video games?|gaming|gamer|esports|e-sports)\\b', t):\n            return -1\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_tech_platform_and_science",
+      "paradigm": "surgery",
+      "rationale": "加投资/市场/CEO等商业词守卫，去掉和拆分化石、古老误触词，体育语境则弃权",
+      "code": "def lf_tech_platform_and_science(text):\n    import re\n    t = text.lower()\n    tech_core = r'\\b(cyber\\w*|software|android|virtual reality|artificial intelligence|social media|algorithm\\w*)\\b'\n    sci_pat = r'\\b(science|scientists?|brain|species|fossils?|dna|genetic\\w*|nasa|planet|universe|neanderthal\\w*|archaeolog\\w*)\\b'\n    biz = r'\\b(earnings|revenue|profits?|stocks?|invest\\w*|investors?|wall st(?:reet)?|merger|acquisition|job seekers?|jobs?|hiring|careers?|customers?|marketing|tax cuts?|economy|business\\w*|markets?|ceos?|chief executive|layoffs?|sales)\\b'\n    labor = r'\\b(jobs?|job seekers?|hiring|careers?|workers?|unemploy\\w*|labor|employment|layoffs?)\\b'\n    sport = r'\\b(nfl|nba|mlb|nhl|super bowl|world series|playoffs|olympics?|world cup|skiing|snowboarding|match|tournament|league|roster|quarterback|coach)\\b'\n    platform = r'\\b(facebook|google|apple|twitter|microsoft|silicon valley|internet|smartphone|robots?|apps?)\\b'\n    t_sci = re.sub(r'\\bfossil fuels?\\b', ' ', t)\n    has_tech = re.search(tech_core, t) is not None\n    has_sci = re.search(sci_pat, t_sci) is not None\n    if re.search(platform, t) or has_tech:\n        if re.search(biz, t) and not has_tech and not has_sci:\n            return -1\n        if re.search(sport, t) and not has_tech:\n            return -1\n        if re.search(labor, t) and not re.search(r'\\b(science|scientists?|research\\w*|study|studies|algorithm\\w*)\\b', t):\n            return -1\n        return 3\n    if re.search(sport, t) and not has_tech:\n        return -1\n    if has_sci:\n        return 3\n    if re.search(r'\\b(study|studies|research\\w*)\\b', t) and re.search(r'\\b(discover\\w*|found|reveal\\w*|suggest\\w*|could|may|shows?)\\b', t):\n        if re.search(biz, t) and not has_sci:\n            return -1\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_events",
+      "paradigm": "surgery",
+      "rationale": "遇抗议、难民、外交、灾难疫情或网络话题且缺比赛实况词时弃权",
+      "code": "def lf_sports_events(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|world series|grand slam|playoffs)\\b\", t):\n        return ABSTAIN\n    politics = r\"\\b(?:protest\\w*|demonstrat\\w*|sanctions?|refugees?|asylum|diplomat\\w*|talks|summits?|president\\w*|prime minister|minister\\w*|government\\w*|nuclear|treaty|embass\\w*|elections?|troops|military|war|boycott\\w*|politics|political)\\b\"\n    disaster = r\"\\b(?:earthquake\\w*|disaster\\w*|victims?|humanitarian|relief|killed|attacks?|crisis|coronavirus|covid\\w*|pandemic|outbreak|disease)\\b\"\n    tech = r\"\\b(?:tweet\\w*|texting|texts?|network\\w*|oversubscri\\w*|broadcast\\w*|tv|television|streaming|internet|wi-?fi|apps?|smartphone\\w*)\\b\"\n    play = r\"\\b(?:scored?|scoring|scores?|goals?|beat|beats|defeated|wins?|won|championship|roster|quarterback|coach\\w*|players?|teams?)\\b\"\n    if re.search(politics, t) and not re.search(play, t):\n        return ABSTAIN\n    if re.search(disaster, t) and not re.search(r\"\\b(?:scored?|goals?|beat|wins?|won|match|game)\\b\", t):\n        return ABSTAIN\n    if re.search(tech, t) and not re.search(r\"\\b(?:scored?|goals?|beat|wins?|won|match|game)\\b\", t):\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_business_companies",
+      "paradigm": "surgery",
+      "rationale": "CEO/创业者遇科技公司或体育机构语境且无财报股权类词则弃权",
+      "code": "def lf_business_companies(text):\n    \"\"\"企业经营和创业。\"\"\"\n    import re\n    t = text.lower()\n    core = r\"\\b(?:ceos?|chief executive|entrepreneurs?|entrepreneurship|small business(?:es)?|business owners?|mergers?|corporate profits)\\b\"\n    if not re.search(core, t):\n        return ABSTAIN\n    biz_fin = r\"\\b(?:earnings|revenue|profits?|stocks?|shares|investors?|wall st(?:reet)?|merger|acquisition|sales|valuation|ipo|quarterly|market share|taxes)\\b\"\n    tech = r\"\\b(?:facebook|google|twitter|apple|microsoft|amazon|silicon valley|tech\\w*|startups?|apps?|software|internet|social media|platform\\w*|algorithm\\w*|smartphone)\\b\"\n    sports = r\"\\b(?:nfl|nba|mlb|nhl|olympic\\w*|super bowl|world series|coach|roster|athlete\\w*|committee)\\b\"\n    if re.search(tech, t) and not re.search(biz_fin, t):\n        return ABSTAIN\n    if re.search(sports, t) and not re.search(biz_fin, t):\n        return ABSTAIN\n    return 2\n"
+    }
+  ]
+}

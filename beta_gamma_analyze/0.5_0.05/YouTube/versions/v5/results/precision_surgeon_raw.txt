@@ -1,0 +1,11 @@
+{
+  "summary": "补强怀旧基线LF的自promo守卫,拦截引流式'check my...'错例",
+  "candidates": [
+    {
+      "action": "modify",
+      "target": "lf_nostalgia_timeframe_ham",
+      "rationale": "扩充通用自我推广守卫:check my/my+频道·作品词/求赞求机会/广告语",
+      "code": "def lf_nostalgia_timeframe_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'(?:https?://|www\\.|\\.com\\b|\\bsubscribe\\b|\\bsub\\s?4\\s?sub\\b|\\bcheck\\s+out\\b|\\bcheck\\s+(?:out\\s+)?my\\b|\\bmy\\b(?:\\s+\\w+)?\\s+(?:covers?|music|channel|videos?|page|content|remix|playlist|upload)\\b|\\bplease\\b|\\bgive\\s+me\\s+a\\s+chance\\b|\\badvertis\\w*|\\bpromot\\w*\\s+my\\b|\\btake\\s+the\\s+time\\s+to\\s+read\\b|\\bseconds?\\s+of\\s+your\\s+life\\b|\\bappreciate\\b[^.!?]{0,20}\\b(?:read\\s+this|time\\s+to\\s+read)\\b)', t):\n        return -1\n    if re.search(r'\\b(?:thumbs?\\s*up|like)\\b[^.!?]{0,40}\\b(?:chance|regret|appreciate)\\b', t):\n        return -1\n    if re.search(r'\\b(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty)\\s+years?\\s+(?:old|ago|since|now|back|passed)\\b', t):\n        return 0\n    if re.search(r'\\b(?:this|that|the)\\s+(?:song|video|music|track)\\s+(?:is|was|has)\\s+(?:now\\s+|already\\s+|soon\\s+)?(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty)\\s+years?', t):\n        return 0\n    if re.search(r'\\b(?:felt|feel)\\s+old\\b', t):\n        return 0\n    if re.search(r'\\b(?:brings?\\s+back|takes?\\s+me\\s+back|brings?\\s+me\\s+back)\\b[^.!?]{0,25}\\b(?:memories|childhood|old\\s+days|past)\\b', t):\n        return 0\n    return -1\n"
+    }
+  ]
+}

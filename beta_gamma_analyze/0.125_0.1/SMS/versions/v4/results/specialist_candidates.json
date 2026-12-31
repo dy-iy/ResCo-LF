@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准ham残差：i'm/just/个人叙述/疑问句；4条ham+1条spam付费性聊天。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_personal_disclosure_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "个人与情感词净分高且无硬垃圾线索时投ham",
+      "code": "def lf_ham_personal_disclosure_balance(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\d{6,}', t):\n        return -1\n    if re.search(r'\\b(www|http|https|per\\s*min|call\\s*now|chat\\s*now|ring\\s*now|txt\\s*now|premium|free\\s*offer|prize|win\\s*cash|urgent|guaranteed)\\b', t):\n        return -1\n    tokens = set(re.findall(r\"[a-z']+\", t))\n    personal = {\"i'm\",\"im\",\"i've\",\"i'll\",\"my\",\"me\",\"you\",\"your\",\"we\",\"us\",\"our\",\"sorry\",\"love\",\"hope\",\"want\",\"need\",\"feel\",\"know\",\"think\",\"going\",\"gonna\",\"wanna\",\"meet\",\"home\",\"work\",\"today\",\"tomorrow\",\"later\",\"happy\",\"good\",\"thanks\",\"thank\",\"please\",\"sure\",\"ok\",\"hey\",\"hi\",\"miss\",\"babe\",\"friend\",\"family\",\"dont\",\"cant\",\"wont\",\"didnt\",\"doesnt\",\"ur\",\"u\",\"wat\",\"like\"}\n    hits = len(tokens & personal)\n    if 'i am' in t:\n        hits += 1\n    if hits >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_im_statement",
+      "paradigm": "pattern",
+      "rationale": "含I'm/I am的私人陈述且无长号码/引流词投ham",
+      "code": "def lf_ham_im_statement(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\d{6,}', t):\n        return -1\n    if re.search(r'\\b(www|http|https|call\\s*now|chat\\s*now|ring\\s*now|txt\\s*now|per\\s*min|premium|free\\s*offer|prize|win\\s*cash|urgent)\\b', t):\n        return -1\n    if (\"i'm\" in t) or (\"i am\" in t) or re.search(r'\\bim\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_just_social",
+      "paradigm": "pattern",
+      "rationale": "just+认知/社交动词且无硬垃圾线索投ham",
+      "code": "def lf_ham_just_social(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\d{6,}', t):\n        return -1\n    if re.search(r'\\b(www|http|https|call\\s*now|chat\\s*now|ring\\s*now|txt\\s*now|per\\s*min|premium|free\\s*offer|prize|win\\s*cash|urgent|guaranteed)\\b', t):\n        return -1\n    if re.search(r'\\bjust\\b', t) and re.search(r'\\b(know|like|wat|what|gonna|wanna|im|think|feel|want|need|going|sorry|ok|sure)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_question_personal_nodigit",
+      "paradigm": "structural",
+      "rationale": "带个人代词疑问句且无长号码/推广词投ham",
+      "code": "def lf_ham_question_personal_nodigit(text):\n    import re\n    t = text.lower()\n    if '?' not in t:\n        return -1\n    if re.search(r'\\d{5,}', t):\n        return -1\n    if re.search(r'\\b(www|http|https|call\\s*now|chat\\s*now|ring\\s*now|txt\\s*now|per\\s*min|premium|free\\s*offer|prize|win\\s*cash|urgent)\\b', t):\n        return -1\n    if re.search(r'\\b(you|u|ur|your|me|my|we|us|our|im|i|dont|know|think|sure|ok)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_adult_ring_cost",
+      "paradigm": "pattern",
+      "rationale": "性暗示+拨号/按分钟计费组合投spam",
+      "code": "def lf_spam_adult_ring_cost(text):\n    import re\n    t = text.lower()\n    adult = re.search(r'\\b(explicit\\s+sex|sex\\s+chat|adult\\s+chat|wanna\\s+cum|cum\\s+over|horny|naughty|hot\\s+girls?|live\\s+chat)\\b', t)\n    paid = re.search(r'\\b(ring\\s*\\d{5,}|costs?\\s*\\d+p|per\\s*min|min\\s*more|premium\\s*rate|090\\d{5,}|020\\d{5,})\\b', t)\n    if adult and paid:\n        return 1\n    if re.search(r'\\b(ring\\s*\\d{5,}|090\\d{5,})\\b', t) and re.search(r'\\b(sex|chat|adult|cum|girls?)\\b', t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

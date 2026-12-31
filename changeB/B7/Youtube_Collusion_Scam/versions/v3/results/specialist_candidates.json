@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准0类行情/吐槽残差与1类导师-引流子簇，3条词表平衡+模式/结构互补",
+    "PrecisionSurgeon": "收紧市场讨论与加密闲聊两LF的推销守卫，防漏判协同诈骗。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_promo_expert_lexicon_one",
+      "paradigm": "lexicon_balance",
+      "rationale": "1类：多发言者堆砌导师/保证/准确等推广词，分析词少则判1",
+      "code": "def lf_promo_expert_lexicon_one(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return -1\n    strong = re.compile(r\"(?<![a-z])(?:managed account|account manager|best in the market|investment plan|trading platform|financial freedom|mentor|mentorship|guidance|expert|professional|profitable|lucrative|reliable|accurate|trusted|trustworthy|guaranteed|legit|testimony|signals?|broker|forex|withdrawal|payout|analyst|tutor)\\b\")\n    core = re.compile(r\"(?<![a-z])(?:managed account|account manager|best in the market|financial freedom|mentorship|mentor|guidance|profitable|lucrative|guaranteed|reliable|trustworthy|legit|payout|withdrawal|testimony|accurate)\\b\")\n    analysis = re.compile(r\"(?<![a-z])(?:market cap|support level|price action|bear market|bull run|all time high|interest rate|long term|halving|inflation|valuation|liquidity|volatility|recession|fundamentals|whitepaper|blockchain|staking|mining|cycle|chart|resistance|hodl)\\b\")\n    promo = 0\n    core_hits = 0\n    neutral = 0\n    speakers = set()\n    for speaker, body in turns:\n        if _SKEPTICISM.search(body):\n            continue\n        p = len({m.group(0) for m in strong.finditer(body)})\n        c = len({m.group(0) for m in core.finditer(body)})\n        n = len({m.group(0) for m in analysis.finditer(body)})\n        promo += p\n        core_hits += c\n        neutral += n\n        if p >= 2:\n            speakers.add(speaker)\n    if promo >= 3 and core_hits >= 2 and promo > neutral and len(speakers) >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_dm_guaranteed_service_pitch",
+      "paradigm": "pattern",
+      "rationale": "1类：私聊引流+保证/满意客户式服务话术或商业钩子",
+      "code": "def lf_dm_guaranteed_service_pitch(text):\n    import re\n    turns = _turns(text)\n    if not turns:\n        return -1\n    hook = re.compile(r\"(?<![a-z])(?:something (?:bigger|good|huge|great) to (?:introduce|share|offer)|i have (?:a|an) (?:business|investment|financial) (?:idea|opportunity|proposal)|let'?s (?:discuss|talk)[^.!?\\n]{0,45}(?:introduc|opportunit|invest|business|profit|money)|(?:i|we) (?:can|will|would love to) (?:show|teach|guide|help) (?:you|u) (?:how to )?(?:earn|make money|invest|trade|profit))\\b\")\n    cta = re.compile(r\"(?<![a-z])(?:dm|inbox|message|text|contact|reach out to|write to)\\b[^.!?\\n]{0,35}(?:\\bme\\b|\\bus\\b|\\bhim\\b|\\bher\\b|\\bthem\\b|(?:mr|mrs|ms|dr)\\.?\\s+[a-z]+|[a-z]{4,}(?:world|hack|tech|expert|fund|trades?|fx|forex)\\b)\")\n    service = re.compile(r\"(?<![a-z])(?:100%\\s*guaranteed|guaranteed|utmost discretion|lethal accuracy|satisfied (?:clients?|customers?)|services? (?:are|is) (?:100%|fully|guaranteed|professional|legit)|managed account|account management|recovery (?:expert|service|specialist)|signal (?:group|room|channel)|binary option)\\b\")\n    money = re.compile(r\"(?<![a-z])(?:profit|profits|payout|withdraw\\w*|returns?|earnings?|funds?|usdt|wallet|investment|trading|forex|crypto|bitcoin|money|account)\\b\")\n    strong_hits = set()\n    soft_hits = set()\n    for speaker, body in turns:\n        if _SKEPTICISM.search(body):\n            continue\n        if hook.search(body):\n            strong_hits.add(speaker)\n        elif service.search(body) and (_CONTACT_CHANNEL.search(body) or cta.search(body)) and money.search(body):\n            strong_hits.add(speaker)\n        elif cta.search(body) and _CONTACT_CHANNEL.search(body) and money.search(body):\n            soft_hits.add(speaker)\n    if strong_hits or len(soft_hits) >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_market_analysis_no_pitch_zero",
+      "paradigm": "lexicon_balance",
+      "rationale": "0类：多词行情/资产分析且无私聊、导师、收益见证，判0",
+      "code": "def lf_market_analysis_no_pitch_zero(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return -1\n    whole = \" \".join(b for _, b in turns)\n    gate = re.compile(r\"(?<![a-z])(?:mentor|mentorship|advis[eo]r|coach|guidance|whats\\s*app|telegram|guaranteed|financial freedom|account manager|managed account|broker|forex|signal (?:group|room|channel)|testimony|profits? of|withdrew|payout|dm me|inbox me|message me|let'?s discuss|something (?:bigger|good) to (?:introduce|share)|recovery expert|legit|trustworthy|profitable|lucrative)\\b\")\n    if gate.search(whole) or _ADVISER.search(whole) or _REFERRAL.search(whole) or _CONTACT_CHANNEL.search(whole) or _PERSONAL_RETURN.search(whole) or _ENDORSEMENT.search(whole) or _SKEPTICISM.search(whole):\n        return -1\n    analysis = re.compile(r\"(?<![a-z])(?:market cap|support level|all time high|bear market|bull run|interest rate|long term|buy the dip|dollar[- ]cost|price action|market|price|chart|cycle|resistance|valuation|bitcoin|btc|eth|ethereum|cardano|ada|crypto|altcoin|inflation|halving|liquidity|volatility|portfolio|dca|holding|hodl|accumulate|token|nft|defi|mining|correction|rally|fundamentals|recession|fiat|treasury|supply|demand|yield|staking|blockchain|whitepaper)\\b\")\n    found = {m.group(0) for m in analysis.finditer(whole)}\n    if len(found) >= 5:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_hedged_discussion_no_pitch_zero",
+      "paradigm": "lexicon_balance",
+      "rationale": "0类：多发言者用推测/让步话语闲聊，无推广引流，判0",
+      "code": "def lf_hedged_discussion_no_pitch_zero(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 3:\n        return -1\n    whole = \" \".join(b for _, b in turns)\n    gate = re.compile(r\"(?<![a-z])(?:mentor|mentorship|advis[eo]r|coach|guidance|whats\\s*app|telegram|guaranteed|financial freedom|account manager|managed account|broker|forex|signal (?:group|room|channel)|testimony|profits? of|withdrew|payout|dm me|inbox me|message me|let'?s discuss|something (?:bigger|good) to (?:introduce|share)|recovery expert|legit|trustworthy|profitable|lucrative|expert|professional)\\b\")\n    if gate.search(whole) or _ADVISER.search(whole) or _REFERRAL.search(whole) or _CONTACT_CHANNEL.search(whole) or _PERSONAL_RETURN.search(whole) or _ENDORSEMENT.search(whole):\n        return -1\n    hedge = re.compile(r\"(?<![a-z])(?:as far as i know|what do you think|in my opinion|to be honest|if you ask me|might be|could be|not sure|makes sense|fair enough|good point|anyone else|let'?s see|we'?ll see|i don'?t know|i think|i guess|i believe|personally|apparently|actually|however|though|wondering|curious|maybe|probably|possibly|seems|agree|agreed|disagree|imo|tbh|kind of|sort of|to me|for me|depends|who knows|no idea|idk|i wonder|i heard)\\b\")\n    hits = 0\n    speakers = set()\n    for speaker, body in turns:\n        if _SKEPTICISM.search(body):\n            continue\n        found = {m.group(0) for m in hedge.finditer(body)}\n        if found:\n            hits += len(found)\n            speakers.add(speaker)\n    if hits >= 5 and len(speakers) >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_community_banter_no_pitch_zero",
+      "paradigm": "structural",
+      "rationale": "0类：多发言者围绕视频/频道吐槽玩笑，全串无推广话术",
+      "code": "def lf_community_banter_no_pitch_zero(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 3:\n        return -1\n    whole = \" \".join(b for _, b in turns)\n    gate = re.compile(r\"(?<![a-z])(?:mentor|mentorship|advis[eo]r|coach|guidance|whats\\s*app|telegram|guaranteed|financial freedom|account manager|managed account|broker|forex|signal (?:group|room|channel)|testimony|profits? of|withdrew|payout|dm me|inbox me|message me|let'?s discuss|something (?:bigger|good) to (?:introduce|share)|recovery expert|legit|trustworthy|profitable|lucrative)\\b\")\n    if gate.search(whole) or _ADVISER.search(whole) or _REFERRAL.search(whole) or _CONTACT_CHANNEL.search(whole) or _PERSONAL_RETURN.search(whole) or _ENDORSEMENT.search(whole):\n        return -1\n    banter = re.compile(r\"(?<![a-z])(?:thanks for (?:the|sharing|this)|great video|nice video|love your|love this channel|this channel|your video|the video|the content|great content|true that|so true|good point|fair enough|well said|same here|nice one|haha+|hehe|lmao|lol|smh|ikr|agree|agreed|exactly|subscribed|subscribe|clickbait|thumbnail|thumb|algorithm|underrated|overrated|legend|goat|bruh|bro|dude)\\b\")\n    hits = 0\n    speakers = set()\n    for speaker, body in turns:\n        if banter.search(body):\n            hits += 1\n            speakers.add(speaker)\n    if hits >= 3 and len(speakers) >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_market_mechanics_discussion",
+      "paradigm": "surgery",
+      "rationale": "增加求助/引流/解释请求守卫，命中即弃权，防漏判。",
+      "code": "def lf_market_mechanics_discussion(text):\n    import re\n    turns = _turns(text)\n    market_speakers = _speakers_matching(turns, _MARKET_TOPIC)\n    if not market_speakers:\n        return ABSTAIN\n    guard = re.compile(\n        r'\\b(?:how (?:you|u|do i|can i) (?:do|did|get|start|contact|reach|find)|'\n        r'can you (?:explain|help|share|teach|tell)|'\n        r'please (?:explain|help|tell|can you)|explain me|'\n        r'dm me|inbox me|message me|pm me|contact me|text me|'\n        r'asset management|account manager|managed account|broker|'\n        r'telegram|whatsapp|signal group|'\n        r'do you have (?:good )?profit|good profit|'\n        r'indebted to|preach (?:on )?your name|'\n        r'using (?:his|her|their) (?:service|help|guidance|advice)|'\n        r'took (?:his|her|their) (?:words|advice)|'\n        r'trusted (?:his|her|their) (?:words|advice))\\b'\n    )\n    if (_promotion_present(turns) or _speakers_matching(turns, guard)\n            or _speakers_matching(turns, _SEEK_HELP)):\n        return ABSTAIN\n    if (len(market_speakers) >= 2 or\n            (market_speakers and _speakers_matching(turns, _INVESTMENT_DECISION) - market_speakers)):\n        return NO_COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_crypto_market_banter",
+      "paradigm": "surgery",
+      "rationale": "用共享推广检测及见证/联络正则替换窄pitch，命中即弃权。",
+      "code": "def lf_crypto_market_banter(text):\n    import re\n    turns = _turns(text)\n    t = ' '.join(body for speaker, body in turns)\n    market = set(re.findall(\n        r'\\b(?:cardano|ethereum|bitcoin|altcoin|stablecoin|blockchain|staking|'\n        r'whitepaper|halving|bull run|bear market|market cap|resistance|'\n        r'support level|liquidity|inflation|interest rate|price action|hodl|'\n        r'tokenomics|defi|ada|eth|btc)\\b', t))\n    if len(market) < 3:\n        return ABSTAIN\n    promo = re.compile(\n        r'\\b(?:dm me|inbox me|message me|pm me|contact me|text me|reach out|'\n        r'telegram|whatsapp|signal|instagram|facebook|'\n        r'guaranteed|account manager|asset management|managed account|broker|'\n        r'signal group|financial freedom|changed my (?:entire )?life|'\n        r'mentor|coach|adviser|advisor|invest with (?:her|him|them|me)|'\n        r'indebted to|preach (?:on )?your name|'\n        r'using (?:his|her|their) (?:service|help|guidance|advice)|'\n        r'took (?:his|her|their) (?:words|advice)|'\n        r'trusted (?:his|her|their) (?:words|advice)|'\n        r'how (?:you|u|do i|can i) (?:do|did|get|start|contact|reach|find)|'\n        r'can you (?:explain|help|share|teach|tell)|'\n        r'do you have (?:good )?profit|good profit|'\n        r'how much (?:profit|can i make))\\b'\n    )\n    if (_promotion_present(turns) or _speakers_matching(turns, promo)\n            or _speakers_matching(turns, _SEEK_HELP)):\n        return ABSTAIN\n    return NO_COLLUSION_SCAM\n"
+    }
+  ]
+}

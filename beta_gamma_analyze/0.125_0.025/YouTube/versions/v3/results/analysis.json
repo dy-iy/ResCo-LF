@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 覆盖ham短评论/怀旧song-years与spam无链check out、求赞长文、社媒CTA链接。；PrecisionSurgeon: lf_video_opinion 收紧订阅/评论诱导守卫，避免把“sub me”或“like this comment”当作真实评价",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_short_nonpromo_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "极短且无推广/链接线索的感叹重复评论判正常。"
+    },
+    {
+      "action": "add",
+      "target": "lf_checkout_cta_shout_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "补无链接的check out自我推广与全大写短喊话。"
+    },
+    {
+      "action": "add",
+      "target": "lf_comment_begging_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "瞄准求赞、求订阅、自称没钱推广的长篇乞求评论。"
+    },
+    {
+      "action": "add",
+      "target": "lf_nostalgia_song_balance_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "用年限/怀旧+歌曲音乐线索识别正常怀旧评论。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_video_opinion",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "补充词形变体与评论诱导模式守卫，排除“sub me”“like this comment”类引流评价"
+    }
+  ]
+}

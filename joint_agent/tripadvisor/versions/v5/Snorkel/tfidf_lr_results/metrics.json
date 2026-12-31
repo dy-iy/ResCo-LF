@@ -1,0 +1,158 @@
+{
+  "lf_version": "v5",
+  "aggregator": "Snorkel",
+  "model": "tfidf_logistic_regression",
+  "train": {
+    "total": 12815,
+    "used": 11282,
+    "abstained_removed": 1533,
+    "0": 1617,
+    "1": 9665
+  },
+  "config": {
+    "sklearn_version": "1.7.2",
+    "vectorizer": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 100000,
+      "sublinear_tf": true,
+      "vocabulary_size": 100000
+    },
+    "logistic_regression": {
+      "C": 10.0,
+      "solver": "liblinear",
+      "max_iter": 2000,
+      "random_state": 42,
+      "class_weight": null
+    },
+    "training_target": "non-abstained train hard weak_label",
+    "selection": "valid positive F1; ties use first C",
+    "prediction": "argmax; no abstention",
+    "class_order": [
+      "0",
+      "1"
+    ],
+    "upstream_label_model": {
+      "library": "snorkel",
+      "version": "0.10.0",
+      "device": "cpu",
+      "n_epochs": 500,
+      "seed": 42,
+      "fit_split": "train",
+      "gold_used_for_fit": true,
+      "train_gold_used_for_fit": false,
+      "test_gold_used_for_fit": false,
+      "validation_gold_usage": "class_balance_only",
+      "class_balance_source": "valid",
+      "class_balance_sample_count": 1830,
+      "class_balance_class_counts": {
+        "0": 321,
+        "1": 1509
+      },
+      "class_balance": [
+        0.17540983606557378,
+        0.8245901639344262
+      ],
+      "probability_class_order": [
+        "0",
+        "1"
+      ]
+    }
+  },
+  "tuning": [
+    {
+      "C": 0.1,
+      "selection_score": 0.903863432165319,
+      "macro_f1": 0.4519317160826595,
+      "accuracy": 0.8245901639344262
+    },
+    {
+      "C": 1.0,
+      "selection_score": 0.9384328358208955,
+      "macro_f1": 0.7462434449374749,
+      "accuracy": 0.8918032786885246
+    },
+    {
+      "C": 10.0,
+      "selection_score": 0.9582403570290086,
+      "macro_f1": 0.8538811727783666,
+      "accuracy": 0.928415300546448
+    }
+  ],
+  "valid": {
+    "n_samples": 1830,
+    "accuracy": 0.928415300546448,
+    "0": {
+      "support": 321,
+      "precision": 0.9702970297029703,
+      "recall": 0.6105919003115264,
+      "f1": 0.7495219885277247
+    },
+    "1": {
+      "support": 1509,
+      "precision": 0.9232186732186732,
+      "recall": 0.9960238568588469,
+      "f1": 0.9582403570290086
+    },
+    "macro_f1": 0.8538811727783666,
+    "confusion_matrix": [
+      [
+        196,
+        125
+      ],
+      [
+        6,
+        1503
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 3662,
+    "accuracy": 0.9309120699071546,
+    "0": {
+      "support": 643,
+      "precision": 0.9826732673267327,
+      "recall": 0.6174183514774495,
+      "f1": 0.7583572110792741
+    },
+    "1": {
+      "support": 3019,
+      "precision": 0.9244935543278084,
+      "recall": 0.9976813514408744,
+      "f1": 0.9596941213955711
+    },
+    "macro_f1": 0.8590256662374226,
+    "confusion_matrix": [
+      [
+        397,
+        246
+      ],
+      [
+        7,
+        3012
+      ]
+    ]
+  },
+  "input_sha256": {
+    "versions/v5/Snorkel/weak_labels.csv": "caeb8e519fafccc01c092e8d9e405320d1b20c923ecf72da01013244b7159ebe",
+    "versions/v5/Snorkel/metrics.json": "0a498f6dfbc93d9db96f97211f9f3ad1b57ea87fc7a2ee35cdee0632720111c9",
+    "versions/v5/lfs.py": "46bbe05f64b27bd75c2ad6b01f6d8056839ac3756bfc27f901e2413e7831134b",
+    "data/split.json": "5660246bf05c1818b39b17a858f9cf0be27e522a4ab62799a913888fff32bfb2",
+    "data/train.csv": "2a7f36967225ca1c47824187266b3dab6d917fd8f342ffc8da88a3fb01ecaf88",
+    "data/valid.csv": "91e51b9da0ea83d7b1d481ec1e95dd99c1e673cb64869b30b24dc1aed9e90476",
+    "data/test.csv": "34fbbef83dbfc4824fe193a999b75f8b7d27567e49f9a1270d1d06b95c84ecf8"
+  },
+  "status": "completed",
+  "source_csv_sha256": {
+    "train": "2a7f36967225ca1c47824187266b3dab6d917fd8f342ffc8da88a3fb01ecaf88",
+    "valid": "a9579a3d9b3ea3c6e43ca8cd25bed28e9af7e284fc2471c436882e7752a665c2",
+    "test": "8e0f41b178009de9bdadbdc5825ce31b8c7b4ae4f670a969ed34e5d511af512c"
+  },
+  "label_mapping": {
+    "0": "negative",
+    "1": "positive"
+  }
+}

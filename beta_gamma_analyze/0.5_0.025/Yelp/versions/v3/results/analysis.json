@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补齐负面中庸评价、混合长评与长评纠纷3条，正向短评与收尾词典2条，主用对比加权词典；PrecisionSurgeon: 三LF均保留，改用通用语境守卫收紧边界，减少误伤与情感反转。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_mediocrity_phrase",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "中庸/未达预期短语直指负面，覆盖just ok类残差"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_short_enthusiasm",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "短评强正面词+感叹号，先排除否定与中庸/转折"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_structural_complaint",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "长评服务纠纷叙事：摩擦线索计数+强负面+疑问/转折/金额"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_contrast_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "收尾段正面加权词典，净正明显才投票，补正向长评"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_lexicon_weighted",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "扩充负面词、否定计数与末段负向守卫。"
+    }
+  ]
+}

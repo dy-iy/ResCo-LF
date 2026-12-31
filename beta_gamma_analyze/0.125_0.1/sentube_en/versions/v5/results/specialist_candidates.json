@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准non-spam残差簇：车评对比、短设备聊、评价净极性、长推理、正面热情，共5条互补新LF。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_vehicle_comparative_context",
+      "paradigm": "pattern",
+      "rationale": "车辆语境加比较或拥有表述判非垃圾，排除赠品链接",
+      "code": "def lf_vehicle_comparative_context(text):\n    import re\n    if not text:\n        return -1\n    t = text.lower()\n    if len(t) > 600:\n        return -1\n    if re.search(r\"giveaway|\\bfree\\b|http|www\\.|subscribe|click here|link in|promo|prize|bonus|telegram|whatsapp|\\bwin\\b|winner|check out my\", t):\n        return -1\n    if not re.search(r\"\\b(?:car|cars|sedan|supercar|suv|engine|horsepower|suspension|gearbox|transmission|wheels|tires|tyres|brakes|turbo|v6|v8|mpg|drive|drives|driving|drove|exhaust|chassis|detailing|hatchback|coupe)\\b\", t):\n        return -1\n    if not re.search(r\"\\b(?:better than|worse than|faster than|slower than|compared to|versus|vs|prefer|rather have|rather than|beats|wins|not as good|way better|much better|way faster|handles|feels like|i drive|i own|my car|i had|i have a|i've had)\\b\", t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_device_model_short_chat",
+      "paradigm": "pattern",
+      "rationale": "短文本含设备型号词且无引流词，判非垃圾",
+      "code": "def lf_device_model_short_chat(text):\n    import re\n    if not text:\n        return -1\n    t = text.lower().strip()\n    if len(t) > 80 or len(t.split()) > 14:\n        return -1\n    if re.search(r\"giveaway|\\bfree\\b|http|www\\.|subscribe|click|link|prize|promo|telegram|whatsapp|follow|channel|\\bwin\\b|offer\", t):\n        return -1\n    if not re.search(r\"\\b(?:ipad|iphone|tablet|macbook|laptop|galaxy|nexus|kindle|android|ios|surface|chromebook|smartphone|imac|airpods)\\b\", t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_product_value_eval_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "净正产品评价，转折后加权，至少两线索",
+      "code": "def lf_product_value_eval_balance(text):\n    import re\n    if not text:\n        return -1\n    t = text.lower()\n    if len(t) < 35:\n        return -1\n    if re.search(r\"giveaway|http|www\\.|subscribe|\\bwin\\b|winner|prize|promo|telegram|whatsapp|link in|click here|bonus|\\bfree\\b\", t):\n        return -1\n    pos_re = r\"\\b(?:worth (?:it|the|buying|getting)|good value|great value|well built|feels solid|looks (?:great|good|nice)|sounds (?:great|good)|runs well|high quality|love (?:it|the|this)|very good|really good|pretty good|great (?:car|device|video|phone|tablet|product)|nice design|good design|reliable|comfortable|smooth|underrated|impressive|recommend(?:ed)?|well made|top notch)\\b\"\n    neg_re = r\"\\b(?:not worth|bad value|poorly built|feels cheap|looks (?:bad|cheap|ugly)|sounds bad|low quality|hate (?:it|the|this)|very bad|really bad|pretty bad|worst|ugly|boring|disappointing|overpriced|waste of|regret|unreliable|uncomfortable|too slow|no thanks|poorly made)\\b\"\n    pos_hits = len(re.findall(pos_re, t))\n    neg_hits = len(re.findall(neg_re, t))\n    if pos_hits + neg_hits < 2:\n        return -1\n    score = pos_hits - neg_hits\n    idxs = [m.start() for m in re.finditer(r\"\\b(?:but|however|although|though|overall|in the end|to be honest)\\b\", t)]\n    if idxs:\n        tail = t[max(idxs):]\n        score += len(re.findall(pos_re, tail)) - len(re.findall(neg_re, tail))\n    if score >= 2 and neg_hits <= pos_hits:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_reasoning_comment_long",
+      "paradigm": "structural",
+      "rationale": "长文本含推理或观点线索且无推广结构，判非垃圾",
+      "code": "def lf_reasoning_comment_long(text):\n    import re\n    if not text:\n        return -1\n    t = text.lower()\n    if len(t) < 140:\n        return -1\n    if re.search(r\"http|www\\.|giveaway|telegram|whatsapp|subscribe|promo|prize|bonus|link in|click here|\\bfree\\b\", t):\n        return -1\n    cues = (\"i think\", \"i'm pretty sure\", \"most people\", \"if you\", \"if someone\", \"in my opinion\", \"to be honest\", \"honestly\", \"the fact that\", \"that's why\", \"because\", \"i don't think\", \"people who\", \"you have to\", \"it depends\", \"depends on\", \"at least\", \"i'd rather\", \"i would rather\", \"i'm not sure\")\n    for c in cues:\n        if c in t:\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_positive_enthusiasm_no_spam",
+      "paradigm": "pattern",
+      "rationale": "正面热情评价且无赠品链接激励，判非垃圾",
+      "code": "def lf_positive_enthusiasm_no_spam(text):\n    import re\n    if not text:\n        return -1\n    t = text.lower()\n    if len(t) > 140:\n        return -1\n    if re.search(r\"giveaway|http|www\\.|subscribe|\\bwin\\b|winner|prize|promo|telegram|whatsapp|link in|click here|bonus|\\bfree\\b|\\bcode\\b|channel|check out|offer|discount\", t):\n        return -1\n    if re.search(r\"\\b(?:amazing|awesome|beautiful|gorgeous|stunning|perfect|lovely|so cool|so good|looks great|looks awesome|looks amazing|nice ride|nice car|nice design|sick|dope|epic|fantastic|incredible|masterpiece)\\b\", t):\n        return 0\n    return -1\n"
+    }
+  ]
+}

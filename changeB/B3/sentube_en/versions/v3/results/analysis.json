@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 3条补non-spam(极性平衡/讨论提问/口语吐槽)，2条补spam(混淆链接/中奖自述)；PrecisionSurgeon: 收紧问题LF并删除低精度LF",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_obfuscated_link_lure",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "混淆域名/短链含引流语境，精准捕spam"
+    },
+    {
+      "action": "modify",
+      "target": "lf_feature_question",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "加入广告/链接/免费等促销词排除，避免误报"
+    },
+    {
+      "action": "add",
+      "target": "lf_informal_banter_reaction",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "口语吐槽/感叹与直接称呼，覆盖闲聊簇"
+    }
+  ]
+}

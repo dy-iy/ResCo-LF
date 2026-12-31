@@ -1,0 +1,17 @@
+{
+  "summary": "收紧检索推广与频道推广的触发边界，补充语境守卫，避免日常对话误伤",
+  "candidates": [
+    {
+      "action": "modify",
+      "target": "lf_google_search_pitch",
+      "rationale": "弱短语需与导流/促销共现，排除询问、否定和叙事语境",
+      "code": "def lf_google_search_pitch(text):\n    import re\n    t = text.lower().replace(\"\\ufeff\", \"\")\n    strong = r\"(?:for more info(?:rmation)?|for more details|visit the website|check out the website|purchase online|buy online|order online|make money online|cash fortune|rapid cash|work from home|financial freedom|on (?:their|his|her|my) website|https?://|www\\.)\"\n    if re.search(strong, t):\n        if re.search(r\"\\b(?:not|never|don't|do not)\\b[^.!?]{0,30}(?:for more info|for more details|visit the website|purchase online|buy online|order online)\", t):\n            return ABSTAIN\n        return 1\n    weak = r\"(?:\\bgoogle search\\b|\\bsearch for it\\b|\\bsearch it up\\b|\\blook it up\\b|\\bget rich\\b|\\ba lot of money\\b|\\bgreat amount of money\\b)\"\n    if re.search(weak, t):\n        if re.search(r\"(?:https?://|www\\.|\\.(?:com|net|info|ly)\\b|\\b(?:click|check out|visit|copy|subscribe|please)\\b|\\b(?:make|earn|save)\\s+money\\b|\\b(?:discount|offer|deal|coupon|free)\\b)\", t):\n            if re.search(r\"\\b(?:i (?:can't|cannot|couldn't|could not|tried|found|lost)|can't seem|not able|no idea|not sure|where (?:is|are|to)|how to|commercials?|ads?|advertising|rhetorical|literally|joke|sarcasm)\\b\", t):\n                return ABSTAIN\n            return 1\n    return ABSTAIN\n"
+    },
+    {
+      "action": "modify",
+      "target": "lf_channel_promotion",
+      "rationale": "扩展推广动作词并补充否定/转述守卫，保持自宣识别",
+      "code": "def lf_channel_promotion(text):\n    import re\n    t = text.lower().replace(\"\\ufeff\", \"\")\n    if not re.search(r\"\\b(?:check out|visit|subscribe to|watch|see)\\s+(?:my|our)\\s+(?:new\\s+)?(?:channel|videos?|content|page)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:telling|told|tell|said|asking|asked|someone|people|they)\\b[^.!?]{0,80}\\b(?:watch|check out|visit|subscribe to|see)\\s+(?:my|our)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"(?:https?://|www\\.|\\.(?:com|info|net|ly|co)\\b|\\bsubscribe\\b|\\btop comments\\b|\\blike this comment\\b|\\bgiveaway\\b|\\bfree\\b|\\bclick\\b|\\bplease\\b|\\bthx\\b|\\bthanks\\b)\", t):\n        if re.search(r\"\\b(?:don't|do not|never|stop|avoid)\\b[^.!?]{0,30}\\b(?:subscribe|check out|visit)\\b\", t):\n            return ABSTAIN\n        return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准负类服务态度/账单与终段判决残差，混用lexicon_balance与模式规则，兼顾正类终段肯定与忠诚复购。",
+    "PrecisionSurgeon": "三个高覆盖LF加负面强守卫，收紧局部/双重否定误触。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_staff_attitude_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "负类服务态度与等候/忽视，终段加权净负",
+      "code": "def lf_neg_staff_attitude_balance(text):\n    t = text.lower()\n    n = len(t)\n    tail = t[int(n * 0.65):]\n    marks = [t.rfind(x) for x in [\" but \", \" however\", \" unfortunately\", \" although\", \" though\", \" yet \"]]\n    cut = max(marks)\n    focus = t[cut:] if cut >= 0 else tail\n    neg = [\"terrible\", \"horrible\", \"awful\", \"worst\", \"rude\", \"unfriendly\", \"bad service\", \"poor service\", \"ignored us\", \"never came\", \"argued with me\", \"not helpful\", \"didn't care\", \"did not care\", \"hate\", \"uncomfortable\", \"disappointing\", \"disappointed\", \"mediocre\", \"overpriced\", \"not worth\", \"never return\", \"never coming back\", \"won't be back\", \"will not be back\", \"lost our business\", \"not good\"]\n    pos = [\"great\", \"good\", \"nice\", \"friendly\", \"helpful\", \"love\", \"loved\", \"delicious\", \"amazing\", \"awesome\", \"excellent\", \"best\", \"recommend\", \"happy\", \"pleasant\", \"enjoyed\", \"fantastic\", \"perfect\"]\n    neg_all = sum(t.count(w) for w in neg)\n    pos_all = sum(t.count(w) for w in pos)\n    neg_focus = sum(focus.count(w) for w in neg)\n    pos_focus = sum(focus.count(w) for w in pos)\n    score = neg_all - pos_all + 2 * (neg_focus - pos_focus)\n    if neg_all + neg_focus >= 3 and score >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_final_verdict_shift",
+      "paradigm": "lexicon_balance",
+      "rationale": "长文转折后最终否定判决，覆盖先扬后抑",
+      "code": "def lf_neg_final_verdict_shift(text):\n    t = text.lower()\n    n = len(t)\n    start = int(n * 0.65)\n    marks = [t.rfind(x) for x in [\" but \", \" however\", \" unfortunately\", \" although\", \" though\", \" yet \"] if t.rfind(x) >= int(n * 0.5)]\n    cut = max(marks) if marks else start\n    focus = t[cut:] if cut >= start else t[start:]\n    neg_focus_terms = [\"not recommend\", \"do not recommend\", \"cannot recommend\", \"won't be back\", \"will not be back\", \"never return\", \"never coming back\", \"not going back\", \"find another\", \"find a different\", \"take my business\", \"lost my business\", \"save your money\", \"not worth\", \"bad experience\", \"poor experience\", \"disappointing\", \"disappointed\", \"overall bad\", \"all in all bad\", \"unfortunately\", \"mediocre\", \"would avoid\", \"avoid this\"]\n    pos_focus_terms = [\"great\", \"good\", \"love\", \"loved\", \"delicious\", \"friendly\", \"recommend\", \"happy\", \"best\", \"excellent\", \"amazing\", \"worth it\", \"will return\", \"be back\", \"enjoyed\"]\n    neg_f = sum(focus.count(w) for w in neg_focus_terms)\n    pos_f = sum(focus.count(w) for w in pos_focus_terms)\n    neg_all = sum(t.count(w) for w in neg_focus_terms)\n    if neg_f >= 1 and neg_f > pos_f and (neg_all >= 2 or \"not recommend\" in focus or \"never return\" in focus or \"won't be back\" in focus):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_billing_policy_pattern",
+      "paradigm": "pattern",
+      "rationale": "账单/退款/政策争议模式，补齐负类账单残差",
+      "code": "def lf_neg_billing_policy_pattern(text):\n    import re\n    t = text.lower()\n    pats = [r\"overcharg\", r\"double[- ]charg\", r\"charg(?:ed|ing) (?:me|us) (?:twice|wrong|again|extra)\", r\"unfair (?:charge|billing|policy|fee)\", r\"billing (?:issue|problem|error|dispute)\", r\"refund (?:was )?(?:never|denied|refused)\", r\"refused (?:to refund|to honor|to fix|to return)\", r\"wouldn't honor\", r\"would not honor\", r\"won't honor\", r\"hidden (?:fee|charge)\", r\"closed (?:without|early) (?:notice|unexpectedly)\", r\"for lease\"]\n    for p in pats:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_final_affirm_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "正类终段肯定，容忍小瑕疵但净正向",
+      "code": "def lf_pos_final_affirm_lexicon(text):\n    t = text.lower()\n    n = len(t)\n    start = int(n * 0.60)\n    marks = [t.rfind(x) for x in [\" but \", \" however\", \" although\", \" though\", \" yet \", \" overall\", \" all in all\"] if t.rfind(x) >= start]\n    cut = max(marks) if marks else start\n    focus = t[cut:] if cut >= start else t[start:]\n    pos = [\"great\", \"delicious\", \"love\", \"loved\", \"friendly\", \"awesome\", \"amazing\", \"enjoyed\", \"fun\", \"favorite\", \"definitely\", \"recommend\", \"happy\", \"good\", \"nice\", \"excellent\", \"best\", \"perfect\", \"pleasant\", \"quick\", \"worth it\", \"will be back\", \"will return\", \"go back\", \"glad\"]\n    neg = [\"bad\", \"horrible\", \"worst\", \"terrible\", \"rude\", \"slow\", \"waited\", \"disappointing\", \"disappointed\", \"overpriced\", \"not good\", \"mediocre\", \"awful\", \"poor\", \"problem\", \"issue\", \"unfortunately\", \"never return\", \"won't be back\"]\n    pos_all = sum(t.count(w) for w in pos)\n    neg_all = sum(t.count(w) for w in neg)\n    pos_focus = sum(focus.count(w) for w in pos)\n    neg_focus = sum(focus.count(w) for w in neg)\n    score = pos_all - neg_all + 2 * (pos_focus - neg_focus)\n    if pos_focus >= 2 and pos_all >= 3 and score >= 4 and pos_focus > neg_focus:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_loyal_repeat_pattern",
+      "paradigm": "pattern",
+      "rationale": "复购忠诚与常客赞语模式，覆盖正类老客",
+      "code": "def lf_pos_loyal_repeat_pattern(text):\n    import re\n    t = text.lower()\n    loyalty = [r\"been (?:coming|going) here (?:for|since)\", r\"regular (?:customer|here|s)\", r\"my go[- ]to\", r\"never (?:had a bad|been disappointed|disappointed)\", r\"always (?:great|good|fresh|friendly|consistent|delicious)\", r\"keep up the good work\", r\"my favorite (?:place|spot|restaurant|store)\", r\"look forward to (?:coming|returning|my next|our next)\", r\"have been a (?:customer|fan)\", r\"long time (?:customer|fan)\"]\n    good = [r\"\\bgreat\\b\", r\"\\bgood\\b\", r\"\\bdelicious\\b\", r\"\\bfriendly\\b\", r\"\\blove\\b\", r\"\\bamazing\\b\", r\"\\bexcellent\\b\", r\"\\bawesome\\b\"]\n    if any(re.search(p, t) for p in loyalty) and any(re.search(p, t) for p in good):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_lexicon_weighted",
+      "paradigm": "surgery",
+      "rationale": "加整体强负面守卫与转折后负面抑制，防局部正词误判。",
+      "code": "def lf_pos_lexicon_weighted(text):\n    import re\n    t = text.lower().replace('’', \"'\")\n    if re.search(r\"(?:won'?t|will not|never)\\s+(?:be\\s+)?(?:coming|going|returning|return|back)|never\\s+(?:\\w+\\s+){0,3}(?:go|come|return|be)\\s+back|stay away|no stars|negative stars|last choice|not taste|not distinctive|getting annoyed\", t):\n        return -1\n    pos = ['delicious', 'amazing', 'friendly', 'love', 'loved', 'excellent', 'fantastic', 'perfect', 'awesome', 'fresh', 'tasty', 'helpful', 'best', 'wonderful', 'attentive', 'recommend', 'favorite', 'impressed', 'generous', 'great', 'good', 'enjoyed', 'pleasant', 'accommodating', 'knowledgeable']\n    neg = ['worst', 'terrible', 'awful', 'rude', 'disgusting', 'horrible', 'inedible', 'never again', 'not worth', 'overpriced', 'bland', 'soggy', 'disappoint', 'gross', 'nasty', 'unacceptable', 'refund', 'waste', 'unprofessional', 'closed minded', \"won't be back\", \"won't return\", 'not going back', 'poorly', 'annoyed', 'last choice', 'not taste', 'not distinctive']\n    if re.search(r\"\\b(?:one|[0-3])\\s*stars?\\s+(?:for|to)\\b\", t) or re.search(r\"-\\s?[1-4]\\s*stars?\\b\", t):\n        return -1\n    neg_hits = 0\n    for w in neg:\n        neg_hits += len(re.findall(r\"\\b\" + re.escape(w), t))\n    negators = r\"(?:\\bnot|\\w+n'?t|\\bnever|\\bno longer|\\bhardly|\\bnothing)\\s*$\"\n    pos_hits = 0\n    for w in pos:\n        for m in re.finditer(r\"\\b\" + re.escape(w) + r\"\\b\", t):\n            before = t[max(0, m.start() - 24):m.start()]\n            after = t[m.end():m.end() + 24]\n            if re.search(negators, before):\n                neg_hits += 1\n                continue\n            if re.search(r\"\\bas\\s*$\", before) and re.match(r\"\\s+as\\b\", after):\n                neg_hits += 1\n                continue\n            pos_hits += 1\n    tail = t[int(len(t) * 0.62):]\n    tp = 0\n    tn = 0\n    for w in pos:\n        tp += len(re.findall(r\"\\b\" + re.escape(w) + r\"\\b\", tail))\n    for w in neg:\n        tn += len(re.findall(r\"\\b\" + re.escape(w), tail))\n    score = (pos_hits - neg_hits) + (tp - tn)\n    if pos_hits >= 4 and neg_hits == 0 and tn == 0 and score >= 6 and not re.search(r\"\\b(?:but|though|however|although|yet)\\b[^.]{0,80}\\b(?:not|no|won'?t|never|disappoint|bland|annoyed|last choice)\\b\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_neg_dismissal_pattern",
+      "paradigm": "surgery",
+      "rationale": "排除局部菜品排除、双重否定正面及整体正面场景。",
+      "code": "def lf_neg_dismissal_pattern(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\bcan'?t recommend\\b[^.]{0,40}\\b(?:highly enough|enough)\\b\", t):\n        return -1\n    if re.search(r\"\\bsteer clear of\\s+(?:the\\s+)?(?:steak|chicken|fish|dish|item|food|drink|menu|pasta|pizza|burger|taco|sushi|salad|soup|dessert)\\b\", t):\n        return -1\n    if re.search(r\"\\bone star off\\b\", t):\n        return -1\n    p = r\"(never again|never coming back|not coming back|won'?t be (?:back|returning)|will not be back|would not (?:go back|return)|wouldn'?t (?:go back|return|recommend)|(?:do not|don'?t) recommend|don'?t waste (?:your )?(?:money|time)|save (?:your )?(?:money|time)|stay away(?:\\s+from\\s+(?:this|the)\\s+(?:place|restaurant|hotel|service|business|company|it|here|them))?|steer clear of (?:this|the)\\s+(?:place|restaurant|hotel|service|business|company|spot|establishment|location|it|here|them)|avoid (?:this place|at all costs)|not worth (?:the |it|your |my )|worst (?:experience|service|meal|food|place|restaurant|burger|pizza)|go somewhere else|eat elsewhere|find (?:a )?better|zero stars|0 stars|one star(?!\\s+off)|waste of (?:money|time)|can'?t recommend)\"\n    if re.search(p, t):\n        pos_words = r\"\\b(?:good|great|excellent|love|loved|awesome|friendly|recommend|favorite|delicious|amazing|perfect|best|tasty)\\b\"\n        neg_words = r\"\\b(?:worst|terrible|awful|rude|disgusting|horrible|waste|unprofessional|inedible|bland|soggy|overpriced)\\b\"\n        pc = len(re.findall(pos_words, t))\n        nc = len(re.findall(neg_words, t))\n        if pc >= 2 and nc <= 1:\n            return -1\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_positive_narrative",
+      "paradigm": "surgery",
+      "rationale": "加尾部/全局强负面守卫，防负面叙事被前段正词拉高。",
+      "code": "def lf_pos_positive_narrative(text):\n    import re\n    t = text.lower()\n    n = len(t)\n    if n < 80:\n        return -1\n    if re.search(r\"(?:won'?t|will not|never)\\s+(?:be\\s+)?(?:coming|going|returning|return|back)|never\\s+(?:\\w+\\s+){0,3}(?:go|come|return|be)\\s+back|stay away|no stars|negative stars|would\\s*n'?t\\s+(?:recommend|suggest|go back|return)|would not\\s+(?:recommend|suggest|go back|return)|never\\s+(?:take|recommend)|don'?t waste|waste of (?:money|time)|worst\\s+(?:experience|service|meal|food|place|restaurant)\", t):\n        return -1\n    for g in [\"not bad\", \"can't wait\", \"cannot wait\", \"worth the wait\", \"no wait\", \"not expensive\", \"not too expensive\", \"slow cooked\", \"slow-cooked\", \"slow roasted\", \"slow-smoked\", \"cold brew\", \"dry rub\"]:\n        t = t.replace(g, \" \")\n    t = t.replace(\"not impressed\", \" disappointed \")\n    pos = ['great', 'delicious', 'amazing', 'awesome', 'favorite', 'tasty', 'fresh', 'friendly', 'love', 'best', 'excellent', 'wonderful', 'fantastic', 'perfect', 'attentive', 'helpful', 'recommend', 'yummy', 'flavorful', 'generous', 'cozy', 'clean', 'consistent', 'impressed', 'phenomenal', 'incredible', 'superb', 'solid', 'delightful']\n    neg = ['bad', 'worst', 'horrible', 'terrible', 'rude', 'dirty', 'overpriced', 'disappoint', 'mediocre', 'poor', 'awful', 'bland', 'soggy', 'stale', 'undercooked', 'burnt', 'expensive', 'waited', 'long wait', 'too long', 'wrong order', 'never again', 'not good', 'not great', 'nothing special', 'not worth', 'waste', 'meh', 'unfortunately']\n    ps = 0\n    for w in pos:\n        ps += t.count(w)\n    ns = 0\n    for w in neg:\n        ns += t.count(w)\n    if ps < 3 or ns >= ps:\n        return -1\n    tail = t[int(n * 0.65):]\n    tp = 0\n    for w in pos:\n        tp += tail.count(w)\n    tn = 0\n    for w in neg:\n        tn += tail.count(w)\n    if tp - tn >= 1 and ps - ns >= 2 and ps >= ns * 2:\n        return 1\n    if ps - ns >= 4 and ns <= 1 and ps >= 4:\n        return 1\n    return -1\n"
+    }
+  ]
+}

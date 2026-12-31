@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准Business与Sports落后类残差：财务语境词汇、并购金额模式、得分数据行、联赛阵容词、科研与HTML标题结构。",
+    "PrecisionSurgeon": "收紧技术/商业语境，排除科技并购误报，世界伤亡加产品/网络守卫。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_corporate_context",
+      "paradigm": "lexicon_balance",
+      "rationale": "Business：财务核心词与公司语境词共现，避免仅靠公司名误判",
+      "code": "def lf_biz_corporate_context(text):\n    t = text.lower()\n    core = (\"shareholder\", \"quarterly\", \"fiscal\", \"revenue\", \"profit\", \"earnings\", \"dividend\", \"nasdaq\", \"nyse\", \"wall street\", \"merger\", \"acquisition\", \"buyout\", \"valuation\", \"chief executive\", \"board of directors\", \"corporate\", \"stock price\", \"stock rose\", \"stock fell\", \"shares rose\", \"shares fell\", \"initial public offering\", \"securities\", \"bankruptcy\", \"creditor\", \"chapter 11\")\n    ctx = (\"company\", \"firm\", \"corporation\", \"inc.\", \"corp.\", \"ltd\", \"billion\", \"million\", \"investors\", \"analyst\", \"market share\", \"ceo\", \"chairman\")\n    c = sum(1 for w in core if w in t)\n    k = sum(1 for w in ctx if w in t)\n    if c >= 1 and c + k >= 3:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_deal_currency",
+      "paradigm": "pattern",
+      "rationale": "Business：并购或交易动词+金额单位+公司实体后缀共现",
+      "code": "def lf_biz_deal_currency(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\$?\\d[\\d.,]*\\s*(?:billion|million|bn|mln)\", t):\n        return -1\n    if not re.search(r\"\\b(?:acquir\\w*|to buy|buys|bought|purchase\\w*|takeover|buyout|merger|merges|stake in|divest\\w*|deal)\\b\", t):\n        return -1\n    if re.search(r\"\\b(?:inc|corp|ltd|group|co|company|firm|bank|fund|holdings)\\b\", t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_statline",
+      "paradigm": "pattern",
+      "rationale": "Sports：数字+points/rebounds等统计行，配比赛语境词",
+      "code": "def lf_sports_statline(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b\\d{1,3}\\s+(?:points|rebounds|assists|blocks|steals|goals|hits|wickets|rbi)\\b\", t):\n        return -1\n    if re.search(r\"\\b(?:rebounds|assists|blocks|quarter|team|game|win|victory|coach|season|center|guard|forward|night|loss|scored)\\b\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_league_roster",
+      "paradigm": "lexicon_balance",
+      "rationale": "Sports：季后赛、阵容、位置词等联赛语篇线索组合",
+      "code": "def lf_sports_league_roster(text):\n    t = text.lower()\n    terms = (\"playoff\", \"playoffs\", \"postseason\", \"roster\", \"draft\", \"quarterback\", \"touchdown\", \"inning\", \"innings\", \"wicket\", \"goalkeeper\", \"striker\", \"midfielder\", \"head coach\", \"pitching\", \"batting\", \"penalty kick\", \"free kick\", \"rebound\", \"assists\", \"lineup\", \"sideline\", \"preseason\", \"regular season\", \"title game\", \"tournament\", \"medal\", \"earned run\")\n    strong = (\"playoff\", \"playoffs\", \"postseason\", \"quarterback\", \"touchdown\", \"wicket\", \"goalkeeper\", \"striker\", \"midfielder\", \"head coach\", \"inning\", \"innings\", \"batting\", \"preseason\", \"tournament\", \"medal\", \"roster\")\n    c = sum(1 for w in terms if w in t)\n    s = sum(1 for w in strong if w in t)\n    if s >= 1 and c >= 2:\n        return 1\n    if c >= 3:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scitech_research_device",
+      "paradigm": "structural",
+      "rationale": "Sci/Tech：HTML标题标记+技术词，或科研与设备词汇簇",
+      "code": "def lf_scitech_research_device(text):\n    import re\n    t = text.lower()\n    head = 1 if (\"&lt;strong&gt;\" in t or \"<strong>\" in t) else 0\n    tech = (\"researcher\", \"researchers\", \"study\", \"journal\", \"university\", \"laboratory\", \"experiment\", \"prototype\", \"device\", \"sensor\", \"chip\", \"robot\", \"genome\", \"telescope\", \"spacecraft\", \"orbit\", \"planet\", \"satellite\", \"wireless\", \"bandwidth\", \"encryption\", \"malware\", \"spam\", \"processor\", \"gadget\", \"console\", \"playstation\", \"xbox\", \"mp3\", \"digital camera\", \"operating system\", \"web site\", \"website\", \"online service\", \"broadband\", \"blog\", \"browser\", \"server\", \"space\")\n    c = sum(1 for w in tech if w in t)\n    if head and c >= 1:\n        return 3\n    if c >= 3:\n        return 3\n    if c >= 2 and re.search(r\"\\b(?:technology|technologies|digital|electronic|technical|science)\\b\", t):\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "paradigm": "surgery",
+      "rationale": "商业财报/交易语境且无技术事件时弃权；保留发布、漏洞等科技语境。",
+      "code": "def lf_technology_computing(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|semiconductor)\\b', t):\n        return -1\n    biz = re.search(r'\\b(?:shares?|stock|stocks|revenue|profit|profits|earnings|estimate|estimates|orders?|sales|retailer|acqui\\w*|merger|takeover|bid|quarter|quarterly|percent|market)\\b', t)\n    tech_event = re.search(r'\\b(?:launch\\w*|release\\w*|unveil\\w*|develop\\w*|version|update|upgrade|fix\\w*|flaw|vulnerabilit\\w*|virus\\w*|browser|download\\w*|install\\w*|security|device|devices|chip|chips|platform|feature\\w*)\\b', t)\n    if biz and not tech_event:\n        return -1\n    return 3\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_officials_casualties",
+      "paradigm": "surgery",
+      "rationale": "增加科技产品与比喻炸弹守卫，收紧地区规则，需实际冲突词。",
+      "code": "def lf_world_officials_casualties(text):\n    import re\n    t = text.lower()\n    armed = re.search(r'\\b(?:troops|military|militants|insurgents|gunmen|soldiers|army|forces|airstrike|bombing|suicide|guerrilla|rebel)\\b', t)\n    product = re.search(r'\\b(?:software|computer|computers|internet explorer|browser|security flaw|vulnerabilit\\w*|virus|cell phones?|phones?|batter\\w*|charger\\w*|device|devices|vcr|video|online|tsunami warning)\\b', t)\n    if not armed and (product or re.search(r'\\blike (?:a )?bomb\\b', t)):\n        return -1\n    casualty = re.search(r'\\b(?:killed|killing|dead|deaths|died|wounded|injured|casualties|bomb|explosion|attack|troops|forces|military|militants|insurgents)\\b', t)\n    official = re.search(r'\\b(?:government|official|officials|minister|ministry|police|security forces|security official|foreign ministry|foreign minister|diplomat|leader|president|prime minister|authorities|united nations)\\b', t)\n    if casualty and official:\n        return 0\n    if re.search(r'\\b(?:fallujah|baghdad|afghanistan|iraq|sudan|palestinian|israeli)\\b', t) and re.search(r'\\b(?:killed|killing|attack|military|forces|troops|bomb|explosion|militants|insurgents|wounded|casualties)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_biz_deal_announcement",
+      "paradigm": "surgery",
+      "rationale": "科技类并购交易易被标为科技，遇技术行业词时弃权，减少误报。",
+      "code": "def lf_biz_deal_announcement(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(?:acquir|acquisi|merger|takeover|buyout|stake|shares of|deal worth|plans? to buy|plans? to sell|up for sale|initial public offering)\\w*\", t):\n        return -1\n    if re.search(r\"\\b(?:software|computer|computers|internet|technology|technologies|digital|online|semiconductor|hardware|applications?|operating system|network)\\b\", t):\n        return -1\n    if re.search(r\"\\b(?:scored|touchdown|victory over|coach|pitcher|quarterback|playoffs?)\\b\", t):\n        return -1\n    if re.search(r\"[\\$\\u00a3\\u20ac]\\s?\\d|\\d+(\\.\\d+)?\\s?(?:billion|million|bn)\\b\", t):\n        return 2\n    if re.search(r\"\\b(?:company|corp\\.?|inc\\.?|ltd\\.?|holdings|group|bank|investors|shareholders|chief executive)\\b\", t):\n        return 2\n    return -1\n"
+    }
+  ]
+}

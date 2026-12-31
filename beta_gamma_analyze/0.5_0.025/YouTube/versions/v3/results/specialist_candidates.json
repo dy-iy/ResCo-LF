@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "覆盖spam点赞乞求、好奇链接、社群拉人，及ham短评/怀旧时间簇，模式与结构规则互补。",
+    "PrecisionSurgeon": "给视频观点LF补互动诱导守卫，避免把求赞求订阅当正常评价。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_like_begging_spam",
+      "paradigm": "pattern",
+      "rationale": "瞄准spam中求赞、求顶、无广告预算式情感乞求。",
+      "code": "def lf_like_begging_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(?:thumb(?:\\s+this|\\s+my)?\\s+comment\\s+up|thumbs?\\s+up\\s+(?:this|my)\\s+comment|upvote\\s+(?:this|my)\\s+comment|like\\s+(?:this|my)\\s+comment|give\\s+this\\s+comment\\s+a\\s+(?:like|thumbs?\\s+up)|help\\s+me\\s+get\\s+(?:noticed|heard))\\b', t):\n        return 1\n    if len(t) >= 80 and re.search(r'\\b(?:no\\s+money\\s+for\\s+advertis\\w*|can.t\\s+afford\\s+advertis\\w*|take\\s+(?:half\\s+)?a\\s+second|change\\s+my\\s+life)\\b', t) and re.search(r'\\b(?:please|thanks|thank\\s+you|thumb|like|upvote|share)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_curiosity_link_bait",
+      "paradigm": "structural",
+      "rationale": "瞄准spam好奇钩子+域名/点击引导的引流诱饵。",
+      "code": "def lf_curiosity_link_bait(text):\n    import re\n    t = text.lower()\n    if not re.search(r'https?://|www\\.|\\b[a-z0-9-]{2,}\\.(?:com|net|org|co\\.uk|info|biz)\\b', t):\n        return -1\n    if re.search(r'\\b(?:check\\s*out|check|click|beneath|below|visit|join)\\b', t):\n        return 1\n    if re.search(r'\\b(?:secret|leaked|exposed|shocking|omg|you\\s+have\\s+seen|have\\s+you\\s+seen|wish\\s+to\\s+see|newest|find\\s+out|don.t\\s+miss)\\b', t) and re.search(r'\\b(?:see|watch)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_social_join_promo",
+      "paradigm": "pattern",
+      "rationale": "瞄准spam社群拉人、交友推广与全大写检查/订阅命令。",
+      "code": "def lf_social_join_promo(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(?:check\\s*out|subscribe\\s+to|follow\\s+me|join)\\b.{0,40}\\b(?:my|our)\\b.{0,25}\\b(?:channel|video|videos|page|covers|music|content|community|group)\\b', t):\n        return 1\n    if re.search(r'\\b(?:make\\s+(?:\\w+\\s+){0,2}new\\s+friends|join\\s+the\\s+movement|new\\s+friends\\s+every\\s*day)\\b', t):\n        return 1\n    if re.search(r'\\bcheck\\s*out\\s+(?:my|our)\\b', t):\n        return 1\n    if text.strip() and text.strip() == text.strip().upper() and re.search(r'\\b(?:check\\s*out|subscribe|follow|join|watch)\\b', t):\n        return 1\n    if re.search(r'\\b(?:please\\s+)?(?:check\\s*out|watch)\\b.{0,20}\\bplease\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_clean_exclamation_ham",
+      "paradigm": "structural",
+      "rationale": "瞄准ham短评、重复歌词回声、单名与短评价，排除推广词。",
+      "code": "def lf_short_clean_exclamation_ham(text):\n    import re\n    t = text.strip().lower()\n    if not t or len(t) > 60:\n        return -1\n    if re.search(r'https?://|www\\.|\\.(?:com|net|org|co\\.uk)\\b', t):\n        return -1\n    if re.search(r'\\b(?:check|subscribe|follow|channel|link|free|money|please|watch|join|click|buy|sale|promo|giveaway|follower|sub4sub)\\b', t):\n        return -1\n    if re.search(r'\\d', t):\n        return -1\n    words = re.findall(r\"[a-z']+\", t)\n    if not words:\n        return -1\n    if len(words) == 1 and len(words[0]) >= 3:\n        return 0\n    if re.search(r'\\b(\\w{2,})\\s+\\1\\b', t):\n        return 0\n    if re.search(r'\\b(?:i\\s*love|love|wow|hi|hey|hello|oh|eh|ah|la|yeah|yay|lol|amazing|beautiful|nice|great|cute|cool|awesome|bad|good|weird|weirdo|best|worst)\\b', t):\n        return 0\n    if re.search(r'\\b(?:u|you)\\s+are\\s+(?:so\\s+)?\\w+', t):\n        return 0\n    if re.search(r'[!?]', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_nostalgia_time_song",
+      "paradigm": "pattern",
+      "rationale": "瞄准ham中歌曲年龄、岁月怀旧与回忆时间线评论。",
+      "code": "def lf_nostalgia_time_song(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\b(?:check|subscribe|follow|channel|link|free|money|please|watch|join|click|buy|sale)\\b', t):\n        return -1\n    if re.search(r'\\b(?:years?\\s+(?:ago|old|soon)|ago\\s+damn|felt\\s+old|remember\\s+when|childhood|back\\s+in\\s+the\\s+day|this\\s+song\\s+was)\\b', t):\n        return 0\n    if re.search(r'\\b(?:realized|realised)\\b.{0,40}\\b(?:song|years?)\\b', t) and re.search(r'\\b(?:old|ago|years?)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_video_opinion",
+      "paradigm": "surgery",
+      "rationale": "补sub me/点赞本评论/条件求订阅等诱导守卫，收紧误判。",
+      "code": "def lf_video_opinion(text):\n    import re\n    text = text.lower()\n    if re.search(r\"https?://|www\\.|\\b(?:subscribe|check\\s+out|my\\s+channel|follow\\s+me|earn|prize)\\b\", text):\n        return ABSTAIN\n    if re.search(r\"\\bsub\\s+me\\b|\\blike\\s+this\\s+comment\\b|\\bcomment\\s+(?:if|below)\\b|\\bhit\\s+(?:the\\s+)?like\\b|\\bif\\s+you\\s+do(?:n'?t)?\\s+like\\b\", text):\n        return ABSTAIN\n    opinion = r\"\\b(?:love|like|hate|great|amazing|beautiful|awesome|best|worst|boring)\\b\"\n    subject = r\"\\b(?:song|music|video|voice|dance|performance|singer|beat|lyrics)\\b\"\n    if re.search(opinion, text) and re.search(subject, text):\n        return HAM\n    return ABSTAIN\n"
+    }
+  ]
+}

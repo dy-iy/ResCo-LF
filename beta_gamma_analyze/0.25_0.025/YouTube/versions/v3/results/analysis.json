@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补 spam 引流/求赞/域名互动三类，ham 短感叹与周年怀旧两类。；PrecisionSurgeon: 收紧评价类LF的引流守卫，并给删除候选。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_checkout_cta_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "spam：check out+my/our 目标物或 please check out 引流"
+    },
+    {
+      "action": "add",
+      "target": "lf_anniversary_reflection_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "ham：N年 old/ago/soon 怀旧感慨，排除推广词"
+    },
+    {
+      "action": "add",
+      "target": "lf_like_begging_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "spam：顶评/求赞加情感诉求的长篇乞讨评论"
+    },
+    {
+      "action": "add",
+      "target": "lf_short_pure_interjection_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "ham：≤30字纯感叹/称赞短评且无推广线索"
+    },
+    {
+      "action": "delete",
+      "target": "lf_video_opinion",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "delete_delta_q>0，评估覆盖价值有限"
+    }
+  ]
+}

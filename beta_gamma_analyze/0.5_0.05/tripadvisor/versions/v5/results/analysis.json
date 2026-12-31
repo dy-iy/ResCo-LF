@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 全部瞄准negative残差：否定赞美、期望落差、性价比/星级、预订房型不符及净极性词典。；PrecisionSurgeon: 收紧价值抱怨与否定赞美误触发，正向词典增加负向语境守卫",
+  "operations": [
+    {
+      "action": "modify",
+      "target": "lf_pos_lexicon_net",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "增加强负向词与无空调等语境守卫，抑制误报"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_negated_praise_context",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "瞄准否定赞美残差：not good/clean/helpful等带负面语境"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_reservation_mismatch",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "瞄准预订/房型不符残差：丢预订、超售、错房、重复扣费"
+    },
+    {
+      "action": "modify",
+      "target": "lf_neg_value_standard_complaint",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "排除否定价格、附加项抱怨，整体正面时弃权"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_lexicon_balance_v2",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负面净极性词典+后段加权，覆盖多主题长评负面"
+    }
+  ]
+}

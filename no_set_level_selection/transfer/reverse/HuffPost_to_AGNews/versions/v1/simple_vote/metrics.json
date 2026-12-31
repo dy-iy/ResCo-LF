@@ -1,0 +1,273 @@
+{
+  "schema_version": 2,
+  "lf_version": "v1",
+  "aggregator": "simple_vote",
+  "n_lfs": 23,
+  "transfer": {
+    "arm": "no_set_level_selection",
+    "experiment": "HuffPost_to_AGNews",
+    "direction": "HuffPost → AGNews",
+    "source_dataset": "huffpost_4",
+    "source_version": "v5",
+    "attempts": 4,
+    "source_lfs": "../../../huffpost_4/versions/v5/lfs.py",
+    "source_lf_quality": "../../../huffpost_4/versions/v5/results/lf_quality.csv",
+    "transfer_version": "v1",
+    "target_dataset": "AGnews",
+    "labels": {
+      "0": "World",
+      "1": "Sports",
+      "2": "Business",
+      "3": "Sci/Tech"
+    },
+    "aggregators": [
+      "simple_vote",
+      "Snorkel"
+    ],
+    "source_path": "../../../huffpost_4/versions/v5/lfs.py",
+    "source_exists": true,
+    "source_sha256": "f599d49bfe56714c6f307bf73c187e036a97b09bdc5c1cf1dfcb4dc6b5bb32e5",
+    "target_lfs_path": "versions/v1/lfs.py",
+    "target_lfs_sha256": "f599d49bfe56714c6f307bf73c187e036a97b09bdc5c1cf1dfcb4dc6b5bb32e5",
+    "matches_source": true
+  },
+  "weak_labels_sha256": "1274d33454d6de1d0fa7db31cc28f41719fe9bef84920e863972a76b18bdd4db",
+  "data_split": {
+    "dataset": "AGnews",
+    "counts": {
+      "train": 96000,
+      "valid": 12000,
+      "test": 12000
+    },
+    "csv_sha256": {
+      "train": "49136820d08d21086cddd5ed8a3c4c71d8dfac57924ab4bd89afcb272ec147e6",
+      "valid": "082052f2628f04057bf24c2fd6764966f6a63e1f84bf4c52f5d128d02ee6d7ad",
+      "test": "96e5d941ce270f22b93aca04df7361662cf9a20f2e16593150a1caa1c4b43e99"
+    },
+    "files": {
+      "train": "train.csv",
+      "valid": "valid.csv",
+      "test": "test.csv"
+    }
+  },
+  "label_model": {
+    "library": "simple_vote",
+    "fit_split": null,
+    "class_balance_source": "not_used",
+    "validation_gold_usage": "evaluation_only",
+    "tie_break_policy": "abstain",
+    "all_abstain_policy": "abstain",
+    "train_gold_used_for_fit": false,
+    "test_gold_used_for_fit": false,
+    "probability_class_order": [
+      "World",
+      "Sports",
+      "Business",
+      "Sci/Tech"
+    ]
+  },
+  "train": {
+    "n_samples": 96000,
+    "n_labeled": 38437,
+    "n_abstained": 57563,
+    "lf_coverage": 0.40925,
+    "coverage": 0.40038541666666666,
+    "conflict_rate": 0.013354166666666667
+  },
+  "valid": {
+    "n_samples": 12000,
+    "n_labeled": 4332,
+    "n_abstained": 7668,
+    "lf_coverage": 0.36783333333333335,
+    "coverage": 0.361,
+    "conflict_rate": 0.009416666666666667,
+    "correct": 3859,
+    "incorrect_labeled": 473,
+    "all_samples": {
+      "n_samples": 12000,
+      "accuracy": 0.32158333333333333,
+      "World": {
+        "support": 2968,
+        "precision": 0.9202092871157619,
+        "recall": 0.4740566037735849,
+        "f1": 0.6257505003335557
+      },
+      "Sports": {
+        "support": 3271,
+        "precision": 0.9723404255319149,
+        "recall": 0.2794252522164476,
+        "f1": 0.43410116361909284
+      },
+      "Business": {
+        "support": 3054,
+        "precision": 0.8052580331061344,
+        "recall": 0.27079240340537003,
+        "f1": 0.40529282038716
+      },
+      "Sci/Tech": {
+        "support": 2707,
+        "precision": 0.8504784688995215,
+        "recall": 0.2626523827114887,
+        "f1": 0.40135478408128705
+      },
+      "macro_f1": 0.4666248171052739
+    },
+    "covered_only": {
+      "n_samples": 4332,
+      "accuracy": 0.8908125577100646,
+      "World": {
+        "support": 1486,
+        "precision": 0.9202092871157619,
+        "recall": 0.9468371467025573,
+        "f1": 0.9333333333333333
+      },
+      "Sports": {
+        "support": 951,
+        "precision": 0.9723404255319149,
+        "recall": 0.961093585699264,
+        "f1": 0.9666842940243258
+      },
+      "Business": {
+        "support": 990,
+        "precision": 0.8052580331061344,
+        "recall": 0.8353535353535354,
+        "f1": 0.8200297471492315
+      },
+      "Sci/Tech": {
+        "support": 905,
+        "precision": 0.8504784688995215,
+        "recall": 0.7856353591160221,
+        "f1": 0.816771970132108
+      },
+      "macro_f1": 0.8842048361597497
+    },
+    "confusion": {
+      "World": {
+        "World": 1407,
+        "Sports": 11,
+        "Business": 35,
+        "Sci/Tech": 33,
+        "abstain": 1482
+      },
+      "Sports": {
+        "World": 13,
+        "Sports": 914,
+        "Business": 18,
+        "Sci/Tech": 6,
+        "abstain": 2320
+      },
+      "Business": {
+        "World": 65,
+        "Sports": 12,
+        "Business": 827,
+        "Sci/Tech": 86,
+        "abstain": 2064
+      },
+      "Sci/Tech": {
+        "World": 44,
+        "Sports": 3,
+        "Business": 147,
+        "Sci/Tech": 711,
+        "abstain": 1802
+      }
+    }
+  },
+  "test": {
+    "n_samples": 12000,
+    "n_labeled": 4612,
+    "n_abstained": 7388,
+    "lf_coverage": 0.39,
+    "coverage": 0.38433333333333336,
+    "conflict_rate": 0.008166666666666666,
+    "correct": 4082,
+    "incorrect_labeled": 530,
+    "all_samples": {
+      "n_samples": 12000,
+      "accuracy": 0.3401666666666667,
+      "World": {
+        "support": 2858,
+        "precision": 0.9366754617414248,
+        "recall": 0.49685094471658503,
+        "f1": 0.6492912665752172
+      },
+      "Sports": {
+        "support": 3025,
+        "precision": 0.9733924611973392,
+        "recall": 0.29024793388429754,
+        "f1": 0.4471606824548001
+      },
+      "Business": {
+        "support": 3186,
+        "precision": 0.7941176470588235,
+        "recall": 0.288135593220339,
+        "f1": 0.42284661446338095
+      },
+      "Sci/Tech": {
+        "support": 2931,
+        "precision": 0.8342967244701349,
+        "recall": 0.29546229955646536,
+        "f1": 0.436381960191484
+      },
+      "macro_f1": 0.48892013092122055
+    },
+    "covered_only": {
+      "n_samples": 4612,
+      "accuracy": 0.8850823937554206,
+      "World": {
+        "support": 1499,
+        "precision": 0.9366754617414248,
+        "recall": 0.9472981987991995,
+        "f1": 0.9419568822553898
+      },
+      "Sports": {
+        "support": 929,
+        "precision": 0.9733924611973392,
+        "recall": 0.9451022604951561,
+        "f1": 0.9590387766247952
+      },
+      "Business": {
+        "support": 1102,
+        "precision": 0.7941176470588235,
+        "recall": 0.8330308529945554,
+        "f1": 0.8131089459698848
+      },
+      "Sci/Tech": {
+        "support": 1082,
+        "precision": 0.8342967244701349,
+        "recall": 0.800369685767098,
+        "f1": 0.8169811320754717
+      },
+      "macro_f1": 0.8827714342313854
+    },
+    "confusion": {
+      "World": {
+        "World": 1420,
+        "Sports": 11,
+        "Business": 33,
+        "Sci/Tech": 35,
+        "abstain": 1359
+      },
+      "Sports": {
+        "World": 14,
+        "Sports": 878,
+        "Business": 35,
+        "Sci/Tech": 2,
+        "abstain": 2096
+      },
+      "Business": {
+        "World": 45,
+        "Sports": 4,
+        "Business": 918,
+        "Sci/Tech": 135,
+        "abstain": 2084
+      },
+      "Sci/Tech": {
+        "World": 37,
+        "Sports": 9,
+        "Business": 170,
+        "Sci/Tech": 866,
+        "abstain": 1849
+      }
+    }
+  }
+}

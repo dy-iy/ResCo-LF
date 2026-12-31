@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Residual Guidance)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 优先补World缺口：国外事件+国际机构双语料；商务/科技用净分词典；体育补阵容交易。；PrecisionSurgeon: 三LF均保留（删则掉分），各加通用语境守卫：科技防体育/商业误伤，体育防政治国际误伤，商业防科技/世界误伤。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_world_foreign_incident",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "境外国家/城市名+伤亡暴恐词，判国际突发新闻指World"
+    },
+    {
+      "action": "add",
+      "target": "lf_world_intl_institutions",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "联合国/首脑/条约等国际机构词，判全球外交指World"
+    },
+    {
+      "action": "add",
+      "target": "lf_tech_science_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "科研/太空/数码强词加权并扣减体育与金融词，判Sci/Tech"
+    },
+    {
+      "action": "modify",
+      "target": "lf_sports_events",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "奥运/世界杯需无军政灾难语境；职业联盟加劳资治理守卫"
+    },
+    {
+      "action": "add",
+      "target": "lf_sports_roster_moves",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "教练/球员/伤病/交易与联盟赛事词共现，补Sports召回"
+    }
+  ]
+}

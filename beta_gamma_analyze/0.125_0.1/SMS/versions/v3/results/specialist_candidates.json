@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "聚焦ham残差：数字占位符、简短确认、口语混用、问候私人语境，辅以服务通知式spam。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_placeholder_token_ham",
+      "paradigm": "pattern",
+      "rationale": "覆盖含匿名数字占位符的私人短信，高精度判ham。",
+      "code": "def lf_placeholder_token_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'&lt;\\s*#\\s*&gt;', t):\n        return HAM\n    if re.search(r'\\blt\\b', t) and re.search(r'\\bgt\\b', t):\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ok_got_status_ham",
+      "paradigm": "pattern",
+      "rationale": "简短确认/状态词加私人或日程指涉，排除推广词后判ham。",
+      "code": "def lf_ok_got_status_ham(text):\n    import re\n    t = text.lower().strip()\n    if len(t) > 160:\n        return ABSTAIN\n    if not re.search(r'\\b(ok|okay|k|got|got it|yeah|yep|sure|alright|fine|no problem)\\b', t):\n        return ABSTAIN\n    if re.search(r'(www\\.|http|\\.com|free|prize|win|claim|\\btxt\\b|call now|ringtone|subscribe|urgent|shortcode|\\b090\\d+)', t):\n        return ABSTAIN\n    if re.search(r'\\b(i|i\\'m|im|you|your|we|my|me|there|home|here|come|coming|see you|on my way|tonight|tomorrow|today|now)\\b', t):\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_informal_code_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "口语/方言混合词净分高且无推广信号时判ham。",
+      "code": "def lf_informal_code_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'(www\\.|http|\\.com|free|prize|win|claim|\\btxt\\b|call now|ringtone|subscribe|urgent|shortcode|\\b090\\d+|\\b\\d{4,}\\b)', t):\n        return ABSTAIN\n    ham_tokens = ['da','la','lah','lor','leh','ya','yo','hella','ish','nvm','haha','lol','cheers','mate','luv','xx','pls','sory','realy','frm','gonna','aiya','wah','alamak','ttyl','omg','btw']\n    score = 0\n    for w in ham_tokens:\n        if w == 'da':\n            if re.search(r'\\bda\\b', t):\n                score += 2\n        elif w in ('xx','lol','haha','omg'):\n            score += len(re.findall(r'\\b' + w + r'\\b', t))\n        else:\n            if re.search(r'\\b' + w + r'\\b', t):\n                score += 1\n    if score >= 2:\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_greeting_personal_ham",
+      "paradigm": "pattern",
+      "rationale": "私人问候加人际词且无营销/金额信号，覆盖问候类ham。",
+      "code": "def lf_greeting_personal_ham(text):\n    import re\n    t = text.lower().strip()\n    if len(t) > 180:\n        return ABSTAIN\n    if re.search(r'(www\\.|http|\\.com|free|prize|win|claim|\\btxt\\b|call now|ringtone|subscribe|urgent|shortcode|\\b090\\d+|\\$\\d|£\\d|€\\d)', t):\n        return ABSTAIN\n    if not re.search(r'\\b(good morning|good night|good evening|good afternoon|how are you|how r u|hope you|miss you|love you|take care|see you soon|dear)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(dear (customer|member|user|sir/madam))\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(i|i\\'m|im|you|your|we|my|me|u|ur|miss|love|hope|see)\\b', t):\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_meta_notice",
+      "paradigm": "pattern",
+      "rationale": "服务/账单/铃声通知式元信息且带推广动作词判spam。",
+      "code": "def lf_spam_meta_notice(text):\n    import re\n    t = text.lower()\n    if re.search(r'(billing msg|brought to you by|not connected to|has been renewed|have been charged|you have been charged|ringtone|reply go|www\\.[a-z0-9-]+)', t):\n        if re.search(r'(\\bmsg\\b|\\bmessage\\b|\\breply\\b|choose|charged|renewed|ringtone|www\\.)', t):\n            return SPAM\n    return ABSTAIN\n"
+    }
+  ]
+}

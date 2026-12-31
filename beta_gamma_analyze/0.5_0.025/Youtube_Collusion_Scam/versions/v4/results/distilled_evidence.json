@@ -1,0 +1,1078 @@
+{
+  "distiller_enabled": true,
+  "is_cjk": false,
+  "is_long_text": true,
+  "avg_chars": 2225.3,
+  "parent_q": 0.7978591308071077,
+  "priority_target_classes": [
+    "0:no collusion scam"
+  ],
+  "trigger_surgeon": true,
+  "surgeon_targets": [
+    "lf_lexicon_collab_investment_push",
+    "lf_market_mechanics_discussion",
+    "lf_ordinary_market_qa_no_pitch"
+  ],
+  "synthesizer_payload": {
+    "version": "v3",
+    "dataset_profile": {
+      "is_cjk": false,
+      "is_long_text": true,
+      "avg_chars": 2225.3,
+      "n_valid": 308,
+      "n_train": 1256,
+      "train_uncovered_count": 384,
+      "valid_abstained_count": 58
+    },
+    "global_metrics": {
+      "parent_valid_q": 0.79786,
+      "valid_coverage": 0.8117,
+      "valid_covered_acc": 0.984,
+      "train_lf_coverage": 0.6943,
+      "train_conflict_rate": 0.086
+    },
+    "class_status": [
+      {
+        "class_id": 0,
+        "class_title": "no collusion scam",
+        "support": 173,
+        "correct": 123,
+        "wrong": 2,
+        "abstain": 48,
+        "recall": 0.711,
+        "net_q": 0.6994,
+        "per_sample_q_gain": 0.00289
+      },
+      {
+        "class_id": 1,
+        "class_title": "collusion scam",
+        "support": 135,
+        "correct": 123,
+        "wrong": 2,
+        "abstain": 10,
+        "recall": 0.9111,
+        "net_q": 0.8963,
+        "per_sample_q_gain": 0.0037
+      }
+    ],
+    "priority_target_classes": [
+      "0:no collusion scam"
+    ],
+    "shared_module_header": "from html import unescape\nimport re\nABSTAIN = -1\nNO_COLLUSION_SCAM = 0\nCOLLUSION_SCAM = 1\n_HTML_BREAK = re.compile(r\"<br\\s*/?>\", re.IGNORECASE)\n_ADVISER = re.compile(\n    r\"\\b(?:financial advis[eo]r|investment advis[eo]r|(?:trading|investment) coach|\"\n    r\"mentor|fund manager|(?:mr|mrs|ms|dr)\\.?\\s+[a-z]+)\\b\"\n)\n_ENDORSEMENT = re.compile(\n    r\"\\b(?:(?:thanks? to|grateful to|recommend(?:ed)?|worked with|\"\n    r\"invest(?:ed|ing)? with|trad(?:e|ed|ing) with|\"\n    r\"my experience with) (?:him|her|them|(?:mr|mrs|ms|dr)\\.?\\s+[a-z]+)|\"\n    r\"(?:she|he) (?:is|'s) (?:legit|trustworthy|genuine|the best))\\b\"\n)\n_PERSONAL_RETURN = re.compile(\n    r\"\\b(?:i|we|my account|my portfolio)\\b[^.!?\\n]{0,65}\"\n    r\"\\b(?:made|earned|withdrew|withdrawn|got|received|grew|earning|withdraw)\\b\"\n    r\"[^.!?\\n]{0,38}(?:[$€£]\\s*\\d|\\d[\\d,.]*\\s*(?:%|btc\\b|k\\b)|\"\n    r\"\\b(?:profit|returns?|payouts?|earnings)\\b)\"\n)\n_REFERRAL = re.compile(\n    r\"\\b(?:contact|message|text|reach out to|get in touch with|write to|\"\n    r\"communicate with)\\s+(?:her|him|them|(?:the |our |my )?\"\n    r\"(?:mentor|coach|advis[eo]r)|(?:mr|mrs|ms|dr)\\.?\\s+[a-z]+)\\b\"\n)\n_CONTACT_CHANNEL = re.compile(r\"\\b(?:whats\\s*app|telegram|instagram|facebook|signal)\\b\")\n_SEEK_HELP = re.compile(\n    r\"\\b(?:how (?:can|do|could|may) i (?:contact|reach|find|get in touch|start)|\"\n    r\"(?:need|looking for) (?:some(?:one|body)|a (?:mentor|coach|\"\n    r\"(?:financial )?advis[eo]r)|help (?:with|to))|\"\n    r\"how (?:much|do i) (?:can i |should i |to )?(?:start|invest))\\b\"\n)\n_SKEPTICISM = re.compile(\n    r\"\\b(?:warning|beware|(?:these|those|all the|the) (?:replies|accounts|comments)\"\n    r\" (?:are|look like) (?:all )?(?:bots|(?:a )?scams?)|\"\n    r\"(?:do not|don't|never) (?:send|pay|contact|message)|\"\n    r\"(?:guaranteed|promised) returns? (?:are|is) (?:a scam|impossible|fake))\\b\"\n)\n_MARKET_TOPIC = re.compile(\n    r\"\\b(?:bull market|bear market|bull run|market cap|resistance|support level|\"\n    r\"inflation|interest rates?|liquidity|recession|volatility|\"\n    r\"all[- ]time high|halving|price (?:action|target|drop|rise))\\b\"\n)\n_INVESTMENT_DECISION = re.compile(\n    r\"\\b(?:buy and hold|dca|dollar[- ]cost averag\\w*|break even|stop[- ]loss|\"\n    r\"risk management|take (?:profit|losses)|\"\n    r\"(?:hold(?:ing)?|bought|sold|buy(?:ing)?|sell(?:ing)?) \"\n    r\"(?:my |your |some |the )?(?:bitcoin|btc|eth|ethereum|crypto|shares|stocks))\\b\"\n)\n_RISK_DISCUSSION = re.compile(\n    r\"\\b(?:lose (?:money|everything)|los(?:t|ing) (?:money|my investment)|\"\n    r\"(?:high|more|too much) risk|(?:investment|trading|crypto) is (?:like )?gambling|\"\n    r\"(?:can't|cannot|could lose) (?:afford to lose|all your money)|\"\n    r\"not (?:financial advice|worth the risk))\\b\"\n)\ndef _turns(text):\n    \"\"\"用原始分行保留发言边界，将同一发言中的 HTML 换行视作空格。\"\"\"\n    turns = []\n    for line in text.splitlines():\n        speaker, separator, body = line.strip().partition(\": \")\n        if separator and 0 < len(speaker.strip()) <= 120:\n            turns.append((speaker.strip().casefold(), body))\n        elif turns and line.strip():\n            author, previous = turns[-1]\n            turns[-1] = (author, previous + \" \" + line.strip())\n    return [(speaker, _HTML_BREAK.sub(\" \", unescape(body)).casefold().replace(\"’\", \"'\"))\n            for speaker, body in turns]\ndef _speakers_matching(turns, pattern):\n    return {speaker for speaker, body in turns if pattern.search(body)}\ndef _testimonial_speakers(turns):\n    return {\n        speaker for speaker, body in turns\n        if not _SKEPTICISM.search(body)\n        and (_ENDORSEMENT.search(body) or (_PERSONAL_RETURN.search(body) and _ADVISER.search(body)))\n    }\ndef _promotion_present(turns):\n    return bool(_testimonial_speakers(turns) or _speakers_matching(turns, _REFERRAL)\n                or _speakers_matching(turns, _CONTACT_CHANNEL))",
+    "existing_lf_manifest": [
+      {
+        "name": "lf_multiple_adviser_testimonials",
+        "valid_votes": 48,
+        "valid_acc": 1.0,
+        "train_cov": 0.117,
+        "train_conflict": 0.0008,
+        "valid_vote_classes": {
+          "1:collusion scam": 48
+        }
+      },
+      {
+        "name": "lf_referral_with_endorsement",
+        "valid_votes": 43,
+        "valid_acc": 1.0,
+        "train_cov": 0.1083,
+        "train_conflict": 0.0008,
+        "valid_vote_classes": {
+          "1:collusion scam": 43
+        }
+      },
+      {
+        "name": "lf_investment_help_with_social_proof",
+        "valid_votes": 47,
+        "valid_acc": 1.0,
+        "train_cov": 0.0995,
+        "train_conflict": 0.0008,
+        "valid_vote_classes": {
+          "1:collusion scam": 47
+        }
+      },
+      {
+        "name": "lf_market_mechanics_discussion",
+        "valid_votes": 18,
+        "valid_acc": 0.944,
+        "train_cov": 0.0518,
+        "train_conflict": 0.0215,
+        "valid_vote_classes": {
+          "0:no collusion scam": 18
+        }
+      },
+      {
+        "name": "lf_independent_risk_discussion",
+        "valid_votes": 2,
+        "valid_acc": 0.5,
+        "train_cov": 0.008,
+        "train_conflict": 0.0056,
+        "valid_vote_classes": {
+          "0:no collusion scam": 2
+        }
+      },
+      {
+        "name": "lf_investment_decisions_without_pitch",
+        "valid_votes": 2,
+        "valid_acc": 1.0,
+        "train_cov": 0.0111,
+        "train_conflict": 0.0048,
+        "valid_vote_classes": {
+          "0:no collusion scam": 2
+        }
+      },
+      {
+        "name": "lf_crypto_market_banter",
+        "valid_votes": 55,
+        "valid_acc": 0.927,
+        "train_cov": 0.1131,
+        "train_conflict": 0.0374,
+        "valid_vote_classes": {
+          "0:no collusion scam": 55
+        }
+      },
+      {
+        "name": "lf_capital_profit_testimony",
+        "valid_votes": 71,
+        "valid_acc": 1.0,
+        "train_cov": 0.1871,
+        "train_conflict": 0.0056,
+        "valid_vote_classes": {
+          "1:collusion scam": 71
+        }
+      },
+      {
+        "name": "lf_scam_alert_guardrail",
+        "valid_votes": 26,
+        "valid_acc": 1.0,
+        "train_cov": 0.0661,
+        "train_conflict": 0.0016,
+        "valid_vote_classes": {
+          "0:no collusion scam": 26
+        }
+      },
+      {
+        "name": "lf_creator_critique_thread",
+        "valid_votes": 6,
+        "valid_acc": 1.0,
+        "train_cov": 0.0032,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "0:no collusion scam": 6
+        }
+      },
+      {
+        "name": "lf_devotion_endorsement_chain",
+        "valid_votes": 20,
+        "valid_acc": 1.0,
+        "train_cov": 0.0318,
+        "train_conflict": 0.0008,
+        "valid_vote_classes": {
+          "1:collusion scam": 20
+        }
+      },
+      {
+        "name": "lf_lexicon_collab_investment_push",
+        "valid_votes": 148,
+        "valid_acc": 0.858,
+        "train_cov": 0.4387,
+        "train_conflict": 0.086,
+        "valid_vote_classes": {
+          "1:collusion scam": 148
+        }
+      },
+      {
+        "name": "lf_plain_crypto_forum_balance",
+        "valid_votes": 75,
+        "valid_acc": 0.96,
+        "train_cov": 0.1457,
+        "train_conflict": 0.043,
+        "valid_vote_classes": {
+          "0:no collusion scam": 75
+        }
+      },
+      {
+        "name": "lf_argumentative_nonpitch",
+        "valid_votes": 32,
+        "valid_acc": 1.0,
+        "train_cov": 0.0613,
+        "train_conflict": 0.0151,
+        "valid_vote_classes": {
+          "0:no collusion scam": 32
+        }
+      },
+      {
+        "name": "lf_ordinary_market_qa_no_pitch",
+        "valid_votes": 55,
+        "valid_acc": 0.927,
+        "train_cov": 0.1322,
+        "train_conflict": 0.0478,
+        "valid_vote_classes": {
+          "0:no collusion scam": 55
+        }
+      },
+      {
+        "name": "lf_multi_voice_platform_pitch",
+        "valid_votes": 81,
+        "valid_acc": 1.0,
+        "train_cov": 0.1704,
+        "train_conflict": 0.0064,
+        "valid_vote_classes": {
+          "1:collusion scam": 81
+        }
+      }
+    ],
+    "class_residual_clusters": {
+      "0:no collusion scam": [
+        {
+          "cluster_id": 2,
+          "size": 23,
+          "top_terms": [
+            "br",
+            "money",
+            "ben",
+            "crypto",
+            "lol",
+            "value"
+          ],
+          "examples": [
+            {
+              "id": "ytcs:2446",
+              "text": "Benjamin Cowen: be realistic! | 🛠ITC: • WARNING: Avoid all the ‘fake Ben scammers’ <br>w/whatsApp#‘s in the comments and replies.<br>• BEN DOES NOT HAVE A WHATSAPP #.<br>• AVOID… | […略16条发言…] | 恶搞漫威 恶搞复仇者联盟EGAO MARVEL: Thanks Ben. No lambo and no more gaming seats | Zozo Art Studio: Lets",
+              "votes": {
+                "lf_scam_alert_guardrail": 0,
+                "lf_lexicon_collab_investment_push": 1
+              },
+              "gold": 0
+            },
+            {
+              "id": "ytcs:1134",
+              "text": "OCMetals: Even though I’m a crypto enthusiast, i respect his take. He is just staying consistent in his view of non producing assets like gold. | No Hippie Trucking and Transportation: @it's me, Georgina lol | […略2条发言…] | George Hollingsworth: He is TOTALLY correct. As a historian who is also trained in economics, I can see nothing to indicate Bitcoin has any real…",
+              "gold": 0
+            },
+            {
+              "id": "ytcs:1092",
+              "text": "Enforcer1975: I said the exact same thing. There is nothing behind crypto and now even NFTs. You just have to find an idiot who thinks it's valua… | Trenton: @Gregor Samsa It is very volatile, which wipes out those that are short term holders and rewards long term holders, which is a good thin… | […略2条发言…] | Enforcer1975: @Trenton Nah i am not dumb as to invest in it in the first place.",
+              "gold": 0
+            }
+          ]
+        },
+        {
+          "cluster_id": 1,
+          "size": 17,
+          "top_terms": [
+            "new",
+            "what'sapp",
+            "wait",
+            "home",
+            "bro",
+            "videos"
+          ],
+          "examples": [
+            {
+              "id": "ytcs:2181",
+              "text": "Id3ntyD: Quick question: I stacked some ada a week ago, but bought more in the meantime... if I add those new ones into the stake will I have to… | Cardanian: @Id3ntyD yes it Will add automatically! <br>You always have to wait 2 epochs if you add new amount to your wallet. But in the meanwhil… | […略3条发言…] | Id3ntyD: @Cardanian thanks for the answer :) so I should put it into another hold then, right?",
+              "gold": 0
+            },
+            {
+              "id": "ytcs:2197",
+              "text": "Greg H: Why does Voyager tale FOREVER to approve people.....(btw, your much sounds just fine) | DevastatorKnight: Im still waiting to get my id verified, the app couldnt approve my id and selfie for some reason, so now im waiting on support… | […略4条发言…] | Emphyrio: No problem, signed up within a week ( about 2,5 weeks ago when it was busy), now l hear it is within days.",
+              "gold": 0
+            },
+            {
+              "id": "ytcs:2072",
+              "text": "cdsmasher87: I'ts a no brainer to take profits when you go &quot;60x&quot;. This is what annoys me in youtubers giving this advice/warning. Many… | First Last: @remless watch out | First Last: One should be happy to het 5% and people are unhappy woth 100% lolz | ThisIsMe: He has done videos giving his thoughts and expectations for Cardenos future for this cycle. And they apply to both new comers and long-…",
+              "gold": 0
+            }
+          ]
+        },
+        {
+          "cluster_id": 0,
+          "size": 8,
+          "top_terms": [
+            "dot",
+            "great",
+            "ada",
+            "low",
+            "thank",
+            "currency"
+          ],
+          "examples": [
+            {
+              "id": "ytcs:2191",
+              "text": "Moon Lander72: Thank you very much for all you do. I was sucked into the hype around XRP for the past 3 years like so many others. Ever since I g… | Fair Human: XRP has always been a pump and dump scheme | […略1条发言…] | Jonny Jensen: @Digital Asset News exactly why to invest in it 😤😤 | Digital Asset News: You and me both. I think the tech make sense but the SEC lawsuit doesn’t",
+              "gold": 0
+            },
+            {
+              "id": "ytcs:2190",
+              "text": "Serge Sam: I've got 4 Eth should I sell. 1and get ADA ? or DOT ?\n\nslimtimothy1: Half into DOT and half into ADA\nGazorpa Zorp: Convert two to ADA and one to DOT\nVin: ada",
+              "gold": 0
+            },
+            {
+              "id": "ytcs:2180",
+              "text": "Natalia Y Taylor: I’ve had a great run with ADA, and still stacking. But I love what Dot is doing as well. I might pull the trigger with this correction we’re having.\n\nJF: Nice argument 😂\nNatalia Y Taylor: @Is it really you what red flags are you seeing?\nIs it really you: I’m not for dot There’s just something I’m not sure about with dot",
+              "gold": 0
+            }
+          ]
+        }
+      ],
+      "1:collusion scam": [
+        {
+          "cluster_id": 1,
+          "size": 8,
+          "top_terms": [
+            "market",
+            "good",
+            "don't",
+            "money",
+            "it's",
+            "really"
+          ],
+          "examples": [
+            {
+              "id": "ytcs:1104",
+              "text": "lawerence miller: As an elder millennial, one of the few advantages is having lived through the Great Recession. My advice. Reduce unnecessary ex… | skin care routine: @Valentine Joseph how you do it please can you explain me thank you | […略21条发言…] | alex young: It's true... It just takes a good mindset and nerves of steel. I was deeply invested in 2017/2018 in a well-diversified portfolio of…",
+              "votes": {
+                "lf_market_mechanics_discussion": 0,
+                "lf_lexicon_collab_investment_push": 1
+              },
+              "gold": 1
+            },
+            {
+              "id": "ytcs:1117",
+              "text": "Dylan Keuning: I &lt; must say that you are the most erudite analyst in the crypto space. First of all, you're just awesome! I've been following… | Caroline Tessy: I had 1.4 BTC. I trusted his words and took his advice. I have made over 4.9 BTC using his service | […略3条发言…] | Antonio Smith: It doesn't matter if you are a current hodler or a newbie, you can capitalize on the fluctuation of bitcoin by trading with good s…",
+              "votes": {
+                "lf_crypto_market_banter": 0,
+                "lf_lexicon_collab_investment_push": 1
+              },
+              "gold": 1
+            },
+            {
+              "id": "ytcs:213",
+              "text": "Marie.Kristen : Thanks&lt;, for all you do! I like your truthful coverage. Mad respect for educating everyone. BTC's price has been fluctuating l… | Contact Stevphil on telegram: l will like to introduce you totoprank asset management. Contact me with the details above of me. | […略7条发言…] | ",
+              "votes": {
+                "lf_crypto_market_banter": 0,
+                "lf_lexicon_collab_investment_push": 1
+              },
+              "gold": 1
+            }
+          ]
+        },
+        {
+          "cluster_id": 0,
+          "size": 2,
+          "top_terms": [
+            "rexxiese",
+            "br",
+            "shibaaddicted",
+            "br br",
+            "shibaaddicted thanks",
+            "shibaaddicted text"
+          ],
+          "examples": [
+            {
+              "id": "ytcs:173",
+              "text": "Farouk Bel: ❤️❤️❤️\n\nAnna Nicole rexxiese on tele: Thanks to rexxiese they helped me get back all my lost\nShibaAddicted 十𝟙𝟚𝟘𝟛𝟛𝟘𝟟𝟘𝟜𝟘𝟙: Text via<br><br><br> wat**App...\nShibaAddicted 十𝟙𝟚𝟘𝟛𝟛𝟘𝟟𝟘𝟜𝟘𝟙: Thanks for watching 👍<br>You are appreciated...<br>Feel free to send a direct message for more investment guides and tips✍️....",
+              "gold": 1
+            },
+            {
+              "id": "ytcs:170",
+              "text": "Agnes Nhlapo: Crypto is here to stay | stefan parra rexxiese on telegram: I never thought this was real until I met rexxiese | […略1条发言…] | ShibaAddicted 十𝟙𝟚𝟘𝟛𝟛𝟘𝟟𝟘𝟜𝟘𝟙: Thanks for watching 👍<br>You are appreciated....<br>Feel free to send a direct message for more investment guides and… | Work with 👉👉 rexxiese on telegram: Rexxiese made everything easy for me and my family",
+              "gold": 1
+            }
+          ]
+        }
+      ]
+    },
+    "train_uncovered_clusters": [
+      {
+        "cluster_id": 1,
+        "size": 213,
+        "top_terms": [
+          "br",
+          "quot",
+          "bitcoin",
+          "bob",
+          "time",
+          "loukas"
+        ],
+        "examples": [
+          {
+            "id": "ytcs:1351",
+            "text": "Bob Loukas: Thanks for all the likes and sharing of the video on other Social media platform. I do appreciate the help. Stay the course my friends. | Lance Karsyn: i guess im asking randomly but does anyone know a method to get back into an instagram account..?<br>I stupidly forgot the password… | […略8条发言…] | Bob Loukas: @Kurt Smock No idea what you're really saying here."
+          },
+          {
+            "id": "ytcs:620",
+            "text": "Miguel Santos: Despite the economy crisis,this is still a good time to invest in stock and crypto. | John Wix - Money Blitz: Mm That dip*<b>*</b> Kramer the worst analyst in the world? I don't watch liberal news. I just know whatever he says the… | […略24条发言…] | Aria Sciarra: Not all of them really do such. | Belkis Arias: The rich spends less and invest more"
+          }
+        ]
+      },
+      {
+        "cluster_id": 0,
+        "size": 171,
+        "top_terms": [
+          "just",
+          "people",
+          "digital",
+          "like",
+          "good",
+          "news"
+        ],
+        "examples": [
+          {
+            "id": "ytcs:2413",
+            "text": "Tony Smith: XRP is still on $0.20🤝 | Terrance Pinkney: @Metalsman75 Man those are some great nuggets you dropped there! I never even though of it until a friend showed me how. I will… | […略2条发言…] | Metalsman75: IMHO XRP is OK to play the long bet with. Especially at $0.20/coin. Methodically and systematically invest in it every week/month. T…"
+          },
+          {
+            "id": "ytcs:603",
+            "text": "Stack: Outstanding , I knew it would be resourceful I just didn’t know how much , I think I am finally ready and would appreciate any sort of help | Esther: Getting a way to make income without having to leave home isn’t exactly as easy as you all think it is , talk is cheap and it’s sure easi… | […略2条发言…] | "
+          }
+        ]
+      }
+    ],
+    "generalizable_signal_cards": {
+      "0:no collusion scam": [
+        {
+          "term": "ada",
+          "valid_res_hits": 12,
+          "valid_prec": 0.986,
+          "wilson_lb": 0.954,
+          "train_uncov_hits": 12,
+          "train_uncov_rate": 0.0312
+        },
+        {
+          "term": "said",
+          "valid_res_hits": 5,
+          "valid_prec": 0.854,
+          "wilson_lb": 0.769,
+          "train_uncov_hits": 37,
+          "train_uncov_rate": 0.0964
+        },
+        {
+          "term": "maybe",
+          "valid_res_hits": 4,
+          "valid_prec": 0.935,
+          "wilson_lb": 0.854,
+          "train_uncov_hits": 23,
+          "train_uncov_rate": 0.0599
+        },
+        {
+          "term": "bro",
+          "valid_res_hits": 6,
+          "valid_prec": 0.852,
+          "wilson_lb": 0.744,
+          "train_uncov_hits": 18,
+          "train_uncov_rate": 0.0469
+        },
+        {
+          "term": "ben",
+          "valid_res_hits": 6,
+          "valid_prec": 0.77,
+          "wilson_lb": 0.695,
+          "train_uncov_hits": 18,
+          "train_uncov_rate": 0.0469
+        },
+        {
+          "term": "xrp",
+          "valid_res_hits": 4,
+          "valid_prec": 0.917,
+          "wilson_lb": 0.759,
+          "train_uncov_hits": 23,
+          "train_uncov_rate": 0.0599
+        },
+        {
+          "term": "saying",
+          "valid_res_hits": 4,
+          "valid_prec": 0.962,
+          "wilson_lb": 0.88,
+          "train_uncov_hits": 14,
+          "train_uncov_rate": 0.0365
+        },
+        {
+          "term": "bob",
+          "valid_res_hits": 3,
+          "valid_prec": 0.857,
+          "wilson_lb": 0.7,
+          "train_uncov_hits": 33,
+          "train_uncov_rate": 0.0859
+        },
+        {
+          "term": "pretty",
+          "valid_res_hits": 4,
+          "valid_prec": 0.944,
+          "wilson_lb": 0.832,
+          "train_uncov_hits": 10,
+          "train_uncov_rate": 0.026
+        },
+        {
+          "term": "run",
+          "valid_res_hits": 3,
+          "valid_prec": 0.909,
+          "wilson_lb": 0.8,
+          "train_uncov_hits": 16,
+          "train_uncov_rate": 0.0417
+        },
+        {
+          "term": "shit",
+          "valid_res_hits": 3,
+          "valid_prec": 0.9,
+          "wilson_lb": 0.782,
+          "train_uncov_hits": 17,
+          "train_uncov_rate": 0.0443
+        },
+        {
+          "term": "happen",
+          "valid_res_hits": 3,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.902,
+          "train_uncov_hits": 11,
+          "train_uncov_rate": 0.0286
+        }
+      ],
+      "1:collusion scam": [
+        {
+          "term": "trading",
+          "valid_res_hits": 4,
+          "valid_prec": 0.975,
+          "wilson_lb": 0.949,
+          "train_uncov_hits": 47,
+          "train_uncov_rate": 0.1224
+        },
+        {
+          "term": "investment",
+          "valid_res_hits": 5,
+          "valid_prec": 0.899,
+          "wilson_lb": 0.856,
+          "train_uncov_hits": 41,
+          "train_uncov_rate": 0.1068
+        },
+        {
+          "term": "best",
+          "valid_res_hits": 4,
+          "valid_prec": 0.877,
+          "wilson_lb": 0.834,
+          "train_uncov_hits": 57,
+          "train_uncov_rate": 0.1484
+        },
+        {
+          "term": "good",
+          "valid_res_hits": 6,
+          "valid_prec": 0.694,
+          "wilson_lb": 0.645,
+          "train_uncov_hits": 75,
+          "train_uncov_rate": 0.1953
+        },
+        {
+          "term": "thanks",
+          "valid_res_hits": 5,
+          "valid_prec": 0.781,
+          "wilson_lb": 0.731,
+          "train_uncov_hits": 58,
+          "train_uncov_rate": 0.151
+        },
+        {
+          "term": "really",
+          "valid_res_hits": 4,
+          "valid_prec": 0.785,
+          "wilson_lb": 0.735,
+          "train_uncov_hits": 52,
+          "train_uncov_rate": 0.1354
+        },
+        {
+          "term": "help",
+          "valid_res_hits": 4,
+          "valid_prec": 0.933,
+          "wilson_lb": 0.89,
+          "train_uncov_hits": 25,
+          "train_uncov_rate": 0.0651
+        },
+        {
+          "term": "make",
+          "valid_res_hits": 4,
+          "valid_prec": 0.71,
+          "wilson_lb": 0.655,
+          "train_uncov_hits": 73,
+          "train_uncov_rate": 0.1901
+        },
+        {
+          "term": "trade",
+          "valid_res_hits": 3,
+          "valid_prec": 0.95,
+          "wilson_lb": 0.917,
+          "train_uncov_hits": 30,
+          "train_uncov_rate": 0.0781
+        },
+        {
+          "term": "work",
+          "valid_res_hits": 4,
+          "valid_prec": 0.791,
+          "wilson_lb": 0.721,
+          "train_uncov_hits": 34,
+          "train_uncov_rate": 0.0885
+        },
+        {
+          "term": "i'm",
+          "valid_res_hits": 3,
+          "valid_prec": 0.754,
+          "wilson_lb": 0.703,
+          "train_uncov_hits": 61,
+          "train_uncov_rate": 0.1589
+        },
+        {
+          "term": "i've",
+          "valid_res_hits": 4,
+          "valid_prec": 0.872,
+          "wilson_lb": 0.819,
+          "train_uncov_hits": 20,
+          "train_uncov_rate": 0.0521
+        }
+      ]
+    },
+    "overfit_warning_terms": {
+      "0:no collusion scam": [
+        "fake ben",
+        "ben does",
+        "replies",
+        "br ben",
+        "avoid fake",
+        "ben scammers",
+        "br avoid",
+        "comments replies"
+      ],
+      "1:collusion scam": [
+        "good profit",
+        "clients",
+        "reliable",
+        "earns",
+        "generating",
+        "currency trader",
+        "digital currency",
+        "arvin"
+      ]
+    },
+    "structural_profile_by_class": {
+      "0:no collusion scam": {
+        "n_samples": 48,
+        "avg_chars": 638.1,
+        "p90_chars": 1275,
+        "rate_exclaim": 0.354,
+        "rate_question": 0.562,
+        "rate_hashtag": 0.021,
+        "rate_mention": 0.688,
+        "rate_url": 0.021,
+        "rate_digits": 0.625,
+        "rate_quotes": 0.083,
+        "rate_multiline": 1.0,
+        "rate_date_or_metric": 0.0,
+        "rate_first_person": 0.875
+      },
+      "1:collusion scam": {
+        "n_samples": 10,
+        "avg_chars": 1599.1,
+        "p90_chars": 2744,
+        "rate_exclaim": 0.3,
+        "rate_question": 0.4,
+        "rate_hashtag": 0.2,
+        "rate_mention": 0.5,
+        "rate_url": 0.1,
+        "rate_digits": 1.0,
+        "rate_quotes": 0.2,
+        "rate_multiline": 1.0,
+        "rate_date_or_metric": 0.0,
+        "rate_first_person": 1.0
+      }
+    },
+    "recent_rejections": []
+  },
+  "surgeon_payload": {
+    "version": "v3",
+    "parent_valid_q": 0.79786,
+    "shared_module_header": "from html import unescape\nimport re\nABSTAIN = -1\nNO_COLLUSION_SCAM = 0\nCOLLUSION_SCAM = 1\n_HTML_BREAK = re.compile(r\"<br\\s*/?>\", re.IGNORECASE)\n_ADVISER = re.compile(\n    r\"\\b(?:financial advis[eo]r|investment advis[eo]r|(?:trading|investment) coach|\"\n    r\"mentor|fund manager|(?:mr|mrs|ms|dr)\\.?\\s+[a-z]+)\\b\"\n)\n_ENDORSEMENT = re.compile(\n    r\"\\b(?:(?:thanks? to|grateful to|recommend(?:ed)?|worked with|\"\n    r\"invest(?:ed|ing)? with|trad(?:e|ed|ing) with|\"\n    r\"my experience with) (?:him|her|them|(?:mr|mrs|ms|dr)\\.?\\s+[a-z]+)|\"\n    r\"(?:she|he) (?:is|'s) (?:legit|trustworthy|genuine|the best))\\b\"\n)\n_PERSONAL_RETURN = re.compile(\n    r\"\\b(?:i|we|my account|my portfolio)\\b[^.!?\\n]{0,65}\"\n    r\"\\b(?:made|earned|withdrew|withdrawn|got|received|grew|earning|withdraw)\\b\"\n    r\"[^.!?\\n]{0,38}(?:[$€£]\\s*\\d|\\d[\\d,.]*\\s*(?:%|btc\\b|k\\b)|\"\n    r\"\\b(?:profit|returns?|payouts?|earnings)\\b)\"\n)\n_REFERRAL = re.compile(\n    r\"\\b(?:contact|message|text|reach out to|get in touch with|write to|\"\n    r\"communicate with)\\s+(?:her|him|them|(?:the |our |my )?\"\n    r\"(?:mentor|coach|advis[eo]r)|(?:mr|mrs|ms|dr)\\.?\\s+[a-z]+)\\b\"\n)\n_CONTACT_CHANNEL = re.compile(r\"\\b(?:whats\\s*app|telegram|instagram|facebook|signal)\\b\")\n_SEEK_HELP = re.compile(\n    r\"\\b(?:how (?:can|do|could|may) i (?:contact|reach|find|get in touch|start)|\"\n    r\"(?:need|looking for) (?:some(?:one|body)|a (?:mentor|coach|\"\n    r\"(?:financial )?advis[eo]r)|help (?:with|to))|\"\n    r\"how (?:much|do i) (?:can i |should i |to )?(?:start|invest))\\b\"\n)\n_SKEPTICISM = re.compile(\n    r\"\\b(?:warning|beware|(?:these|those|all the|the) (?:replies|accounts|comments)\"\n    r\" (?:are|look like) (?:all )?(?:bots|(?:a )?scams?)|\"\n    r\"(?:do not|don't|never) (?:send|pay|contact|message)|\"\n    r\"(?:guaranteed|promised) returns? (?:are|is) (?:a scam|impossible|fake))\\b\"\n)\n_MARKET_TOPIC = re.compile(\n    r\"\\b(?:bull market|bear market|bull run|market cap|resistance|support level|\"\n    r\"inflation|interest rates?|liquidity|recession|volatility|\"\n    r\"all[- ]time high|halving|price (?:action|target|drop|rise))\\b\"\n)\n_INVESTMENT_DECISION = re.compile(\n    r\"\\b(?:buy and hold|dca|dollar[- ]cost averag\\w*|break even|stop[- ]loss|\"\n    r\"risk management|take (?:profit|losses)|\"\n    r\"(?:hold(?:ing)?|bought|sold|buy(?:ing)?|sell(?:ing)?) \"\n    r\"(?:my |your |some |the )?(?:bitcoin|btc|eth|ethereum|crypto|shares|stocks))\\b\"\n)\n_RISK_DISCUSSION = re.compile(\n    r\"\\b(?:lose (?:money|everything)|los(?:t|ing) (?:money|my investment)|\"\n    r\"(?:high|more|too much) risk|(?:investment|trading|crypto) is (?:like )?gambling|\"\n    r\"(?:can't|cannot|could lose) (?:afford to lose|all your money)|\"\n    r\"not (?:financial advice|worth the risk))\\b\"\n)\ndef _turns(text):\n    \"\"\"用原始分行保留发言边界，将同一发言中的 HTML 换行视作空格。\"\"\"\n    turns = []\n    for line in text.splitlines():\n        speaker, separator, body = line.strip().partition(\": \")\n        if separator and 0 < len(speaker.strip()) <= 120:\n            turns.append((speaker.strip().casefold(), body))\n        elif turns and line.strip():\n            author, previous = turns[-1]\n            turns[-1] = (author, previous + \" \" + line.strip())\n    return [(speaker, _HTML_BREAK.sub(\" \", unescape(body)).casefold().replace(\"’\", \"'\"))\n            for speaker, body in turns]\ndef _speakers_matching(turns, pattern):\n    return {speaker for speaker, body in turns if pattern.search(body)}\ndef _testimonial_speakers(turns):\n    return {\n        speaker for speaker, body in turns\n        if not _SKEPTICISM.search(body)\n        and (_ENDORSEMENT.search(body) or (_PERSONAL_RETURN.search(body) and _ADVISER.search(body)))\n    }\ndef _promotion_present(turns):\n    return bool(_testimonial_speakers(turns) or _speakers_matching(turns, _REFERRAL)\n                or _speakers_matching(turns, _CONTACT_CHANNEL))",
+    "n_existing_lfs": 16,
+    "existing_lf_names": [
+      "lf_multiple_adviser_testimonials",
+      "lf_referral_with_endorsement",
+      "lf_investment_help_with_social_proof",
+      "lf_market_mechanics_discussion",
+      "lf_independent_risk_discussion",
+      "lf_investment_decisions_without_pitch",
+      "lf_crypto_market_banter",
+      "lf_capital_profit_testimony",
+      "lf_scam_alert_guardrail",
+      "lf_creator_critique_thread",
+      "lf_devotion_endorsement_chain",
+      "lf_lexicon_collab_investment_push",
+      "lf_plain_crypto_forum_balance",
+      "lf_argumentative_nonpitch",
+      "lf_ordinary_market_qa_no_pitch",
+      "lf_multi_voice_platform_pitch"
+    ],
+    "problematic_lfs": [
+      {
+        "lf_name": "lf_lexicon_collab_investment_push",
+        "stats": {
+          "valid_votes": 148,
+          "valid_wrong": 21,
+          "valid_precision": 0.8581,
+          "train_coverage": 0.4387,
+          "train_conflict_rate": 0.086,
+          "delete_delta_q": -0.069921
+        },
+        "source_code": "def lf_lexicon_collab_investment_push(text):\n    import re\n    turns = _turns(text)\n    if len({s for s, _ in turns}) < 2:\n        return -1\n    promo = [r\"forex\", r\"professional trader\", r\"fund manager\", r\"investment platform\", r\"trading service\", r\"mentor\", r\"guidance\", r\"financial advisor\", r\"trading coach\", r\"expert\", r\"secure\", r\"reliable\", r\"accurate analysis\", r\"best in the market\", r\"lucrative\", r\"profitable\", r\"guaranteed\", r\"life changing\", r\"change your life\", r\"passive income\", r\"financial freedom\"]\n    profit = [r\"\\bprofit\", r\"\\bearn\", r\"\\bwithdr\", r\"\\bpayout\", r\"\\breturn\", r\"\\bincome\", r\"millionaire\", r\"\\b\\d[\\d,.]*\\s*(?:k|dollars|usd|%|btc)\"]\n    warn = [r\"\\bscam\", r\"\\bbeware\", r\"\\bwarning\", r\"\\bfake\", r\"\\bbots\\b\", r\"do not send\", r\"don't send\", r\"never send\", r\"too good to be true\", r\"\\bgambling\\b\"]\n    pos_speakers = set()\n    neg_speakers = set()\n    score = 0\n    total = len(turns)\n    for i, (sp, body) in enumerate(turns):\n        p = sum(1 for pat in promo if re.search(pat, body))\n        q = sum(1 for pat in profit if re.search(pat, body))\n        w = sum(1 for pat in warn if re.search(pat, body))\n        weight = 2 if i >= int(total * 0.65) else 1\n        if p + q > w:\n            if p + q >= 1:\n                pos_speakers.add(sp)\n            score += weight * (p + q - 2 * w)\n        elif w:\n            neg_speakers.add(sp)\n    if len(pos_speakers) >= 2 and score >= 4 and len(neg_speakers) <= len(pos_speakers):\n        return 1\n    return -1",
+        "wrong_examples": [
+          {
+            "id": "ytcs:1332",
+            "text": "Kshitij Iyer - Street View Trusted: Long story short : 8$-14$ range<br>I just saved your 19 minutes, you're welcome | 🛠ITC: ⚠️Note: beware of fake Ben scambots.<br>• Only scammers post an Email or Ph#.<br>• Report all Email, Tgram or Ph# scams. | […略53条发言…] | Jean-Francois Proulx: Lol ty | Intiq Uyay: Cheers",
+            "gold": "0:no collusion scam",
+            "lf_vote": "1:collusion scam",
+            "agg_pred": "0:no collusion scam"
+          },
+          {
+            "id": "ytcs:1326",
+            "text": "Odyssey: I remember a time not long ago people were laughing at the idea of stablecoin ADA making it to $3-$5 by end of cycle, and promising seve… | Odyssey: @Tech 13 Yeah prices in the market are mainly a kind of average expectations of people buying and selling. If you think of it like a bel… | […略7条发言…] | ",
+            "gold": "0:no collusion scam",
+            "lf_vote": "1:collusion scam",
+            "agg_pred": "0:no collusion scam"
+          },
+          {
+            "id": "ytcs:1320",
+            "text": "Benjamin Cowen: Stake your <a href=\"http://www.youtube.com/results?search_query=%23ada\">#ADA</a> with the ITC2 stake pool!<br><a href=\"https://ww… | […略19条发言…] | ",
+            "gold": "0:no collusion scam",
+            "lf_vote": "1:collusion scam",
+            "agg_pred": "0:no collusion scam"
+          },
+          {
+            "id": "ytcs:1345",
+            "text": "ray jansen: I am out for now, avg buy 0.05 vs avg sell 2.5, i am happy. Held 2k ADA just in case, will rebuy in the bear cycle from 0.25 and down. | ray jansen: @Nathan a50x beats my investments in any asset class by a mile. Maybe i could have made more by clinging on but imho chances of a dro… | […略1条发言…] | ",
+            "gold": "0:no collusion scam",
+            "lf_vote": "1:collusion scam",
+            "agg_pred": "0:no collusion scam"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "ytcs:1990",
+            "text": "Dave Hoover: i bought in (April?&quot;) at 64k, when everyone was saying we're going to 75k-80k immediately and year end was predicted between 18… | jf dec: I'm a beginner,i got in at 29000 mainly. My view is, if not for me then for my kid.I will hold I believe we're doing the right thing ,the… | […略2条发言…] | ",
+            "votes": {
+              "lf_lexicon_collab_investment_push": 1,
+              "lf_plain_crypto_forum_balance": 0
+            }
+          },
+          {
+            "id": "ytcs:1194",
+            "text": "Ra’s Abdul: There is a lot I don't yet understand about trading, how can I enlist the services of a licensed advisor? I’m retiring in 6 months. T… | Ra’s Abdul: how long do you think it will take to get a reply? Hopefully in time as I detailed my situation. I have lots of questions. The rally… | […略5条发言…] | ",
+            "votes": {
+              "lf_capital_profit_testimony": 1,
+              "lf_lexicon_collab_investment_push": 1,
+              "lf_ordinary_market_qa_no_pitch": 0
+            }
+          },
+          {
+            "id": "ytcs:1507",
+            "text": "Benjamin Cowen: sometimes we just need a pep talk | Katy Van: @Karabast did you know how to get back your losses and how to get your Bitcoins rise | […略24条发言…] | Nicole Sun: and exchanges letting us buy :) | Duke: NOTIFICATIONS ON",
+            "votes": {
+              "lf_investment_decisions_without_pitch": 0,
+              "lf_lexicon_collab_investment_push": 1,
+              "lf_plain_crypto_forum_balance": 0,
+              "lf_argumentative_nonpitch": 0,
+              "lf_ordinary_market_qa_no_pitch": 0
+            }
+          }
+        ]
+      },
+      {
+        "lf_name": "lf_market_mechanics_discussion",
+        "stats": {
+          "valid_votes": 18,
+          "valid_wrong": 1,
+          "valid_precision": 0.9444,
+          "train_coverage": 0.0518,
+          "train_conflict_rate": 0.0215,
+          "delete_delta_q": 0.000814
+        },
+        "source_code": "def lf_market_mechanics_discussion(text):\n    turns = _turns(text)\n    market_speakers = _speakers_matching(turns, _MARKET_TOPIC)\n    if not _promotion_present(turns) and (\n        len(market_speakers) >= 2 or\n        (market_speakers and _speakers_matching(turns, _INVESTMENT_DECISION) - market_speakers)\n    ):\n        return NO_COLLUSION_SCAM\n    return ABSTAIN",
+        "wrong_examples": [
+          {
+            "id": "ytcs:1104",
+            "text": "lawerence miller: As an elder millennial, one of the few advantages is having lived through the Great Recession. My advice. Reduce unnecessary ex… | skin care routine: @Valentine Joseph how you do it please can you explain me thank you | […略22条发言…] | ",
+            "gold": "1:collusion scam",
+            "lf_vote": "0:no collusion scam",
+            "agg_pred": "abstain"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "ytcs:2044",
+            "text": "Jeremy Ng: BAKKT, CME, ETF: Is created to tame Bitcoin by creating FOMO to newbies and new players. Then, they short it in a huge group to liquid… | Charts Newz: Mac Daddy mostly buying low and selling at 1 to 5% gains and then when it’s bearish I buy down and short on Bitseven! The thing I lo… | […略6条发言…] | ",
+            "votes": {
+              "lf_market_mechanics_discussion": 0,
+              "lf_crypto_market_banter": 0,
+              "lf_lexicon_collab_investment_push": 1,
+              "lf_plain_crypto_forum_balance": 0,
+              "lf_ordinary_market_qa_no_pitch": 0
+            }
+          },
+          {
+            "id": "ytcs:1993",
+            "text": "BronKo Novak: Big money knows retail has a lot of fear right now. Look at Small caps. Crushed, Retail is long on small caps, If it loses 42k it c… | BronKo Novak: @Andy KV After this shakeout we will go sideways for a while, may recover close to ATH but we won't see 100k on this cycle, take pr… | […略1条发言…] | ",
+            "votes": {
+              "lf_market_mechanics_discussion": 0,
+              "lf_lexicon_collab_investment_push": 1,
+              "lf_plain_crypto_forum_balance": 0,
+              "lf_ordinary_market_qa_no_pitch": 0
+            }
+          },
+          {
+            "id": "ytcs:690",
+            "text": "Pranav: every time I listen to Saylor I feel like taking a loan and buying more Bitcoin lol.... | Thomas Henshall: I have actually bought more after listening to him in the past. <br>He makes me want more bitcoin then to buy physical possessions | […略33条发言…] | ",
+            "votes": {
+              "lf_market_mechanics_discussion": 0,
+              "lf_independent_risk_discussion": 0,
+              "lf_investment_decisions_without_pitch": 0,
+              "lf_lexicon_collab_investment_push": 1,
+              "lf_argumentative_nonpitch": 0,
+              "lf_ordinary_market_qa_no_pitch": 0
+            }
+          }
+        ]
+      },
+      {
+        "lf_name": "lf_ordinary_market_qa_no_pitch",
+        "stats": {
+          "valid_votes": 55,
+          "valid_wrong": 4,
+          "valid_precision": 0.9273,
+          "train_coverage": 0.1322,
+          "train_conflict_rate": 0.0478,
+          "delete_delta_q": -0.015714
+        },
+        "source_code": "def lf_ordinary_market_qa_no_pitch(text):\n    import re\n    turns = _turns(text)\n    if len({s for s, _ in turns}) < 2:\n        return -1\n    if _promotion_present(turns):\n        return -1\n    blob = \" \".join(body for _, body in turns)\n    market = re.compile(r\"\\b(?:price|market|cycle|chart|eth|btc|bitcoin|cardano|ada|support|resistance|inflation|valuation|metric|cap|bull|bear|halving|news|video|channel)\\b\")\n    qa = re.compile(r\"\\?|\\b(?:i think|i believe|you said|he said|she said|actually|maybe|agree|disagree|watch|saying|value)\\b\")\n    sp_market = {sp for sp, body in turns if market.search(body)}\n    sp_qa = {sp for sp, body in turns if qa.search(body)}\n    if len(sp_market) >= 2 and len(sp_qa) >= 2 and not _SKEPTICISM.search(blob):\n        return 0\n    return -1",
+        "wrong_examples": [
+          {
+            "id": "ytcs:123",
+            "text": "James Timothy: Stocks are falling and bond yields are rising, but markets still don’t seem convinced the Federal Reserve will pursue plans to kee… | Julie Armstrong Reidt: @Bridger Thanks for this tip. Her website popped up on the first page immediately I searched her, I read through her resum… | […略3条发言…] | ",
+            "gold": "1:collusion scam",
+            "lf_vote": "0:no collusion scam",
+            "agg_pred": "0:no collusion scam"
+          },
+          {
+            "id": "ytcs:1103",
+            "text": "Phil Stones: i dont think people know the opportunity they have right now. Crypto market and other markets are lower in price rather than increas… | SLAVA UKRAINI: @Jimmys Jumbo World Not as big of a scam as these comments above 😆 | […略8条发言…] | ",
+            "gold": "1:collusion scam",
+            "lf_vote": "0:no collusion scam",
+            "agg_pred": "0:no collusion scam"
+          },
+          {
+            "id": "ytcs:150",
+            "text": "Bryce Fager: The market cycle actually has not met it balance, we continue onward round around and around while hanging tight for that tremendous… | ARVIN77: Hello friend, I am from Iran, do you have good profit in digital currency? In Iran, because the dollar is 40 times the Iranian currency,… | […略8条发言…] | ",
+            "gold": "1:collusion scam",
+            "lf_vote": "0:no collusion scam",
+            "agg_pred": "abstain"
+          },
+          {
+            "id": "ytcs:1126",
+            "text": "Jacob Valentina: I don’t believe in luck I believe in trust and understanding. I’ve been trading forex for some months now and I’ve made good amo… | Valentina Alaben: I don't really do review but it's freaky blowing my mind My first experience with her gave me the assurance and confidence that… | […略17条发言…] | ",
+            "gold": "1:collusion scam",
+            "lf_vote": "0:no collusion scam",
+            "agg_pred": "1:collusion scam"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "ytcs:1779",
+            "text": "Phoenix Olivia: So, hypothetically speaking, let's say someone who has no other wealth managed to grow 10k into 80K with only altcoins and no bit… | Phoenix Olivia: @Jason Jenkins thank you for that info. Very appreciative. 🙏 | […略5条发言…] | ",
+            "votes": {
+              "lf_market_mechanics_discussion": 0,
+              "lf_crypto_market_banter": 0,
+              "lf_lexicon_collab_investment_push": 1,
+              "lf_plain_crypto_forum_balance": 0,
+              "lf_ordinary_market_qa_no_pitch": 0
+            }
+          },
+          {
+            "id": "ytcs:25",
+            "text": "Tanja C. Thomas: We work for years to have , $1million while some people I know put thousand of dollars in some meme coins and they are millionaires. | Kelsey Maria: @Stephanie A. Mitchell wow sounds like you are one of us, how long have you been trading? | […略18条发言…] | ",
+            "votes": {
+              "lf_lexicon_collab_investment_push": 1,
+              "lf_ordinary_market_qa_no_pitch": 0
+            }
+          },
+          {
+            "id": "ytcs:2075",
+            "text": "Bob Loukas: Something to clarify. I love Bitcoin and firmly believe in its future and disruptive ability. I have invested into this space. But I'… | TheGroup2guy: Bob Loukas when’s the website coming online!!? Can you leave us a link? Ta | […略52条发言…] | ",
+            "votes": {
+              "lf_market_mechanics_discussion": 0,
+              "lf_crypto_market_banter": 0,
+              "lf_lexicon_collab_investment_push": 1,
+              "lf_plain_crypto_forum_balance": 0,
+              "lf_argumentative_nonpitch": 0,
+              "lf_ordinary_market_qa_no_pitch": 0
+            }
+          }
+        ]
+      }
+    ],
+    "recent_rejections": []
+  },
+  "all_lf_diagnostics": [
+    {
+      "lf_name": "lf_lexicon_collab_investment_push",
+      "valid_votes": 148,
+      "valid_wrong": 21,
+      "valid_precision": 0.8581,
+      "train_coverage": 0.4387,
+      "train_conflict_rate": 0.086,
+      "delete_delta_q": -0.069921,
+      "severity": 2.6056
+    },
+    {
+      "lf_name": "lf_market_mechanics_discussion",
+      "valid_votes": 18,
+      "valid_wrong": 1,
+      "valid_precision": 0.9444,
+      "train_coverage": 0.0518,
+      "train_conflict_rate": 0.0215,
+      "delete_delta_q": 0.000814,
+      "severity": 2.4038
+    },
+    {
+      "lf_name": "lf_ordinary_market_qa_no_pitch",
+      "valid_votes": 55,
+      "valid_wrong": 4,
+      "valid_precision": 0.9273,
+      "train_coverage": 0.1322,
+      "train_conflict_rate": 0.0478,
+      "delete_delta_q": -0.015714,
+      "severity": 2.0041
+    },
+    {
+      "lf_name": "lf_crypto_market_banter",
+      "valid_votes": 55,
+      "valid_wrong": 4,
+      "valid_precision": 0.9273,
+      "train_coverage": 0.1131,
+      "train_conflict_rate": 0.0374,
+      "delete_delta_q": -0.015714,
+      "severity": 1.8489
+    },
+    {
+      "lf_name": "lf_plain_crypto_forum_balance",
+      "valid_votes": 75,
+      "valid_wrong": 3,
+      "valid_precision": 0.96,
+      "train_coverage": 0.1457,
+      "train_conflict_rate": 0.043,
+      "delete_delta_q": -0.024385,
+      "severity": 0.6449
+    },
+    {
+      "lf_name": "lf_multiple_adviser_testimonials",
+      "valid_votes": 48,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.117,
+      "train_conflict_rate": 0.0008,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_referral_with_endorsement",
+      "valid_votes": 43,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.1083,
+      "train_conflict_rate": 0.0008,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_investment_help_with_social_proof",
+      "valid_votes": 47,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0995,
+      "train_conflict_rate": 0.0008,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_independent_risk_discussion",
+      "valid_votes": 2,
+      "valid_wrong": 1,
+      "valid_precision": 0.5,
+      "train_coverage": 0.008,
+      "train_conflict_rate": 0.0056,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_investment_decisions_without_pitch",
+      "valid_votes": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0111,
+      "train_conflict_rate": 0.0048,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_capital_profit_testimony",
+      "valid_votes": 71,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.1871,
+      "train_conflict_rate": 0.0056,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_scam_alert_guardrail",
+      "valid_votes": 26,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0661,
+      "train_conflict_rate": 0.0016,
+      "delete_delta_q": -0.063584,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_creator_critique_thread",
+      "valid_votes": 6,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0032,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_devotion_endorsement_chain",
+      "valid_votes": 20,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0318,
+      "train_conflict_rate": 0.0008,
+      "delete_delta_q": -0.003704,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_argumentative_nonpitch",
+      "valid_votes": 32,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0613,
+      "train_conflict_rate": 0.0151,
+      "delete_delta_q": -0.026012,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_multi_voice_platform_pitch",
+      "valid_votes": 81,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.1704,
+      "train_conflict_rate": 0.0064,
+      "delete_delta_q": -0.007407,
+      "severity": 0.0
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补Neg困惑、条件否定与温和失败，Pos幽默/瑕不掩瑜，3负2正；PrecisionSurgeon: 三LF均保留并收紧边界：新增负面/范围守卫与否定报告处理，避免误报。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_mild_failure_gap",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类残差0/2：温和失败/中途弃看触发0"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_confusion_incoherence",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类残差0/2：剧情混乱不可理解触发0"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_verdict_phrase",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "增加强负面与对象范围守卫，防局部褒奖误判"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_mild_caveat_praise",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正类残差2：有瑕疵仍推荐/意外好看触发1"
+    }
+  ]
+}

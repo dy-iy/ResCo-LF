@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 覆盖负面失望/服务账单/平庸与正面体验价值簇，用语篇极性、模式与感叹结构。；PrecisionSurgeon: 收紧三个问题LF的负面守卫与混评边界，对高冲突服务LF同时给删除候选。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pattern_neg_faint_praise",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "负面：识别平庸、不值与不再回访这类温和差评模式"
+    },
+    {
+      "action": "add",
+      "target": "lf_lex_neg_letdown_final",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负面：失望词与负面尾段加权，补褒贬混合转负样本"
+    },
+    {
+      "action": "add",
+      "target": "lf_structural_pos_exclaim_return",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "正面：多感叹号叠加正向词密度，区别于负面抱怨语气"
+    },
+    {
+      "action": "add",
+      "target": "lf_lex_neg_service_billing",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负面：服务、沟通和账单投诉词叠加 told/charged 叙事线索"
+    },
+    {
+      "action": "delete",
+      "target": "lf_positive_service",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "删除收益为正且混评误报多，直接删除候选"
+    }
+  ]
+}

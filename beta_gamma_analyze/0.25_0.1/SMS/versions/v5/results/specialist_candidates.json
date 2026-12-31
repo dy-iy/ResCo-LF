@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "聚焦ham残差：笑声闲聊、语篇正词、第一人称更新、否定问句、非正式俚语；均带垃圾守卫。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_informal_laugh_personal",
+      "paradigm": "pattern",
+      "rationale": "覆盖笑声/表情与个人闲聊，带垃圾词守卫",
+      "code": "def lf_ham_informal_laugh_personal(text):\n    import re\n    t = text.lower()\n    if re.search(r'(https?://|www\\.|\\b\\d{4,}\\b|\\b(?:txt|text|call|reply|stop|free|win|winner|prize|claim|offer|selected|award|bonus|cash|voucher|credit|guaranteed|urgent|click|ringtone|shortcode|premium|adult|porn|bank|account|password|money|pay|payment|deposit|transfer)\\b)', t):\n        return -1\n    if not re.search(r\"\\b(?:i|i'm|im|my|me|we|us|you|u|your|ur)\\b\", t):\n        return -1\n    if re.search(r'(lo{2,}l+|\\blol\\b|ha(?:ha)+|he(?:he)+|lmao|rofl|:-\\)|:\\)|;\\)|\\*[a-z]+\\*|\\(\\s*[a-z]+\\s*\\))', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_discourse_lexicon_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "语篇正词≥2且无推广词，覆盖非正式长文本",
+      "code": "def lf_ham_discourse_lexicon_balance(text):\n    import re\n    t = text.lower()\n    if re.search(r'(https?://|www\\.|\\b\\d{4,}\\b|\\b(?:txt|text|call|reply|stop|free|win|winner|prize|claim|offer|selected|award|bonus|cash|voucher|credit|guaranteed|urgent|click|ringtone|shortcode|premium|adult|porn|bank|account|password|money|pay|payment|deposit|transfer)\\b)', t):\n        return -1\n    pos = re.findall(r\"\\b(?:like|i'm|im|dont|don't|it's|its|need|hey|oh|love|happy|ask|make|just|did|time|yeah|well|thanks|please|sorry|know|think|want|going|got|gonna|wanna|you|your|me|my)\\b\", t)\n    if len(pos) >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_personal_pronoun_update",
+      "paradigm": "structural",
+      "rationale": "第一人称+第二人称/社交线索，无推广投ham",
+      "code": "def lf_ham_personal_pronoun_update(text):\n    import re\n    t = text.lower()\n    if re.search(r'(https?://|www\\.|\\b\\d{3,}\\b|\\b(?:txt|text|call|reply|stop|free|win|winner|prize|claim|offer|selected|award|bonus|cash|voucher|credit|guaranteed|urgent|click|ringtone|shortcode|premium|adult|porn|bank|account|password|money|pay|payment|deposit|transfer)\\b)', t):\n        return -1\n    p1 = len(re.findall(r\"\\b(?:i|i'm|im|me|my|mine|we|us|our)\\b\", t))\n    p2 = len(re.findall(r\"\\b(?:you|u|your|ur|ya)\\b\", t))\n    if p1 < 1 or p1 + p2 < 2:\n        return -1\n    if re.search(r\"(?:\\?|!|:)|\\b(?:just|like|dont|don't|did|ask|need|know|think|want|got|going|was|were|yeah|oh|hey)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_informal_neg_question",
+      "paradigm": "pattern",
+      "rationale": "否定缩写或含ask等个人问句，排除推广",
+      "code": "def lf_ham_informal_neg_question(text):\n    import re\n    t = text.lower()\n    if re.search(r'(https?://|www\\.|\\b\\d{4,}\\b|\\b(?:txt|text|call|reply|stop|free|win|winner|prize|claim|offer|selected|award|bonus|cash|voucher|credit|guaranteed|urgent|click|ringtone|shortcode|premium|adult|porn|dating|bank|account|password|money|pay|payment|deposit|transfer)\\b)', t):\n        return -1\n    if re.search(r\"\\b(?:dont|don't|didnt|didn't|can't|cant|won't|wont|isn't|isnt|aren't|arent|wasn't|wasnt)\\b\", t) and re.search(r\"\\b(?:i|i'm|im|you|u|we|my|your|ur)\\b\", t):\n        return 0\n    if '?' in t and re.search(r\"\\b(?:ask|asked|asking|need|know|think|wonder|guess)\\b\", t) and re.search(r\"\\b(?:i|i'm|im|you|u|me|my)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_informal_style_no_promo",
+      "paradigm": "structural",
+      "rationale": "非标准拼写/笑声/表情+个人代词，长度≥30投ham",
+      "code": "def lf_ham_informal_style_no_promo(text):\n    import re\n    t = text.lower()\n    if len(t) < 30:\n        return -1\n    if re.search(r'(https?://|www\\.|\\b\\d{4,}\\b|\\b(?:txt|text|call|reply|stop|free|win|winner|prize|claim|offer|selected|award|bonus|cash|voucher|credit|guaranteed|urgent|click|ringtone|shortcode|premium|adult|porn|dating|sexy|horny|xxx|bank|account|password|money|pay|payment|deposit|transfer)\\b)', t):\n        return -1\n    style = 0\n    if re.search(r\"\\b(?:u|ur|pls|plz|thx|thanx|cos|cuz|kinda|gonna|wanna|gotta)\\b\", t):\n        style += 1\n    if re.search(r'(lol|lmao|ha(?:ha)+|he(?:he)+|lo{2,}l+|:-\\)|:\\)|;\\)|xx+)', t):\n        style += 1\n    if re.search(r\"\\b(?:i|i'm|im|me|my|you|u|your|ur|we|us)\\b\", t):\n        style += 1\n    if style >= 2:\n        return 0\n    return -1\n"
+    }
+  ]
+}

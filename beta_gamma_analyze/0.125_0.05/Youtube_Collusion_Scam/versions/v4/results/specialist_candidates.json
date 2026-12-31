@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准0类残差：闲聊串、行情持仓串、标题吐槽、长串与视频问答，用净词典与跨发言结构。",
+    "PrecisionSurgeon": "市场机制LF误伤协同勒索串；收紧并加泛化招揽守卫，同时保留删除候选"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_banter_thread_no_promo",
+      "paradigm": "lexicon_balance",
+      "rationale": "0类短闲聊串：多发言者调侃互动且无任何引荐/获利词",
+      "code": "def lf_banter_thread_no_promo(text):\n    turns = _turns(text)\n    if len(turns) < 4:\n        return -1\n    if len({s for s, _ in turns}) < 3:\n        return -1\n    if _promotion_present(turns):\n        return -1\n    body = \" \".join(b for _, b in turns)\n    for w in (\"telegram\", \"whatsapp\", \"whats app\", \"signal app\", \"dm me\",\n              \"message me\", \"direct message\", \"private message\", \"inbox\",\n              \"text me\", \"reach out\", \"mentor\", \"mentorship\",\n              \"account manager\", \"portfolio manager\", \"investment\",\n              \"invest with\", \"profit\", \"guaranteed\", \"withdr\",\n              \"trading signals\", \"trading with\", \"expert trader\", \"binary\"):\n        if w in body:\n            return -1\n    if _speakers_matching(turns, _ADVISER):\n        return -1\n    score = 0\n    for w in (\"lol\", \"haha\", \"lmao\", \"😂\", \"🤣\", \"😅\", \"👍\", \"great video\",\n              \"good video\", \"love your\", \"love the video\", \"nice video\",\n              \"thanks for the video\", \"appreciate\", \"cheers\", \"keep it up\",\n              \"spot on\", \"well said\", \"so true\", \"agreed\", \"you're right\",\n              \"funny\", \"awesome\", \"well done\"):\n        n = body.count(w)\n        if n:\n            score += n * (2 if w in (\"😂\", \"🤣\", \"lol\") else 1)\n    if score >= 4:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_position_chat_without_solicitation",
+      "paradigm": "lexicon_balance",
+      "rationale": "0类行情残差：第一人称持仓/恐慌+DCA讨论，无招揽词",
+      "code": "def lf_position_chat_without_solicitation(text):\n    turns = _turns(text)\n    if len(turns) < 2:\n        return -1\n    if len({s for s, _ in turns}) < 2:\n        return -1\n    if _promotion_present(turns):\n        return -1\n    if _speakers_matching(turns, _CONTACT_CHANNEL) or _speakers_matching(turns, _REFERRAL):\n        return -1\n    if _speakers_matching(turns, _ADVISER):\n        return -1\n    body = \" \".join(b for _, b in turns)\n    for w in (\"telegram\", \"whatsapp\", \"whats app\", \"dm me\", \"message me\",\n              \"direct message\", \"guaranteed\", \"mentor\", \"account manager\",\n              \"investment guides\", \"invest with\", \"trading with\",\n              \"profit of\", \"profits of\", \"made over\", \"withdr\", \"payout\",\n              \"his service\", \"her service\", \"his words\", \"her words\"):\n        if w in body:\n            return -1\n    pos = (\"i'm holding\", \"i am holding\", \"i bought\", \"bought more\",\n           \"buying more\", \"i'm buying\", \"i am buying\", \"i sold\", \"i'm selling\",\n           \"my portfolio\", \"my bag\", \"my bags\", \"i'm down\", \"i am down\",\n           \"in red\", \"panic\", \"dca\", \"dollar cost\", \"averaging down\",\n           \"my position\", \"break even\", \"i wish i had more\", \"i'm waiting\")\n    market = (\"price\", \"market\", \"dip\", \"correction\", \"crash\", \"drop\",\n              \"rally\", \"cycle\", \"bull\", \"bear\", \"chart\", \"pump\", \"dump\",\n              \"support\", \"resistance\", \"bottom\", \"top\", \"ada\", \"dot\", \"eth\",\n              \"btc\", \"bitcoin\", \"crypto\", \"coin\", \"hold\", \"hodl\", \"stake\")\n    p1 = sum(1 for w in pos if w in body)\n    p2 = sum(1 for w in market if w in body)\n    if p1 >= 2 and p2 >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_clickbait_title_critique",
+      "paradigm": "pattern",
+      "rationale": "0类频道吐槽簇：标题党/退订批评，多发言者且无引流",
+      "code": "def lf_clickbait_title_critique(text):\n    turns = _turns(text)\n    if len(turns) < 2 or len({s for s, _ in turns}) < 2:\n        return -1\n    if _promotion_present(turns):\n        return -1\n    body = \" \".join(b for _, b in turns)\n    for w in (\"telegram\", \"whatsapp\", \"whats app\", \"dm me\", \"message me\",\n              \"direct message\", \"guaranteed\", \"mentor\", \"account manager\",\n              \"investment guides\", \"invest with\", \"trading with\",\n              \"made over\", \"profits of\", \"withdr\", \"payout\"):\n        if w in body:\n            return -1\n    crit = (\"clickbait\", \"click bait\", \"scary title\", \"scary tittle\",\n            \"crazy title\", \"thumbnail\", \"misleading\", \"unsubscribe\",\n            \"subscription\", \"underwhelming\", \"buh-bye\", \"buh bye\",\n            \"don't let the door\", \"content is opposite\", \"i am out\",\n            \"i'm out\", \"good call\", \"cancel my\")\n    hits = sum(1 for w in crit if w in body)\n    if hits >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_long_chatter_no_pitch",
+      "paradigm": "structural",
+      "rationale": "0类长串残差：4+发言者加密行情闲聊，无引流与求助链条",
+      "code": "def lf_long_chatter_no_pitch(text):\n    turns = _turns(text)\n    if len(turns) < 5 or len({s for s, _ in turns}) < 4:\n        return -1\n    if _promotion_present(turns):\n        return -1\n    if _speakers_matching(turns, _CONTACT_CHANNEL) or _speakers_matching(turns, _REFERRAL):\n        return -1\n    if _speakers_matching(turns, _ADVISER) or _speakers_matching(turns, _SEEK_HELP):\n        return -1\n    body = \" \".join(b for _, b in turns)\n    for w in (\"telegram\", \"whatsapp\", \"whats app\", \"dm me\", \"message me\",\n              \"direct message\", \"inbox me\", \"guaranteed\", \"mentorship\",\n              \"account manager\", \"portfolio manager\", \"investment guides\",\n              \"send a message\", \"reach out\", \"text me\", \"hit me up\",\n              \"profit of\", \"profits of\", \"made over\", \"withdr\", \"payout\",\n              \"trading with\", \"his service\", \"her service\", \"his words\",\n              \"her words\", \"investment\"):\n        if w in body:\n            return -1\n    topic = (\"bitcoin\", \"btc\", \"eth\", \"ethereum\", \"crypto\", \"altcoin\",\n             \"market\", \"price\", \"chart\", \"portfolio\", \"bull\", \"bear\",\n             \"halving\", \"cycle\", \"defi\", \"staking\", \"token\", \"blockchain\",\n             \"trading\", \"trade\", \"coins\", \"investing\")\n    hits = sum(1 for w in topic if w in body)\n    if hits >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_video_reference_qa_no_promo",
+      "paradigm": "structural",
+      "rationale": "0类视频问答簇：时间戳/下图链接/频道互问，无引流词",
+      "code": "def lf_video_reference_qa_no_promo(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2 or len({s for s, _ in turns}) < 2:\n        return -1\n    if _promotion_present(turns):\n        return -1\n    body = \" \".join(b for _, b in turns)\n    for w in (\"telegram\", \"whatsapp\", \"whats app\", \"dm me\", \"message me\",\n              \"direct message\", \"guaranteed\", \"mentor\", \"account manager\",\n              \"investment\", \"profit of\", \"profits of\", \"withdr\", \"payout\",\n              \"made over\", \"trading with\", \"his service\", \"her service\",\n              \"reach out\"):\n        if w in body:\n            return -1\n    refs = 0\n    if re.search(r\"\\b\\d{1,2}:\\d{2}\\b\", body):\n        refs += 1\n    for w in (\"this video\", \"your video\", \"the video\", \"next video\",\n              \"in the video\", \"the chart\", \"your chart\", \"that video\",\n              \"this channel\", \"your channel\", \"playlist\", \"livestream\",\n              \"episode\", \"timestamp\", \"another chart\", \"chart with\",\n              \"make a chart\"):\n        if w in body:\n            refs += 1\n    if \"youtube.com\" in body or \"youtu.be\" in body:\n        refs += 1\n    if refs >= 2 and \"?\" in body:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_market_mechanics_discussion",
+      "paradigm": "surgery",
+      "rationale": "加通用招揽/@追问守卫，遇引流模式弃权避免误判0",
+      "code": "def lf_market_mechanics_discussion(text):\n    import re\n    turns = _turns(text)\n    market_speakers = _speakers_matching(turns, _MARKET_TOPIC)\n    solicitation = re.compile(\n        r\"@\\w+[^.!?\\n]{0,50}\\b(?:how|explain|please|guide|help)\\b\"\n        r\"|\\b(?:dm|inbox|message|text) me\\b\"\n        r\"|\\bcheck (?:my |out my )?(?:bio|profile|page|link)\\b\"\n        r\"|\\blink in (?:my )?bio\\b\"\n    )\n    if _speakers_matching(turns, solicitation):\n        return ABSTAIN\n    if not _promotion_present(turns) and (\n        len(market_speakers) >= 2 or\n        (market_speakers and _speakers_matching(turns, _INVESTMENT_DECISION) - market_speakers)\n    ):\n        return NO_COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_market_mechanics_discussion",
+      "paradigm": "surgery",
+      "rationale": "delete_delta_q>0，覆盖低且训练冲突，删除更稳",
+      "code": ""
+    }
+  ]
+}

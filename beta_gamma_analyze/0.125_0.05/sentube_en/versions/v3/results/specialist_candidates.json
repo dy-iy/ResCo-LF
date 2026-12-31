@@ -1,0 +1,81 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "主攻non-spam长评论（产品/车辆闲聊）与spam搜索引流/混淆链接两个残差子簇",
+    "PrecisionSurgeon": "收紧两处 LF 边界：频道引导须带推广语境并排除转述；评论称赞须排除赠品/链接语境。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_lol_reaction",
+      "paradigm": "pattern",
+      "rationale": "短篇含lol/haha等笑声反应且无链接促销，判non-spam",
+      "code": "def lf_short_lol_reaction(text):\n    t = text.lower().strip()\n    if not t or len(t) > 110:\n        return -1\n    if 'http' in t or '.com' in t or '.net' in t or '.us' in t or 'www.' in t:\n        return -1\n    promo = ['subscribe', 'click', 'giveaway', 'free', 'win ', 'check out my', 'my channel', 'download', 'sign up']\n    for p in promo:\n        if p in t:\n            return -1\n    laughs = ['lol', 'lmao', 'rofl', 'haha', 'hehe', 'xd', ':)', ':d', 'hahah']\n    for l in laughs:\n        if l in t:\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_product_stance_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "产品/车辆名词+正负评价词净分，后段加权，判non-spam",
+      "code": "def lf_product_stance_lexicon(text):\n    import re\n    t = text.lower()\n    if len(t) < 25:\n        return -1\n    if re.search(r'https?://|www\\.|\\.com|\\(dot\\)', t):\n        return -1\n    promo = ['giveaway', 'subscribe to', 'check out my channel', 'click the link', 'do a google search', 'free ipad', 'free itunes', 'sign up']\n    for p in promo:\n        if p in t:\n            return -1\n    product = ['ipad', 'tablet', 'tablets', 'phone', 'phones', 'iphone', 'camera', 'screen', 'screens', 'display', 'battery', 'memory', 'processor', 'engine', 'engines', 'car', 'cars', 'sedan', 'drive', 'wheels', 'interior', 'review', 'laptop', 'device', 'model', 'version', 'video']\n    pos = ['good', 'great', 'better', 'best', 'awesome', 'nice', 'love', 'like', 'amazing', 'excellent', 'solid', 'smooth', 'impressive']\n    neg = ['bad', 'worse', 'worst', 'hate', 'dislike', 'poor', 'boring', 'ugly', 'slow', 'weak', 'dull', 'disappoint']\n    prod = 0\n    for w in product:\n        if re.search(r'\\b' + w + r'\\b', t):\n            prod += 1\n    ph = 0\n    nh = 0\n    for w in pos:\n        if re.search(r'\\b' + w + r'\\b', t):\n            ph += 1\n    for w in neg:\n        if re.search(r'\\b' + w + r'\\b', t):\n            nh += 1\n    tail = t[int(len(t) * 0.6):]\n    bonus = 0\n    for w in pos:\n        if re.search(r'\\b' + w + r'\\b', tail):\n            bonus += 1\n    for w in neg:\n        if re.search(r'\\b' + w + r'\\b', tail):\n            bonus -= 1\n    score = ph - nh + bonus\n    if prod >= 1 and (ph + nh) >= 2 and score != 0:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_purchase_wait_discussion",
+      "paradigm": "structural",
+      "rationale": "第一人称谈等待/升级/入手决策，排除链接促销，判non-spam",
+      "code": "def lf_purchase_wait_discussion(text):\n    import re\n    t = text.lower()\n    if len(t) < 30:\n        return -1\n    if re.search(r'https?://|www\\.|\\.com|\\.net|\\(dot\\)', t):\n        return -1\n    promo = ['subscribe', 'click', 'giveaway', 'win a', 'check out my', 'do a google search', 'my channel', 'download the app']\n    for p in promo:\n        if p in t:\n            return -1\n    first = ['i ', \"i'm\", 'i think', 'i would', \"i'd\", 'me ', 'my ']\n    waitbuy = ['wait', 'waiting', 'gonna buy', 'going to buy', 'i bought', 'upgrade', 'ditch', 'switch', 'go for', 'stay with', 'stick with', 'hold off', 'next time', 'next one', 'releasing', 'gonna get']\n    has_first = False\n    for f in first:\n        if f in ' ' + t:\n            has_first = True\n            break\n    has_wait = False\n    for w in waitbuy:\n        if w in t:\n            has_wait = True\n            break\n    if has_first and has_wait:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_search_testimonial",
+      "paradigm": "structural",
+      "rationale": "假见证+引导谷歌搜索/熟人赚钱的引流话术，判spam",
+      "code": "def lf_spam_search_testimonial(text):\n    import re\n    t = text.lower()\n    strong = [\n        r'do a google search',\n        r'google search for',\n        r'search for it on google',\n        r'my (buddy|friend) (made|earned)',\n        r'made a (great|lot of) (amount of )?(money|cash|income)',\n        r'it may work for you too',\n        r'skeptical but it (works|worked)',\n    ]\n    for p in strong:\n        if re.search(p, t):\n            return 1\n    weak = 0\n    weak_pats = [\n        r'heard about',\n        r'on (their|this) website',\n        r'worked for me|works for me',\n        r'look it up|search it up|check it out on google',\n        r'fantastic stuff|great amount of money',\n    ]\n    for p in weak_pats:\n        if re.search(p, t):\n            weak += 1\n    if weak >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_obfuscated_link_cta",
+      "paradigm": "pattern",
+      "rationale": "抗审查域名混淆(dot/replace)或假中奖站点加行动号召，判spam",
+      "code": "def lf_obfuscated_link_cta(text):\n    import re\n    t = text.lower()\n    if not t:\n        return -1\n    obf = 0\n    if re.search(r'\\(dot\\)|\\[dot\\]|\\bdot\\b\\s*(com|net|org)|replace\\s*\\(?dot\\)?', t):\n        obf += 2\n    if re.search(r'click (on )?this link|click the link|follow this link', t):\n        obf += 1\n    if re.search(r'replace.{0,15}with \\.', t):\n        obf += 1\n    if re.search(r'got (an? )?(ipad|iphone|tablet|phone|laptop) (from|here|at)', t):\n        obf += 1\n    if re.search(r'\\b[a-z0-9]+\\.(us|mn|ms|tk|ml|ga|cf|biz)\\b', t):\n        obf += 1\n    cta = 0\n    for w in ['install', 'download', 'convert', 'app store', 'itunes', 'redeem', 'claim', 'free', 'this site', 'this link']:\n        if w in t:\n            cta += 1\n    if obf >= 2:\n        return 1\n    if obf >= 1 and cta >= 1:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "仅在带订阅/链接等推广信号且非转述时触发",
+      "code": "def lf_channel_promotion(text):\n    import re\n    text = text.lower().replace(\"\\ufeff\", \"\")\n    if not re.search(r\"\\b(?:check out|visit|subscribe to|watch)\\s+(?:my|our)\\s+(?:new )?(?:channel|videos?)\\b\", text):\n        return ABSTAIN\n    if re.search(r\"\\b(?:telling|told|tell|said|asking|asked)\\b[^.!?]{0,80}\\b(?:watch|check out|visit|subscribe to)\\s+(?:my|our)\\b\", text):\n        return ABSTAIN\n    if re.search(r\"(?:https?://|www\\.|\\.(?:com|info|net|ly)\\b|\\bsubscribe\\b|top comments|like this comment|giveaway)\", text):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "精度0且删除即涨分，留一删除更干净",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_review_feedback",
+      "paradigm": "surgery",
+      "rationale": "先排除赠品/链接/搜索引流语境，避免把广告中的称赞判正常",
+      "code": "def lf_review_feedback(text):\n    import re\n    text = text.lower().replace(\"\\ufeff\", \"\")\n    if re.search(r\"(?:https?://|www\\.|\\.(?:info|com|net|ly)\\b|\\bgiveaway\\b|\\bfor free\\b|\\bgoogle\\b|\\bgift card\\b|\\bcoupon\\b|\\bsubscribe to\\b|\\bcheck out my\\b)\", text):\n        return ABSTAIN\n    if re.search(r\"\\b(?:great|nice|awesome|good|helpful|thanks for the)\\s+(?:review|video|comparison)\\b\", text):\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_review_feedback",
+      "paradigm": "surgery",
+      "rationale": "删后立即涨分，若修改后仍冲突可选删除",
+      "code": ""
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准spam残差：混淆域名、商品价目、频道引流、全大写互动诱饵、搜索引荐。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_obfuscated_url_domain_spam",
+      "paradigm": "pattern",
+      "rationale": "识别全角URL或空格拆分域名，覆盖混淆引流spam。",
+      "code": "def lf_obfuscated_url_domain_spam(text):\n    import re\n    t = text or \"\"\n    if re.search(r'[ｈ][ｔ][ｔ][ｐ]|[ｗ]{3}', t):\n        return 1\n    if re.search(r'\\b[a-z0-9]{4,}\\s+(?:com|net|org)\\b', t, re.I):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_price_spec_listing_spam",
+      "paradigm": "pattern",
+      "rationale": "长文本多价格加数码规格词，识别商品清单式推广。",
+      "code": "def lf_price_spec_listing_spam(text):\n    import re\n    t = text or \"\"\n    if len(t) < 90:\n        return -1\n    prices = re.findall(r'(?:\\$\\s?\\d{2,4}|\\bprice\\s*:\\s*\\$?\\s*\\d{2,4})', t, re.I)\n    if len(prices) < 2:\n        return -1\n    if re.search(r'\\b(?:gb|ipad|iphone|galaxy|intel|unlocked|wi-fi|ultrabook|samsung|sony|3d)\\b', t, re.I):\n        return 1\n    if re.search(r'\\b(?:purchase|recommend)\\b', t, re.I):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_my_content_cta_spam",
+      "paradigm": "pattern",
+      "rationale": "个人频道/作品加观看分享订阅请求，或check out my加please。",
+      "code": "def lf_my_content_cta_spam(text):\n    import re\n    t = text or \"\"\n    if re.search(r'\\b(?:my|our)\\s+(?:channel|video|page|music|song|remix|parody|mix|art|work)\\b', t, re.I):\n        if re.search(r'\\b(?:watch|share|subscribe|suscribe|comment|check|come|see|listen|please)\\b', t, re.I):\n            return 1\n    if re.search(r'\\bcheck\\s+out\\s+my\\b', t, re.I) and re.search(r'\\bplease\\b', t, re.I):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_allcaps_engagement_bait_spam",
+      "paradigm": "structural",
+      "rationale": "高比例全大写且含订阅/点赞评论诱导，捕获互动诱饵spam。",
+      "code": "def lf_allcaps_engagement_bait_spam(text):\n    import re\n    t = text or \"\"\n    if len(t) < 20:\n        return -1\n    letters = re.sub(r'[^A-Za-z]', '', t)\n    if len(letters) < 12:\n        return -1\n    upper = sum(1 for ch in letters if ch.isupper())\n    if upper / len(letters) < 0.5:\n        return -1\n    if re.search(r'\\blike\\s*(?:&|and)?\\s*(?:subscribe|suscribe)\\b', t, re.I):\n        return 1\n    if re.search(r'\\blike\\s+this\\s+comment\\b', t, re.I):\n        return 1\n    if re.search(r'\\b(?:subscribe|suscribe)\\b', t, re.I):\n        return 1\n    if re.search(r'\\b(?:share|like|comment)\\b\\s*(?:,|and|&)?\\s*\\b(?:share|like|comment|subscribe|suscribe)\\b', t, re.I):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_quoted_search_referral_spam",
+      "paradigm": "pattern",
+      "rationale": "搜索加引号短语及推荐/收听词，识别引导搜索的外部推广。",
+      "code": "def lf_quoted_search_referral_spam(text):\n    import re\n    t = text or \"\"\n    if re.search(r'\\bsearch\\b', t, re.I):\n        quoted = re.search(r'&quot;|\\x22|“|”', t)\n        promo = re.search(r'\\b(?:listen|worth|check\\s+out|find|look\\s+up|recommend)\\b', t, re.I)\n        if quoted and promo:\n            return 1\n        if re.search(r'\\bjust\\s+search\\b', t, re.I) and promo:\n            return 1\n    return -1\n"
+    }
+  ]
+}

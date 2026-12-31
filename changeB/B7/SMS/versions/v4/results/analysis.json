@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: ham召回落后，瞄准个人情感、日常自述、约定确认、关怀问候与情绪发泄五类残差子簇，采用模式与词典净分。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_emotion_affection_balance_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "情感/亲密词≥2且无推广/链接/短码，投ham，覆盖簇2情感子簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_profanity_venting_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "粗口/泄愤词且无推广/短码，投ham，区分垃圾营销"
+    },
+    {
+      "action": "add",
+      "target": "lf_plan_confirm_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "确认词+计划/地点/时间词且无链接短码，投ham，补足约定确认"
+    },
+    {
+      "action": "add",
+      "target": "lf_relational_care_phrase_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "关系关怀短语（想念/晚安/保重等）且无推广，投ham，覆盖情感问候"
+    },
+    {
+      "action": "add",
+      "target": "lf_mundane_self_action_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "第一人称日常自述（i'm gonna/on my way等）且无推广，投ham，覆盖簇0"
+    }
+  ]
+}

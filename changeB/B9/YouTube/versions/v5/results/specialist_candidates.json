@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "优先补spam：裸域名促销、价格目录、多语订阅、混淆符号；另补ham个人元评论。",
+    "PrecisionSurgeon": "收紧怀旧时间LF：加入推广/求赞/互动诱饵守卫，保留真实怀旧讨论"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_domain_promo_spam",
+      "paradigm": "structural",
+      "rationale": "spam：裸/空格混淆域名与引流词共现，或纯链接复读",
+      "code": "def lf_domain_promo_spam(text):\n    import re\n    t = text.lower()\n    fw = sum(1 for ch in text if 0xFF01 <= ord(ch) <= 0xFF5E)\n    if fw >= 6:\n        return 1\n    has_url = re.search(r'https?://|ｈｔｔｐ|www\\s*\\.', t)\n    url_like = re.search(r'[a-z0-9][a-z0-9\\-]{2,}\\s*(?:\\.|\\s+)\\s*(?:com|net|org|info|biz|tk|co|ru)\\b', t)\n    if not (has_url or url_like):\n        return -1\n    cues = ('check', 'click', 'join', 'free', 'best', 'download', 'purchase', 'buy', 'order', 'subscribe', 'follow', 'discount', 'cheap', 'price', 'money', 'thousand', 'friend', 'affiliate', 'partner', 'channel', 'page', 'site', 'deal', 'sale', 'offer', 'thumbs', 'new', 'cool')\n    if any(c in t for c in cues):\n        return 1\n    compact = re.sub(r'[^a-z0-9]', '', t)\n    if len(compact) >= 12 and len(compact) * 2 >= len(t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_price_catalog_spam",
+      "paradigm": "pattern",
+      "rationale": "spam：多价格/参数清单+购买下单词的商品目录式推广",
+      "code": "def lf_price_catalog_spam(text):\n    import re\n    t = text.lower()\n    prices = re.findall(r'[$€£]\\s*\\d{2,4}', t)\n    if len(prices) >= 2:\n        return 1\n    if prices and re.search(r'purchase|order|buy|deal|sale|discount|shipping|offer|link|cheap|price|cost|store|shop', t):\n        return 1\n    if prices and re.search(r'message\\s*:', t):\n        return 1\n    spec = re.search(r'\\b(16gb|32gb|64gb|128gb|unlocked|wi-?fi|4g|lte|inch|core i[357]|galaxy|ipad|iphone|ps4|xbox|ultrabook|vaio)\\b', t)\n    if spec and len(re.findall(r'\\d{3,4}', t)) >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_subscribe_channel_promo_spam",
+      "paradigm": "pattern",
+      "rationale": "spam：祈使式/多语种订阅拉粉，排除自述已订阅",
+      "code": "def lf_subscribe_channel_promo_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(i|i.?ve|i have|we|already|just|finally)\\s+(just\\s+|already\\s+|finally\\s+)?(subscribed|subscribing)\\b', t):\n        return -1\n    if re.search(r'(please\\s+subscrib|subscrib\\w*\\s+(to\\s+)?(my|me|our|us)\\b|don.?t\\s+forget\\s+to\\s+subscrib|click\\s+(the\\s+|on\\s+)?subscrib|subscrib\\w*\\s+here|subscribe\\s+for\\s+more|subscrib\\w*\\s+and\\s+(like|share))', t):\n        return 1\n    if re.search(r'(suscr[ií]\\w*|abonn\\w*|s.?abonner|iscriv\\w*|inscrev\\w*|inscri\\w*|подпис\\w*|チャンネル登録|구독)', t):\n        return 1\n    if re.search(r'subscrib\\w*', t) and re.search(r'\\b(check|click|link|enlace|remix|follow|new video|my video|page)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_obfuscation_promo_spam",
+      "paradigm": "structural",
+      "rationale": "spam：夸张符号刷屏、HTML箭头/全角串配合促销号召",
+      "code": "def lf_obfuscation_promo_spam(text):\n    import re\n    t = text.lower()\n    fw = sum(1 for ch in text if 0xFF01 <= ord(ch) <= 0xFF5E)\n    if fw >= 6:\n        return 1\n    obf = re.search(r'\\*{3,}|-{4,}|\\+{4,}|={4,}|~{4,}|&gt;|-->|=>', t)\n    if obf and re.search(r'check|join|click|free|new|cool|friend|purchase|order|money|subscribe|link|buy|deal|follow|watch|page', t):\n        return 1\n    shout = len(re.findall(r'\\b[A-Z]{3,}\\b', text))\n    if shout >= 3 and re.search(r'check|click|join|subscribe|free|buy|deal|now', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_personal_meta_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "ham：第一人称观看/年代提问/批评观点，排除推广线索",
+      "code": "def lf_personal_meta_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\.com|\\bcom\\b|subscrib|check\\s*out|click\\s|money|giveaway|promo|\\$\\d|link\\s+in|follow\\s+me|buy|discount|price|download', t):\n        return -1\n    cues = ('i think', 'i believe', 'i don.?t', 'every time i hear', 'i watched', 'i came here', 'i.?m here because', 'whose watching', 'who.?s watching', 'who is watching', 'who else', 'anyone watching', 'anyone else', 'watching this in', 'listening to this in', 'hi-5', 'hi5', 'in 20\\d{2}', 'in 19\\d{2}', 'bad choice', 'overrated', 'not a fan', 'don.?t understand', 'disappointed', 'makes me feel', 'i miss', 'goosebumps', 'nostalgia', 'this deserves')\n    score = 0\n    for p in cues:\n        if re.search(p, t):\n            score += 1\n    if score == 0:\n        return -1\n    has_topic = re.search(r'\\b(song|video|music|views|singer|band|album|this|it|goal|girl)\\b', t)\n    if score >= 2 or has_topic:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_nostalgia_time_ham",
+      "paradigm": "surgery",
+      "rationale": "屏蔽check my/广告/求赞/给机会等诱饵，保留时间+音乐怀旧",
+      "code": "def lf_nostalgia_time_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\.com\\b', t):\n        return -1\n    spam_guard = re.search(r'\\b(subscribe|check out|check my|follow me|my channel|my (?:new )?(?:video|videos|cover|covers|track|tracks|album)|thumbs? up|like this comment|like if|comment if|give (?:me|this|that|him|her|them|us|people).{0,25}chance|give .{0,20} a chance|advertise|advertising|promo|giveaway|free|money|read this|support me|support my)\\b', t)\n    if spam_guard:\n        return -1\n    if re.search(r'\\b(subscribe|check out|follow me|my channel|my video|promo|giveaway|free)\\b', t):\n        return -1\n    time_cue = re.search(r'\\b(\\d+\\s*(years?|yrs?)|years? ago|years? old|years? since|year old|decade|a long time|long time ago|childhood|when i was (a )?(kid|young)|time flies|felt old)\\b', t)\n    media_cue = re.search(r'\\b(song|music|video|album|track|band|artist|listen|listening|heard|remember|nostalgia|nostalgic|favorite)\\b', t)\n    if time_cue and media_cue:\n        return 0\n    if time_cue and re.search(r'\\b(i|we) (felt|feel|remember|miss|love|grew up)\\b', t):\n        return 0\n    if time_cue and len(t.strip()) < 60 and not re.search(r'\\b(subscribe|check|follow|link|free|money|giveaway|promo)\\b', t):\n        return 0\n    return -1\n"
+    }
+  ]
+}

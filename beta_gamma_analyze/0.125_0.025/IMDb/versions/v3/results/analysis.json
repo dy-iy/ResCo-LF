@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 补负类低召回：净极性、劝退与先褒后贬；正类加赞语比例与表演好评；PrecisionSurgeon: 收紧推荐/判决短语守卫，净尾词加否定窗口与负面否决",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_praise_ratio",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正类褒贬比例净分，排除单个贬词误判"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_backhanded_praise",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "先褒后贬与不足dismiss模式，锁定混合负评"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_lexicon_balance_v2",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类净极性语篇评分，尾段加权，补低召回"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_dismissal_phrases",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "负类明确否定/劝退短语，覆盖未及评论"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_performance_praise",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "正类表演/剧情具体好评模式，提升正类覆盖"
+    }
+  ]
+}

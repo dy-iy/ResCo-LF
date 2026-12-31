@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补足ham残差：观点反思、日程安排、缩写口语、情感私聊；spam页脚披露。",
+    "PrecisionSurgeon": "收紧免费与链接推广边界，排除可用性及无URL误伤"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_opinion_reflect",
+      "paradigm": "lexicon_balance",
+      "rationale": "含观点反思标记与第一二人称、无促销词，投ham。",
+      "code": "def lf_ham_opinion_reflect(text):\n    t = text.lower()\n    promo = (\"http\", \"www\", \".com\", \"prize\", \"winner\", \"claim\", \"unsubscribe\", \"call now\", \"guaranteed\", \"loan\", \"credit\", \"cash\", \"offer\")\n    for kw in promo:\n        if kw in t:\n            return -1\n    markers = (\"i think\", \"i thought\", \"i guess\", \"true\", \"makes sense\", \"probably\", \"maybe\", \"actually\", \"to be honest\", \"seems\", \"i mean\", \"you could\", \"if you\", \"because\", \"though\", \"although\", \"wants\", \"decided\", \"considered\", \"it makes\")\n    hits = 0\n    for m in markers:\n        if m in t:\n            hits += 1\n    if hits >= 2 and any(p in t for p in (\" i \", \"i'm\", \" my \", \" me \", \" you \", \"it's\", \" it \")):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_plan_arrangement",
+      "paradigm": "pattern",
+      "rationale": "日期时间词与安排动词共现且无促销/长号码，投ham。",
+      "code": "def lf_ham_plan_arrangement(text):\n    t = text.lower()\n    import re\n    black = (\"http\", \"www\", \".com\", \"prize\", \"winner\", \"claim\", \"unsubscribe\", \"call now\", \"guaranteed\", \"loan\", \"credit\", \"cash\", \"money\", \"income\", \"earn\", \"txt \", \"shortcode\")\n    if any(k in t for k in black):\n        return -1\n    if re.search(r\"\\d{5,}\", t):\n        return -1\n    day = (\"monday\", \"tuesday\", \"wednesday\", \"thursday\", \"friday\", \"saturday\", \"sunday\", \"tonight\", \"tomorrow\", \"today\", \"morning\", \"afternoon\", \"evening\", \"night\", \"weekend\", \"next week\", \"this week\", \"later\", \"time to\")\n    plan = (\"make it\", \"make \", \"meet\", \"see you\", \"come over\", \"come round\", \"available\", \"free\", \"convenience\", \"arrange\", \"sort out\", \"catch up\", \"visit\", \"pick you\", \"drop\", \"plans\", \"plan\", \"come\", \"go \")\n    if any(d in t for d in day) and any(p in t for p in plan):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_abbrev_informal",
+      "paradigm": "structural",
+      "rationale": "缩写口语词密集且无促销/短码信号，投ham。",
+      "code": "def lf_ham_abbrev_informal(text):\n    t = text.lower()\n    import re\n    black = (\"http\", \"www\", \".com\", \"claim\", \"prize\", \"winner\", \"unsubscribe\", \"call now\", \"txt stop\", \"text stop\", \"shortcode\", \"guaranteed\", \"loan\", \"credit\")\n    if any(k in t for k in black):\n        return -1\n    if \"free\" in t and any(k in t for k in (\"txt\", \"text\", \"call\", \"entry\", \"gift\", \"ringtone\", \"claim\")):\n        return -1\n    tokens = re.findall(r\"[a-z0-9']+\", t)\n    abbr = {\"u\", \"ur\", \"im\", \"ive\", \"dont\", \"cant\", \"wont\", \"waz\", \"gona\", \"gonna\", \"jst\", \"hv\", \"abt\", \"cud\", \"pls\", \"thx\", \"lol\", \"haha\", \"aight\", \"ya\", \"tat\", \"2gthr\", \"bt\", \"dat\", \"dis\", \"frm\", \"wat\", \"wen\", \"nite\", \"ni8\", \"b4\", \"gr8\", \"luv\", \"msgs\", \"tmrw\", \"tomo\", \"cya\", \"bday\", \"coz\", \"cos\", \"thru\", \"tho\", \"yup\", \"yep\", \"hmm\", \"ahh\", \"ohh\", \"dun\", \"didnt\", \"doesnt\", \"couldnt\", \"wouldnt\"}\n    hits = 0\n    seen = set()\n    for w in tokens:\n        if w in abbr and w not in seen:\n            seen.add(w)\n            hits += 1\n    if hits >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_emotion_personal",
+      "paradigm": "lexicon_balance",
+      "rationale": "情感/亲友词与第一人称共现、无促销词，投ham。",
+      "code": "def lf_ham_emotion_personal(text):\n    t = text.lower()\n    black = (\"http\", \"www\", \".com\", \"prize\", \"winner\", \"claim\", \"unsubscribe\", \"call now\", \"guaranteed\", \"loan\", \"credit\", \"cash\", \"offer\", \"txt \", \"shortcode\", \"free entry\", \"free gift\", \"dear friend\", \"dear customer\", \"dear sir\", \"dear madam\")\n    if any(k in t for k in black):\n        return -1\n    emo = (\"love\", \"miss\", \"sorry\", \"happy\", \"sad\", \"angry\", \"upset\", \"worry\", \"worried\", \"care\", \"heart\", \"friend\", \"friends\", \"family\", \"mum\", \"mom\", \"dad\", \"home\", \"bored\", \"tired\", \"excited\", \"scared\", \"afraid\", \"glad\", \"pleased\", \"hug\", \"hugs\", \"kiss\", \"feel\", \"feels\", \"feeling\", \"thought\")\n    hits = 0\n    for e in emo:\n        if e in t:\n            hits += 1\n    if hits >= 2 and any(p in t for p in (\" i \", \"i'm\", \" my \", \" me \", \" we \", \"our\")):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_disclosure_footer",
+      "paradigm": "pattern",
+      "rationale": "含赞助披露/退订/免责页脚或ltd声明，投spam。",
+      "code": "def lf_spam_disclosure_footer(text):\n    t = text.lower()\n    import re\n    phrases = (\"brought to you by\", \"sponsored by\", \"to unsubscribe\", \"is not connected to\", \"terms and conditions\", \"opt out\", \"opt-out\")\n    for p in phrases:\n        if p in t:\n            return 1\n    if re.search(r\"\\bltd\\.?\\b\", t) and any(k in t for k in (\"message\", \"sms\", \"text\")):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_free_offer",
+      "paradigm": "surgery",
+      "rationale": "词边界排除freek及you/am free可用性用法，要求短码或价格",
+      "code": "def lf_free_offer(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\bfree\\b', t):\n        return -1\n    if re.search(r'\\b(?:am|are|is|be|been|you|u|r\\s*u|once|now|when)\\s+free\\b', t):\n        return -1\n    promo = ('txt', 'text', 'sms', 'call', 'reply', 'send', 'ringtone', 'tone', 'wallpaper', 'offer', 'prize', 'gift', 'join', 'voucher', 'trial', 'wk')\n    if not any(w in t for w in promo):\n        return -1\n    if re.search(r'\\b\\d{3,}\\b|£|\\$|per week|\\bwk\\b|1st|first|join|reply', t):\n        return SPAM\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_free_offer",
+      "paradigm": "surgery",
+      "rationale": "delete_delta_q微正且边界易修，供编译器备选",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_spam_link_promo",
+      "paradigm": "surgery",
+      "rationale": "移出download/open泛词链接位，仅认真实URL或短码CTA",
+      "code": "def lf_spam_link_promo(text):\n    import re\n    t = text.lower()\n    url = re.search(r'(?:www\\.|http|\\.com\\b|\\.net\\b|\\.org\\b|\\.co\\.|click here|visit\\s+\\S+\\.)', t)\n    short = re.search(r'\\b(?:txt|text|sms|reply|send)\\b[^.!?]{0,40}\\b(?:to\\s+)?\\d{4,6}\\b', t)\n    promo = any(w in t for w in ('free', 'ringtone', 'wallpaper', 'game', 'premium', 'win', 'winner', 'prize', 'cash', 'offer', 'gift', 'voucher', 'tones', 'download'))\n    cta = any(w in t for w in ('reply', 'send', 'txt', 'text ', 'click', 'join', 'order', 'claim', 'call now', 'go to', 'visit'))\n    if url and (promo or cta):\n        return 1\n    if short and (promo or 'ringtone' in t or 'wallpaper' in t or 'tone' in t):\n        return 1\n    if ('ringtone' in t or 'wallpaper' in t) and promo and cta:\n        return 1\n    return -1\n"
+    }
+  ]
+}

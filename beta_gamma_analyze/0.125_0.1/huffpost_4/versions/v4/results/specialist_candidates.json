@@ -1,0 +1,81 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "本轮瞄准Business长文本与消费/交易子簇，辅以World伤亡事故与Sci/Tech平台及博物馆子簇；采用净词频与问句结构加权。",
+    "PrecisionSurgeon": "外交词过宽误伤商业/科技；赛事词被政治科技语境误触；商业词典需在科技语境下退让"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_consumer_prices_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准Business消费价格零售子簇，用净词频并惩罚体育科技伤亡词。",
+      "code": "def lf_business_consumer_prices_lex(text):\n    import re\n    t = text.lower()\n    pos = [\"consumer\", \"consumers\", \"retail\", \"retailer\", \"retailers\", \"prices\", \"price\", \"inflation\", \"cost\", \"costs\", \"shoppers\", \"shopping\", \"brand\", \"brands\", \"advertising\", \"marketing\", \"customers\", \"customer\", \"subscription\", \"subscriptions\", \"fee\", \"fees\", \"tax\", \"taxes\", \"wage\", \"wages\", \"rent\", \"profit\", \"profits\", \"revenue\", \"spending\", \"afford\", \"cheap\", \"expensive\", \"discount\", \"product\", \"products\", \"sale\", \"sales\", \"buy\", \"buying\", \"purchase\", \"purchases\", \"supermarket\", \"grocery\", \"restaurant\", \"chain\"]\n    biz = [\"economy\", \"economic\", \"business\", \"company\", \"companies\", \"market\", \"markets\", \"financial\", \"bank\", \"banks\", \"industry\", \"jobs\", \"workers\", \"employment\", \"hiring\", \"investor\", \"investors\", \"investment\", \"stocks\", \"trade\", \"tariff\", \"tariffs\", \"lawsuit\", \"sued\", \"settlement\", \"merger\", \"acquisition\"]\n    neg = [\"game\", \"team\", \"player\", \"coach\", \"touchdown\", \"playoffs\", \"facebook\", \"google\", \"apple\", \"smartphone\", \"scientists\", \"nasa\", \"spacex\", \"killed\", \"attack\", \"police\", \"shooting\", \"earthquake\"]\n    p = sum(1 for w in pos if re.search(r\"\\b\" + w + r\"\\b\", t))\n    b = sum(1 for w in biz if re.search(r\"\\b\" + w + r\"\\b\", t))\n    n = sum(1 for w in neg if re.search(r\"\\b\" + w + r\"\\b\", t))\n    score = p + b - 2 * n\n    if score >= 2 and (p + b) >= 2 and n <= 1:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_opinion_long_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准Business经济评论长文本，结合问句/第一人称与长度加权。",
+      "code": "def lf_business_opinion_long_lex(text):\n    import re\n    t = text.lower()\n    lex = [\"economy\", \"economic\", \"business\", \"market\", \"markets\", \"financial\", \"finance\", \"bank\", \"banks\", \"industry\", \"company\", \"companies\", \"jobs\", \"workers\", \"money\", \"tax\", \"taxes\", \"debt\", \"budget\", \"trade\", \"investment\", \"investors\", \"prices\", \"price\", \"inflation\", \"wages\", \"profit\", \"profits\", \"revenue\", \"consumer\", \"consumers\", \"oil\", \"energy\", \"housing\", \"capitalism\", \"inequality\", \"poverty\", \"wealth\", \"recession\", \"gdp\", \"federal reserve\", \"interest rates\", \"stock market\", \"wall street\", \"tariffs\", \"spending\", \"deficit\", \"unemployment\"]\n    other = [\"game\", \"team\", \"player\", \"coach\", \"touchdown\", \"playoffs\", \"quarterback\", \"facebook\", \"google\", \"apple\", \"smartphone\", \"algorithm\", \"privacy\", \"robot\", \"nasa\", \"spacex\", \"killed\", \"injured\", \"attack\", \"police\", \"shooting\", \"storm\", \"earthquake\"]\n    h = sum(1 for w in lex if re.search(r\"\\b\" + w + r\"\\b\", t))\n    s = sum(1 for w in other if re.search(r\"\\b\" + w + r\"\\b\", t))\n    q = t.count(\"?\")\n    fp = len(re.findall(r\"\\b(i|we|my|our|us)\\b\", t))\n    if h >= 2 and s <= 1 and (q >= 2 or fp >= 2 or len(t) >= 170):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_deals_firms_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准Business并购融资与企业经营子簇，高精度词表加类别惩罚。",
+      "code": "def lf_business_deals_firms_lex(text):\n    import re\n    t = text.lower()\n    deal = [\"merger\", \"mergers\", \"acquisition\", \"acquisitions\", \"buyout\", \"takeover\", \"shares\", \"shareholders\", \"shareholder\", \"stock\", \"stocks\", \"earnings\", \"quarterly\", \"revenue\", \"revenues\", \"profit\", \"profits\", \"investors\", \"investor\", \"startup\", \"startups\", \"firm\", \"firms\", \"corporate\", \"corporation\", \"corporations\", \"executive\", \"executives\", \"valuation\", \"ipo\", \"deal\", \"deals\", \"bankruptcy\", \"layoffs\", \"retailer\", \"chain\", \"expansion\", \"sales\", \"funding\", \"venture\", \"private equity\", \"hedge fund\", \"wall street\", \"nasdaq\", \"dow jones\"]\n    other = [\"game\", \"team\", \"player\", \"coach\", \"touchdown\", \"playoffs\", \"quarterback\", \"lebron\", \"facebook\", \"google\", \"apple\", \"smartphone\", \"algorithm\", \"privacy\", \"robot\", \"nasa\", \"spacex\", \"killed\", \"injured\", \"attack\", \"police\", \"shooting\", \"earthquake\", \"election\", \"parliament\", \"minister\", \"president\"]\n    d = sum(1 for w in deal if re.search(r\"\\b\" + w + r\"\\b\", t))\n    o = sum(1 for w in other if re.search(r\"\\b\" + w + r\"\\b\", t))\n    if d >= 2 and o <= 1:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_casualty_auth_pattern",
+      "paradigm": "pattern",
+      "rationale": "瞄准World伤亡事故子簇， casualties 与官方/执法线索共现。",
+      "code": "def lf_world_casualty_auth_pattern(text):\n    import re\n    t = text.lower()\n    cas = [\"killed\", \"injured\", \"died\", \"dead\", \"missing\", \"death\", \"deaths\", \"murder\", \"murdered\", \"shooting\", \"stabbing\", \"attack\", \"blast\", \"bombing\", \"explosion\", \"earthquake\", \"flood\", \"floods\", \"storm\", \"typhoon\", \"hurricane\", \"capsize\", \"capsized\", \"capsizes\", \"crash\", \"collapsed\", \"fatal\", \"wounded\", \"rescued\", \"evacuated\", \"victims\", \"victim\"]\n    auth = [\"authorities\", \"officials\", \"police\", \"arrested\", \"arrest\", \"charged\", \"investigators\", \"prosecutors\", \"soldiers\", \"troops\", \"military\", \"government\", \"minister\", \"president\", \"suspect\", \"suspects\"]\n    c = sum(1 for w in cas if re.search(r\"\\b\" + w + r\"\\b\", t))\n    a = sum(1 for w in auth if re.search(r\"\\b\" + w + r\"\\b\", t))\n    if c >= 1 and a >= 1 and c + a >= 2 and len(t) >= 40:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scitech_platform_culture_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准Sci/Tech社交平台与博物馆远古子簇，净词频加体育伤亡惩罚。",
+      "code": "def lf_scitech_platform_culture_lex(text):\n    import re\n    t = text.lower()\n    tech = [\"facebook\", \"google\", \"twitter\", \"apple\", \"microsoft\", \"youtube\", \"instagram\", \"snapchat\", \"amazon\", \"netflix\", \"smartphone\", \"smartphones\", \"app\", \"apps\", \"online\", \"internet\", \"website\", \"websites\", \"web\", \"digital\", \"privacy\", \"users\", \"user\", \"algorithm\", \"algorithms\", \"social media\", \"platform\", \"streaming\", \"cyber\", \"software\", \"robot\", \"robots\", \"artificial intelligence\", \"virtual reality\", \"tech\", \"technology\", \"technologies\", \"gadget\", \"gadgets\", \"device\", \"devices\", \"screen\", \"screens\", \"email\", \"browser\", \"wifi\", \"wireless\", \"data\", \"selfie\", \"viral\", \"meme\", \"memes\"]\n    cult = [\"museum\", \"ancient\", \"archaeology\", \"archaeologists\", \"fossil\", \"fossils\", \"evolution\", \"species\", \"dinosaur\", \"artifacts\", \"prehistoric\", \"ancestors\", \"human history\"]\n    neg = [\"touchdown\", \"playoffs\", \"quarterback\", \"coach\", \"roster\", \"dunk\", \"killed\", \"injured\", \"earthquake\", \"shooting\", \"attack\", \"authorities\", \"officials\", \"parliament\", \"election\", \"investors\", \"earnings\", \"merger\"]\n    a = sum(1 for w in tech if re.search(r\"\\b\" + w + r\"\\b\", t))\n    b = sum(1 for w in cult if re.search(r\"\\b\" + w + r\"\\b\", t))\n    n = sum(1 for w in neg if re.search(r\"\\b\" + w + r\"\\b\", t))\n    score = a + b - 2 * n\n    if score >= 2 and (a + b) >= 2 and n <= 1:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_world_diplomacy",
+      "paradigm": "surgery",
+      "rationale": "delete_delta_q为正且精度仅0.74，删除更稳",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_diplomacy",
+      "paradigm": "surgery",
+      "rationale": "删去parliament/ambassador等歧义词，仅留强外交信号并排除财经科技语境",
+      "code": "def lf_world_diplomacy(text):\n    \"\"\"政府首脑、国际组织和外交活动。\"\"\"\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:foreign minister|peace talks|diplomats?|united nations(?! foundation)|presidential election)\\b\", t):\n        if re.search(r\"\\b(?:bailout|euro zone|eurozone|stock|shareholders|revenue|earnings|sales|marketing|olympic|nfl|nba|social media|digital diplomacy)\\b\", t):\n            return ABSTAIN\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_events",
+      "paradigm": "surgery",
+      "rationale": "抗议、疫情、科技语境下赛事词仅次要提及，缺强赛事框架则弃权",
+      "code": "def lf_sports_events(text):\n    \"\"\"职业联赛和大型赛事。\"\"\"\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|\"\n                     r\"world series|grand slam|playoffs)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:demonstrators?|protest(?:s|ers?)?|activists?|covid|coronavirus|pandemic|\"\n                 r\"website|internet|world wide web|software)\\b\", t):\n        if not re.search(r\"\\b(?:championship|roster|quarterback|coach|standings|scored?|\"\n                         r\"touchdown|playoffs|medal|hockey)\\b\", t):\n            return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_business_commerce_lex",
+      "paradigm": "surgery",
+      "rationale": "仅边际两条商业词且出现软件/设备/硅谷语境时弃权，减少科技稿误判",
+      "code": "def lf_business_commerce_lex(text):\n    import re\n    t = text.lower()\n    prof = r'women in business|in business:|q&a with|founder of (?:the )?(?:company|firm|ltd|brand)|co-founder of|entrepreneur|startups|startup|start-up|small business|business owner|sole owner|managing director|franchise|business plan'\n    if re.search(prof, t) and 'business' in t:\n        return 2\n    terms = ['market','markets','customers','customer','clients','consumers','consumer','revenue','profits','profit','sales','brands','advertising','marketing','retail','retailers','trade','tariff','tariffs','budget','debt','loans','mortgage','credit','investment','investments','investors','shares','stock','stocks','merger','acquisitions','wall st','wall street','federal reserve','interest rates','inflation','currency','real estate','prices','costs','spending','tax','taxes','corporate','earnings','business','companies','company','firms','employers']\n    hits = 0\n    for w in terms:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', t):\n            hits += 1\n    if hits >= 2:\n        tech = re.search(r'\\b(?:iphone|ipad|app|apps|software|silicon valley|algorithm|gadgets?|device|devices|engineering talent)\\b', t)\n        if hits <= 2 and tech:\n            return ABSTAIN\n        return 2\n    return ABSTAIN\n"
+    }
+  ]
+}

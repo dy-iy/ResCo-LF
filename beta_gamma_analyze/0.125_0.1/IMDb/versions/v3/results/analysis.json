@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 负类补召回：否定褒扬、期待落空、工艺抱怨；正类补层面褒赞与尾部转正；PrecisionSurgeon: 收紧三个正向LF：加负面结论与否定/假设守卫，推荐LF可删",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_tail_resolution",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "尾部40%净正且剔除否定残留，补混合长评正类"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_negated_praise",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "否定式褒扬与放弃观看短语，瞄准负类中段漏召回"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_net_tail",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "扩展否定跨度并在尾部加负面结论守卫"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_aspect_praise",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "表演/剧本等层面正形容词邻近褒赞+尾部净正，补正类"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_expectation_letdown",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "期待落空＋转折混合评，瞄准负类中大量‘本可更好’长评"
+    }
+  ]
+}

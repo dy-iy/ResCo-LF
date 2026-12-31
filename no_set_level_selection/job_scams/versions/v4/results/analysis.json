@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 覆盖scam申请链接/模板/海外中介子簇与非scam岗位细节子簇，3条词典平衡+2条模式；PrecisionSurgeon: 收紧三个高误报LF，增加正规岗位信号与诈骗线索门槛。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_scam_apply_link_directive",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "scam：以链接申请/下拉菜单/MS Word简历/致电为特征的招募流程"
+    },
+    {
+      "action": "add",
+      "target": "lf_scam_apply_process_lex_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "scam：海外中介问候语+简历索要词净压倒正规JD词"
+    },
+    {
+      "action": "add",
+      "target": "lf_scam_jobboard_template_fields",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "scam：职位板模板字段与前置编号标识的拼凑式招聘条目"
+    },
+    {
+      "action": "add",
+      "target": "lf_non_scam_role_detail_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "non-scam：销售/客服/设计岗位细节与协作词加权净分高"
+    }
+  ]
+}

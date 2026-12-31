@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准诈骗类多角色错拼与空泛承诺，并用具体职责结构补齐正常类残差。",
+    "PrecisionSurgeon": "收紧公司套话与文职模糊LF，要求诈骗信号；删除居家赚钱LF"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scam_typo_slash_multirole",
+      "paradigm": "pattern",
+      "rationale": "诈骗：错拼职位名、多角色斜杠标题及连续句点异常",
+      "code": "def lf_scam_typo_slash_multirole(text):\n    import re\n    t = text.lower()\n    typo = re.search(r'(administartive|asistance|assistence|receiptionist|recieptionist|pay roll office|admnistrative|administrative asistance)', t)\n    slash_roles = re.search(r'(data entry|administrative|admin|receptionist|customer service|payroll|pay roll|clerical|office)\\s*/\\s*(data entry|administrative|admin|receptionist|customer service|payroll|pay roll|clerical|office)\\s*/\\s*(data entry|administrative|admin|receptionist|customer service|payroll|pay roll|clerical|office)', t)\n    dotrun = re.search(r'(\\.\\.\\s*(position|full time|part time|benefits)|position\\s*\\.\\.)', t)\n    if typo or slash_roles or dotrun:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scam_motivated_multirole_pitch",
+      "paradigm": "pattern",
+      "rationale": "诈骗：泛化招募话术叠加多职位、全职兼职与福利承诺",
+      "code": "def lf_scam_motivated_multirole_pitch(text):\n    import re\n    t = text.lower()\n    mot = re.search(r'(seeking|looking for|hiring|need)\\s+(an?\\s+)?(extremely\\s+)?(motivated|energetic|reliable|enthusiastic|qualified)\\s+(and\\s+\\w+\\s+)?(individual|candidate|person|people)', t)\n    multi = re.search(r'(data entry|administrative|receptionist|customer service|payroll|clerical|office|sales)\\s*(/|or|and)\\s*(data entry|administrative|receptionist|customer service|payroll|clerical|office|sales)', t)\n    schedule = re.search(r'(full[ -]?time and part[ -]?time|part[ -]?time and full[ -]?time)', t)\n    generic = re.search(r'(benefits include|vacation time|sick leave|401k|hours per week|monday through friday)', t)\n    if (mot and multi) or (multi and schedule) or (mot and schedule and re.search(r'(position|role)', t)) or (mot and generic and re.search(r'(position|apply)', t)):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_lex_scam_promise_vs_concrete",
+      "paradigm": "lexicon_balance",
+      "rationale": "诈骗：高密度通用职位与福利承诺，缺少具体资历技术词",
+      "code": "def lf_lex_scam_promise_vs_concrete(text):\n    import re\n    t = text.lower()\n    scam = [\"work from home\", \"no experience\", \"no experience necessary\", \"weekly pay\", \"paid weekly\", \"earn extra\", \"extra money\", \"unlimited income\", \"immediate start\", \"start immediately\", \"immediate openings\", \"flexible hours\", \"part time\", \"full time\", \"data entry\", \"customer service\", \"administrative assistant\", \"receptionist\", \"payroll\", \"no fee\", \"no cost\", \"training provided\", \"motivated individuals\", \"multiple positions\", \"apply today\", \"opportunity\", \"benefits include\", \"vacation time\", \"sick leave\", \"401k\", \"earn up to\", \"guaranteed\"]\n    legit = [\"bachelor\", \"master\", \"degree\", \"years of experience\", \"years experience\", \"certification\", \"license\", \"requirements\", \"qualifications\", \"responsibilities include\", \"reports to\", \"department\", \"software\", \"sql\", \"python\", \"excel\", \"microsoft\", \"team\", \"maintain\", \"perform\", \"provide\", \"support\", \"customer care\", \"supervisor\", \"schedule\", \"salary range\", \"equal opportunity\", \"eeo\", \"compliance\", \"safety\", \"procedures\", \"training department\", \"performance\", \"quality\"]\n    sc = sum(t.count(w) for w in scam)\n    lg = sum(t.count(w) for w in legit)\n    if sc >= 4 and lg <= 2 and sc - lg >= 3:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_lex_detailed_jd_nonscam",
+      "paradigm": "lexicon_balance",
+      "rationale": "正常：具体职责、资历和团队服务词密集且无诈骗承诺",
+      "code": "def lf_lex_detailed_jd_nonscam(text):\n    import re\n    t = text.lower()\n    concrete = [\"responsibilities\", \"responsible for\", \"perform\", \"maintain\", \"provide\", \"support\", \"customer\", \"service\", \"team\", \"experience\", \"requirements\", \"qualifications\", \"skills\", \"ability to\", \"knowledge of\", \"working with\", \"develop\", \"manage\", \"coordinate\", \"schedule\", \"equipment\", \"procedures\", \"safety\", \"compliance\", \"department\", \"reports to\", \"supervisor\", \"training\", \"benefits\", \"equal opportunity\", \"eeo\", \"based in\", \"position\", \"company\", \"records\", \"inventory\", \"operations\", \"quality\"]\n    scam = [\"work from home\", \"no experience necessary\", \"earn up to\", \"weekly pay\", \"wire transfer\", \"money order\", \"processing fee\", \"registration fee\", \"guaranteed income\", \"get rich\", \"act now\", \"limited spots\", \"data entry from home\", \"envelope stuffing\", \"mystery shopper\", \"personal assistant\"]\n    score = sum(t.count(w) for w in concrete)\n    sc = sum(t.count(w) for w in scam)\n    anchors = sum(1 for w in [\"responsibilities\", \"requirements\", \"qualifications\", \"experience\", \"team\", \"customer\", \"service\", \"maintain\", \"perform\", \"provide\", \"support\", \"department\", \"based in\", \"equal opportunity\", \"benefits\"] if w in t)\n    if score >= 10 and anchors >= 5 and sc == 0:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_struct_concrete_duties_nonscam",
+      "paradigm": "structural",
+      "rationale": "正常：地点汇报关系加具体操作职责，且无诈骗承诺",
+      "code": "def lf_struct_concrete_duties_nonscam(text):\n    import re\n    t = text.lower()\n    loc = re.search(r'(will be based in|located in|reports to|department:|job title:|position:)', t)\n    duties = re.search(r'(responsibilities|essential (job )?functions|duties|perform .{0,60}(work|activities|tasks|service)|maintain .{0,50}(standards|records|equipment|inventory)|provide .{0,50}(support|service)|sort and deliver|make ready|diagnose|troubleshoot)', t)\n    anchor = sum(1 for w in [\"experience\", \"team\", \"customer\", \"service\", \"maintain\", \"perform\", \"provide\", \"support\", \"training\", \"safety\", \"quality\", \"schedule\", \"equipment\", \"records\", \"procedures\", \"company\", \"supervisor\", \"requirements\", \"ability\"] if w in t)\n    scam = re.search(r'(work from home|no experience necessary|earn (up to|\\$)|wire transfer|money order|processing fee|registration fee|guaranteed|envelope stuffing|mystery shopper)', t)\n    if loc and duties and anchor >= 7 and not scam:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_new_corp_boilerplate_scam",
+      "paradigm": "surgery",
+      "rationale": "泛化好感词误伤真实雇主；需零具体任职信息且含诈骗信号",
+      "code": "def lf_new_corp_boilerplate_scam(text):\n    import re\n    t = text.lower()\n    boiler = [\"global provider\", \"equal opportunity\", \"why choose\", \"world-class\", \"industry leader\", \"our values\", \"our people\", \"our vision\", \"common purpose\", \"global company\", \"leading provider\", \"products, systems and services\", \"industry engineering\"]\n    concrete = [\"years of experience\", \"years experience\", \"bachelor\", \"master\", \"proficiency\", \"qualifications\", \"requirements\", \"responsibilities\", \"skills\", \"salary\", \"benefits\", \"join our team\", \"looking for\", \"how to apply\", \"apply now\", \"job description\", \"duties\"]\n    b = sum(1 for w in boiler if w in t)\n    c = sum(1 for w in concrete if w in t)\n    scam_signal = bool(re.search(r\"\\b(?:no experience|no fees?|unlimited (?:income|commission|earnings)|work from home|start earning|easy money|immediate start|training provided|sign up today|daily pay)\\b\", t))\n    if b >= 3 and c == 0 and scam_signal:\n        return 1\n    if b >= 4 and c <= 1 and scam_signal:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_new_clerical_vague_scam",
+      "paradigm": "surgery",
+      "rationale": "模糊文职词过宽；删除泛词，需多条模糊加诈骗信号",
+      "code": "def lf_new_clerical_vague_scam(text):\n    import re\n    t = text.lower()\n    vague = [\"performs other duties as assigned\", \"other duties as assigned\", \"answer telephone\", \"answer incoming calls\", \"answers incoming calls\", \"answer all incoming\", \"greet visitors\", \"greets visitors\", \"take messages\", \"direct calls\", \"transfer and screen calls\", \"file, fax\", \"file correspondence\", \"data entry\", \"administrative assistant\", \"receptionist\", \"front desk\", \"office supplies\", \"schedule appointments\", \"general administrative duties\"]\n    concrete = [\"years of experience\", \"years experience\", \"bachelor\", \"degree\", \"proficiency\", \"qualifications\", \"requirements\", \"responsibilities\", \"duties include\", \"must have\", \"ability to\", \"experience\", \"salary\", \"benefits\", \"join our team\", \"looking for\", \"client location\", \"safety\", \"quality standards\", \"team lead\", \"coordinate work\", \"management\", \"develop\", \"software\", \"technical\", \"driver\", \"license\", \"company\"]\n    v = sum(1 for w in vague if w in t)\n    c = sum(1 for w in concrete if w in t)\n    slash_title = bool(re.search(r\"(?:clerk|assistant|receptionist|data entry|admin)[^.!?]{0,50}/[^.!?]{0,80}(?:assistant|receptionist|clerk|data entry|admin|payroll)\", t))\n    urgent = \"needed!\" in t or \"immediate\" in t\n    scam_signal = bool(re.search(r\"\\b(?:no experience|no fees?|unlimited (?:income|commission|earnings)|work from home|start earning|easy money|daily pay|sign up today|training provided|must pay|fee required)\\b\", t))\n    if v >= 4 and c <= 1 and scam_signal:\n        return 1\n    if (slash_title or urgent) and v >= 3 and c <= 1 and scam_signal:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_spare_time_income",
+      "paradigm": "surgery",
+      "rationale": "delete_delta为正且误伤真实招聘，直接删除",
+      "code": ""
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "主攻ham未覆盖：ya/oh短应答、情绪宣泄、时间日常叙事与关系叙述；辅以成人/铃声引流spam。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ya_affirm_ham",
+      "paradigm": "structural",
+      "rationale": "短应答ya/oh/well开头，无链接数字促销，判ham",
+      "code": "def lf_ya_affirm_ham(text):\n    import re\n    t = text.strip().lower()\n    if not t or len(t) > 90:\n        return ABSTAIN\n    if re.search(r'\\d|https?://|www\\.|\\.com|@|\\bfree\\b|\\bwin\\b|\\bprize\\b|\\boffer\\b|\\bringtone\\b|\\bclaim\\b', t):\n        return ABSTAIN\n    if re.match(r'^(ya|yeah|yep|yup|oh|well|ok|okay|sure|alright)\\b', t):\n        words = re.findall(r\"[a-z']+\", t)\n        if 1 <= len(words) <= 12:\n            return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_feel_vent",
+      "paradigm": "lexicon_balance",
+      "rationale": "个人情绪词如feel/wish/alone累计且无促销判ham",
+      "code": "def lf_ham_feel_vent(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\d{3,}|https?://|www\\.|@|\\bfree\\b|\\bprize\\b|\\bwin\\b|\\boffer\\b|\\bringtone\\b|\\bcongrat', t):\n        return ABSTAIN\n    words = re.findall(r\"[a-z']+\", t)\n    if len(words) < 3:\n        return ABSTAIN\n    emo = set(['feel','feels','felt','wish','alone','sorry','hate','love','miss','better','worse','bad','sad','hurt','crap','weird','balls','damn','sucks','suck','mad','upset','glad','hope','afraid','worried','lonely','garbage','worthless','stupid','idiot'])\n    hits = sum(1 for w in words if w in emo)\n    if hits >= 2 and any(w in ('i','me','my','we','us','you','u') for w in words):\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_time_routine",
+      "paradigm": "structural",
+      "rationale": "时间/日常词≥2且无数字链接促销的大众叙事判ham",
+      "code": "def lf_ham_time_routine(text):\n    import re\n    t = text.lower()\n    if len(t) < 35 or len(t) > 400:\n        return ABSTAIN\n    if re.search(r'\\d{3,}|https?://|www\\.|@|\\bfree\\b|\\bprize\\b|\\bwin\\b|\\boffer\\b|\\bringtone\\b|\\bclaim\\b|\\bvoucher\\b|\\bdiscount\\b|%', t):\n        return ABSTAIN\n    terms = ('time','day','week','morning','night','today','tomorrow','yesterday','hour','minute','work','eat','sleep','notebook','changed','before','after','second','first','call','routine')\n    words = re.findall(r\"[a-z']+\", t)\n    hits = sum(1 for w in words if w in terms)\n    if hits >= 2:\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_relation_narrative",
+      "paradigm": "structural",
+      "rationale": "第一人称+他人关系词+多分句且无促销判ham",
+      "code": "def lf_ham_relation_narrative(text):\n    import re\n    t = text.lower()\n    if len(t) < 40 or len(t) > 500:\n        return ABSTAIN\n    if re.search(r'\\d{3,}|https?://|www\\.|@|\\bfree\\b|\\bprize\\b|\\bwin\\b|\\boffer\\b|\\bringtone\\b|\\bclaim\\b|\\bvoucher\\b|\\bdiscount\\b|\\btext\\s+\\w+\\s+to\\b|\\bsms\\b', t):\n        return ABSTAIN\n    words = re.findall(r\"[a-z']+\", t)\n    if len(words) < 8:\n        return ABSTAIN\n    first = any(w in ('i',\"i'm\",\"i've\",\"i'd\",\"i'll\",'me','my','we','us','our') for w in words)\n    second = any(w in ('you','your',\"you're\",'u','ur','she','he','her','him','they','them','we','us','friend','family','uncle','aunt','mom','dad') for w in words)\n    if not (first and second):\n        return ABSTAIN\n    if not (',' in text or '.' in text or any(w in ('and','but','so','because','if','when','that','or') for w in words)):\n        return ABSTAIN\n    return HAM\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_adult_promo",
+      "paradigm": "pattern",
+      "rationale": "成人/铃声词叠加@、reply、免费下载等动作判spam",
+      "code": "def lf_spam_adult_promo(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(babe|babes|sexy|hot\\s+girls?|singles|webcam|xxx|nude|dating|ringtone|ringtones|polyphonic|horny|adult)\\b', t):\n        if re.search(r'@|\\.net|\\.com|\\breply\\b|\\btext\\b|\\btxt\\b|\\bsms\\b|\\bcall\\b|\\bfree\\b|\\bdownload\\b|\\bchoose\\b|check\\s+out|\\bhotline\\b|24/7', t):\n            return SPAM\n    return ABSTAIN\n"
+    }
+  ]
+}

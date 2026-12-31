@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 聚焦非垃圾闲聊占比低：用口语标记、短问句、设备评价三路补召回；另补搜索引流与混淆链接垃圾。；PrecisionSurgeon: 删除低精度频道推广LF；保留评价反馈LF但加推广语境守卫",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_obfuscated_link_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "混淆域名/点击链接/晒单话术，抓链接垃圾"
+    },
+    {
+      "action": "add",
+      "target": "lf_short_question_dialogue",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "短问句对话且无推广/链接，覆盖提问闲聊"
+    },
+    {
+      "action": "add",
+      "target": "lf_search_solicitation_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "搜索指令+奖励/收益词，抓隐蔽引流"
+    },
+    {
+      "action": "add",
+      "target": "lf_casual_conversation_markers",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "casual markers+无推广词，覆盖闲聊类非垃圾"
+    },
+    {
+      "action": "add",
+      "target": "lf_casual_critique_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "车辆/设备负面或正面评价，排除推广链接"
+    }
+  ]
+}

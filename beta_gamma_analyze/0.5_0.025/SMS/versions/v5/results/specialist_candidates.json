@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "针对ham残差：口语应和、生活叙事、手机元话语、格言问候；补付费率/幸运抽奖spam。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_chat_interjection",
+      "paradigm": "pattern",
+      "rationale": "覆盖ham口语应和/短聊天，带商业词拦截。",
+      "code": "def lf_ham_chat_interjection(text):\n    import re\n    t = text.lower().strip()\n    if not t or len(t) > 320:\n        return ABSTAIN\n    if re.search(r'(https?://|www\\.|\\.com|\\.net|\\bprem\\s*rate\\b|\\bppm\\b|vodafone|\\bsms\\.|\\bringtone\\b|\\bfree\\b|\\bprize\\b|\\bwinner\\b|\\bcash\\b|\\bclaim\\b|\\burgent\\b|\\boffer\\b|£|\\$|\\b\\d{5,}\\b)', t):\n        return ABSTAIN\n    score = 0\n    if re.search(r'\\b(oh|ok|okay|lor|ya|yeah|aye|ha|haha|heh|lol|lmao|oops|whoa|wow|ah|uh|hmm)\\b', t):\n        score += 1\n    if re.search(r'\\b(thanx|thx|thnx|cheers|nite|good\\s*night|gud|ttyl|later|cya|see\\s*ya|babe|dude|guys|mate)\\b', t):\n        score += 1\n    if re.search(r'\\b(i|im|my|me|u|ur|you|your|we|us)\\b', t):\n        score += 1\n    if ('!' in t) or ('?' in t) or re.search(r'[:;=]-?[\\)\\(dp]', t) or ('*' in t):\n        score += 1\n    if len(t) <= 140:\n        score += 1\n    return HAM if score >= 4 else ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_life_narrative_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "个人关系与日常生活叙事净分，优先ham长文本。",
+      "code": "def lf_ham_life_narrative_balance(text):\n    import re\n    t = text.lower().strip()\n    if not t or len(t) < 30:\n        return ABSTAIN\n    if re.search(r'(https?://|www\\.|\\.com|\\.net|\\bprem\\s*rate\\b|\\bpremium\\s*rate\\b|\\bppm\\b|vodafone|\\bsms\\.|\\bringtone\\b|\\burgent\\b|\\bclaim\\b|\\bprize\\b|\\bwinner\\b|\\bcash\\b|\\bwin\\b|£|\\$|\\b\\d{5,}\\b|\\btext\\s+stop\\b|\\btxt\\s+stop\\b|\\breply\\s+stop\\b)', t):\n        return ABSTAIN\n    t2 = t.replace(\"'\", \"\")\n    toks = set(re.findall(r'[a-z]+', t2))\n    personal = {'think','thought','feels','feel','felt','hurt','sorry','promise','promises','listen','understand','talk','heart','miss','friend','friends','friendship','love','loves','life','trust','wrong','forgive','care','wish','hope','together','apart','happy','sad','cry','relationship','argue','upset','dont','didnt','really','like','time','sure','ok','oh','gud','night','nite','fun','bed','girl','girls','guy','guys','dude','watching','movie','movies','tonight','tomorrow','weekend','home','work','school','tired','bored','sleep','party','dinner','lunch','coffee','phone','msg','message','messages'}\n    pronouns = {'i','im','id','iv','my','me','we','us','u','ur','you','your','ya','he','she','they','them','his','her','their'}\n    hits = len(toks & personal)\n    if re.search(r'(work\\s+things|make\\s+up|keep\\s+me|beg\\s+you|miss\\s+you|love\\s+you|im\\s+sorry|i\\s+am\\s+sorry|your\\s+friend|my\\s+friend|good\\s+night|gud\\s+nyt|best\\s+msg)', t2):\n        hits += 1\n    if hits >= 2 and (toks & pronouns):\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_phone_meta_chatter",
+      "paradigm": "pattern",
+      "rationale": "手机/短信自动纠错等聊天元话语，判ham。",
+      "code": "def lf_ham_phone_meta_chatter(text):\n    import re\n    t = text.lower().strip()\n    if not t:\n        return ABSTAIN\n    if re.search(r'(https?://|www\\.|\\.com|\\.net|\\bprem\\s*rate\\b|\\bpremium\\s*rate\\b|\\bppm\\b|vodafone|\\bsms\\.|\\bringtone\\b|\\burgent\\b|\\bclaim\\b|\\bprize\\b|\\bwinner\\b|\\bcash\\b|\\bfree\\b|\\boffer\\b|£|\\$|\\b\\d{5,}\\b|\\btext\\s+stop\\b|\\btxt\\s+stop\\b|\\breply\\s+stop\\b)', t):\n        return ABSTAIN\n    if re.search(r'\\b(phone|mobile|cell|auto[\\s-]?correct|typo|typing|keyboard|battery|signal|voicemail|inbox|msg|message|messages|text|texts|txt)\\b', t):\n        if re.search(r'\\b(i|im|my|me|we|us|u|ur|you|your)\\b', t):\n            return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_quote_reflection",
+      "paradigm": "structural",
+      "rationale": "格言/问候反射文本，含生活情感词判ham。",
+      "code": "def lf_ham_quote_reflection(text):\n    import re\n    t = text.lower().strip()\n    if not t:\n        return ABSTAIN\n    if re.search(r'(https?://|www\\.|\\.com|\\.net|\\bprem\\s*rate\\b|\\bpremium\\s*rate\\b|\\bppm\\b|vodafone|\\bsms\\.|\\bringtone\\b|\\burgent\\b|\\bclaim\\b|\\bprize\\b|\\bwinner\\b|\\bcash\\b|\\bwin\\b|£|\\$|\\b\\d{5,}\\b|\\btext\\s+stop\\b|\\btxt\\s+stop\\b|\\breply\\s+stop\\b)', t):\n        return ABSTAIN\n    if re.search(r'\\b(quote|quotes|saying|proverb|poem|wisdom|wise|best\\s+msg|thought|told\\s+by|words)\\b', t):\n        if re.search(r'\\b(life|love|loves|loving|friend|friends|friendship|heart|feel|feels|people|person|always|never|happiness|smile|dream|faith|trust|remember)\\b', t):\n            return HAM\n    if re.search(r'\\b(good\\s*night|good\\s*nyt|gud\\s*nyt|gdnite|nite)\\b', t) and re.search(r'\\b(life|love|friend|heart|dream|smile)\\b', t) and re.search(r'[:;=]-?[\\)\\(dp]', t):\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_lucky_premium_web",
+      "paradigm": "pattern",
+      "rationale": "幸运/免费旅游/付费率短链组合判spam。",
+      "code": "def lf_spam_lucky_premium_web(text):\n    import re\n    t = text.lower()\n    if re.search(r'(prem\\s*rate|premium\\s*rate|\\bppm\\b|ppm)', t) and re.search(r'\\b(msg|message|text|txt|respond|reply)\\b', t):\n        return SPAM\n    score = 0\n    if re.search(r'\\b(complimentary|lucky|surprise|winner|you\\s+have\\s+won|prize|award|cash)\\b', t):\n        score += 1\n    if re.search(r'(https?://|www\\.|\\.com|\\.net|\\blog\\s*on(to)?\\b|\\bwebsite\\b)', t):\n        score += 1\n    if re.search(r'\\b(urgent|now|today|immediately|claim|collect|log\\s*on)\\b', t):\n        score += 1\n    if re.search(r'(\\bprem\\s*rate\\b|\\bpremium\\s*rate\\b|\\bppm\\b|vodafone|shortcode|ringtone|\\bpoly\\s*tone\\b|@\\s*sms|sms\\.)', t):\n        score += 1\n    if re.search(r'\\b(orange|user|subscriber|customer)\\b', t) and re.search(r'(\\d{4,}|xxx)', t):\n        score += 1\n    return SPAM if score >= 2 else ABSTAIN\n"
+    }
+  ]
+}

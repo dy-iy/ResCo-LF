@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补抓spam外链/订阅引流与ham怀旧、语言致歉类短评，采用域名、祈使和语用结构规则。",
+    "PrecisionSurgeon": "lf_video_opinion删后涨分：收紧订阅/自引流/互动诱导守卫，并同时提交删除候选"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_checkout_domain_promo",
+      "paradigm": "pattern",
+      "rationale": "覆盖外链/混淆域名+引导动作及check out大写目标推广",
+      "code": "def lf_checkout_domain_promo(text):\n    import re\n    low = text.lower()\n    has_url = re.search(r'(https?://|www\\.|\\b[\\w-]+\\.(?:com|net|org|co\\.uk|info|biz|tv)\\b)', low)\n    has_action = re.search(r'\\b(check|visit|join|follow|add|watch|see|subscribe|click|go\\s+to|find)\\b', low)\n    if has_url and has_action:\n        return 1\n    if re.search(r'\\b\\w{3,}\\s+com\\b', low) and re.search(r'\\b(check\\s*out|join|visit|make|meet|find|watch)\\b', low):\n        return 1\n    m = re.search(r'\\bcheck\\s*out\\b', text, re.I)\n    if m:\n        tail = text[m.end():]\n        caps = re.findall(r'\\b[A-Z]{2,}\\b|\\b[A-Z][a-z]+\\b', tail)\n        caps = [w for w in caps if w.lower() not in ('this', 'that', 'the', 'video', 'song', 'music', 'check', 'out')]\n        if len(caps) >= 2:\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_subscribe_channel_imperative",
+      "paradigm": "structural",
+      "rationale": "瞄准带please/频道页面的请求订阅，排除已订阅表述",
+      "code": "def lf_subscribe_channel_imperative(text):\n    import re\n    low = text.lower()\n    if not re.search(r'\\bsubscribe\\b', low):\n        return -1\n    if re.search(r'\\b(i\\s+subscribed|already\\s+subscribed|just\\s+subscribed|unsubscribe|subscribed\\s+to)\\b', low):\n        return -1\n    if re.search(r'\\b(please\\s+subscribe|subscribe\\s+please|subscribe\\s+now|subscribe\\s+to\\s+(my|our|the)|go\\s+.*\\bsubscribe\\b|subscribe\\b.*\\b(channel|page|video)\\b)', low):\n        return 1\n    if re.search(r'\\bplease\\b.*\\bsubscribe\\b', low) and re.search(r'\\b(channel|page|video|songs?|see|watch|go)\\b', low):\n        return 1\n    if re.search(r'\\bsubscribe\\b.*\\bplease\\b', low):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_allcaps_promo_imperative",
+      "paradigm": "pattern",
+      "rationale": "识别全大写高占比且含推广祈使动词的引流短评",
+      "code": "def lf_allcaps_promo_imperative(text):\n    import re\n    words = re.findall(r'[A-Za-z]{2,}', text)\n    if len(words) < 4:\n        return -1\n    upper_words = [w for w in words if w.isupper()]\n    if len(upper_words) < 3:\n        return -1\n    letters = [c for c in text if c.isalpha()]\n    if letters and sum(1 for c in letters if c.isupper()) / len(letters) < 0.6:\n        return -1\n    low = text.lower()\n    if re.search(r'\\b(check\\s*out|subscribe|visit|join|click|watch|follow|go\\s+to|see\\s+my|see\\s+our|buy|download)\\b', low):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_year_nostalgia_ham",
+      "paradigm": "pattern",
+      "rationale": "数字年份+ago/old/since/soon等怀旧感叹，排除推广线索",
+      "code": "def lf_year_nostalgia_ham(text):\n    import re\n    low = text.lower()\n    if re.search(r'(https?://|www\\.|\\b[\\w-]+\\.(?:com|net|org|co\\.uk|info|biz)\\b)', low):\n        return -1\n    if re.search(r'\\b(check\\s*out|subscribe|channel|visit|join|follow|money|earn|buy|download)\\b', low):\n        return -1\n    if re.search(r'\\b\\d+\\s*years?\\b', low) and re.search(r'\\b(ago|old|since|soon|later|now|already|felt|realize|realized|remember|damn|wow|amazing)\\b', low):\n        return 0\n    if re.search(r'\\b(years?\\s+ago|felt\\s+old|this\\s+song\\s+was\\s+\\d+|remember\\s+when)\\b', low):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_language_apology_ham",
+      "paradigm": "structural",
+      "rationale": "为语言/拼写道歉的真实短评，排除带推广动作的文本",
+      "code": "def lf_language_apology_ham(text):\n    import re\n    low = text.lower()\n    if re.search(r'\\b(subscribe|channel|check\\s*out|visit|www|http)\\b', low):\n        return -1\n    if re.search(r'\\bsorry\\s+for\\s+(my|bad|poor|broken|the)\\s+(english|portuguese|brazilian|spanish|french|german|italian|language|grammar|spelling|typing|writing)\\b', low):\n        return 0\n    if re.search(r'\\b(excuse|apologies\\s+for|forgive)\\s+(my|the|bad)\\s+(english|language|grammar|spelling)\\b', low):\n        return 0\n    if re.search(r'\\bmy\\s+(english|language|grammar)\\s+is\\s+(bad|poor|not\\s+good|broken)\\b', low):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_video_opinion",
+      "paradigm": "surgery",
+      "rationale": "补充sub me、my music、check it与点赞诱导守卫，全大写刷屏弃权",
+      "code": "def lf_video_opinion(text):\n    \"\"\"对视频/音乐的直接评价，收紧推广与互动诱导守卫。\"\"\"\n    import re\n    lowered = text.lower()\n    if re.search(r\"https?://|www\\.|\\b(?:subscribe|sub4sub|sub\\s+me|check\\s+out|check\\s+(?:it|this)|my\\s+(?:channel|music|page|video|song|track)|follow\\s+me|join\\s+me|earn|prize|dm\\s+me)\\b\", lowered):\n        return ABSTAIN\n    if re.search(r\"\\b(?:like\\s+this\\s+comment|comment\\s+(?:below|if)|share\\s+this|tag\\s+a\\s+friend)\\b\", lowered):\n        return ABSTAIN\n    letters = [c for c in text if c.isalpha()]\n    if len(letters) >= 40 and sum(c.isupper() for c in letters) / len(letters) >= 0.9:\n        return ABSTAIN\n    opinion = r\"\\b(?:love|like|hate|great|amazing|beautiful|awesome|best|worst|boring)\\b\"\n    subject = r\"\\b(?:song|music|video|voice|dance|performance|singer|beat|lyrics)\\b\"\n    if re.search(opinion, lowered) and re.search(subject, lowered):\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_video_opinion",
+      "paradigm": "surgery",
+      "rationale": "delete_delta_q为正，误伤刷屏评论，删除更优",
+      "code": ""
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+"""HuffPost 四分类初始规则。国际、体育、商业、科技分别为 0、1、2、3。"""
+
+ABSTAIN = -1
+
+
+def lf_world_diplomacy(text):
+    """政府首脑、国际组织和外交活动。"""
+    import re
+
+    if re.search(r"\b(?:prime minister|foreign minister|parliament|presidential election|"
+                 r"united nations|ambassadors?|diplomats?|peace talks)\b", text.lower()):
+        return 0
+    return ABSTAIN
+
+
+def lf_world_conflict(text):
+    """武装冲突和难民危机。"""
+    import re
+
+    if re.search(r"\b(?:troops|air ?strikes?|ceasefire|militants?|hostages?|"
+                 r"civil war|refugees?|suicide bomb\w*)\b", text.lower()):
+        return 0
+    return ABSTAIN
+
+
+def lf_sports_events(text):
+    """职业联赛和大型赛事。"""
+    import re
+
+    if re.search(r"\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|"
+                 r"world series|grand slam|playoffs)\b", text.lower()):
+        return 1
+    return ABSTAIN
+
+
+def lf_sports_play(text):
+    """运动项目、场上角色和得分方式。"""
+    import re
+
+    if re.search(r"\b(?:football|soccer|baseball|basketball|tennis|hockey|"
+                 r"quarterbacks?|goalkeepers?|touchdowns?|home runs?)\b", text.lower()):
+        return 1
+    return ABSTAIN
+
+
+def lf_business_companies(text):
+    """企业经营和创业。"""
+    import re
+
+    if re.search(r"\b(?:ceos?|chief executive|entrepreneurs?|entrepreneurship|"
+                 r"small business(?:es)?|business owners?|mergers?|corporate profits)\b", text.lower()):
+        return 2
+    return ABSTAIN
+
+
+def lf_business_finance(text):
+    """金融市场和宏观经济。"""
+    import re
+
+    if re.search(r"\b(?:wall street|stock market|share prices?|federal reserve|"
+                 r"interest rates?|mortgages?|inflation|unemployment|minimum wage)\b", text.lower()):
+        return 2
+    return ABSTAIN
+
+
+def lf_tech_devices(text):
+    """消费电子产品和计算机技术。"""
+    import re
+
+    if re.search(r"\b(?:smartphones?|iphones?|android|laptops?|software|"
+                 r"operating systems?|cybersecurity|artificial intelligence|virtual reality)\b", text.lower()):
+        return 3
+    return ABSTAIN
+
+
+def lf_science_research(text):
+    """科研发现和太空探索。"""
+    import re
+
+    if re.search(r"\b(?:scientists?|astronomers?|physicists?|researchers|"
+                 r"nasa|astronauts?|spacecraft|galaxies|genome|fossils?)\b", text.lower()):
+        return 3
+    return ABSTAIN
+
+
+
+
+def lf_business_enterprise_work(text):
+    import re
+    t = text.lower()
+    if re.search(r'\bsteve jobs\b', t):
+        return ABSTAIN
+    strong = set(re.findall(r'\b(?:business|businesses|compan(?:y|ies)|corporate|corporation|startup|start-up|founder|entrepreneur\w*|marketing|brand|customers?|consumers?|employees?|workers?|workforce|jobs?|hiring|workplace|industr(?:y|ies)|retail|sales|revenue|profits?|investors?|executives?|management|manufactur\w*|supply chain|wall street|shareholders?)\b', t))
+    weak = set(re.findall(r'\b(?:tax|taxes|wages?|salary|salaries|banks?|economy|economic|financial|finance|markets?|trade|tariffs?|productivity|firms?|venture|capital|investment)\b', t))
+    if re.search(r'\b(?:software|app|apps|device|gadget|smartphone|tablet|operating system|algorithm|robot)\b', t) and len(strong) < 3 and not re.search(r'\b(?:business|startup|founder|entrepreneur|marketing|revenue|profits?|sales|employees|workers|retail)\b', t):
+        return ABSTAIN
+    if len(strong) >= 2 or (len(strong) >= 1 and len(weak) >= 1):
+        return 2
+    return ABSTAIN
+
+def lf_world_conflict_authority(text):
+    import re
+    t = text.lower()
+    geo = re.search(r'\b(?:north korea|south korea|korea|syria|iran|iraq|afghanistan|pakistan|israel|palestin\w*|myanmar|rohingya|venezuela|yemen|turkey|russia|ukraine|china|japan|nigeria|somalia|libya|lebanon|egypt|india|bangladesh|saudi|qatar)\b', t)
+    conflict = re.search(r'\b(?:missiles?|nuclear|airstrikes?|bombing|troops?|military|militants?|insurgents?|protest(?:s|ers?)?|killed|murder\w*|arrested|terroris\w*|refugees?|crisis|sanctions?|human rights|authorities|officials|rebels?|ceasefire|war)\b', t)
+    if geo and conflict:
+        return 0
+    return ABSTAIN
+
+def lf_scitech_science_research(text):
+    import re
+    t = text.lower()
+    hits = set(re.findall(r'\b(?:science|scientific|scientists?|study|studies|research|nasa|telescope|spacecraft|space|mars|moon|orbit|astronaut\w*|brain|species|evolution|genetic|genes?|dna|fossils?|ancient|planets?|quantum|physics|chemistry|biology|viruses?|bacteria|cyber|artificial intelligence|robots?|algorithms?|software|climate|humans|earth)\b', t))
+    if len(hits) >= 2:
+        return 3
+    if re.search(r'\b(?:nasa|telescope|spacecraft|space|quantum|dna|genetic|fossils?|species|evolution|brain|artificial intelligence|scientific|scientists?|science)\b', t):
+        return 3
+    return ABSTAIN
+
+def lf_world_leader_geopolitics(text):
+    import re
+    t = text.lower()
+    leader = re.search(r'\b(?:president|prime minister|premier|chancellor|foreign minister|king|leader|government|parliament|congress|senate|officials?|authorities)\b', t)
+    intl = re.search(r'\b(?:united nations|un\b|summit|talks|treaty|sanctions?|embassy|diplomat\w*|foreign policy|elections?|referendum|military|nuclear|missiles?|war|conflict|border|refugees?|human rights|north korea|korea|syria|iran|russia|china|israel|palestine|myanmar|rohingya|venezuela|yemen|afghanistan|pakistan|ukraine|turkey|troops?)\b', t)
+    business = re.search(r'\b(?:tax cuts?|bailout|euro[- ]?zone|budget|deficit|unemployment|economy|economic|markets?|stocks?|financial|banks?|net worth|hiring|jobs|wages?|recession|gdp|inflation|shareholders?|revenue|profits?|tariffs?)\b', t)
+    if not (leader and intl):
+        return ABSTAIN
+    if business and not re.search(r'\b(?:war|conflict|military|troops?|sanctions?|peace talks|diplomat\w*|united nations|embassy|refugees?|nuclear|missiles?|border|human rights)\b', t):
+        return ABSTAIN
+    return 0
+
+def lf_business_finance_economy(text):
+    import re
+    t = text.lower()
+    fin = set(re.findall(r'\b(?:economy|economic|financial|finance|markets?|stocks?|shares?|investors?|investment|banks?|banking|bailout|budget|deficit|debt|inflation|recession|gdp|tax(?:es)?|tariffs?|trade|wages?|unemployment|jobs?|hiring|wall street|federal reserve|interest rates?|mortgages?|credit|loans?|profits?|revenue|earnings|merger|acquisition)\b', t))
+    if len(fin) < 2:
+        return ABSTAIN
+    if re.search(r'\b(?:steve jobs|apple|iphone|software|device|algorithm)\b', t) and not re.search(r'\b(?:economy|financial|market|stocks?|bank|investors?|revenue|profits?|earnings|bailout|budget|tax|tariffs?|wall street)\b', t):
+        return ABSTAIN
+    if re.search(r'\b(?:nfl|nba|mlb|nhl|team|player|coach|quarterback|touchdown|playoffs?|championship)\b', t) and not re.search(r'\b(?:economy|financial|markets?|stocks?|banks?|bailout|budget|deficit|inflation|recession|gdp|tax|tariffs?|wall street|federal reserve|interest rates?|mortgage|profits?|revenue|earnings|merger)\b', t):
+        return ABSTAIN
+    return 2
+
+LFS = [lf_world_diplomacy, lf_world_conflict, lf_sports_events, lf_sports_play, lf_business_companies, lf_business_finance, lf_tech_devices, lf_science_research, lf_business_enterprise_work, lf_world_conflict_authority, lf_scitech_science_research, lf_world_leader_geopolitics, lf_business_finance_economy]

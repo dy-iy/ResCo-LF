@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 覆盖负面残差：极性词尾段加权、服务投诉、卫生条件、性价比欺骗、结论判定模式；PrecisionSurgeon: 正类LF加负面语境守卫并可删；修复词典匹配边界与否定计分。",
+  "operations": [
+    {
+      "action": "modify",
+      "target": "lf_pos_lexicon_net",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "改词边界匹配、否定前缀、重叠词计分并降低尾部权重"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_verdict_tail_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "对长评论的负面词做尾段与转折后加权，覆盖多簇负面残余"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_helpful_staff",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "增加整体负面信号守卫，避免员工好评翻转负评"
+    }
+  ]
+}

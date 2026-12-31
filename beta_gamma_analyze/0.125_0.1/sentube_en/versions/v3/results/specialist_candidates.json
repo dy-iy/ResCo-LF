@@ -1,0 +1,81 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "主攻非垃圾闲聊残差簇：个人偏好、笑语气、短回复；并补两条垃圾搜索/混淆链接泛化规则。",
+    "PrecisionSurgeon": "收紧频道推广触发并排除促销赠品对好评的污染"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_personal_opinion_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "含多个第一人称观点线索且无推广词，覆盖0类长闲聊。",
+      "code": "def lf_personal_opinion_lexicon(text):\n    t = text.lower()\n    promo = (\"http\", \"www.\", \".com\", \"subscribe\", \"giveaway\", \"free \", \"link\", \"channel\", \"win \", \"prize\", \"visit\", \"google search\", \"search for\", \"click\")\n    for p in promo:\n        if p in t:\n            return -1\n    cues = (\"i like\", \"i love\", \"i think\", \"i know\", \"i prefer\", \"i would\", \"i guess\", \"i don't like\", \"i dont like\", \"i really\", \"for me\", \"in my opinion\", \"my favorite\", \"honestly\", \"i gotta say\", \"i have to say\", \"to me\", \"i wish\", \"i want\", \"i need\", \"i'm\", \"i am\", \"i have\", \"i've\", \"i dont\", \"i don't\")\n    hits = 0\n    for c in cues:\n        if c in t:\n            hits += 1\n    if len(text) >= 20 and hits >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_lol_reaction_casual",
+      "paradigm": "structural",
+      "rationale": "含笑声/表情且无推广词的短评，覆盖0类反应残差。",
+      "code": "def lf_lol_reaction_casual(text):\n    t = text.lower()\n    if len(text) > 220:\n        return -1\n    bad = (\"http\", \"www.\", \".com\", \"subscribe\", \"giveaway\", \"free \", \"link\", \"channel\", \"prize\", \"google search\", \"search for\", \"earn\", \"money\", \"visit\", \"download\")\n    for b in bad:\n        if b in t:\n            return -1\n    reactions = (\"lol\", \"lmao\", \"haha\", \"hehe\", \"rofl\", \":)\", \":d\", \"hahah\", \"lolz\")\n    for r in reactions:\n        if r in t:\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_conversational_nonquestion",
+      "paradigm": "structural",
+      "rationale": "短句、非问句、以闲聊开头且无推广词，覆盖0类短回复。",
+      "code": "def lf_short_conversational_nonquestion(text):\n    t = text.strip().lower()\n    if len(t) == 0 or len(t) > 70:\n        return -1\n    if \"?\" in t:\n        return -1\n    bad = (\"http\", \"www.\", \".com\", \"subscribe\", \"giveaway\", \"free \", \"link\", \"channel\", \"prize\", \"google\", \"search\", \"money\", \"earn\", \"download\", \"site\")\n    for b in bad:\n        if b in t:\n            return -1\n    if t.startswith(\"@\"):\n        return 0\n    openers = (\"well \", \"yeah\", \"yes\", \"no \", \"no,\", \"nah\", \"lol\", \"i \", \"i'\", \"you \", \"you'\", \"that\", \"this\", \"it \", \"it'\", \"they \", \"he \", \"she \", \"the \", \"my \", \"we \", \"wow\", \"omg\", \"really\")\n    for o in openers:\n        if t.startswith(o):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_search_hype_funnel",
+      "paradigm": "structural",
+      "rationale": "引导站外搜索并伴随夸张收益/秘密/免费话术，判1类。",
+      "code": "def lf_search_hype_funnel(text):\n    t = text.lower()\n    search_cues = (\"google search\", \"do a google\", \"google it\", \"search for\", \"search it\", \"look it up\", \"do a search\", \"google for\")\n    has_search = False\n    for s in search_cues:\n        if s in t:\n            has_search = True\n            break\n    if not has_search:\n        return -1\n    hype = (\"amazing\", \"secret\", \"money\", \"method\", \"trick\", \"fortune\", \"success\", \"easy\", \"help\", \"tip\", \"system\", \"website\", \"learn\", \"guide\", \"program\", \"make a\", \"earn\", \"income\", \"results\", \"cash\", \"profit\", \"free\")\n    for h in hype:\n        if h in t:\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_obfuscated_domain_claim",
+      "paradigm": "pattern",
+      "rationale": "混淆域名写法或自称从某站获免费物/点链转换，判1类。",
+      "code": "def lf_obfuscated_domain_claim(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\(\\s*dot\\s*\\)|\\[\\s*dot\\s*\\]\", t):\n        return 1\n    if re.search(r\"[a-z0-9\\-]+\\s+dot\\s+(com|net|org|us|info|me|io|co)\\b\", t):\n        return 1\n    if (\"from this site\" in t or \"here :\" in t or \"here:\" in t) and any(w in t for w in (\"got \", \"works\", \"skeptical\", \"lucky\", \"luckily\", \"free\")):\n        return 1\n    if (\"click on this link\" in t or \"click the link\" in t) and any(w in t for w in (\"device\", \"replace\", \"convert\", \"install\", \"app\")):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "需显式推广意图且排除否定/辩解语境",
+      "code": "def lf_channel_promotion(text):\n    import re\n    text = text.lower().replace(\"\\ufeff\", \"\")\n    if not re.search(r\"\\b(?:check out|visit|subscribe to|watch)\\s+(?:my|our)\\s+(?:new )?(?:channel|videos?)\\b\", text):\n        return ABSTAIN\n    if re.search(r\"\\bsubscribe\\s+to\\s+(?:my|our)\\s+(?:new\\s+)?channel\\b\", text):\n        return 1\n    promo_cue = re.search(r\"(?:please|be sure|support|like this|top comments?|help me|get more known|giveaway|free|https?://|www\\.|\\.com|\\.info)\", text)\n    defensive = re.search(r\"\\b(?:don't|didn't|not trying|why are you|telling)\\b\", text)\n    if promo_cue and not defensive:\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "删后涨分且覆盖极低",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_review_feedback",
+      "paradigm": "surgery",
+      "rationale": "赠品/链接语境下不判非垃圾",
+      "code": "def lf_review_feedback(text):\n    import re\n    text = text.lower().replace(\"\\ufeff\", \"\")\n    if not re.search(r\"\\b(?:great|nice|awesome|good|helpful|thanks for the)\\s+(?:review|video|comparison)\\b\", text):\n        return ABSTAIN\n    if re.search(r\"(?:https?://|www\\.|\\.(?:com|info|net|org|ly)\\b|\\bgiveaway|\\bgoogle\\s+for\\b|\\bfree\\b[^.]*\\b(?:google|search|claim|win|get|giveaway)\\b)\", text):\n        return ABSTAIN\n    return 0\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_review_feedback",
+      "paradigm": "surgery",
+      "rationale": "删后正收益，但可先修复",
+      "code": ""
+    }
+  ]
+}

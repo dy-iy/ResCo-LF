@@ -1,0 +1,200 @@
+"""HuffPost 四分类初始规则。国际、体育、商业、科技分别为 0、1、2、3。"""
+
+ABSTAIN = -1
+
+
+def lf_world_diplomacy(text):
+    import re
+    t = text.lower()
+    diplo = re.search(r'\b(?:prime minister|foreign minister|parliament|presidential election|united nations|ambassadors?|diplomats?|peace talks)\b', t)
+    if not diplo:
+        return ABSTAIN
+    strict_world = re.search(r'\b(?:united nations|peace talks|foreign minister|diplomat|sanctions|treaty|alliance|war|conflict|foreign policy|security council)\b', t)
+    econ = re.search(r'\b(?:tax cuts?|tax|bailout|budget|euro|eurozone|economy|economic|finance|financial|market|debt|bank|hiring|net worth|investment|trade|currency|recession|inflation|unemployment|summit(?:s)?)\b', t)
+    sports = re.search(r'\b(?:olympics?|world cup|super bowl|nfl|nba|mlb|nhl|football|soccer|baseball|basketball|quarterback|athlete|athletes|team|teams|sports?)\b', t)
+    if econ and not strict_world:
+        return ABSTAIN
+    if sports and not strict_world:
+        return ABSTAIN
+    return 0
+
+
+def lf_world_conflict(text):
+    """武装冲突和难民危机。"""
+    import re
+
+    if re.search(r"\b(?:troops|air ?strikes?|ceasefire|militants?|hostages?|"
+                 r"civil war|refugees?|suicide bomb\w*)\b", text.lower()):
+        return 0
+    return ABSTAIN
+
+
+def lf_sports_events(text):
+    """职业联赛和大型赛事。"""
+    import re
+
+    if re.search(r"\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|"
+                 r"world series|grand slam|playoffs)\b", text.lower()):
+        return 1
+    return ABSTAIN
+
+
+def lf_sports_play(text):
+    import re
+    t = text.lower()
+    sport = re.search(r'\b(?:football|soccer|baseball|basketball|tennis|hockey|quarterbacks?|goalkeepers?|touchdowns?|home runs?)\b', t)
+    if not sport:
+        return ABSTAIN
+    strong_play = re.search(r'\b(?:team|teams|player|players|coach|score|scored|season|league|tournament|championship|goal|touchdown|home run|quarterback|goalkeeper|match|playoff)\b', t)
+    competition = re.search(r'\b(?:game|games|match|score|scored|coach|season|league|tournament|championship|playoff|playoffs)\b', t)
+    business = re.search(r'\b(?:business|company|companies|entrepreneur|investment|investor|market|markets|economic|economy|finance|financial|tax|trade|summit(?:s)?|conference|ceo|server|servers|data|energy|grid)\b', t)
+    political = re.search(r'\b(?:president|government|protest(?:s|ers?)?|parliament|congress|senate|election|regime|minister|policy|politics)\b', t)
+    tech_sci = re.search(r'\b(?:space|nasa|astronaut|zero gravity|planet|mars|technology|tech|device|app|software|internet|scientist|science|research|study|injury|injuries|concussion|health)\b', t)
+    if business and not strong_play:
+        return ABSTAIN
+    if political and not strong_play:
+        return ABSTAIN
+    if tech_sci and not competition:
+        return ABSTAIN
+    return 1
+
+
+def lf_business_companies(text):
+    """企业经营和创业。"""
+    import re
+
+    if re.search(r"\b(?:ceos?|chief executive|entrepreneurs?|entrepreneurship|"
+                 r"small business(?:es)?|business owners?|mergers?|corporate profits)\b", text.lower()):
+        return 2
+    return ABSTAIN
+
+
+def lf_business_finance(text):
+    """金融市场和宏观经济。"""
+    import re
+
+    if re.search(r"\b(?:wall street|stock market|share prices?|federal reserve|"
+                 r"interest rates?|mortgages?|inflation|unemployment|minimum wage)\b", text.lower()):
+        return 2
+    return ABSTAIN
+
+
+def lf_tech_devices(text):
+    """消费电子产品和计算机技术。"""
+    import re
+
+    if re.search(r"\b(?:smartphones?|iphones?|android|laptops?|software|"
+                 r"operating systems?|cybersecurity|artificial intelligence|virtual reality)\b", text.lower()):
+        return 3
+    return ABSTAIN
+
+
+def lf_science_research(text):
+    """科研发现和太空探索。"""
+    import re
+
+    if re.search(r"\b(?:scientists?|astronomers?|physicists?|researchers|"
+                 r"nasa|astronauts?|spacecraft|galaxies|genome|fossils?)\b", text.lower()):
+        return 3
+    return ABSTAIN
+
+
+
+
+def lf_world_geo_lexicon(text):
+    import re
+    t = text.lower()
+    terms = ["north korea", "south korea", "pyongyang", "seoul", "nuclear", "missile", "military", "troops", "ceasefire", "sanctions", "refugee", "rohingya", "protesters", "human rights", "authorities", "officials", "killed", "attack", "bombing", "terror", "militant", "insurgent", "border", "united nations", "diplomat", "foreign minister", "prime minister", "kremlin", "israel", "palestine", "gaza", "syria", "iran", "iraq", "afghanistan", "pakistan", "ukraine", "russia", "china"]
+    hits = 0
+    for w in terms:
+        if w in t:
+            hits += 1
+    if hits >= 2:
+        return 0
+    if hits == 1 and re.search(r'\\b(killed|attack|nuclear|missile|protesters|refugee|rohingya|military)\\b', t):
+        return 0
+    return -1
+
+
+
+def lf_scitech_internet_platforms(text):
+    import re
+    t = text.lower()
+    strong = [r"\bfacebook\b", r"\bgoogle\b", r"\btwitter\b", r"\byoutube\b", r"\binstagram\b", r"\bsnapchat\b", r"\bnetflix\b", r"\bsocial media\b", r"\bartificial intelligence\b", r"\bvirtual reality\b", r"\balgorithm(s)?\b", r"\bcyber\b", r"\bsoftware\b", r"\bsmartphone(s)?\b", r"\bwebsite(s)?\b", r"\bapp\b", r"\bapps\b", r"\bstreaming\b", r"\brobots?\b", r"\bdrone(s)?\b", r"\bhack(ers|ing)?\b", r"\bpassword(s)?\b", r"\bmobile (payments?|apps?)\b", r"\btech (scene|industry|companies|company|startup|firm)\b"]
+    weak = [r"\binternet\b", r"\bonline\b", r"\bdigital\b", r"\bdata\b", r"\bplatform(s)?\b", r"\btech\b", r"\btechnology\b", r"\bapple\b", r"\bamazon\b", r"\bmicrosoft\b", r"\bdevice(s)?\b", r"\bgadget(s)?\b", r"\bcomputers?\b", r"\bnetwork\b"]
+    hs = 0
+    for p in strong:
+        hs += len(re.findall(p, t))
+    hw = 0
+    for p in weak:
+        hw += len(re.findall(p, t))
+    if re.search(r"\b(nfl|nba|mlb|quarterback|touchdown|playoffs?|coach|roster|dunk)\b", t):
+        return -1
+    if hs >= 2:
+        return 3
+    if hs >= 1 and hw >= 1:
+        return 3
+    if re.search(r"\b(facebook|google|twitter|youtube|instagram|snapchat|netflix|social media|artificial intelligence|virtual reality|smartphone|cyber|algorithm)\b", t):
+        return 3
+    return -1
+
+def lf_world_governance_elections(text):
+    import re
+    t = text.lower()
+    strong = [r"\bprime minister\b", r"\bparliament\b", r"\belections?\b", r"\bcoalition\b", r"\bprotesters?\b", r"\bprotests?\b", r"\bcoup\b", r"\bsanctions?\b", r"\bregime\b", r"\bhuman rights\b", r"\bgovernment\b", r"\bpresident\b", r"\bministry\b", r"\bembassy\b", r"\bunited nations\b", r"\bnato\b", r"\bdiplomatic\b", r"\bcorruption\b", r"\bgeneral election\b"]
+    weak = [r"\bvoters?\b", r"\bvote\b", r"\bopposition\b", r"\bkilled\b", r"\bpolice\b", r"\bleader\b", r"\bamid\b", r"\bmilitary\b", r"\btroops\b", r"\brights\b", r"\bcitizens?\b", r"\bcountry\b"]
+    hs = 0
+    for p in strong:
+        hs += len(re.findall(p, t))
+    hw = 0
+    for p in weak:
+        hw += len(re.findall(p, t))
+    if re.search(r"\b(nfl|nba|mlb|quarterback|touchdown|playoffs?|coach|roster)\b", t):
+        return -1
+    if hs >= 2:
+        return 0
+    if hs >= 1 and hw >= 1:
+        return 0
+    return -1
+
+def lf_scitech_bio_health(text):
+    import re
+    t = text.lower()
+    bio = [r"\bbrain\b", r"\bcells?\b", r"\bbacteria\b", r"\bvirus(es)?\b", r"\bgenes?\b", r"\bdna\b", r"\bcancer\b", r"\bdisease\b", r"\bimmune\b", r"\bspecies\b", r"\bevolution\b", r"\bfossils?\b", r"\bancient\b", r"\borganisms?\b", r"\bneuroscience\b", r"\bmicrobes?\b", r"\bantibiotics?\b", r"\bvaccines?\b", r"\bdigestion\b", r"\bpain meds?\b"]
+    sci = [r"\bscientists?\b", r"\bstud(y|ies)\b", r"\bexperiment\b", r"\bdiscovery\b", r"\bnew research\b", r"\bscience\b", r"\bphysics\b", r"\bchemistry\b", r"\bastronomers?\b", r"\bmuseum\b", r"\buniverse\b", r"\bplanet\b", r"\btelescope\b", r"\bnasa\b"]
+    b = 0
+    for p in bio:
+        b += len(re.findall(p, t))
+    s = 0
+    for p in sci:
+        s += len(re.findall(p, t))
+    if re.search(r"\b(nfl|nba|mlb|quarterback|touchdown|playoffs?|coach|roster)\b", t):
+        return -1
+    if b >= 2:
+        return 3
+    if b >= 1 and s >= 1:
+        return 3
+    return -1
+
+def lf_business_labor_wages(text):
+    import re
+    t = text.lower()
+    terms = [r"\bminimum wage\b", r"\bwage(s)?\b", r"\bworkers?\b", r"\bemployees?\b", r"\blabor\b", r"\bunions?\b", r"\blayoffs?\b", r"\bhiring\b", r"\bworkforce\b", r"\bworkplace\b", r"\bfast-food workers?\b", r"\bgig economy\b", r"\bjob market\b", r"\bunemployment\b", r"\bpaid leave\b", r"\btariffs?\b", r"\bfactory\b", r"\bfactories\b", r"\bovertime\b", r"\bsmall business\b"]
+    hits = 0
+    for p in terms:
+        hits += len(re.findall(p, t))
+    if hits >= 2 and not re.search(r"\b(nfl|nba|mlb|quarterback|touchdown|playoffs?|coach|roster|game)\b", t):
+        return 2
+    return -1
+
+def lf_business_profile_smallbiz(text):
+    import re
+    t = text.lower()
+    if re.search(r"\b(women in business|small business|small-business|entrepreneurs?|mom-and-pop|family-owned|startup founders?)\b", t):
+        return 2
+    if re.search(r"\b(founder|co-founder|owner)\b", t) and re.search(r"\b(company|ltd|inc|llc|firm|brand|shop|store|restaurant|salon|agency|boutique|studio)\b", t):
+        if not re.search(r"\b(app|apps|software|algorithm|smartphone|facebook|google)\b", t):
+            return 2
+    return -1
+
+LFS = [lf_world_diplomacy, lf_world_conflict, lf_sports_events, lf_sports_play, lf_business_companies, lf_business_finance, lf_tech_devices, lf_science_research, lf_world_geo_lexicon, lf_scitech_internet_platforms, lf_world_governance_elections, lf_scitech_bio_health, lf_business_labor_wages, lf_business_profile_smallbiz]

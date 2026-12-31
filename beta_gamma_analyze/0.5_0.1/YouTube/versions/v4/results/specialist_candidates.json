@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "本轮瞄准spam残差：订阅+链接合流、互动诱饵、短链/分隔域名重定向；补一条评论观点型ham",
+    "PrecisionSurgeon": "收紧 lf_years_nostalgia_ham：新增三类通用守卫，分别覆盖自推广、求关注和求支持语境；命中后先弃权，避免把引流内容判为 ham。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_subscribe_cta_with_link",
+      "paradigm": "pattern",
+      "rationale": "订阅/求粉与链接或自家频道同时出现即判spam",
+      "code": "def lf_subscribe_cta_with_link(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"(subscrib|suscrib)\", t):\n        return -1\n    linkish = re.search(r\"(https?://|www\\.|youtu\\.be|/watch\\?v=|\\.com|\\.ly)\", t)\n    own = re.search(r\"(my channel|my video|my page|on my channel|my new video|my parody|my cover|come on my)\", t)\n    if linkish or own:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_engagement_bait_imperative",
+      "paradigm": "pattern",
+      "rationale": "点赞本评论/评论区号召等互动诱饵，常与订阅同现即spam",
+      "code": "def lf_engagement_bait_imperative(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"(like\\s+this\\s+comment|like\\s+my\\s+comment|thumbs?\\s*up\\s+(this|my)\\s+comment|like\\s*&\\s*subscribe|like\\s+and\\s+subscribe|comment\\s+(below|this|if)|share\\s+this|drop\\s+a\\s+like|put\\s+a\\s+like|likes?\\s*&\\s*sub)\", t):\n        return -1\n    if re.search(r\"(subscrib|suscrib|my channel|my video|channel\\s+to\\s+watch|come\\s+on\\s+my|check\\s+out\\s+my|survey)\", t):\n        return 1\n    if re.search(r\"(like\\s+this\\s+comment|like\\s+my\\s+comment|thumbs?\\s*up\\s+(this|my)\\s+comment)\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_obfuscated_shortlink_redirect",
+      "paradigm": "pattern",
+      "rationale": "短链域名或要求删除空格/复制粘贴的混淆跳转链接",
+      "code": "def lf_obfuscated_shortlink_redirect(text):\n    import re\n    t = text.lower()\n    short = re.search(r\"(adf\\.ly|bit\\.ly|goo\\.gl|tinyurl\\.com|ow\\.ly|is\\.gd|tr\\.im|/1[a-z0-9]{5,8})\", t)\n    obf = re.search(r\"(delete\\s+(the\\s+)?space|remove\\s+(the\\s+)?space|copy\\s+and\\s+paste|paste\\s+(this|it))\", t)\n    if not short and not obf:\n        return -1\n    if obf:\n        return 1\n    if re.search(r\"(www|http|/1[a-z0-9]{5,8})\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spaced_domain_redirect",
+      "paradigm": "pattern",
+      "rationale": "用空格拆散域名并伴随访问/获利词的引流",
+      "code": "def lf_spaced_domain_redirect(text):\n    import re\n    t = text.lower()\n    spaced = re.search(r\"\\b[a-z]{2,}\\s+(com|net|org|info|co|tv|xyz|site|shop)\\b\", t) or re.search(r\"\\bw{1,3}\\s+[a-z]{4,}\", t)\n    if not spaced:\n        return -1\n    if re.search(r\"(visit|check|go\\s+to|click|look\\s+at|here|link|offer|deal|free|profit|income|bucks|cash|money|best)\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_opinion_critique_no_promo_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "谈歌曲/表演的评价与怀旧情绪且无任何推广词即ham",
+      "code": "def lf_opinion_critique_no_promo_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r\"(subscribe|suscrib|my channel|my video|https?://|www\\.|bit\\.ly|adf\\.ly|visit|check out|thumbs?\\s*up|like\\s+this\\s+comment|comment\\s+below|money|survey)\", t):\n        return -1\n    if not re.search(r\"(song|songs|music|video|singer|artist|voice|lyrics|album|track|band|danc|perform)\", t):\n        return -1\n    if not re.search(r\"(underrated|overrated|better than|i think|i believe|in my opinion|meaningful|no meaning|memories|vibe|so happy|i will miss|miss it|bad choice|not the best|love this|amazing|best song|my fav)\", t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_years_nostalgia_ham",
+      "paradigm": "surgery",
+      "rationale": "新增通用自推广/求机会/求支持守卫，先前置弃权再判怀旧",
+      "code": "def lf_years_nostalgia_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\.com|subscribe|channel|check out|link in|download|free', t):\n        return -1\n    if re.search(r'\\bcheck\\s+(out\\s+)?my\\b|\\bmy\\s+(music|channel|video|videos|page|cover|covers|song|songs|content|track|tracks|remix|remixes|mix|profile|account|art|work|piano)\\b', t):\n        return -1\n    if re.search(r'\\bgive\\b.{0,30}\\bchance\\b|\\bshow\\s+(some\\s+)?(love|support)\\b', t):\n        return -1\n    if re.search(r'\\b(read|check|visit|watch)\\s+(this|my)\\b|\\bthumbs?\\s*up\\b|\\bsupport\\s+(me|my|this)\\b|\\bfollow\\s+me\\b|\\bmoney\\s+to\\s+advertise\\b|\\bto\\s+advertise\\b|\\bwithout\\s+(your|the)\\s+(help|support)\\b', t):\n        return -1\n    if not re.search(r'\\byears?\\b|\\byrs?\\b', t):\n        return -1\n    if re.search(r'\\b\\d{1,3}\\s*(years?|yrs?)\\b|\\bfelt old\\b|can.t believe|time flies|since (it|this|that|the song)|already\\s*\\d*\\s*years?|years? ago|years? old|years? soon', t):\n        return 0\n    return -1\n"
+    }
+  ]
+}

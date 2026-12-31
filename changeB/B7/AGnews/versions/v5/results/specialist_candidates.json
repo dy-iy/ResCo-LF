@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准Business/Sports残差大簇，新增能源公司、企业资金模式、赛事竞争与战报、科技媒体五条互补LF。",
+    "PrecisionSurgeon": "三条LF删除均降分，改为收紧边界的modify修复"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_energy_company_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "Business能源/公司/财务词组合，需强线索+弱线索达阈值。",
+      "code": "def lf_business_energy_company_lexicon(text):\n    t = text.lower()\n    strong = [\"oil\",\"barrel\",\"billion\",\"merger\",\"acquisition\",\"profit\",\"revenue\",\"earnings\",\"shares\",\"stock\",\"corp\",\"inc.\",\"percent\",\"prices\",\"securities\",\"fund\",\"economy\",\"financial\",\"drug\",\"energy\",\"gas\",\"bank\"]\n    weak = [\"company\",\"deal\",\"market\",\"york\",\"reuters\",\"said\",\"million\",\"quarter\",\"investors\",\"trade\"]\n    s = sum(1 for w in strong if w in t)\n    w = sum(1 for w in weak if w in t)\n    if s >= 1 and (2*s + w) >= 4:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_corporate_money_pattern",
+      "paradigm": "pattern",
+      "rationale": "企业主体+商业动作+金额/百分比，精准覆盖Business公司新闻。",
+      "code": "def lf_business_corporate_money_pattern(text):\n    import re\n    t = text.lower()\n    firm = re.search(r'\\b(inc\\.?|corp\\.?|corporation|company|ltd\\.?|holdings?|group|firm|bank)\\b', t)\n    action = re.search(r'\\b(said|announced|agreed|plans?|buy|buys|bought|sell|sells|sold|acquire|acquisition|merger|deal|earnings|profit|revenue|shares|stock|quarter|bid|offer|investment)\\b', t)\n    money = re.search(r'(\\$\\s*\\d|\\b\\d+(\\.\\d+)?\\s*(million|billion|percent|pct)\\b)', t)\n    if firm and action and money:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_competition_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "Sports强赛事词配弱比赛词，覆盖联赛/杯赛/教练等残差簇。",
+      "code": "def lf_sports_competition_lexicon(text):\n    t = text.lower()\n    strong = [\"coach\",\"cup\",\"league\",\"victory\",\"champions\",\"championship\",\"semifinal\",\"tournament\",\"match\",\"playoff\",\"quarterback\",\"pitcher\",\"goalkeeper\",\"striker\",\"midfielder\",\"touchdown\",\"home run\",\"nba\",\"nfl\",\"mlb\",\"nhl\",\"fifa\",\"uefa\",\"grand slam\",\"world series\",\"super bowl\",\"stanley cup\",\"fed cup\",\"davis cup\",\"world cup\"]\n    weak = [\"team\",\"game\",\"win\",\"season\",\"final\",\"night\",\"player\",\"score\",\"points\",\"sunday\",\"saturday\",\"monday\",\"friday\",\"field\",\"court\",\"ball\",\"club\",\"sport\",\"sports\",\"played\",\"beats\",\"defeated\",\"lost\",\"fans\"]\n    s = sum(1 for w in strong if w in t)\n    w = sum(1 for w in weak if w in t)\n    if s >= 1 and (3*s + w) >= 5:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_match_report_pattern",
+      "paradigm": "structural",
+      "rationale": "通讯社/体育网电头+多体育词+比赛动作，跨赛事覆盖Sports战报。",
+      "code": "def lf_sports_match_report_pattern(text):\n    import re\n    t = text.lower()\n    terms = [\"game\",\"team\",\"season\",\"league\",\"cup\",\"match\",\"coach\",\"player\",\"win\",\"victory\",\"champions\",\"final\",\"playoff\",\"score\",\"points\",\"sunday\",\"saturday\",\"night\",\"fans\"]\n    s = sum(1 for w in terms if w in t)\n    report = (\"ap -\" in t) or (\"sports network\" in t) or (\"associated press\" in t)\n    action = re.search(r'\\b(beat|beats|defeated|won|win|lost|loss|scored|suspended|injured|signed|traded|fired|routed|edged)\\b', t)\n    if report and s >= 2 and action:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scitech_science_media_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "Sci/Tech科学、太空、数字媒体强词配网络/服务弱词，覆盖科技残差。",
+      "code": "def lf_scitech_science_media_lexicon(text):\n    t = text.lower()\n    strong = [\"microsoft\",\"video\",\"music\",\"space\",\"scientists\",\"technology\",\"pc\",\"wireless\",\"broadband\",\"cell phone\",\"gadget\",\"website\",\"web site\",\"blog\",\"virus\",\"chip\",\"processor\",\"robot\",\"satellite\",\"spacecraft\",\"telescope\",\"digital camera\",\"mp3\",\"dvd\",\"linux\",\"windows\",\"apple\",\"google\",\"yahoo\",\"aol\",\"amazon\",\"ebay\",\"nanotechnology\",\"genome\",\"dna\",\"protein\",\"planet\",\"mars\",\"moon\",\"orbit\",\"launch\",\"researchers\"]\n    weak = [\"online\",\"service\",\"users\",\"web\",\"network\",\"device\",\"cell\",\"phone\",\"screen\",\"security\",\"research\",\"study\",\"experts\",\"data\",\"file\",\"download\",\"email\",\"e-mail\",\"browser\",\"server\",\"digital\",\"firm\",\"company\"]\n    s = sum(1 for w in strong if w in t)\n    w = sum(1 for w in weak if w in t)\n    if s >= 1 and (2*s + w) >= 4:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_un_disaster_conflict_lexicon",
+      "paradigm": "surgery",
+      "rationale": "移除Salvation Army与泛化语境词，冲突判定需更强证据",
+      "code": "def lf_world_un_disaster_conflict_lexicon(text):\n    import re\n    t = text.lower()\n    t = re.sub(r'\\bsalvation army\\b', ' ', t)\n    conflict = [r'\\bkilled\\b', r'\\bkilling\\b', r'\\bdeath toll\\b', r'\\bdead\\b', r'\\bwounded\\b', r'\\binjured\\b', r'\\bmilitants?\\b', r'\\binsurgents?\\b', r'\\btroops\\b', r'\\bforces\\b', r'\\bmilitary\\b', r'\\barmy\\b', r'\\bceasefire\\b', r'\\bcivil war\\b', r'\\brebels?\\b', r'\\bbomb\\b', r'\\bexplosion\\b', r'\\bhostage', r'\\bsecurity council\\b', r'\\bpeacekeepers?\\b', r'\\bun workers\\b']\n    disaster = [r'\\bfloods?\\b', r'\\blandslide', r'\\bearthquake\\b', r'\\bquake\\b', r'\\bstorm\\b', r'\\bdisaster\\b', r'\\brefugees?\\b']\n    gov = [r'\\bgovernment\\b', r'\\bminister\\b', r'\\bpresident\\b', r'\\bpolice\\b', r'\\bforeign\\b', r'\\bprovince\\b', r'\\bunited nations\\b', r'\\battack\\b', r'\\bviolence\\b', r'\\bconflict\\b']\n    ch = 0\n    for p in conflict:\n        if re.search(p, t):\n            ch += 1\n    dh = 0\n    for p in disaster:\n        if re.search(p, t):\n            dh += 1\n    g = 0\n    for p in gov:\n        if re.search(p, t):\n            g += 1\n    if ch >= 2:\n        return 0\n    if ch >= 1 and (dh >= 1 or g >= 1):\n        return 0\n    if dh >= 1 and g >= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_scitech_consumer_digital_lexicon",
+      "paradigm": "surgery",
+      "rationale": "短语去重，补充商业负项并抬高阈值",
+      "code": "def lf_scitech_consumer_digital_lexicon(text):\n    import re\n    t = text.lower()\n    tokens = set(re.findall(r'[a-z0-9]+', t))\n    strong_phrases = (r'\\bvideo games?\\b', r'\\bgame consoles?\\b', r'\\bhandheld\\b', r'\\boptical disc\\b', r'\\bdvd\\b', r'\\boperating system\\b', r'\\bsearch engine\\b', r'\\bweb browser\\b', r'\\bmobile phones?\\b', r'\\bcell phones?\\b', r'\\bdigital cameras?\\b', r'\\bbroadband\\b', r'\\bwireless\\b', r'\\bsemiconductors?\\b', r'\\bmicroprocessors?\\b', r'\\bchipmaker\\b', r'\\bchip making\\b', r'\\bopen[- ]source\\b', r'\\bsocial network\\b', r'\\binstant messaging\\b', r'\\bmp3 player\\b', r'\\bflat screen\\b', r'\\bhigh definition\\b')\n    phrase_score = 0\n    phrase_hits = 0\n    for p in strong_phrases:\n        if re.search(p, t):\n            phrase_score += 3\n            phrase_hits += 1\n    high = {'microsoft': 3, 'linux': 3, 'unix': 3, 'intel': 2, 'amd': 2, 'nvidia': 2, 'cisco': 2, 'google': 3, 'yahoo': 3, 'sony': 2, 'toshiba': 2, 'nintendo': 3, 'samsung': 2, 'motorola': 2, 'nokia': 2, 'browser': 2, 'browsers': 2, 'website': 2, 'websites': 2, 'web': 2, 'online': 1, 'digital': 1, 'semiconductor': 2, 'microprocessor': 2, 'chip': 1, 'chips': 1, 'robot': 2, 'robots': 2, 'satellite': 2, 'spacecraft': 2, 'genome': 2, 'gadget': 2, 'device': 1, 'devices': 1, 'console': 2, 'consoles': 2, 'disc': 1, 'optical': 1, 'kernel': 2, 'server': 1, 'desktop': 2, 'laptop': 2, 'laptops': 2, 'pda': 2, 'gps': 2, 'camera': 1, 'cameras': 1, 'music': 1, 'chipmaking': 2}\n    medium = {'technology': 2, 'technologies': 2, 'tech': 2, 'users': 2, 'user': 1, 'version': 1, 'download': 2, 'downloads': 2, 'downloaded': 2, 'streaming': 2, 'network': 1, 'networks': 1, 'communications': 1, 'processor': 2, 'processors': 2, 'memory': 1, 'storage': 1, 'hardware': 2, 'platform': 1, 'platforms': 1, 'application': 1, 'applications': 1, 'program': 1, 'programs': 1, 'code': 1, 'developer': 1, 'developers': 1, 'startup': 1, 'research': 1, 'researchers': 1, 'scientists': 1, 'scientist': 1, 'space': 2, 'mars': 1, 'moon': 1, 'galaxy': 1, 'genetic': 2, 'genetics': 2, 'dna': 2, 'cloning': 2}\n    negative = {'shares': -1, 'stock': -1, 'stocks': -1, 'profit': -1, 'profits': -1, 'earnings': -1, 'revenue': -1, 'revenues': -1, 'sales': -1, 'sold': -1, 'billion': -1, 'million': -1, 'company': -1, 'companies': -1, 'corp': -1, 'corporation': -1, 'inc': -1, 'ltd': -1, 'chief': -1, 'executive': -1, 'ceo': -1, 'investors': -1, 'bankruptcy': -2, 'merger': -1, 'acquisition': -1, 'deal': -1, 'sale': -1, 'market': -1, 'prices': -1, 'killed': -2, 'military': -2, 'troops': -2, 'police': -2, 'government': -1, 'minister': -1, 'president': -1, 'coach': -2, 'team': -2, 'game': -1, 'season': -2, 'player': -2, 'players': -2, 'league': -2, 'victory': -2, 'provider': -1, 'providers': -1, 'customer': -1, 'customers': -1, 'operator': -1, 'operators': -1, 'equipment': -1, 'investing': -1, 'investment': -1, 'investments': -1}\n    score = phrase_score\n    hits = phrase_hits\n    for w, v in high.items():\n        if w in tokens:\n            score += v\n            hits += 1\n    for w, v in medium.items():\n        if w in tokens:\n            score += v\n            hits += 1\n    for w, v in negative.items():\n        if w in tokens:\n            score += v\n    if hits >= 2 and score >= 6:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "paradigm": "surgery",
+      "rationale": "需技术词+支撑词双命中并屏蔽财报薪酬语境",
+      "code": "def lf_technology_computing(text):\n    import re\n    t = text.lower()\n    tech = re.search(r'\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|microchips|semiconductor|semiconductors|microprocessor|microprocessors|chipmaker|linux|unix|windows|microsoft|google|yahoo|intel|amd|nvidia|cisco|laptop|laptops|router|routers|encryption|firewall|virus|viruses|spam|browser|browsers)\\b', t)\n    if not tech:\n        return -1\n    support = re.search(r'\\b(?:hardware|data|digital|online|web|website|websites|network|networks|version|download|downloads|users|developer|developers|platform|platforms|application|applications|program|programs|code|system|systems|technology|technologies|device|devices|processor|processors|memory|storage|database|security|install|installation|tool|tools|desktop|server|servers)\\b', t)\n    if not support:\n        return -1\n    biz = re.search(r'\\b(?:earnings|sales|revenue|revenues|profit|profits|stock|stocks|shares|quarter|quarterly|billion|million|merger|acquisition|investors|wall street|salary|bonus|bonuses|tax|taxes|taxation|bankruptcy|ipo)\\b', t)\n    if biz:\n        return -1\n    return 3\n"
+    }
+  ]
+}

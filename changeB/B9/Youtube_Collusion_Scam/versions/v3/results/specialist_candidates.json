@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补0类：行情观点净值/频道闲聊/对冲型多人口水；补1类：导师吹捧净值+私域引流新形态",
+    "PrecisionSurgeon": "删除低收益机制LF，收紧加密行情LF的防协同守卫。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_market_opinion_net",
+      "paradigm": "lexicon_balance",
+      "rationale": "0类：多币种行情+个人猜测词加权，无任何导师/联系方式引流",
+      "code": "def lf_market_opinion_net(text):\n    import re\n    t = text.casefold()\n    promo = re.search(r\"\\b(?:mentor|financial advis[eo]r|investment advis[eo]r|trading coach|account manager|whats\\s?app|telegram|dm me|message me|inbox me|referred me|introduced me|get in touch with|guaranteed (?:returns?|profits?)|signal group)\\b\", t)\n    if promo:\n        return -1\n    market = re.findall(r\"\\b(?:bitcoin|btc|eth|ethereum|cardano|ada|solana|altcoins?|crypto|market cap|bull run|bear market|halving|resistance|support level|liquidity|inflation|cycles?|hodl|dca|portfolio|price action|chart|accumulat\\w+|staking)\\b\", t)\n    opinion = re.findall(r\"\\b(?:i think|i feel|i guess|maybe|probably|personally|imo|in my opinion|honestly|to be honest|not sure|seems|kinda|kind of|tbh|i mean|disagree|lol|hmm)\\b\", t)\n    if len(market) < 3 or len(opinion) < 2:\n        return -1\n    tail = t[int(len(t) * 0.6):]\n    tail_bonus = len(re.findall(r\"\\b(?:bitcoin|btc|eth|ethereum|cardano|ada|crypto|market cap|cycles?|hodl|dca|support|resistance|chart|i think|maybe|probably|personally|imo|honestly|lol)\\b\", tail))\n    score = len(market) + 1.5 * len(opinion) + tail_bonus\n    if score >= 8:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_channel_banter_nonpromo",
+      "paradigm": "structural",
+      "rationale": "0类：三名以上发言者围绕视频/标题/频道打趣，无导师或私域词",
+      "code": "def lf_channel_banter_nonpromo(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 3 or len({s for s, _ in turns}) < 3:\n        return -1\n    t = text.casefold()\n    if re.search(r\"\\b(?:mentor|advis[eo]r|coach|whats\\s?app|telegram|account manager|dm me|message me|inbox me|referred me|guaranteed|withdrew|payout|profits? of|signal group|forex|binary options?)\\b\", t):\n        return -1\n    banter = re.findall(r\"\\b(?:lol|lmao|haha|hah|smh|jk|joke|clickbait|thumbnail|title|shirt|unsubscribe|channel|this video|the video|your content|stream|podcast|episode|great video|thank you for the video)\\b|😂|🤣|😅|🙈|🙊\", t)\n    if len(banter) >= 4 and len(set(banter)) >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_hedged_debate_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "0类：多发言者用对冲/不确定词互相讨论，刚性推销词极少的净值判0",
+      "code": "def lf_hedged_debate_balance(text):\n    import re\n    t = text.casefold()\n    if re.search(r\"\\b(?:mentor|advis[eo]r|trading coach|whats\\s?app|telegram|account manager|dm me|message me|inbox me|referred me|guaranteed returns?|signal group|my (?:account|portfolio) (?:grew|made|is now))\\b\", t):\n        return -1\n    turns = _turns(text)\n    if len({s for s, _ in turns}) < 3:\n        return -1\n    hedge_pat = re.compile(r\"\\b(?:i think|i feel|i guess|maybe|probably|personally|imo|in my opinion|honestly|to be honest|tbh|i mean|not sure|might be|could be|seems like|just my|i believe|my point|kinda|kind of|i'd say|perhaps)\\b\")\n    rigid_pat = re.compile(r\"\\b(?:guaranteed|everyone knows|trust me|100\\s?%|you must|only way|buy now|no risk|free money|act fast|dm|whats\\s?app|telegram)\\b\")\n    hedges = len(hedge_pat.findall(t))\n    rigid = len(rigid_pat.findall(t))\n    if rigid > 1:\n        return -1\n    tail = t[int(len(t) * 0.65):]\n    tail_hedges = len(hedge_pat.findall(tail))\n    hedged_speakers = {s for s, b in turns if hedge_pat.search(b)}\n    if len(hedged_speakers) < 2:\n        return -1\n    score = hedges + 2 * tail_hedges - 3 * rigid\n    if score >= 7:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_guru_praise_net",
+      "paradigm": "lexicon_balance",
+      "rationale": "1类：导师/分析/提现类强夸赞净值，否定与质疑词加权抵消",
+      "code": "def lf_guru_praise_net(text):\n    import re\n    t = text.casefold()\n    strong = re.findall(r\"\\b(?:mentor|mentorship|guidance|guided me|god sent|god-sent|account manager|his (?:trades|signals|analysis|strategy|results)|her (?:trades|signals|analysis|strategy|results)|withdrew|payout|profits? of|made me \\$|financial freedom|changed my life|helped me (?:earn|make|recover|withdraw))\\b\", t)\n    if not strong:\n        return -1\n    praise = re.findall(r\"\\b(?:accurate|reliable|trustworthy|trusted|legit|professional|expert|best in the|consistent|recommend(?:ed)?|thanks? to|helped me|earned|earning|profits?|successful|great (?:job|work|trader|expert|mentor)|honest)\\b\", t)\n    skeptic = re.findall(r\"\\b(?:scam(?:mer|mers)?|beware|warning|fake|bots?|fraud|stole|stolen|ripped off|avoid|do not (?:send|pay|contact)|don't (?:send|pay|contact)|too good to be true|be careful)\\b\", t)\n    if re.search(r\"\\b(?:not|no|isn't|aren't) (?:an? )?(?:expert|professional|mentor|advis[eo]r)\\b\", t):\n        skeptic.append('neg')\n    if len(skeptic) >= 2 and 2 * len(strong) <= len(skeptic):\n        return -1\n    tail = t[int(len(t) * 0.65):]\n    strong_tail = len(re.findall(r\"\\b(?:mentor|guidance|account manager|withdrew|payout|profits?|god sent|helped me|recommend|legit|trusted|reliable|expert)\\b\", tail))\n    score = 2 * len(strong) + len(praise) + strong_tail - 2 * len(skeptic)\n    if score >= 8 and (len(strong) + strong_tail) >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_private_invite_money_pitch",
+      "paradigm": "structural",
+      "rationale": "1类：私信/群组/加速引流邀请绑定交易收益词或100%保证承诺",
+      "code": "def lf_private_invite_money_pitch(text):\n    import re\n    t = text.casefold()\n    if re.search(r\"\\b(?:scam(?:mer|mers)?|beware|warning|fake|bot|do not (?:send|pay|contact)|don't (?:send|pay|contact)|avoid)\\b\", t):\n        return -1\n    invite = re.search(r\"(?:\\b(?:dm me|message me|inbox me|text me|contact me|hit me up|write me|send me a (?:dm|message|text)|let'?s (?:discuss|talk|chat)|reach out to me|private (?:group|channel|session)|join (?:my|our) (?:group|channel|team)|whats\\s?app|telegram|signal app)\\b|\\bdm\\s+[a-z][a-z0-9_]{3,}|t\\.me/|wa\\.me/|joinchat)\", t)\n    if not invite:\n        return -1\n    money = re.findall(r\"\\b(?:trading|trader|trades?|forex|investment|investing|investor|portfolio|profits?|earn(?:ing)?|income|fund manager|financial|account management|crypto|bitcoin|binary|signals?|funds|returns?|roi|recovery)\\b\", t)\n    promise = re.search(r\"(?:100\\s?%|guarantee\\w*|\\$\\s?\\d[\\d,]*|withdraw\\w*|daily (?:profit|income|returns?)|double your|risk[- ]free)\", t)\n    if len(money) >= 3 or (len(money) >= 1 and promise):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_market_mechanics_discussion",
+      "paradigm": "surgery",
+      "rationale": "删后分数即升，边界修复收益低，直接删除。",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_crypto_market_banter",
+      "paradigm": "surgery",
+      "rationale": "仅在无推广、无联络、无获利服务话术时判0。",
+      "code": "def lf_crypto_market_banter(text):\n    import re\n    t = text.lower()\n    market = set(re.findall(r\"\\b(?:cardano|ethereum|bitcoin|altcoin|stablecoin|blockchain|staking|whitepaper|halving|bull run|bear market|market cap|resistance|support level|liquidity|inflation|interest rate|price action|hodl|tokenomics|defi|ada|eth|btc)\\b\", t))\n    turns = _turns(text)\n    if _promotion_present(turns):\n        return -1\n    pitch = re.findall(r\"\\b(?:dm me|inbox me|message me|guaranteed|account manager|signal group|financial freedom|changed my life|mentor|invest with (?:her|him|them|me)|telegram|whats ?app|asset management|broker|service|advice|good profit|withdraw\\w*|made over|capital)\\b\", t)\n    if len(market) >= 3 and not pitch:\n        return 0\n    return -1\n"
+    }
+  ]
+}

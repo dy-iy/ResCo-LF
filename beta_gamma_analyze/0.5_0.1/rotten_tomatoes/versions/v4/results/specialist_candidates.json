@@ -1,0 +1,81 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "针对负面/正面残差簇：净极性加权平衡、否定失联、平庸工艺与推荐句式，覆盖落后类别",
+    "PrecisionSurgeon": "收紧否定与转折守卫，修复never fails误报，保守处理观众褒义词。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_dismissive_net_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "负面向：平淡/贬义词净分，转折与尾段加权",
+      "code": "def lf_neg_dismissive_net_balance(text):\n    import re\n    t = text.lower()\n    neg = [\"boring\", \"dull\", \"tedious\", \"bland\", \"generic\", \"formulaic\", \"predictable\", \"unfunny\",\n           \"lifeless\", \"flat\", \"stale\", \"shallow\", \"thin\", \"slight\", \"trite\", \"clumsy\", \"muddled\",\n           \"incoherent\", \"contrived\", \"hollow\", \"pointless\", \"forgettable\", \"disappointing\",\n           \"disappointment\", \"waste\", \"mess\", \"lacks\", \"lacking\", \"wooden\", \"uninspired\",\n           \"pedestrian\", \"limp\", \"draggy\", \"drags\", \"sloppy\", \"banal\", \"half-baked\"]\n    pos = [\"great\", \"excellent\", \"brilliant\", \"superb\", \"compelling\", \"engaging\", \"charming\",\n           \"delightful\", \"moving\", \"touching\", \"hilarious\", \"smart\", \"witty\", \"beautiful\",\n           \"powerful\", \"impressive\", \"enjoyable\", \"recommend\", \"effective\", \"masterful\",\n           \"refreshing\", \"vivid\", \"wonderful\", \"captivating\"]\n    n = 0\n    p = 0\n    for w in neg:\n        n += len(re.findall(r\"\\\\b\" + w + r\"\\\\b\", t))\n    for w in pos:\n        p += len(re.findall(r\"\\\\b\" + w + r\"\\\\b\", t))\n    tail = t[int(len(t) * 0.65):]\n    for w in neg:\n        if re.search(r\"\\\\b\" + w + r\"\\\\b\", tail):\n            n += 1\n    for w in pos:\n        if re.search(r\"\\\\b\" + w + r\"\\\\b\", tail):\n            p += 1\n    for m in (\"but\", \"however\", \"unfortunately\", \"though\", \"yet\", \"overall\", \"in the end\"):\n        ms = list(re.finditer(m, t))\n        if ms:\n            seg = t[ms[-1].start():ms[-1].start() + 70]\n            for w in neg:\n                if re.search(r\"\\\\b\" + w + r\"\\\\b\", seg):\n                    n += 1\n            for w in pos:\n                if re.search(r\"\\\\b\" + w + r\"\\\\b\", seg):\n                    p += 1\n    if n >= 2 and n - p >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_unengaged_pattern",
+      "paradigm": "pattern",
+      "rationale": "负面向：观众无法投入角色/不推荐/浪费时间",
+      "code": "def lf_neg_unengaged_pattern(text):\n    import re\n    t = text.lower()\n    p1 = r\"\\\\b(never|don't|do not|doesn't|does not|cannot|can't|couldn't|hard to)\\\\b[^.!?]{0,20}\\\\b(care|feel|invest|connect|sympathize|root)\\\\b\"\n    p2 = r\"\\\\b(hard to|impossible to)\\\\s+(take|care|believe|sympathize|stomach)\\\\b\"\n    p3 = r\"\\\\b(not worth|no reason to|nothing to)\\\\s+(\\\\w+\\\\s+){0,2}(see|seeing|watch|watching|care|recommend|time)\\\\b\"\n    p4 = r\"\\\\b(waste of|wasting)\\\\s+(my|your|its|the|their)?\\\\s*(time|money|talent|potential|effort)\\\\b\"\n    hit = False\n    if \"help but\" not in t and re.search(p1, t):\n        hit = True\n    if re.search(p2, t) or re.search(p3, t) or re.search(p4, t):\n        hit = True\n    if hit:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_flat_craft_pattern",
+      "paradigm": "pattern",
+      "rationale": "负面向：剧本/表演/笑点等工艺词贴负面工艺形容",
+      "code": "def lf_neg_flat_craft_pattern(text):\n    import re\n    t = text.lower()\n    if \"flat-out\" in t:\n        t = t.replace(\"flat-out\", \"flatout\")\n    nouns = r\"(script|screenplay|dialogue|plot|story|premise|idea|acting|performances?|direction|characters?|comedy|humor|jokes?|ending|writing)\"\n    bad = r\"(weak|thin|flat|wooden|stale|bland|shallow|lacks|lacking|muddled|clumsy|predictable|contrived|uninspired|underdeveloped|paper-thin|half-baked|generic|forgettable|dull|sloppy|incoherent|unfunny|boring|stiff)\"\n    pat1 = r\"\\\\b\" + nouns + r\"\\\\b[^.!?]{0,25}\\\\b\" + bad + r\"\\\\b\"\n    pat2 = r\"\\\\b\" + bad + r\"\\\\b[^.!?]{0,20}\\\\b\" + nouns + r\"\\\\b\"\n    if re.search(pat1, t) or re.search(pat2, t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_warmth_craft_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "正面向：温暖/风趣/精巧正面词净分并尾段加权",
+      "code": "def lf_pos_warmth_craft_balance(text):\n    import re\n    t = text.lower()\n    pos = [\"fun\", \"funny\", \"charming\", \"delightful\", \"warm\", \"warmth\", \"engaging\", \"compelling\",\n           \"hilarious\", \"smart\", \"witty\", \"touching\", \"moving\", \"heartfelt\", \"vivid\", \"lively\",\n           \"stylish\", \"energetic\", \"enjoyable\", \"captivating\", \"sweet\", \"rich\", \"tender\", \"joy\",\n           \"delight\", \"refreshing\", \"assured\", \"elegant\", \"solid\", \"superb\", \"terrific\",\n           \"irresistible\", \"winning\", \"absorbing\", \"beautifully\", \"timeless\"]\n    neg = [\"boring\", \"dull\", \"tedious\", \"bland\", \"stale\", \"flat\", \"shallow\", \"muddled\", \"lifeless\",\n           \"clumsy\", \"unfunny\", \"predictable\", \"forgettable\", \"pointless\", \"waste\",\n           \"disappointing\", \"contrived\", \"drags\", \"sloppy\", \"incoherent\"]\n    p = 0\n    n = 0\n    for w in pos:\n        p += len(re.findall(r\"\\\\b\" + w + r\"\\\\b\", t))\n    for w in neg:\n        n += len(re.findall(r\"\\\\b\" + w + r\"\\\\b\", t))\n    tail = t[int(len(t) * 0.6):]\n    for w in pos:\n        if re.search(r\"\\\\b\" + w + r\"\\\\b\", tail):\n            p += 1\n    for w in neg:\n        if re.search(r\"\\\\b\" + w + r\"\\\\b\", tail):\n            n += 1\n    for m in (\"but\", \"however\", \"yet\", \"still\", \"overall\", \"in the end\", \"ultimately\"):\n        ms = list(re.finditer(m, t))\n        if ms:\n            seg = t[ms[-1].start():ms[-1].start() + 70]\n            for w in pos:\n                if re.search(r\"\\\\b\" + w + r\"\\\\b\", seg):\n                    p += 1\n            for w in neg:\n                if re.search(r\"\\\\b\" + w + r\"\\\\b\", seg):\n                    n += 1\n    if p >= 2 and p - n >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_endorsement_pattern",
+      "paradigm": "pattern",
+      "rationale": "正面向：必看/推荐/赞叹等明确背书短语",
+      "code": "def lf_pos_endorsement_pattern(text):\n    t = text.lower()\n    if \"not the best\" in t or \"not worth\" in t:\n        return -1\n    pats = [\"must-see\", \"must see\", \"must be seen\", \"don't miss\", \"do not miss\", \"one of the best\",\n            \"best film\", \"best movie\", \"best picture\", \"a joy\", \"highly recommend\",\n            \"strongly recommend\", \"worth seeing\", \"worth watching\", \"worth your time\",\n            \"well worth\", \"check it out\", \"two thumbs up\", \"thumbs up\", \"a winner\", \"a treat\",\n            \"a gem\", \"a triumph\", \"a delight\", \"a blast\", \"not to be missed\", \"a keeper\",\n            \"bravo\", \"kudos\", \"go see\"]\n    for p in pats:\n        if p in t:\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_lexicon_balance",
+      "paradigm": "surgery",
+      "rationale": "本地否定窗口并扩充负面词，过滤误报",
+      "code": "def lf_pos_lexicon_balance(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    pos = ['good', 'great', 'wonderful', 'charming', 'funny', 'entertaining', 'enjoyable', 'engaging', 'compelling', 'moving', 'brilliant', 'superb', 'delightful', 'refreshing', 'impressive', 'solid', 'beautiful', 'exceptional', 'admirable', 'memorable', 'touching', 'hilarious', 'witty', 'insightful', 'fascinating', 'gorgeous', 'sparkling', 'masterpiece', 'heart', 'winning', 'uplifting', 'best', 'lovely', 'sharp', 'smart', 'inventive', 'original', 'powerful', 'vivid', 'rich']\n    neg = ['dull', 'boring', 'tedious', 'bland', 'predictable', 'cliche', 'contrived', 'messy', 'disjointed', 'shallow', 'lifeless', 'plodding', 'unfunny', 'trite', 'derivative', 'pretentious', 'miscast', 'wooden', 'weak', 'annoying', 'overlong', 'incoherent', 'disappointing', 'wasted', 'fails', 'failure', 'stale', 'tiresome', 'forgettable', 'worst', 'dreadful', 'junk', 'insult', 'crap', 'mess', 'slapdash', 'cheap']\n    t = t.replace('never less than', 'very')\n    toks = re.findall(r\"[a-z]+(?:-[a-z]+)?\", t)\n    negators = {'not', 'never', 'no', 'hardly', 'barely', \"isn't\", \"aren't\", \"wasn't\", \"weren't\", 'neither', 'nor', 'without'}\n    hedges = {'mildly', 'somewhat', 'fitfully', 'occasionally', 'slightly'}\n    p = 0\n    n = 0\n    for i, w in enumerate(toks):\n        before = toks[max(0, i - 4):i]\n        if w in pos:\n            if any(x in negators for x in before):\n                continue\n            if any(x in hedges for x in before):\n                continue\n            p += 1\n        elif w in neg:\n            if any(x in negators for x in before[:3]):\n                continue\n            n += 1\n    if p == 0:\n        return -1\n    score = p - n\n    has_neg = any(x in negators for x in toks)\n    if score >= 2 and p >= 2:\n        return 1\n    if score >= 1 and p >= 1 and n == 0 and not has_neg:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_negative_falls_short",
+      "paradigm": "surgery",
+      "rationale": "排除never/not fail to，避免否定误报",
+      "code": "def lf_negative_falls_short(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:never|not|doesn't|don't|didn't|can't|cannot)\\s+fails?\\s+to\\b\", t):\n        return -1\n    if re.search(r\"\\b(?:(?:not|isn't|never) (?:very |particularly )?(?:funny|interesting|entertaining|worth seeing)|fails to (?:deliver|engage|entertain|convince)|falls flat|doesn't work)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_negative_falls_short",
+      "paradigm": "surgery",
+      "rationale": "覆盖极低且删除微涨，可直接删除",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_audience_appeal",
+      "paradigm": "surgery",
+      "rationale": "增加过度/条件/否定/强负面守卫，过滤褒义误报",
+      "code": "def lf_positive_audience_appeal(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    targets = {'delightful', 'hilarious', 'engaging', 'charming', 'entertaining', 'heartwarming'}\n    negators = {'not', 'never', 'hardly', 'barely', \"isn't\", \"aren't\", \"wasn't\", \"weren't\", 'neither', 'nor', 'without'}\n    hedges = {'mildly', 'somewhat', 'fitfully', 'occasionally', 'slightly', 'barely', 'hardly'}\n    strong_neg = {'shame', 'mess', 'dull', 'pretentious', 'waste', 'terrible', 'awful', 'boring', 'unfunny', 'lifeless'}\n    toks = re.findall(r\"[a-z]+\", t)\n    if re.search(r\"\\btoo\\b(?:\\s+\\w+){0,5}\\s+to be\\s+(?:delightful|hilarious|engaging|charming|entertaining|heartwarming)\\b\", t):\n        return -1\n    if re.search(r\"\\bif\\b[^.]{0,100}\\bwould be\\b\", t):\n        return -1\n    for i, w in enumerate(toks):\n        if w not in targets:\n            continue\n        before = toks[max(0, i - 5):i]\n        if any(x in negators for x in before):\n            continue\n        if any(x in hedges for x in before):\n            continue\n        if any(x in toks for x in strong_neg):\n            continue\n        return 1\n    return -1\n"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准Business/SciTech落后类：企业并购与宏观贸易、消费电子与科研航天、国际冲突与政府外交新子簇",
+    "PrecisionSurgeon": "收紧三个LF边界：排除商业语境President、财报并购语境tech词与卫星广播/公投语境"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_corporate_actions",
+      "paradigm": "pattern",
+      "rationale": "并购、股权、破产等公司行为词簇，补足盈利/汇率规则",
+      "code": "def lf_business_corporate_actions(text):\n    import re\n    t = text.lower()\n    strong = ['merger', 'acquisition', 'acquir', 'buyout', 'takeover', 'dividend', 'initial public offering', 'joint venture', 'restructuring', 'chapter 11', 'shareholder', 'board of directors', 'buyback', 'equity stake', 'stake in']\n    hits = 0\n    for w in strong:\n        if re.search(r'\\b' + w, t):\n            hits += 1\n    if hits >= 2:\n        return 2\n    if hits >= 1 and re.search(r'\\b(shares|stock|company|corp|inc|billion|million|analyst|investors|quarter|revenue|profit|deal)\\b', t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_macro_trade",
+      "paradigm": "pattern",
+      "rationale": "WTO、关税、央行、通胀等宏观贸易政策线索，补足服务业与贸易子簇",
+      "code": "def lf_business_macro_trade(text):\n    import re\n    t = text.lower()\n    hard = [r'\\bworld trade organization\\b', r'\\bwto\\b', r'\\btariffs?\\b', r'\\btrade sanctions?\\b', r'\\btrade talks\\b', r'\\bfree trade\\b', r'\\btrade deficit\\b', r'\\bcentral bank\\b', r'\\binflation\\b', r'\\bgdp\\b', r'\\bunemployment\\b', r'\\bbudget deficit\\b', r'\\bmonetary policy\\b', r'\\bfinance minister\\b', r'\\btreasury secretary\\b', r'\\btrade policy\\b', r'\\binterest rates?\\b']\n    soft = [r'\\bimports?\\b', r'\\bexports?\\b', r'\\beconomic growth\\b', r'\\beconomy\\b', r'\\btrade\\b', r'\\btax\\b', r'\\bministry of finance\\b', r'\\bworld trade\\b']\n    h = 0\n    for p in hard:\n        if re.search(p, t):\n            h += 1\n    s = 0\n    for p in soft:\n        if re.search(p, t):\n            s += 1\n    if re.search(r'\\b(world trade organization|wto|tariffs?)\\b', t):\n        return 2\n    if h >= 1 and s >= 1:\n        return 2\n    if h >= 2:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_devices_consumer",
+      "paradigm": "pattern",
+      "rationale": "游戏机、手机、DVD等消费电子设备词簇，补技术类高召回",
+      "code": "def lf_tech_devices_consumer(text):\n    import re\n    t = re.sub(r'&[a-z]+;|<[^>]+>', ' ', text.lower())\n    strong = [r'\\bvideo games?\\b', r'\\bconsoles?\\b', r'\\bhandheld\\b', r'\\bhd-dvd\\b', r'\\bblu-?ray\\b', r'\\bdigital cameras?\\b', r'\\bipod\\b', r'\\bmp3\\b', r'\\bmobile phones?\\b', r'\\bcell ?phones?\\b', r'\\bbroadband\\b', r'\\bgadgets?\\b', r'\\boperating system\\b']\n    weak = [r'\\bdvds?\\b', r'\\bwireless\\b', r'\\bchips?\\b', r'\\bprocessors?\\b', r'\\blcd\\b', r'\\bplasma\\b', r'\\bhdtv\\b', r'\\bringtones?\\b', r'\\bdigital music\\b', r'\\bwindows\\b', r'\\bscreens?\\b', r'\\bcameras?\\b', r'\\bdownloaded\\b', r'\\bdevices?\\b', r'\\bversion\\b', r'\\bdigital\\b']\n    s = 0\n    for p in strong:\n        if re.search(p, t):\n            s += 1\n    w = 0\n    for p in weak:\n        if re.search(p, t):\n            w += 1\n    if s >= 1:\n        return 3\n    if w >= 2:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_science_research",
+      "paradigm": "pattern",
+      "rationale": "航天、基因、天文、实验等科研线索，覆盖非计算类科技残差",
+      "code": "def lf_tech_science_research(text):\n    import re\n    t = text.lower()\n    core = [r'\\bspace\\b', r'\\borbit\\b', r'\\bsatellites?\\b', r'\\bspacecraft\\b', r'\\bastronomers?\\b', r'\\btelescope\\b', r'\\bplanets?\\b', r'\\bmars\\b', r'\\bgalaxy\\b', r'\\bgenes?\\b', r'\\bgenome\\b', r'\\bdna\\b', r'\\bspecies\\b', r'\\bfossils?\\b', r'\\bmolecules?\\b', r'\\batoms?\\b', r'\\bquantum\\b', r'\\bvaccines?\\b', r'\\bvirus\\b', r'\\bstem cells?\\b', r'\\bdinosaurs?\\b', r'\\blaboratory\\b', r'\\bphysics\\b', r'\\bdiscovered\\b', r'\\bresearchers\\b', r'\\bexperiments?\\b', r'\\bevolution\\b', r'\\bclimate\\b', r'\\bsolar\\b']\n    support = [r'\\bstudy\\b', r'\\bscientists?\\b', r'\\bscience\\b', r'\\buniversity\\b', r'\\bjournal\\b', r'\\bmission\\b', r'\\blaunch', r'\\bdata\\b']\n    c = 0\n    for p in core:\n        if re.search(p, t):\n            c += 1\n    s = 0\n    for p in support:\n        if re.search(p, t):\n            s += 1\n    if c >= 2:\n        return 3\n    if c >= 1 and s >= 1:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_government_conflict",
+      "paradigm": "structural",
+      "rationale": "政府外交语汇与冲突/伤亡词共现，叠加AFP/Reuters电头",
+      "code": "def lf_world_government_conflict(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(scored|touchdown|innings|wickets|rebounds|quarterback|home run)\\b', t):\n        return -1\n    gov = [r'\\bforeign minister\\b', r'\\bprime minister\\b', r'\\bpresident\\b', r'\\bgovernment\\b', r'\\bparliament\\b', r'\\bcoalition\\b', r'\\bcabinet\\b', r'\\belections?\\b', r'\\bopposition\\b', r'\\bunited nations\\b', r'\\bsecurity council\\b', r'\\bceasefire\\b', r'\\brebels?\\b', r'\\btroops?\\b', r'\\bembassy\\b', r'\\bdiplomat', r'\\bsanctions\\b', r'\\bsummit\\b', r'\\bminister\\b', r'\\bstate television\\b', r'\\bmilitants?\\b', r'\\bpolitical\\b']\n    conflict = [r'\\bkilled\\b', r'\\bkillings?\\b', r'\\bviolence\\b', r'\\battacks?\\b', r'\\bbomb', r'\\bmilitary\\b', r'\\bnuclear\\b', r'\\bprotests?\\b', r'\\bclashes?\\b', r'\\bcrisis\\b', r'\\bhostages?\\b', r'\\bexplosion\\b', r'\\biraq\\b', r'\\bbaghdad\\b', r'\\bpalestinian\\b', r'\\bisrael', r'\\biran\\b', r'\\bafghanistan\\b', r'\\bsoldiers?\\b', r'\\bgunmen\\b', r'\\bsuicide\\b', r'\\bcoup\\b']\n    g = 0\n    for p in gov:\n        if re.search(p, t):\n            g += 1\n    c = 0\n    for p in conflict:\n        if re.search(p, t):\n            c += 1\n    if g >= 1 and c >= 1:\n        return 0\n    if c >= 2:\n        return 0\n    if g >= 2 and re.search(r'\\((afp|reuters|ap)\\)', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_politics",
+      "paradigm": "surgery",
+      "rationale": "区分CEO型President与政治场合，需政治语境共现",
+      "code": "def lf_world_politics(text):\n    import re\n    text = text.lower()\n    if re.search(r'\\b(?:prime minister|parliament|elections?|diplomats?|united nations)\\b', text):\n        return 0\n    if not re.search(r'\\bpresident\\b', text):\n        return ABSTAIN\n    if re.search(r'\\bpresident\\s*(?:and\\s*chief|of\\s*the\\s*federal reserve|of\\s*the\\s*bank|of\\s*the\\s*company)', text):\n        return ABSTAIN\n    if re.search(r'\\b(?:white house|administration|foreign|diplomatic|vote|voters|referendum|inaugurat|summit)\\b', text):\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "paradigm": "surgery",
+      "rationale": "财务/并购语境下的软件公司报道属商业，加守卫弃权",
+      "code": "def lf_technology_computing(text):\n    import re\n    text = text.lower()\n    if not re.search(r'\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|semiconductor)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\b(?:earnings|profit|profits|revenue|quarter|shares|stock|investors|analyst|merger|acquisition|acquire|buyout|nasdaq|nyse|valuation|dividend)\\b', text):\n        return ABSTAIN\n    return 3\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_science",
+      "paradigm": "surgery",
+      "rationale": "卫星广播属商业，公投立法属政治，加守卫弃权",
+      "code": "def lf_technology_science(text):\n    import re\n    text = text.lower()\n    if re.search(r'\\bsatellite\\s*(?:radio|tv|television|service|provider|broadcaster)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\b(?:referendum|voters?|ballot|lawmakers?|parliament)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\b(?:nasa|spacecraft|satellite|astronomers|scientists|genome|mars rover|stem cells?)\\b', text):\n        return 3\n    return ABSTAIN\n"
+    }
+  ]
+}

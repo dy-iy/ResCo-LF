@@ -1,0 +1,49 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 互补合成：3条类0（中性话语、无性别对象粗口、女性自述），2条类1（全称负面归因、商品化贬低）。；PrecisionSurgeon: 收紧URL非歧视LF误伤，加引述/元语言守卫，拓宽性别角色LF或删除",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_ns_profanity_no_gender_target",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "类0：含粗口但无性别对象与辱称"
+    },
+    {
+      "action": "add",
+      "target": "lf_sx_women_commodity_cynicism",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "类1：女性商品化/动机贬低习语"
+    },
+    {
+      "action": "add",
+      "target": "lf_sx_all_women_negative_pred",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "类1：全称women+负面归因/动机句"
+    },
+    {
+      "action": "modify",
+      "target": "lf_not_sexist_url_gender_no_insult",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "扩充贬损词与女性负面泛化守卫，减少带URL正例漏判"
+    },
+    {
+      "action": "add",
+      "target": "lf_ns_first_person_female",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "类0：第一人称女性自述且无贬低"
+    },
+    {
+      "action": "delete",
+      "target": "lf_sexist_gender_roles",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "验证集零投票、训练覆盖近零，属死规则可直接删除"
+    }
+  ]
+}

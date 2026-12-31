@@ -1,0 +1,57 @@
+{
+  "mode": "joint_agent",
+  "summaries": {
+    "JointAgent": "新增5条规则覆盖女性贬损、角色刻板、正面庆祝、URL与#mkr调侃；精修免责声明排除个体及虚构语境。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_sexist_group_negative",
+      "paradigm": "pattern",
+      "rationale": "覆盖否定偏好与女性职业/能力贬损，瞄准sexist类。",
+      "code": "def lf_sexist_group_negative(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:equal|equality|rights|discriminat\\w+|harass\\w+|abuse|assault|respect|violence|objectif\\w+)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:i|we|you)\\s+(?:just\\s+|really\\s+|simply\\s+|personally\\s+)?(?:don'?t|do not|can'?t|cannot|won'?t|wouldn'?t)\\s+(?:like|want|need|trust|believe|stand|stand for|vote for|see|accept|support|date|watch)\\b[^.!?\\n]{0,50}\\b(?:women|woman|girls?|females?|female)\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:women|girls|females)\\s+(?:just\\s+|all\\s+|always\\s+|never\\s+)?(?:suck at|are (?:(?:all|always|so|too)\\s+)?(?:terrible|awful|bad|horrible|useless|incompetent|emotional|weak|stupid|dumb|inferior|worse)|bug|annoy|irritate|embar\\w+|ruin|wreck|destroy|can'?t (?:drive|think|lead|play|work|vote|understand)|shouldn'?t be allowed|don'?t belong)\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:women|female)\\s+(?:sportscasters?|commentators?|presenters?|anchors?|reporters?|drivers?|referees?|footballers?|players?|pilots?|engineers?|soldiers?|police|bosses?|leaders?|presidents?)\\b\", t) and re.search(r\"\\b(?:bug|annoy|irritate|suck|embar\\w+|ruin|terrible|awful|bad|useless|incompetent|shouldn'?t|don'?t belong|can'?t)\\b\", t):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_sexist_role_stereotype",
+      "paradigm": "pattern",
+      "rationale": "识别‘真男人’及家庭分工/约会角色刻板印象。",
+      "code": "def lf_sexist_role_stereotype(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:a real man|real men|a true man|true men)\\b[^.!?\\n]{0,45}\\b(?:never|always|should|must|doesn'?t|protect|provide|pay|lead|fix|fight|hurts?)\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:a |the )?(?:woman'?s|women'?s|girl'?s|girls'?) place\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:women|girls?|ladies|females?)\\s+(?:should|must|belong|need to|are supposed to|ought to|have to|always)\\s+(?:be in the kitchen|cook|clean|serve|obey|submit|stay home|stay at home|look after|please|be seen|be quiet|listen)\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:men|guys)\\s+(?:should|must|are supposed to|always)\\s+(?:pay|provide|protect|lead|make the first move|be the breadwinner|fix)\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:women|girls?|females?)\\s+(?:shouldn'?t|should not|cannot|can'?t|don'?t|aren'?t supposed to)\\s+(?:pay|drive|work|lead|vote|play|compete|be (?:a |in )?(?:leader|boss|president|soldier|engineer|ceo))\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:girl|woman|female)\\b[^.!?\\n]{0,25}\\b(?:pay|paying)\\b[^.!?\\n]{0,25}\\bdate\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:i|we|she|he|they)\\b[^.!?\\n]{0,20}\\b(?:only|just)\\s+date\\s+(?:men|women|girls|guys)\\s+who\\s+(?:can\\s+)?(?:cook|pay|provide|clean|drive|fix)\\b\", t):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_nonsexist_women_positive",
+      "paradigm": "pattern",
+      "rationale": "覆盖妇女节庆祝与正面肯定，并排除刻板贬损。",
+      "code": "def lf_nonsexist_women_positive(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:bitch|whore|slut|cunt|inferior|shouldn'?t|cannot|can'?t|belong in the kitchen|real man|never hurts?|too emotional|bad at|worse than)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:beautiful|powerful|strong|amazing|incredible|inspiring|brilliant|smart|talented|wonderful|respect|appreciate|celebrate|proud|love (?:of )?(?:a |the )?woman|love women|treat women well)\\b\", t) and re.search(r\"\\b(?:women|woman|girls?|females?|mothers?|daughters?|sisters?|ladies)\\b\", t):\n        return 0\n    if re.search(r\"#(?:womensday|internationalwomensday|adaywithoutwomen|girlpower|womenofworth)\\b\", t):\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_nonsexist_url_context",
+      "paradigm": "structural",
+      "rationale": "利用URL强非性别歧视信号，排除明确贬损后投0。",
+      "code": "def lf_nonsexist_url_context(text):\n    import re\n    if not re.search(r\"https?://|t\\.co/\", text):\n        return ABSTAIN\n    t = text.lower()\n    if re.search(r\"\\b(?:bitch|whore|slut|cunt)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:not sexist|not to be sexist|being sexist|i'?m not sexist)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:women|girls|females)\\b[^.!?\\n]{0,45}\\b(?:shouldn'?t|should not|can'?t|cannot|don'?t belong|inferior|suck at|ruin|embar\\w+|are (?:too|so|all|always)\\s+(?:emotional|stupid|dumb|weak|bad|terrible|awful|incompetent|useless)|belong in the kitchen)\\b\", t):\n        return ABSTAIN\n    return 0\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_nonsexist_tv_banter",
+      "paradigm": "structural",
+      "rationale": "#mkr节目语境调侃多为非性别歧视，排除群体贬损。",
+      "code": "def lf_nonsexist_tv_banter(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"#mkr\\b|\\bmkr\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:women|girls|females|men)\\s+(?:should|shouldn'?t|can'?t|belong|never|always|don'?t belong|are (?:all|too|so|always|awful|terrible|bad|useless|emotional|inferior|worse))\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:real man|women'?s place|in the kitchen|not sexist|not to be sexist)\\b\", t):\n        return ABSTAIN\n    return 0\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_sexist_disclaimer",
+      "paradigm": "surgery",
+      "rationale": "收紧免责声明转折：排除个体指向和虚构角色语境，要求群体泛化。",
+      "code": "def lf_sexist_disclaimer(text):\n    import re\n    t = text.lower()\n    m = re.search(r\"\\bnot (?:to be |being )?sexist[, ]+but\\b([^.!?\\n]{0,80})\", t)\n    if not m:\n        return ABSTAIN\n    tail = m.group(1)\n    if re.search(r\"\\b(?:that|this|the)\\s+(?:woman|girl|lady|female)\\b\", tail):\n        return ABSTAIN\n    if re.search(r\"\\b(?:cast|casting|role|actress|actor|movie|film|show|series|comic|fictional|recast|reboot|plot|episode)\\b\", tail):\n        return ABSTAIN\n    if re.search(r\"\\b(?:women|girls|females)\\b\", tail) and re.search(r\"\\b(?:are|always|never|too|so|all|can'?t|cannot|shouldn'?t|should|don'?t|inferior|worse|bad at|belong|only|just)\\b\", tail):\n        return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

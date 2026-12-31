@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "聚焦spam残差：裸链接域名、订阅点赞指令、商品价格、CHECK OUT第三方引流、付费调研与推广密度。",
+    "PrecisionSurgeon": "收紧怀旧LF的否定守卫，拦截“check my music”类软推广，年份条件需配上下文，并规避点赞诱导冲突。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_subscribe_like_cta_spam",
+      "paradigm": "pattern",
+      "rationale": "覆盖订阅/点赞互换CTAs及站内视频引流",
+      "code": "def lf_subscribe_like_cta_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r'/watch\\?v=|like\\s*(?:&|and|\\+)\\s*subscribe|subscribe\\s*(?:&|and|\\+)\\s*like|please\\s+subscribe|subscribe\\s+(?:now|for\\s+more|to\\s+my|to\\s+the\\s+channel)', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_url_domain_bare_spam",
+      "paradigm": "structural",
+      "rationale": "识别裸URL及.com/.co.uk/空格混淆域名引流",
+      "code": "def lf_url_domain_bare_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\b[\\w-]{2,}\\.(?:com|net|org|co\\.uk|co|uk|info|biz|tv|me)(?:\\b|/)|\\[\\s*dot\\s*\\]\\s*\\w|\\bww\\s+[a-z0-9-]{3,}\\s+com\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_price_catalog_spam",
+      "paradigm": "pattern",
+      "rationale": "识别商品价格清单与购买引导型垃圾",
+      "code": "def lf_price_catalog_spam(text):\n    import re\n    t = text.lower()\n    facts = re.findall(r'\\$\\s?\\d+|\\bprice\\b|\\b(?:purchase|buy|order)\\b|\\b(?:iphone|ipad|galaxy|unlocked|lte|wi-fi|4g|gb)\\b', t)\n    if len(facts) >= 2 and re.search(r'\\$|price|purchase|buy|order', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_check_out_thirdparty_spam",
+      "paradigm": "structural",
+      "rationale": "捕获CHECK OUT/GO TO第三方频道或账号引流",
+      "code": "def lf_check_out_thirdparty_spam(text):\n    import re\n    t = text.lower().strip()\n    if not re.search(r'\\b(?:check\\s+out|go\\s+to|go\\s+check\\s+out|visit)\\b', t):\n        return -1\n    has_target = bool(re.search(r'\\b(?:channel|page|music|song|video|profile|account|my|his|her|their)\\b', t)) or bool(re.match(r'^(?:check\\s+out|go\\s+to|go\\s+check\\s+out|visit)\\s+[a-z0-9]', t)) or bool(re.search(r'\\bgo\\s+check\\s+out\\b', t))\n    if not has_target:\n        return -1\n    if re.search(r'\\b(?:i\\s+(?:love|like|think|feel)|my\\s+favou?rite|reminds\\s+me|this\\s+(?:song|video)\\s+is|so\\s+beautiful)\\b', t):\n        return -1\n    if len(t) <= 120:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_promo_density_balance_spam",
+      "paradigm": "lexicon_balance",
+      "rationale": "推广词密度高于真实讨论词时判spam",
+      "code": "def lf_promo_density_balance_spam(text):\n    import re\n    t = text.lower()\n    promo = 0\n    for w in ('subscribe', 'check out', 'channel', 'click', 'link', 'follow', 'join', 'visit', 'purchase', 'buy', 'order', 'download', 'giveaway', 'discount', 'promo', 'earn', 'paid', 'survey', 'cash', 'bucks', 'income', 'sign up', 'thumbs up'):\n        if w in t:\n            promo += 1\n    discussion = 0\n    for w in ('love', 'favorite', 'favourite', 'beautiful', 'memories', 'miss', 'voice', 'performance', 'awesome', 'nice', 'great', 'song', 'music', 'video', 'remind', 'feel', 'think', 'best', 'amazing'):\n        if w in t:\n            discussion += 1\n    if re.search(r'\\b(?:please|must|should|go|check|click|visit|join|subscribe|follow)\\b', t):\n        promo += 1\n    if promo >= 2 and promo > discussion:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_nostalgia_song_balance_ham",
+      "paradigm": "surgery",
+      "rationale": "补充自我推广否定模式（check my/our、my music/covers、no money to advertise），年份判定需歌曲语境，点赞诱导改为弃权。",
+      "code": "def lf_nostalgia_song_balance_ham(text):\n    import re\n    t = text.lower()\n    neg = [r'\\bcheck\\s*out\\b', r'\\bcheck\\s+(?:my|our)\\b', r'\\bsubscribe\\b', r'\\bfollow\\b', r'\\bchannel\\b', r'https?://', r'www\\.', r'\\.com\\b', r'\\bmy\\s+video\\b', r'\\bplease\\b', r'\\bdownload\\b', r'\\bpromo\\b', r'\\bgiveaway\\b', r'\\bsupport\\s+my\\b', r'\\b(?:my|our)\\s+(?:music|songs?|videos?|covers?|channel|page|track)\\b', r'\\bno\\s+money\\s+to\\s+advert', r'\\bgive\\s+me\\s+a\\s+chance\\b', r'\\blike\\s+this\\s+comment\\b', r'\\bcomment\\s+if\\s+you\\b']\n    for p in neg:\n        if re.search(p, t):\n            return -1\n    nost = re.search(r'\\b(?:remember|childhood|nostalg\\w*|used\\s+to|felt\\s+old|back\\s+then)\\b', t)\n    song_ctx = re.search(r'\\b(?:song|music|track|listen\\w*|video)\\b', t)\n    if re.search(r'\\b\\d+\\s*(?:years?|yrs?)\\b|\\byears?\\s+(?:ago|old|soon|since|later)\\b', t) and (nost or song_ctx):\n        return 0\n    pos = [r'\\bsong\\b', r'\\bmusic\\b', r'\\btrack\\b', r'\\blisten\\w*\\b', r'\\bvideo\\b', r'\\bremember\\b', r'\\bchildhood\\b', r'\\bnostalg\\w*\\b', r'\\bused\\s+to\\b', r'\\bfelt\\s+old\\b', r'\\bback\\s+then\\b', r'\\bmiss\\s+(?:this|those|the)\\b']\n    hits = 0\n    for p in pos:\n        if re.search(p, t):\n            hits += 1\n    if hits >= 3 and nost:\n        return 0\n    if hits >= 2 and re.search(r'\\bsong\\b', t) and len(text) < 200:\n        return 0\n    return -1\n"
+    }
+  ]
+}

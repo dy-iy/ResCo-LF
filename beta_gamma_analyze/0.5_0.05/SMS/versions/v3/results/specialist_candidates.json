@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补ham残差：占位符、简短确认、第一人称闲聊、日常寒暄；补一条账单类spam。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_placeholder_num_ham",
+      "paradigm": "pattern",
+      "rationale": "含&lt;#&gt;等人的数字占位符，且无促销链接时判ham",
+      "code": "def lf_placeholder_num_ham(text):\n    t = text.lower()\n    if '&lt;#&gt;' in t or ('&lt;' in t and '&gt;' in t):\n        if any(x in t for x in ['www', 'http', 'free', 'win', 'prize', 'claim', '090', 'txt', 'ringtone']):\n            return ABSTAIN\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_casual_ack_ham",
+      "paradigm": "pattern",
+      "rationale": "短句含ok/yeah/got/da等确认词，无推广链接时判ham",
+      "code": "def lf_casual_ack_ham(text):\n    import re\n    t = text.lower()\n    if len(text) > 100:\n        return ABSTAIN\n    if any(s in t for s in ['www', 'http', '.com', '.co.uk', '090', 'free', 'win', 'prize', 'claim', 'urgent', 'txt', 'ringtone']):\n        return ABSTAIN\n    if re.search(r'\\b(ok|okay|yeah|yep|got|da|alright|sure|thanks|thanx|please)\\b', t):\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_first_person_casual_ham",
+      "paradigm": "structural",
+      "rationale": "第一人称+日常动词/地点，排除付费聊天与促销词后判ham",
+      "code": "def lf_first_person_casual_ham(text):\n    import re\n    t = text.lower()\n    if len(text) > 160:\n        return ABSTAIN\n    spam_cues = ['www', 'http', '090', 'free', 'prize', 'win', 'claim', 'ringtone', 'shortcode', 'chat now', 'call me now', 'cum over', 'babe', 'u wanna']\n    if any(s in t for s in spam_cues):\n        return ABSTAIN\n    if re.search(r'\\b(i\\'m|im|i am|i\\'ll|ill|i\\'ve|ive|i was|we still on|my|me)\\b', t) and re.search(r'\\b(just|like|know|sorry|love|good|ok|yeah|da|tomorrow|meeting|lunch|home|back|mom|dad|friend|checking|happening|area)\\b', t):\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_personal_routine_ham",
+      "paradigm": "pattern",
+      "rationale": "日常寒暄/行程短语且无链接与中奖词时判ham",
+      "code": "def lf_personal_routine_ham(text):\n    import re\n    t = text.lower()\n    if any(s in t for s in ['www', 'http', '.com', '090', 'free', 'win', 'prize', 'claim', 'urgent', 'ringtone', 'txt now', 'call now']):\n        return ABSTAIN\n    if re.search(r'\\b(good morning|good night|good day|how are you|what\\'s up|see you|on my way|be there|coming upstairs|let me know|take care)\\b', t):\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_billing_msg_spam",
+      "paradigm": "pattern",
+      "rationale": "账单/服务声明或已扣费通知，判spam",
+      "code": "def lf_billing_msg_spam(text):\n    t = text.lower()\n    if any(x in t for x in ['brought to you by', 'billing msg', 'not connected to', 'msg service', 'service msg']):\n        return SPAM\n    if 'charged' in t and any(x in t for x in ['msg', 'sms', 'service', 'text']):\n        return SPAM\n    return ABSTAIN\n"
+    }
+  ]
+}

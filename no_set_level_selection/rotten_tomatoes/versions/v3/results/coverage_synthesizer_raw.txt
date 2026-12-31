@@ -1,0 +1,35 @@
+{
+  "summary": "本轮瞄准负面残差与正面作品评价，采用结尾结论模式、无能否定短语及加权净极性词典。",
+  "candidates": [
+    {
+      "target": "lf_neg_end_verdict",
+      "paradigm": "pattern",
+      "rationale": "负面：结尾否定 verdict/不值得看等模式，覆盖负面残差。",
+      "code": "def lf_neg_end_verdict(text):\n    import re\n    t = text.lower()\n    pats = [r'\\bnot worth (seeing|watching|your time|the (ticket|price|effort))\\b', r'\\bwaste of (time|a movie|film|money|talent)\\b', r'\\b(a )?movie to forget\\b', r'\\bfalls flat\\b', r'\\bnever quite (works|gels|comes together|succeeds|makes it)\\b', r'\\bdoesn.?t (work|deliver|add up|hold together)\\b', r'\\blittle more than\\b', r'\\btoo (long|slow|dull|tedious|predictable|flat)\\b', r'\\bhard to (care|watch|recommend|sit through|root for)\\b', r'\\bforgettable (film|movie|ride|experience)\\b', r'\\bdon.?t (bother|waste your time)\\b']\n    for p in pats:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "target": "lf_neg_incapability_cues",
+      "paradigm": "pattern",
+      "rationale": "负面：can't/isn't/fails/never 无能否定结构，补召回。",
+      "code": "def lf_neg_incapability_cues(text):\n    import re\n    t = text.lower()\n    pats = [r'\\b(can.?t|cannot|can not) (recommend|care|be bothered|stand|enjoy|muster|sustain|decide)\\b', r'\\bisn.?t (funny|scary|interesting|worth|nearly|as good|that good|successful|enough)\\b', r'\\bfails? to (deliver|engage|explain|amuse|thrill|surprise|connect|come together)\\b', r'\\bnever (quite |really )?(works?|gels|comes together|succeeds|takes off|recovers)\\b', r'\\bhard to (care|watch|recommend|root for|be moved)\\b', r'\\b(does|did) not (work|deliver|add up|hold together)\\b', r'\\bnot (very )?(funny|scary|interesting|engaging|worth|effective)\\b']\n    for p in pats:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "target": "lf_neg_lexicon_weighted",
+      "paradigm": "lexicon_balance",
+      "rationale": "负面：加权净极性词典，后段加权，覆盖长评负面。",
+      "code": "def lf_neg_lexicon_weighted(text):\n    import re\n    t = text.lower()\n    neg = ['bad','boring','dull','flat','stale','predictable','weak','lacks','fails','pointless','forgettable','tedious','contrived','clumsy','wooden','empty','tiresome','unfunny','overlong','disappointing','waste','sucks','worst','worse','lifeless','generic','cliche','shallow','hollow','bland','lame','stupid','ridiculous','exasperatingly','witless','shaky','uncertain','narrow','substandard','run-of-the-mill','dutiful','dreary']\n    pos = ['good','great','best','better','love','loved','enjoy','enjoyable','fun','funny','smart','touching','moving','beautiful','charming','delightful','satisfying','effective','memorable','rewarding','works','wonderful','excellent','superb','fine','nice','well','perfectly','rare']\n    score = 0\n    hits = 0\n    for w in neg:\n        c = len(re.findall(r'\\b' + re.escape(w) + r'\\b', t))\n        if c:\n            score -= c\n            hits += c\n    for w in pos:\n        c = len(re.findall(r'\\b' + re.escape(w) + r'\\b', t))\n        if c:\n            score += c\n            hits += c\n    end = t[int(len(t) * 0.65):]\n    end_score = 0\n    for w in neg:\n        end_score -= len(re.findall(r'\\b' + re.escape(w) + r'\\b', end))\n    for w in pos:\n        end_score += len(re.findall(r'\\b' + re.escape(w) + r'\\b', end))\n    total = score + end_score\n    if hits >= 2 and total <= -2:\n        return 0\n    if total <= -3:\n        return 0\n    return -1\n"
+    },
+    {
+      "target": "lf_pos_lexicon_endorsement",
+      "paradigm": "lexicon_balance",
+      "rationale": "正面：加权净极性词典，含世界/家庭/风格等泛化词。",
+      "code": "def lf_pos_lexicon_endorsement(text):\n    import re\n    t = text.lower()\n    pos = ['good','great','best','better','love','loved','enjoy','enjoyable','fun','funny','smart','touching','moving','beautiful','charming','delightful','satisfying','effective','memorable','rewarding','works','wonderful','excellent','superb','perceptive','good-natured','well-executed','well-crafted','well-made','gentle','rare','heart','style','world','family','cinema','offers','recommend','worth','must see','joy','perfectly']\n    neg = ['bad','boring','dull','flat','stale','predictable','weak','lacks','fails','pointless','forgettable','tedious','contrived','clumsy','wooden','empty','tiresome','unfunny','overlong','disappointing','waste','sucks','worst','worse','lifeless','generic','shallow','hollow','bland','lame','stupid','ridiculous']\n    score = 0\n    hits = 0\n    for w in pos:\n        c = len(re.findall(r'\\b' + re.escape(w) + r'\\b', t))\n        if c:\n            score += c\n            hits += c\n    for w in neg:\n        c = len(re.findall(r'\\b' + re.escape(w) + r'\\b', t))\n        if c:\n            score -= c\n            hits += c\n    end = t[int(len(t) * 0.6):]\n    end_score = 0\n    for w in pos:\n        end_score += len(re.findall(r'\\b' + re.escape(w) + r'\\b', end))\n    for w in neg:\n        end_score -= len(re.findall(r'\\b' + re.escape(w) + r'\\b', end))\n    total = score + end_score\n    if hits >= 2 and total >= 2:\n        return 1\n    if total >= 3:\n        return 1\n    return -1\n"
+    },
+    {
+      "target": "lf_pos_quality_affirmation",
+      "paradigm": "pattern",
+      "rationale": "正面：质量肯定句式与推荐短语，覆盖正面残差。",
+      "code": "def lf_pos_quality_affirmation(text):\n    import re\n    t = text.lower()\n    pats = [r'\\ba (?:perceptive|good-natured|well-executed|well-crafted|well-made|charming|delightful|satisfying|smart|funny|touching|effective|enjoyable) (?:movie|film|thriller|spy-thriller|comedy|drama|story|ride|experience)\\b', r'\\b(?:best|one of the best) (?:film|movie|thrillers?|comedies|dramas) (?:in|of) (?:years|the year|the decade)\\b', r'\\b(?:significantly )?better than (?:its|the|most|many|other)\\b', r'\\brare to find\\b', r'\\bperfectly describes\\b', r'\\bworth (?:seeing|watching|your time|a look)\\b', r'\\bmust[- ]see\\b', r'\\bhighly recommend(?:ed)?\\b', r'\\bdon.?t miss\\b', r'\\ba (?:real )?joy\\b', r'\\bworks? (?:beautifully|wonderfully|perfectly|well)\\b']\n    for p in pats:\n        if re.search(p, t):\n            return 1\n    return -1\n"
+    }
+  ]
+}

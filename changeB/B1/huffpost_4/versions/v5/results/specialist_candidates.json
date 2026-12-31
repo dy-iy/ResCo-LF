@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "残差瞄准Sci/Tech平台与科研、Business职场、World事件、Sports赛程直播，各范式互补。",
+    "PrecisionSurgeon": "收紧三项LF的体育/商业/科技语境守卫，抑制非主题误伤。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_incident_news",
+      "paradigm": "pattern",
+      "rationale": "瞄准World事件：伤亡、袭击、官方与跨国地名共现，排除体育商业。",
+      "code": "def lf_world_incident_news(text):\n    import re\n    t = text.lower()\n    incident = ['killed', 'injured', 'attack', 'murder', 'dead', 'shot', 'bomb', 'protest', 'authorities', 'officials', 'police', 'arrested', 'refugee', 'earthquake', 'fire', 'burned', 'flames', 'violence', 'troops', 'military', 'citizens']\n    intl = ['france', 'brazil', 'india', 'london', 'china', 'russia', 'syria', 'iraq', 'afghan', 'iran', 'pakistan', 'israel', 'palestinian', 'ukraine', 'europe', 'britain', 'germany', 'paris', 'moscow', 'hong kong', 'united nations', 'international']\n    c1 = sum(1 for w in incident if re.search(r'\\b' + w + r'\\b', t))\n    c2 = sum(1 for w in intl if re.search(r'\\b' + w + r'\\b', t))\n    if (c1 >= 2 and c2 >= 1) or (c1 >= 3 and re.search(r'\\bsaid\\b', t)):\n        return 0\n    if c2 >= 2 and re.search(r'president|minister|government|leader|officials', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_workplace_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准Business职场经营：企业员工、税务银行、零售营销词簇计数投票。",
+      "code": "def lf_business_workplace_lex(text):\n    import re\n    t = text.lower()\n    core = ['business', 'company', 'companies', 'corporate', 'entrepreneur', 'startup', 'founder', 'employees', 'employee', 'customers', 'customer', 'marketing', 'workers', 'worker', 'jobs', 'employer', 'employers', 'wages', 'salary', 'revenue', 'profit', 'retail', 'industry', 'executive', 'sales', 'brand', 'consumer', 'consumers']\n    macro = ['economy', 'economic', 'financial', 'tax', 'taxes', 'bank', 'banks', 'investors', 'investor', 'wall street', 'stock', 'stocks', 'market']\n    c1 = sum(1 for w in core if re.search(r'\\b' + w + r'\\b', t))\n    c2 = sum(1 for w in macro if re.search(r'\\b' + w + r'\\b', t))\n    if c1 >= 2 or (c1 >= 1 and c2 >= 1):\n        return 2\n    if c2 >= 2:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_science_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准Sci/Tech科研发现：科学太空人脑强词加研究数据弱词组合。",
+      "code": "def lf_tech_science_lex(text):\n    import re\n    t = text.lower()\n    strong = ['science', 'scientific', 'space', 'brain', 'ancient', 'cyber', 'technology', 'technologies', 'universe', 'species', 'climate', 'nasa', 'robot', 'robots', 'artificial intelligence', 'virtual reality', 'genetic', 'dna', 'planet', 'humans', 'earth']\n    weak = ['study', 'studies', 'data', 'digital', 'software', 'internet', 'online', 'network', 'algorithm', 'device', 'devices', 'computer', 'computers', 'research', 'scientist', 'scientists', 'mobile', 'app', 'apps', 'energy', 'suggests']\n    s = sum(1 for w in strong if re.search(r'\\b' + w + r'\\b', t))\n    wk = sum(1 for w in weak if re.search(r'\\b' + w + r'\\b', t))\n    if s >= 2 or (s >= 1 and wk >= 2):\n        return 3\n    if s >= 1 and re.search(r'\\bnew (study|research|theory|discovery)\\b', t):\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_compete_pattern",
+      "paradigm": "pattern",
+      "rationale": "瞄准Sports赛程直播：vs对阵、watch live、多赛事词共现投票。",
+      "code": "def lf_sports_compete_pattern(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(vs\\.?|versus)\\b', t) and re.search(r'live|watch|follow|game|schedule|preview', t):\n        return 1\n    if re.search(r'\\b(watch|follow) live\\b', t):\n        return 1\n    terms = ['game', 'games', 'win', 'wins', 'won', 'team', 'teams', 'player', 'players', 'coach', 'coaches', 'fans', 'athletes', 'championship', 'league', 'season', 'playoffs', 'playoff', 'bracket', 'brackets', 'schedule', 'score', 'scoring', 'touchdown', 'goal', 'goals', 'match', 'matches', 'roster', 'tournament', 'ncaa', 'nba', 'nfl', 'mlb']\n    c = sum(1 for w in terms if re.search(r'\\b' + w + r'\\b', t))\n    if c >= 2:\n        return 1\n    if re.search(r'\\b(game|games|match|matches)\\b', t) and re.search(r'\\b(sunday|saturday|monday|night|today|tonight)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_platform_privacy",
+      "paradigm": "structural",
+      "rationale": "瞄准Sci/Tech平台隐私残差：社交平台名与数据用户算法词共现。",
+      "code": "def lf_tech_platform_privacy(text):\n    import re\n    t = text.lower()\n    platforms = ['facebook', 'google', 'twitter', 'youtube', 'instagram', 'social media', 'platform', 'platforms', 'news feed', 'whatsapp', 'snapchat', 'amazon', 'microsoft']\n    tech = ['data', 'privacy', 'users', 'user', 'algorithm', 'algorithms', 'online', 'internet', 'app', 'apps', 'website', 'digital', 'cyber', 'security', 'mobile', 'software', 'network', 'tracking', 'surveillance']\n    p = sum(1 for w in platforms if re.search(r'\\b' + w + r'\\b', t))\n    k = sum(1 for w in tech if re.search(r'\\b' + w + r'\\b', t))\n    if p >= 1 and k >= 1:\n        return 3\n    if p >= 2:\n        return 3\n    if re.search(r'\\b(facebook|google|twitter|youtube|instagram)\\b', t) and re.search(r'\\b(data|privacy|users|news|posts?|ads?|advertising)\\b', t):\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_events",
+      "paradigm": "surgery",
+      "rationale": "赛事词遇科技/政务/劳工语境且无比赛动作时弃权。",
+      "code": "def lf_sports_events(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(?:nfl|nba|mlb|nhl|olympics?|world cup|super bowl|world series|grand slam|playoffs)\\b\", t):\n        return ABSTAIN\n    sports_action = re.search(r\"\\b(?:athletes?|teams?|coach(?:es)?|players?|games?|matches?|medals?|stadiums?|fans?|scores?|wins?|champions?|competitions?|tournaments?)\\b\", t)\n    tech = re.search(r\"\\b(?:internet|websites?|web|online|google|twitter|tweets?|tweeting|texting|social media|networks?|broadband|software|computers?|digital|television|tv)\\b\", t)\n    civic = re.search(r\"\\b(?:governments?|ministers?|presidents?|elections?|parliament|labou?r|workers?|migrant|human rights|corruption|political|reforms?|slavery|diplomats?|united nations|bids?)\\b\", t)\n    if (tech or civic) and not sports_action:\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_play",
+      "paradigm": "surgery",
+      "rationale": "项目词遇商业/科技/疫情语境且无真实比赛动作时弃权。",
+      "code": "def lf_sports_play(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(?:football|soccer|baseball|basketball|tennis|hockey|quarterbacks?|goalkeepers?|touchdowns?|home runs?)\\b\", t):\n        return ABSTAIN\n    play_action = re.search(r\"\\b(?:games?|matches?|teams?|players?|coach(?:es)?|seasons?|scores?|tournaments?|leagues?|championships?|stadiums?|goals?|playoffs?|finals?)\\b\", t)\n    hard_play = re.search(r\"\\b(?:games?|matches?|seasons?|scores?|coach(?:es)?|tournaments?|leagues?|championships?|stadiums?|goals?|playoffs?|finals?)\\b\", t)\n    crisis = re.search(r\"\\b(?:covid|coronavirus|pandemic|tested positive|quarantine|masks?)\\b\", t)\n    business = re.search(r\"\\b(?:ceo|chief executive|business|companies|company|corporate|sales|revenue|profits?|markets?|stocks?|shares|investors?|brand|earnings|entrepreneur|startups?|marketing|million dollar|empire|investment|finance|financial)\\b\", t)\n    tech_sci = re.search(r\"\\b(?:space|astronaut|satellite|orbit|gravity|experiment|station|servers?|data|computers?|software|internet|websites?|online|digital|technology|scientist|research|study|concussion|health|medical|disease|brain|injury)\\b\", t)\n    civic = re.search(r\"\\b(?:climate|summit|government|president|election|parliament|policy|political|diplomat|united nations|economy|economic)\\b\", t)\n    if crisis and not hard_play:\n        return ABSTAIN\n    if (business or tech_sci or civic) and not play_action:\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_diplomacy",
+      "paradigm": "surgery",
+      "rationale": "外交词遇商业或纯体育语境且无实质外交动作时弃权。",
+      "code": "def lf_world_diplomacy(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"\\b(?:prime minister|foreign minister|parliament|presidential election|united nations|ambassadors?|diplomats?|peace talks)\\b\", t):\n        return ABSTAIN\n    strong_diplomacy = re.search(r\"\\b(?:foreign minister|peace talks|treat(?:y|ies)|sanctions|embassy|consulate|state visit|security council|general assembly|diplomatic relations|diplomats?)\\b\", t)\n    core_political = re.search(r\"\\b(?:presidential election|parliament|foreign minister|peace talks|united nations|diplomats?)\\b\", t)\n    sports_ctx = re.search(r\"\\b(?:olympics?|athletes?|quarterbacks?|football|soccer|basketball|baseball|hockey|tennis|coach(?:es)?|players?|teams?|games?|sports?|league|championship|medal)\\b\", t)\n    business_ctx = re.search(r\"\\b(?:euro(?:\\s*zone)?|budget|bailout|economy|economic|finance|financial|markets?|debt|trade|investment|bank|ceo|chief executive|net worth|wealth|expensive|money|sales|revenue|profits?|stocks?|shares|companies|company|corporate|business)\\b\", t)\n    if business_ctx and not strong_diplomacy:\n        return ABSTAIN\n    if sports_ctx and not strong_diplomacy and not core_political:\n        return ABSTAIN\n    return 0\n"
+    }
+  ]
+}

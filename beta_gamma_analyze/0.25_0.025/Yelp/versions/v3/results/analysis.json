@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 负面残差：混合长评结尾、ok+价格、失望转折；正面：短评最高级与结尾加权词典；PrecisionSurgeon: 收紧四个LF边界：排除局部/条件否定、怀旧愿望框架、推荐替代项与误把局部/条件否定当整体；加权词典增加否定感知和强负向守卫。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_end_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正面cluster1/2：长评末段加权净正，含推荐与再来意愿"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_decline_arc",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "负面cluster0：明确失望、再也不来、想喜欢却失败或质量下滑"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_short_superlative",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "正面cluster0：短评无否定词且含best/love等最高级表达"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_lukewarm_price",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "负面cluster2：ok/average叠加没印象、性价比差或期望落空"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_balanced_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负面cluster1：混合长评末35%加权净负，压制前段好评"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "双类均衡补充：否定贬损、双极词典净分、赞许模式、短评正向结构",
+    "PrecisionSurgeon": "三名问题LF保留并收紧边界：排除比较、条件、反讽及非影评描述。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_negation_deflation",
+      "paradigm": "pattern",
+      "rationale": "负面：without being/isn't original/might as well/too much 等否定贬损",
+      "code": "def lf_neg_negation_deflation(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:enjoyable|delightful|charming|wonderful|hilarious|superb|excellent|brilliant|masterpiece|gem|must-see)\\b\", t):\n        return -1\n    pats = [\n        r\"\\bwithout being\\b\",\n        r\"\\bmore interested in\\b\",\n        r\"\\bmight (?:as well|just as well)\\b\",\n        r\"\\bgoes nowhere\\b\",\n        r\"\\bisn'?t\\b.{0,30}\\b(?:original|funny|interesting|good|new|any good)\\b\",\n        r\"\\bwhat\\b.{0,30}\\bisn'?t\\b\",\n        r\"\\bnot\\b.{0,20}\\b(?:funny|original|interesting|convincing|as good|enough)\\b\",\n        r\"\\btoo (?:much|hard|long|late|familiar|safe|easy)\\b\",\n        r\"\\bthe (?:only )?problem (?:is|with)\\b\",\n        r\"\\bnever\\b.{0,25}\\b(?:quite|really|truly)\\b\",\n        r\"\\bno (?:more|better|different) than\\b\",\n        r\"\\bdoes ?n'?t (?:work|add up|deliver|hold)\\b\",\n    ]\n    for p in pats:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_lexicon_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "负面：贬义词净分，转折后加权、程度副词与否定加强",
+      "code": "def lf_neg_lexicon_balance(text):\n    import re\n    t = \" \" + text.lower() + \" \"\n    neg = [\"bland\",\"dull\",\"dreary\",\"forgettable\",\"generic\",\"tedious\",\"lifeless\",\"pointless\",\"nonsense\",\"mess\",\"clich\",\"predictable\",\"uninspired\",\"mediocre\",\"stale\",\"flat\",\"derivative\",\"contrived\",\"lackluster\",\"tepid\",\"muddled\",\"plodding\",\"boring\",\"lazy\",\"shallow\",\"sloppy\",\"unfunny\",\"embarrassing\",\"unnecessary\",\"forced\",\"hollow\",\"disappointing\",\"tiresome\",\"charmless\",\"witless\",\"miserable\",\"overlong\",\"schmaltzy\",\"cheap\",\"nothing new\",\"nowhere\"]\n    pos = [\"funny\",\"hilarious\",\"enjoyable\",\"delightful\",\"charming\",\"wonderful\",\"brilliant\",\"smart\",\"witty\",\"moving\",\"touching\",\"beautiful\",\"thrilling\",\"riveting\",\"absorbing\",\"compelling\",\"refreshing\",\"superb\",\"excellent\",\"great\",\"lovely\",\"insightful\",\"engaging\",\"entertaining\",\"amusing\",\"intoxicating\",\"exhilarating\",\"heartwarming\",\"pleasure\",\"gem\",\"marvelous\",\"impressive\"]\n    m = -1\n    for c in [\" but \",\" however\",\" though\",\" yet \",\" although \",\" still \",\" unfortunately\"]:\n        i = t.rfind(c)\n        if i > m:\n            m = i\n    NS = 0.0\n    for w in neg:\n        pat = re.escape(w) if \" \" in w else r\"\\b\" + w\n        for mm in re.finditer(pat, t):\n            wd = 2.0 if mm.start() > m else 1.0\n            if re.search(r\"(?:very|utterly|so|such|completely|entirely|too|rather|quite|totally|spectacularly|resolutely|amazingly|mostly|largely|fairly|incredibly)\\s+$\", t[max(0, mm.start() - 14):mm.start()]):\n                wd += 1.0\n            NS += wd\n    PS = 0.0\n    for w in pos:\n        for mm in re.finditer(r\"\\b\" + w, t):\n            PS += 2.0 if (m > -1 and mm.start() > m) else 1.0\n    if re.search(r\"(?:n't|not|never|no|hardly|barely|without)\\s+(?:\\w+\\s+){0,2}?(?:funny|enjoyable|delightful|charming|wonderful|moving|touching|smart|witty|good|great|interesting|original|memorable|compelling|amusing|entertaining|fun)\\b\", t):\n        NS += 2.0\n    if NS >= 1.5 and NS > 0.75 * PS:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_lexicon_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "正面：褒义词净分，转折后加权并对否定/贬损短语降权",
+      "code": "def lf_pos_lexicon_balance(text):\n    import re\n    t = \" \" + text.lower() + \" \"\n    pos = [\"funny\",\"hilarious\",\"enjoyable\",\"delightful\",\"charming\",\"wonderful\",\"brilliant\",\"witty\",\"smart\",\"moving\",\"touching\",\"beautiful\",\"gorgeous\",\"thrilling\",\"riveting\",\"absorbing\",\"compelling\",\"refreshing\",\"superb\",\"excellent\",\"great\",\"lovely\",\"insightful\",\"engaging\",\"entertaining\",\"amusing\",\"intoxicating\",\"exhilarating\",\"rapturous\",\"heartwarming\",\"pleasure\",\"treat\",\"gem\",\"marvelous\",\"impressive\",\"affecting\",\"magical\",\"captivating\",\"stunning\",\"sweet\"]\n    neg = [\"bland\",\"dull\",\"dreary\",\"forgettable\",\"generic\",\"tedious\",\"lifeless\",\"pointless\",\"nonsense\",\"mess\",\"clich\",\"predictable\",\"uninspired\",\"mediocre\",\"stale\",\"flat\",\"derivative\",\"contrived\",\"lackluster\",\"tepid\",\"muddled\",\"plodding\",\"boring\",\"lazy\",\"shallow\",\"sloppy\",\"unfunny\",\"embarrassing\",\"unnecessary\",\"forced\",\"hollow\",\"disappointing\",\"tiresome\",\"charmless\",\"witless\",\"miserable\"]\n    m = -1\n    for c in [\" but \",\" however\",\" though\",\" yet \",\" although \",\" still \"]:\n        i = t.rfind(c)\n        if i > m:\n            m = i\n    ps = 0.0\n    for w in pos:\n        for mm in re.finditer(r\"\\b\" + w, t):\n            ps += 2.0 if (m > -1 and mm.start() > m) else 1.0\n    ns = 0.0\n    for w in neg:\n        for mm in re.finditer(r\"\\b\" + w, t):\n            ns += 2.0 if (m > -1 and mm.start() > m) else 1.0\n    if re.search(r\"(?:n't|not|never|hardly|barely|no)\\s+(?:\\w+\\s+){0,2}?(?:funny|hilarious|enjoyable|delightful|charming|wonderful|moving|touching|smart|witty|good|great|interesting|original|memorable|compelling|amusing|entertaining|fun)\\b\", t):\n        ps = ps * 0.3\n    if re.search(r\"\\bwithout being\\b|\\bmore interested in\\b|\\bmight as well\\b|\\bso \\w+\\b.{0,20}\\bthat\\b\", t):\n        ps = ps * 0.4\n    if ps >= 1.0 and ps > ns * 1.5:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_pattern_endorsement",
+      "paradigm": "pattern",
+      "rationale": "正面：one of the best/even better/in its own right/successfully 等赞许",
+      "code": "def lf_pos_pattern_endorsement(text):\n    import re\n    t = text.lower()\n    pats = [\n        r\"\\bone of the (?:best|greatest|finest|most \\w+)\\b\",\n        r\"\\beven (?:better|funnier|sharper|more enjoyable|more fun)\\b\",\n        r\"\\bin its own right\\b\",\n        r\"\\b(?:a )?must[- ]see\\b\",\n        r\"\\bhighly recommend\",\n        r\"\\bdon'?t miss\\b\",\n        r\"\\ba (?:real|genuine|true) (?:gem|treat|delight|pleasure)\\b\",\n        r\"\\b(?:doesn'?t|does not) (?:transcend|just|merely)\\b.{0,40}\\b(?:embrac|energiz|lov)\",\n        r\"\\bsuccessfully\\b\",\n        r\"\\bworks? (?:beautifully|wonderfully|perfectly|well)\\b\",\n        r\"\\bstands? as one of\\b\",\n        r\"\\ba joy to (?:watch|behold)\\b\",\n    ]\n    if re.search(r\"\\bnot (?:one of the|a must|worth|successfully)\\b\", t):\n        return -1\n    for p in pats:\n        if re.search(p, t):\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_short_verdict",
+      "paradigm": "structural",
+      "rationale": "正面：极短评句含强褒义词且无否定/贬损词的肯定判断",
+      "code": "def lf_pos_short_verdict(text):\n    import re\n    t = text.lower().strip()\n    if len(t) > 70:\n        return -1\n    if re.search(r\"\\b(?:not|n't|never|no|hardly|barely|fails?|lacks?|without|pointless|dull|bland|boring|mess|waste|forgettable|generic|tedious)\\b\", t):\n        return -1\n    if re.search(r\"\\b(?:funny|hilarious|enjoyable|delightful|charming|wonderful|brilliant|smart|witty|moving|touching|beautiful|thrilling|absorbing|compelling|refreshing|superb|excellent|great|lovely|intoxicating|amusing|entertaining|engaging|sweet|pleasure|treat|gem|gorgeous|riveting|exhilarating|magical|heartwarming|perceptive|engrossing)\\b\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_audience_appeal",
+      "paradigm": "surgery",
+      "rationale": "排除than/too...to、自身指代及后文负面收束，保留核心褒义触发。",
+      "code": "def lf_positive_audience_appeal(text):\n    import re\n    text = text.lower().replace(\"’\", \"'\")\n    pos = r\"(?:delightful|hilarious|engaging|charming|entertaining|heartwarming)\"\n    if re.search(r\"\\b(?:than|nor|neither|instead of|rather than)\\s+(?:\\w+\\s+){0,2}\" + pos, text):\n        return ABSTAIN\n    if re.search(r\"\\btoo\\b[^.!?]{0,70}\\bto\\s+(?:be\\s+)?\" + pos, text):\n        return ABSTAIN\n    if re.search(r\"\\b\" + pos + r\"\\s+itself\\b\", text):\n        return ABSTAIN\n    if re.search(r\"\\b(?:so|too)\\s+(?:\\w+\\s+){0,2}(?:tedious|dull|boring|awful|terrible)\\b[^.!?]{0,110}\" + pos, text):\n        return ABSTAIN\n    pattern = (\n        r\"\\b((?:not|never|hardly|isn't|less than)(?:\\s+\\w+){0,2}\\s+)?\"\n        + pos\n        + r\"\\b\"\n    )\n    if any(m.group(1) is None for m in re.finditer(pattern, text)):\n        for m in re.finditer(r\"\\b\" + pos + r\"\\b\", text):\n            after = text[m.end():m.end() + 140]\n            if len(set(re.findall(r\"\\b(?:shame|mess|disappoint\\w*|dull|boring|tedious|waste|falter\\w*|collapse\\w*)\\b\", after))) >= 2:\n                return ABSTAIN\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_negative_critical_pan",
+      "paradigm": "surgery",
+      "rationale": "限定awful等需修饰影片评价对象，排除习语及客观事件名词。",
+      "code": "def lf_negative_critical_pan(text):\n    import re\n    text = text.lower().replace(\"’\", \"'\")\n    terms = r\"(?:awful|terrible|dreadful|lousy|disappointing|a mess|waste of (?:time|talent))\"\n    neg = r\"(?:not|never|hardly|isn't|no)\"\n    film_nouns = {\"movie\", \"film\", \"picture\", \"story\", \"plot\", \"script\", \"direction\", \"acting\", \"sequel\", \"remake\", \"comedy\", \"drama\", \"thriller\", \"horror\", \"show\", \"flick\", \"piece\", \"work\", \"cinema\", \"version\", \"effort\", \"time\"}\n    stop_next = {\"in\", \"at\", \"to\", \"for\", \"with\", \"and\", \"or\", \"but\", \"is\", \"was\", \"are\", \"as\", \"like\", \"than\", \"on\", \"by\", \"of\", \"that\"}\n    for m in re.finditer(r\"\\b\" + terms + r\"\\b\", text):\n        prefix = text[max(0, m.start() - 30):m.start()]\n        if re.search(r\"\\b\" + neg + r\"(?:\\s+\\w+){0,2}\\s+$\", prefix):\n            continue\n        word = m.group(0)\n        after = text[m.end():m.end() + 25]\n        if word in (\"awful\", \"terrible\", \"dreadful\"):\n            nxt = re.match(r\"\\s+(\\w+)\", after)\n            if nxt and nxt.group(1) not in film_nouns and nxt.group(1) not in stop_next:\n                continue\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_critical_praise",
+      "paradigm": "surgery",
+      "rationale": "补充instead of/比较否定与多重负面转折守卫，抑制反讽褒义。",
+      "code": "def lf_positive_critical_praise(text):\n    import re\n    text = text.lower().replace(\"’\", \"'\")\n    pos = r\"(?:brilliant|excellent|superb|wonderful|masterpiece|outstanding)\"\n    neg_ctx = r\"(?:not|never|hardly|isn't|no|instead of|rather than|than|neither|nor|anything but|far from|less than)\"\n    for m in re.finditer(r\"\\b\" + pos + r\"\\b\", text):\n        prefix = text[max(0, m.start() - 35):m.start()]\n        if re.search(r\"\\b\" + neg_ctx + r\"(?:\\s+\\w+){0,2}\\s+$\", prefix):\n            continue\n        if re.search(r\"\\bexcellent\\s+job\\s+of\\b[^.!?]{0,45}\\bitself\\b\", text):\n            continue\n        after = text[m.end():m.end() + 150]\n        neg_cues = set(re.findall(r\"\\b(?:alas|falter\\w*|collaps\\w*|commiserat\\w*|fail\\w*|disappoint\\w*|shame|mess|dull|boring|tedious|waste|poor\\w*|weak\\w*)\\b\", after))\n        if len(neg_cues) >= 2:\n            continue\n        return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "主攻Negative召回：尾部加权词库、剧情工艺失败、避雷结论；兼顾Positive欠评佳作与情感共鸣",
+    "PrecisionSurgeon": "删除弱边界强评LF，负向词LF加剧情角色与正尾守卫，警告LF排否定/反问/比较误触"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_lexicon_tail_v2",
+      "paradigm": "lexicon_balance",
+      "rationale": "尾部加权净极性词库，覆盖长评失望与负面情绪",
+      "code": "def lf_neg_lexicon_tail_v2(text):\n    import re\n    t = text.lower()\n    words = re.findall(r\"[a-z']+\", t)\n    neg = set([\"awful\",\"worst\",\"terrible\",\"horrible\",\"boring\",\"stupid\",\"waste\",\"wasted\",\"disappointing\",\"disappointed\",\"mess\",\"poorly\",\"wooden\",\"predictable\",\"pointless\",\"ridiculous\",\"bland\",\"tedious\",\"dull\",\"mediocre\",\"unfunny\",\"annoying\",\"cheap\",\"fails\",\"failed\",\"failure\",\"lacks\",\"flat\",\"weak\",\"pathetic\",\"insulting\",\"cliche\"])\n    pos = set([\"good\",\"great\",\"excellent\",\"wonderful\",\"amazing\",\"brilliant\",\"beautiful\",\"enjoyed\",\"enjoyable\",\"fun\",\"funny\",\"charming\",\"clever\",\"impressive\",\"heartwarming\",\"moving\",\"solid\",\"recommend\",\"best\",\"loved\",\"favorite\",\"gripping\",\"compelling\",\"effective\",\"masterpiece\",\"gem\"])\n    n = len(words)\n    tail = int(n * 0.65)\n    negw = 0\n    posw = 0\n    negc = 0\n    for i, w in enumerate(words):\n        mult = 2 if i >= tail else 1\n        if w in neg:\n            negw += mult\n            negc += 1\n        elif w in pos:\n            posw += mult\n    if negc >= 2 and negw - posw >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_plot_craft_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准剧情混乱/工艺失败词，补负类残差",
+      "code": "def lf_neg_plot_craft_lex(text):\n    import re\n    t = text.lower()\n    words = re.findall(r\"[a-z]+\", t)\n    neg = set([\"incoherent\",\"illogical\",\"nonsensical\",\"contrived\",\"predictable\",\"cliche\",\"cliched\",\"laughable\",\"ridiculous\",\"implausible\",\"unconvincing\",\"wooden\",\"lifeless\",\"dull\",\"boring\",\"tedious\",\"dragged\",\"slow\",\"confusing\",\"messy\",\"muddled\",\"disjointed\",\"pointless\",\"weak\",\"lame\",\"stale\",\"formulaic\",\"unoriginal\",\"repetitive\"])\n    pos = set([\"good\",\"great\",\"excellent\",\"clever\",\"original\",\"engaging\",\"gripping\",\"compelling\",\"fun\",\"enjoyable\",\"effective\",\"smart\",\"well\",\"solid\",\"refreshing\",\"surprising\"])\n    n = len(words)\n    tail = int(n * 0.6)\n    negw = 0\n    posw = 0\n    negc = 0\n    for i, w in enumerate(words):\n        mult = 2 if i >= tail else 1\n        if w in neg:\n            negw += mult\n            negc += 1\n        elif w in pos:\n            posw += mult\n    if negc >= 2 and negw - posw >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_tail_avoid_verdict",
+      "paradigm": "pattern",
+      "rationale": "尾部避雷/后悔/不推荐结论模式，精准负类",
+      "code": "def lf_neg_tail_avoid_verdict(text):\n    import re\n    t = text.lower()\n    tail = t[-450:] if len(t) > 450 else t\n    pats = [r\"don'?t bother\", r\"do not bother\", r\"don'?t waste\", r\"do not waste\", r\"save your (time|money)\", r\"skip (it|this)\", r\"avoid (this|it)\", r\"not worth (watching|your|a|the)\", r\"wouldn'?t recommend\", r\"would not recommend\", r\"i regret (watching|buying|renting)\", r\"regret watching\", r\"wish i (hadn'?t|had not|never) (seen|watched|rented)\", r\"worst (movie|film|picture)\", r\"hated (it|this|every minute)\", r\"waste of (time|money|my time)\"]\n    for p in pats:\n        if re.search(p, tail):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_underrated_craft_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准被低估佳作与经典好评，补正类",
+      "code": "def lf_pos_underrated_craft_lex(text):\n    import re\n    t = text.lower()\n    words = re.findall(r\"[a-z]+\", t)\n    pos = set([\"underrated\",\"underseen\",\"gem\",\"masterpiece\",\"superb\",\"superbly\",\"remarkable\",\"memorable\",\"haunting\",\"atmospheric\",\"beautifully\",\"fascinating\",\"compelling\",\"brilliant\",\"excellent\",\"wonderful\",\"outstanding\",\"stunning\",\"gorgeous\",\"poetic\",\"elegant\",\"original\",\"unique\",\"classic\",\"timeless\",\"rewarding\",\"worthwhile\",\"assured\",\"skillful\",\"accomplished\"])\n    neg = set([\"boring\",\"tedious\",\"dull\",\"waste\",\"awful\",\"terrible\",\"horrible\",\"cheap\",\"lame\",\"stupid\",\"pointless\",\"mess\",\"disappointing\",\"poor\",\"bad\",\"weak\"])\n    n = len(words)\n    tail = int(n * 0.65)\n    posw = 0\n    negw = 0\n    posc = 0\n    for i, w in enumerate(words):\n        mult = 2 if i >= tail else 1\n        if w in pos:\n            posw += mult\n            posc += 1\n        elif w in neg:\n            negw += mult\n    posw += 2 * len(re.findall(r\"holds up|must see|must-see|worth watching|well worth\", t))\n    if posc >= 2 and posw - negw >= 3:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_affect_mixed_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "第一人称情感共鸣短语+净分，补正类",
+      "code": "def lf_pos_affect_mixed_lex(text):\n    import re\n    t = text.lower()\n    tail = t[int(len(t) * 0.65):]\n    pos_pats = [r\"made me (laugh|cry|smile|feel)\", r\"moved me\", r\"touched me\", r\"kept me (entertained|engaged|interested|glued)\", r\"held my attention\", r\"didn'?t want (it|the film|the movie) to end\", r\"wish (it|there) (was|were) longer\", r\"watch(ed)? (it )?again\", r\"feel[- ]good\", r\"loved (it|this|the|every)\", r\"enjoyed (it|this|every)\", r\"highly recommend\", r\"must see\", r\"worth (a|the) (watch|look|see)\"]\n    full_hits = 0\n    tail_hits = 0\n    for p in pos_pats:\n        full_hits += len(re.findall(p, t))\n        tail_hits += len(re.findall(p, tail))\n    neg = set([\"boring\",\"dull\",\"tedious\",\"waste\",\"wasted\",\"hated\",\"annoying\",\"disappointing\",\"disappointed\",\"awful\",\"terrible\",\"horrible\",\"stupid\",\"pointless\",\"mess\",\"lame\"])\n    words = re.findall(r\"[a-z]+\", t)\n    negc = 0\n    for w in words:\n        if w in neg:\n            negc += 1\n    score = full_hits + 2 * tail_hits - 2 * negc\n    if full_hits >= 2 and score >= 4:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_positive_strong_review",
+      "paradigm": "surgery",
+      "rationale": "删除收益正且误伤多，难通用修复",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_lex_neg_net_long",
+      "paradigm": "surgery",
+      "rationale": "剔除bad guy剧情词，加整体净负与正尾/评分守卫",
+      "code": "def lf_lex_neg_net_long(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    neg = ['bad', 'worst', 'awful', 'boring', 'stupid', 'waste', 'terrible', 'horrible', 'ridiculous', 'crap', 'dull', 'poor', 'pointless', 'disappointing', 'mess', 'fails', 'annoying', 'tedious', 'predictable', 'lame', 'weak', 'uninspired', 'trash', 'disaster', 'pathetic', 'forgettable', 'mediocre', 'sloppy', 'contrived']\n    pos = ['good', 'great', 'excellent', 'wonderful', 'brilliant', 'superb', 'amazing', 'enjoyable', 'entertaining', 'recommend', 'love', 'best', 'classic', 'beautiful', 'interesting', 'fun', 'clever', 'moving', 'powerful', 'perfect', 'favorite', 'enjoyed']\n    n = 0\n    p = 0\n    for w in neg:\n        n += len(re.findall(r'\\b' + w + r'\\b', t))\n    n -= len(re.findall(r'\\bbad\\s+(?:guys?|characters?)\\b', t))\n    for w in pos:\n        p += len(re.findall(r'\\b' + w + r'\\b', t))\n    if n + p < 4:\n        return -1\n    tail = t[int(len(t) * 0.65):]\n    tn = 0\n    tp = 0\n    for w in neg:\n        tn += len(re.findall(r'\\b' + w + r'\\b', tail))\n    tn -= len(re.findall(r'\\bbad\\s+(?:guys?|characters?)\\b', tail))\n    for w in pos:\n        tp += len(re.findall(r'\\b' + w + r'\\b', tail))\n    if n <= p:\n        return -1\n    if re.search(r'\\b(?:my\\s+)?vote\\s+is\\s+(?:seven|eight|nine|ten|[7-9]|10)\\b', t):\n        return -1\n    last = t[-250:]\n    positive_end = re.search(r'\\b(check\\s+(?:this|it)\\s+out|good\\s+job|well\\s+done|worth\\s+(?:watching|seeing)|recommend(?:ed)?|loved\\s+it|really\\s+like|thumbs\\s+up)\\b', last)\n    if positive_end and not re.search(r'\\b(waste|avoid|skip|worst\\s+(?:movie|film))\\b', last):\n        return -1\n    if (n + 2 * tn) >= (p + 2 * tp) + 2 and n >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_neg_warning_advice",
+      "paradigm": "surgery",
+      "rationale": "排除否定/比较/反问引用及推荐更多等误触发",
+      "code": "def lf_neg_warning_advice(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    pats = [r\"don\\s*t\\s+waste\", r\"save\\s+your\\s+(money|time|cash)\", r\"stay\\s+(clear|away)\", r\"avoid\\s+(this|it|the film|the movie)\", r\"not\\s+worth\\s+(watching|renting|buying|your|the|a)\", r\"worst\\s+(movie|film|thing|one)\", r\"skip\\s+(it|this)\", r\"(would|could)\\s+not\\s+recommend\", r\"cannot\\s+recommend\", r\"waste\\s+of\\s+(time|money|film|life|talent)\", r\"do\\s+yourself\\s+a\\s+favor\\s+and\\s+(avoid|skip)\", r\"stay\\s+away\\s+from\"]\n    for p in pats:\n        for m in re.finditer(p, t):\n            before = t[max(0, m.start() - 45):m.start()]\n            after = t[m.end():m.end() + 60]\n            if re.search(r\"\\b(?:not|isn't|isnt|wasn't|wasnt|far\\s+from|nowhere\\s+near|hardly|never|no)\\s+(?:the\\s+|a\\s+|an\\s+|even\\s+|really\\s+)?$\", before):\n                continue\n            if re.search(r\"worst\\s+(?:movie|film|thing|one)\", m.group(0)) and re.search(r\"\\b(?:serious|joking|kidding|come\\s+on|really|wow|not)\\b\", after):\n                continue\n            if re.search(r\"recommend\", m.group(0)) and re.search(r\"\\b(?:more|enough|highly)\\b\", after):\n                continue\n            return 0\n    return -1\n"
+    }
+  ]
+}

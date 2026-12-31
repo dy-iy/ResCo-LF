@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "聚焦non-spam残差：产品拥有、对比权衡、假设提问、长文议论、否定解释，均设促销防护规则",
+    "PrecisionSurgeon": "频道推广LF误伤正常评论且删除即涨分，建议直接删除。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ownership_device_nonspam",
+      "paradigm": "structural",
+      "rationale": "识别第一人称持有设备并排除链接和推广，覆盖拥有类残差子簇",
+      "code": "def lf_ownership_device_nonspam(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\b\\w+\\.com\\b|subscribe|giveaway|discount|promo|click here|google|website|check out', t):\n        return -1\n    own = re.search(r\"\\b(i have (a |an |the |my )?\\w+|i own (a |an |the )?\\w+|we have (a |an |the |my )?\\w+|i've got (a |an |the )?\\w+|i got (a |an |the )?\\w+|mine (is|was)|i'm using|i am using|i've been using)\\b\", t)\n    prod = re.search(r\"\\b(ipad|tablet|phone|car|laptop|nexus|device|android|macbook|camera|screen|display|console|gadget|model)\\b\", t)\n    if own and prod and len(t) >= 15:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_comparative_stance_nonspam",
+      "paradigm": "lexicon_balance",
+      "rationale": "犹豫或对比立场+比较词，覆盖购买权衡长评并排除引流",
+      "code": "def lf_comparative_stance_nonspam(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\b\\w+\\.com\\b|subscribe|giveaway|discount|promo|click here|google|website|search for', t):\n        return -1\n    stance = [\"i think\", \"i'd \", \"i would\", \"for me\", \"in my opinion\", \"i gotta say\", \"i have to say\", \"trust me\", \"personally\", \"i'd rather\", \"i'm not sure\", \"honestly\", \"i wish\", \"i guess\"]\n    cmpw = [\"better\", \"instead\", \" but \", \"though\", \"however\", \"price\", \"expensive\", \"worth\", \"wait\", \"compared\", \"versus\", \" vs \", \"options\", \"cheaper\", \"reason\", \"half the price\"]\n    sc = 0\n    for w in stance:\n        if w in t:\n            sc += 1\n    cc = 0\n    for w in cmpw:\n        if w in t:\n            cc += 1\n    if sc >= 1 and cc >= 2 and len(t) >= 40:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_hypothetical_ownership_question",
+      "paradigm": "pattern",
+      "rationale": "拥有类假设提问，覆盖who has或what if you have短问",
+      "code": "def lf_hypothetical_ownership_question(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\b\\w+\\.com\\b|subscribe|giveaway|discount|free\\b|promo|click', t):\n        return -1\n    if re.search(r\"\\b(who has|who else has|what if you (have|had|own|were)|does anyone (have|know|else)|anyone (have|know|else)|do you (have|own)|what do you (think|guys think)|has anyone (tried|used|seen)|which (one|is better))\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_long_product_discussion_nonspam",
+      "paradigm": "structural",
+      "rationale": "长文因果权衡讨论，排除站点/价格引流类spam",
+      "code": "def lf_long_product_discussion_nonspam(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\b\\w+\\.com\\b|subscribe|giveaway|discount|promo|click here|google|website|purchase online|\\$\\d{2,}', t):\n        return -1\n    if len(t) >= 140 and re.search(r\"\\b(but|however|though|although|because|whereas|so that)\\b\", t) and re.search(r\"\\b(tablet|ipad|car|device|camera|screen|display|price|money|option|feature|battery|software|hardware|brand|model|nexus|laptop|phone)\\b\", t):\n        if t.count('.') + t.count('!') + t.count('?') >= 2 or '\\n' in text:\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_explanatory_negation_reply",
+      "paradigm": "pattern",
+      "rationale": "否定+原因解释型回复，覆盖反驳与澄清类非spam评论",
+      "code": "def lf_explanatory_negation_reply(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\b\\w+\\.com\\b|subscribe|giveaway|free\\b|discount|promo|click', t):\n        return -1\n    if len(t) > 180:\n        return -1\n    neg = re.search(r\"\\b(no|nope|not really|isn't|aren't|doesn't|don't|won't)\\b\", t)\n    expl = re.search(r\"\\b(because|that's why|the reason|it's|they're|he's|she's|just)\\b\", t)\n    if neg and expl and re.search(r\"\\b(it|that|this|he|she|they|you|i)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "验证误伤严重、删除收益为正，难以用通用守卫修复。",
+      "code": ""
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补缺Business低召回：能源公司、银行信贷、FDA药品；World：灾害伤亡、外交斡旋。；PrecisionSurgeon: 收紧三LF子串误触发，加词边界与领域守卫",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_world_disaster_casualties",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "World：自然灾害、矿难爆炸及伤亡救援报道"
+    },
+    {
+      "action": "add",
+      "target": "lf_biz_energy_oil_companies",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "Business：油气能源公司、产量价格与交易线索"
+    },
+    {
+      "action": "add",
+      "target": "lf_world_diplomacy_state",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "World：外长国务卿、国际会议、人权与外交斡旋"
+    },
+    {
+      "action": "add",
+      "target": "lf_biz_fda_drug_safety",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "Business：FDA、药品审批与药品安全监管报道"
+    },
+    {
+      "action": "modify",
+      "target": "lf_business_corporate_action",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "改词边界排除Sharipov与mistake，交易所需配其他商业词"
+    }
+  ]
+}

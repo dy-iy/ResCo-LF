@@ -1,0 +1,158 @@
+{
+  "lf_version": "v5",
+  "aggregator": "Snorkel",
+  "model": "tfidf_logistic_regression",
+  "train": {
+    "total": 11317,
+    "used": 5380,
+    "abstained_removed": 5937,
+    "0": 5257,
+    "1": 123
+  },
+  "config": {
+    "sklearn_version": "1.7.2",
+    "vectorizer": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 100000,
+      "sublinear_tf": true,
+      "vocabulary_size": 74225
+    },
+    "logistic_regression": {
+      "C": 10.0,
+      "solver": "liblinear",
+      "max_iter": 2000,
+      "random_state": 42,
+      "class_weight": null
+    },
+    "training_target": "non-abstained train hard weak_label",
+    "selection": "valid spam F1; ties use first C",
+    "prediction": "argmax; no abstention",
+    "class_order": [
+      "0",
+      "1"
+    ],
+    "upstream_label_model": {
+      "library": "snorkel",
+      "version": "0.10.0",
+      "device": "cpu",
+      "n_epochs": 500,
+      "seed": 42,
+      "fit_split": "train",
+      "gold_used_for_fit": true,
+      "train_gold_used_for_fit": false,
+      "test_gold_used_for_fit": false,
+      "validation_gold_usage": "class_balance_only",
+      "class_balance_source": "valid",
+      "class_balance_sample_count": 1602,
+      "class_balance_class_counts": {
+        "0": 1570,
+        "1": 32
+      },
+      "class_balance": [
+        0.9800249687890137,
+        0.019975031210986267
+      ],
+      "probability_class_order": [
+        "0",
+        "1"
+      ]
+    }
+  },
+  "tuning": [
+    {
+      "C": 0.1,
+      "selection_score": 0.0,
+      "macro_f1": 0.49495586380832285,
+      "accuracy": 0.9800249687890137
+    },
+    {
+      "C": 1.0,
+      "selection_score": 0.2222222222222222,
+      "macro_f1": 0.6066919191919191,
+      "accuracy": 0.982521847690387
+    },
+    {
+      "C": 10.0,
+      "selection_score": 0.3157894736842105,
+      "macro_f1": 0.6537886092362934,
+      "accuracy": 0.9837702871410736
+    }
+  ],
+  "valid": {
+    "n_samples": 1602,
+    "accuracy": 0.9837702871410736,
+    "0": {
+      "support": 1570,
+      "precision": 0.9837092731829574,
+      "recall": 1.0,
+      "f1": 0.9917877447883765
+    },
+    "1": {
+      "support": 32,
+      "precision": 1.0,
+      "recall": 0.1875,
+      "f1": 0.3157894736842105
+    },
+    "macro_f1": 0.6537886092362934,
+    "confusion_matrix": [
+      [
+        1570,
+        0
+      ],
+      [
+        26,
+        6
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 3206,
+    "accuracy": 0.9815970056144728,
+    "0": {
+      "support": 3138,
+      "precision": 0.9815451986237097,
+      "recall": 1.0,
+      "f1": 0.9906866614048935
+    },
+    "1": {
+      "support": 68,
+      "precision": 1.0,
+      "recall": 0.1323529411764706,
+      "f1": 0.23376623376623376
+    },
+    "macro_f1": 0.6122264475855637,
+    "confusion_matrix": [
+      [
+        3138,
+        0
+      ],
+      [
+        59,
+        9
+      ]
+    ]
+  },
+  "input_sha256": {
+    "versions/v5/Snorkel/weak_labels.csv": "c1749b697bec887e068b8a76daffca90cf2dd8bbb0253f1e75aca52c3e8bde06",
+    "versions/v5/Snorkel/metrics.json": "b69717dba3d9735d599cfdb5372c40f972ef773e7a87bd20d8836046856f1613",
+    "versions/v5/lfs.py": "27246ef350221193ec8863ba90d7f0db881e9024fb77e7ba9ee995518e28aa8c",
+    "data/split.json": "c6b0dd8e8d2ff787754ed32cc4228e3b7afc350caacf5df1e45bbbd9990dff84",
+    "data/train.csv": "352ec19f6ae99291adaf50dd31cbffae3c33aeed03780fb6d6f65be73c00c48c",
+    "data/valid.csv": "061cce2028954377ffe6bca60a4be4abdf662fb23587aa25d50944c1045132f3",
+    "data/test.csv": "1d10d9c3e4bf5a7053f99bc966648042c8817528236381e81b20a409c3733658"
+  },
+  "status": "completed",
+  "source_csv_sha256": {
+    "train": "352ec19f6ae99291adaf50dd31cbffae3c33aeed03780fb6d6f65be73c00c48c",
+    "valid": "1e5600547f74329b7cba33e2a6162339edd6d56d1b8ce455a8313c17a976ef5f",
+    "test": "cf0d9b8c02961fca08a46223a9fa9599e22e6c5fd352fdcbf39b5f2505bce609"
+  },
+  "label_mapping": {
+    "0": "non-spam",
+    "1": "spam"
+  }
+}

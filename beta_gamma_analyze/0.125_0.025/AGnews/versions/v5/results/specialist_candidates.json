@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补Business低召回：高管变动、贸易监管、裁员重组；另补World外交机构与Sports场外处罚。",
+    "PrecisionSurgeon": "收紧三条LF边界：子串误匹配改词边界，增加商业/技术语境守卫，避免科技股与产品报道串类。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_leadership_change",
+      "paradigm": "pattern",
+      "rationale": "瞄准Business高管任命/辞职子簇，公司+高管头衔+变动。",
+      "code": "def lf_biz_leadership_change(text):\n    import re\n    t = text.lower()\n    titles = re.findall(r'\\b(chief executive(?: officer)?|ceo|cfo|chairman|chairwoman|board of directors|executive vice president)\\b', t)\n    changes = re.findall(r'\\b(resigned|stepped down|appointed|named|tapped|succeeds|succeed|will become|will take over|retire|retirement|ousted|fired|hired)\\b', t)\n    corp = re.findall(r'\\b(company|companies|corp|corporation|ltd|inc|co\\.|firm|business|shareholders|investors)\\b', t)\n    if titles and changes and corp:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_trade_regulation",
+      "paradigm": "pattern",
+      "rationale": "覆盖Business贸易制裁、关税、FDA监管等贸易监管子簇。",
+      "code": "def lf_biz_trade_regulation(text):\n    import re\n    t = text.lower()\n    strong = re.findall(r'\\b(wto|world trade organization|trade sanctions|antidumping|antitrust|fda|food and drug administration|drug approval|regulatory approval|tariffs?|customs duties|trade dispute|export subsidies)\\b', t)\n    weak = re.findall(r'\\b(company|companies|corporate|industry|market|prices?|drug|pharmaceutical|imports?|exports?|shipments?|ruling|regulation|regulators?|lawsuit|settlement|court)\\b', t)\n    if len(strong) >= 2 or (strong and weak):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_labor_restructuring",
+      "paradigm": "pattern",
+      "rationale": "瞄准Business裁员、重组、航空/养老金成本削减子簇。",
+      "code": "def lf_biz_labor_restructuring(text):\n    import re\n    t = text.lower()\n    strong = re.findall(r'\\b(layoffs?|lay off|laid off|job cuts?|cutting jobs|cut \\d[\\d,]* (?:to \\d[\\d,]* )?jobs?|restructuring|bankruptcy protection|plant closing|severance|cost-cutting|cost cuts|pension plan)\\b', t)\n    weak = re.findall(r'\\b(airlines?|airways|employees?|workers?|workforce|union|company|companies|corp|corporation|jobs?|positions|costs?|operations)\\b', t)\n    if strong and weak:\n        return 2\n    if len(strong) >= 2:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_diplomacy_institutions",
+      "paradigm": "pattern",
+      "rationale": "覆盖World联合国、外交使团、反对派/软禁等国际政治子簇。",
+      "code": "def lf_world_diplomacy_institutions(text):\n    import re\n    t = text.lower()\n    strong = re.findall(r'\\b(united nations|u\\.n\\.?|un workers?|un officials?|diplomats?|embassy|foreign ministry|foreign minister|peace talks?|ceasefire|treaty|opposition (?:leader|spokesman|party)|house arrest|ruling party|government officials?|security forces|militants?|insurgents?|military leader|political prisoner|human rights)\\b', t)\n    weak = re.findall(r'\\b(government|officials?|minister|party|leader|police|military|president|spokesman|country|nation|reuters|afp|ap|said|authorities)\\b', t)\n    if len(strong) >= 2 or (strong and weak):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_offfield_discipline",
+      "paradigm": "pattern",
+      "rationale": "覆盖Sports禁赛、斗殴、伤病、交易等场外与阵容子簇。",
+      "code": "def lf_sports_offfield_discipline(text):\n    import re\n    t = text.lower()\n    strong = re.findall(r'\\b(suspend(?:ed|ing|s)?|suspension|brawl|fined|ejected|expelled|banned|injured reserve|injured list|injury|injured|free agent|trade deadline|drafted|roster)\\b', t)\n    weak = re.findall(r'\\b(players?|teams?|game|games|season|league|match|club|franchise|manager|fans|stadium|arena|tournament|playoffs?|postseason|nba|nfl|mlb|nhl)\\b', t)\n    if len(strong) >= 2 or (strong and weak):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_business_corporate_action",
+      "paradigm": "surgery",
+      "rationale": "改词边界修stake误配，删交易所ticker强触发，加产品/航天守卫",
+      "code": "def lf_business_corporate_action(text):\n    import re\n    t = text.lower()\n    strong = [r'\\bacquisition\\b', r'\\bmerger\\b', r'\\bbuyout\\b', r'\\btakeover\\b', r'\\bdividend\\b', r'\\bipo\\b', r'\\bquarterly\\b', r'\\bboard of directors\\b', r'\\bchief executive\\b']\n    terms = strong + [r'\\bshares?\\b', r'\\bprofits?\\b', r'\\brevenues?\\b', r'\\bearnings\\b', r'\\bsales\\b', r'\\bstake\\b', r'\\banalysts?\\b', r'\\bshareholders?\\b']\n    s = sum(1 for p in strong if re.search(p, t))\n    n = sum(1 for p in terms if re.search(p, t))\n    if re.search(r'\\b(?:processor|microchip|semiconductor|spaceship|docking|cosmodrome|astronaut)\\b', t) and s < 2:\n        return -1\n    if s >= 1 or n >= 3:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "paradigm": "surgery",
+      "rationale": "加财务/市场词占优守卫，软件厂商商业报道回弃权",
+      "code": "def lf_technology_computing(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|semiconductor)\\b', t):\n        return ABSTAIN\n    biz = re.findall(r'\\b(?:shares?|stocks?|nasdaq|nyse|analysts?|revenues?|profits?|earnings|takeovers?|mergers?|acquisitions?|dividends?|investors?|billion|million|expanding|expansion|investment)\\b', t)\n    tech = re.findall(r'\\b(?:launch\\w*|releas\\w*|version|update\\w*|processor|chips?|features?|users?|download\\w*|browsers?|platform|virus|security|patch\\w*|devices?|introduc\\w*|new)\\b', t)\n    if len(biz) >= 2 and len(biz) >= len(tech):\n        return ABSTAIN\n    if re.search(r'\\bsoftware (?:maker|makers|company|companies|giant|firm|industry|vendor)s?\\b', t) and biz:\n        return ABSTAIN\n    return 3\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_biz_market_flow",
+      "paradigm": "surgery",
+      "rationale": "加科技公司个股报道守卫，缺宏观市场词时弃权",
+      "code": "def lf_biz_market_flow(text):\n    import re\n    t = text.lower()\n    core = re.search(r'\\b(stocks?|shares?|markets?|trading|investors?|dow|nasdaq|bonds?|yields?|currenc(?:y|ies)|crude|oil|economy|inflation|bankruptcy)\\b', t)\n    if not core:\n        return -1\n    tech = re.search(r'\\b(?:software|computers?|chips?|chipmaker|semiconductor|processor|search engine|internet|online|tech|technology|wireless|operating system|devices?)\\b', t)\n    macro = re.search(r'\\b(?:dow jones|s&p|stock market|investors?|economy|economic|inflation|federal reserve|crude|oil|bonds?|treasur(?:y|ies)|futures|rally|index|indexes|major averages|gdp|unemployment|earnings|profits?|revenues?|dividends?|mergers?|acquisitions?|takeovers?|bankruptcy|trading)\\b', t)\n    if tech and not macro:\n        return -1\n    terms = [r'\\bstocks?\\b', r'\\bshares?\\b', r'\\bmarkets?\\b', r'\\btrading\\b', r'\\binvestors?\\b', r'\\bdow\\b', r'\\bnasdaq\\b', r'\\bbonds?\\b', r'\\byields?\\b', r'\\bcurrenc(?:y|ies)\\b', r'\\boil\\b', r'\\bcrude\\b', r'\\bprices?\\b', r'\\bfell\\b', r'\\brose\\b', r'\\bgains?\\b', r'\\bloss(?:es)?\\b', r'\\bpercent\\b', r'\\bpoints?\\b', r'\\bsales\\b', r'\\brevenues?\\b', r'\\bprofits?\\b', r'\\bbillion\\b', r'\\bmillion\\b']\n    hits = sum(1 for p in terms if re.search(p, t))\n    if hits >= 3:\n        return 2\n    return -1\n"
+    }
+  ]
+}

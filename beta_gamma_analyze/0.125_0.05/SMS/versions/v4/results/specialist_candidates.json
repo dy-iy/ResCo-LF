@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补ham三类残差：笑声/口语、私人类问句、话语标记；补spam账单铃声与链接商业模板。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_laughter_interject_ham",
+      "paradigm": "pattern",
+      "rationale": "笑声/感叹词/网络语气无促销时判ham，覆盖长夹杂对话。",
+      "code": "def lf_laughter_interject_ham(text):\n    import re\n    t = text.lower()\n    laugh = r'(?:ha){2,}|hah|ahh+|aah+|l+o+l+|lmao|rofl|=d|hehe|hmm+|whoa|oops|ooh|biatch|crap|poo\\b'\n    if not re.search(laugh, t):\n        return -1\n    promo = r'www\\.|https?://|\\.co\\.uk|\\.com|090\\d|\\b\\d{5,}\\b|billing|ringtone|charged|prize|winner|cash|urgent|claim|txt\\b'\n    if re.search(promo, t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_personal_question_ham",
+      "paradigm": "pattern",
+      "rationale": "私人类时态/询问句且无推广/短码→ham，覆盖日常问答。",
+      "code": "def lf_personal_question_ham(text):\n    import re\n    t = text.lower().strip()\n    q = r'\\b(?:did|do|does|are|were|was|have|has|will|can|could|would)\\s+(?:you|u|ya|we|they|he|she|it)\\b|\\b(?:when|where|what|which|who|how)\\s+(?:did|do|does|are|is|was|were|have|will|can|should)\\b'\n    if not re.search(q, t):\n        return -1\n    promo = r'www\\.|https?://|\\.co\\.uk|\\.com|090\\d|\\b\\d{4,}\\b|billing|ringtone|charged|prize|winner|cash|urgent|claim|txt\\b|text\\s+\\w+\\s+to\\b'\n    if re.search(promo, t):\n        return -1\n    if len(t.split()) <= 25:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_discourse_slang_ham",
+      "paradigm": "pattern",
+      "rationale": "多口语功能词组合且无链接短码/商业词判ham，覆盖群聊短句。",
+      "code": "def lf_discourse_slang_ham(text):\n    import re\n    t = text.lower()\n    promo = r'www\\.|https?://|\\.co\\.uk|\\.com|090\\d|\\b\\d{4,}\\b|billing|ringtone|charged|prize|winner|urgent|claim|txt\\b|sms\\b|reply\\s+(?:stop|go)'\n    if re.search(promo, t):\n        return -1\n    tokens = re.findall(r'[a-z]+', t)\n    cues = {'ok','okay','got','get','im','like','dont','lor','day','think','oh','lol','just','yeah','ya','nah','wat','gonna','thx','thanx','nite','cant','ill','ive','hmm','ahh','well','actually','anyway','though','guess','maybe','probably','really','came'}\n    hits = sum(1 for tok in tokens if tok in cues)\n    if hits >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_bulk_billing_spam",
+      "paradigm": "pattern",
+      "rationale": "群发账单/铃声/自动模板短语→spam，覆盖付费推广残差。",
+      "code": "def lf_bulk_billing_spam(text):\n    import re\n    t = text.lower()\n    strong = r'brought to you by|not connected to|billing msg|automated (?:message|system)|bulk (?:sms|msg|message)|reply\\s+go\\s+to|go to this message|ringtone|renewed and (?:you )?have been charged|you have been charged|msg\\s*:?\\s*reply|calls?\\W*\\d\\s*/\\s*min|per\\s*min'\n    if re.search(strong, t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_url_commercial_spam",
+      "paradigm": "structural",
+      "rationale": "含URL且伴随收费/续订/铃声/招揽词或长数字→spam。",
+      "code": "def lf_url_commercial_spam(text):\n    import re\n    t = text.lower()\n    if not re.search(r'www\\.|https?://|\\.co\\.uk|\\.com|\\.net', t):\n        return -1\n    if re.search(r'choose|renew|charged|billing|ringtone|chat|call now|text now|claim|prize|cash|urgent|win\\b|offer|msg', t) or re.search(r'\\b\\d{4,}\\b', t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

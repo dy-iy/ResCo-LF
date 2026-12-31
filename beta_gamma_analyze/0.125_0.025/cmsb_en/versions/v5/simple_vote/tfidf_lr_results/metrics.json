@@ -1,0 +1,149 @@
+{
+  "lf_version": "v5",
+  "aggregator": "simple_vote",
+  "model": "tfidf_logistic_regression",
+  "train": {
+    "total": 1823,
+    "used": 721,
+    "abstained_removed": 1102,
+    "0": 508,
+    "1": 213
+  },
+  "config": {
+    "sklearn_version": "1.7.2",
+    "vectorizer": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 100000,
+      "sublinear_tf": true,
+      "vocabulary_size": 10453
+    },
+    "logistic_regression": {
+      "C": 10.0,
+      "solver": "liblinear",
+      "max_iter": 2000,
+      "random_state": 42,
+      "class_weight": null
+    },
+    "training_target": "non-abstained train hard weak_label",
+    "selection": "valid sexist F1; ties use first C",
+    "prediction": "argmax; no abstention",
+    "class_order": [
+      "0",
+      "1"
+    ],
+    "upstream_label_model": {
+      "library": "simple_vote",
+      "fit_split": null,
+      "gold_used_for_fit": false,
+      "train_gold_used_for_fit": false,
+      "test_gold_used_for_fit": false,
+      "validation_gold_usage": "evaluation_only",
+      "class_balance_source": "not_used",
+      "probability_class_order": [
+        "0",
+        "1"
+      ],
+      "vote_weight": 1,
+      "tie_break_policy": "abstain",
+      "all_abstain_policy": "abstain",
+      "probability_meaning": "fraction_of_non_abstain_votes; all_abstain_placeholder=uniform"
+    }
+  },
+  "tuning": [
+    {
+      "C": 0.1,
+      "selection_score": 0.0,
+      "macro_f1": 0.34673366834170855,
+      "accuracy": 0.5307692307692308
+    },
+    {
+      "C": 1.0,
+      "selection_score": 0.35064935064935066,
+      "macro_f1": 0.5387126534667519,
+      "accuracy": 0.6153846153846154
+    },
+    {
+      "C": 10.0,
+      "selection_score": 0.5906735751295337,
+      "macro_f1": 0.6745416805311277,
+      "accuracy": 0.6961538461538461
+    }
+  ],
+  "valid": {
+    "n_samples": 260,
+    "accuracy": 0.6961538461538461,
+    "0": {
+      "support": 138,
+      "precision": 0.656084656084656,
+      "recall": 0.8985507246376812,
+      "f1": 0.7584097859327217
+    },
+    "1": {
+      "support": 122,
+      "precision": 0.8028169014084507,
+      "recall": 0.4672131147540984,
+      "f1": 0.5906735751295337
+    },
+    "macro_f1": 0.6745416805311277,
+    "confusion_matrix": [
+      [
+        124,
+        14
+      ],
+      [
+        65,
+        57
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 521,
+    "accuracy": 0.7140115163147792,
+    "0": {
+      "support": 277,
+      "precision": 0.6684210526315789,
+      "recall": 0.9169675090252708,
+      "f1": 0.7732115677321156
+    },
+    "1": {
+      "support": 244,
+      "precision": 0.8368794326241135,
+      "recall": 0.48360655737704916,
+      "f1": 0.612987012987013
+    },
+    "macro_f1": 0.6930992903595643,
+    "confusion_matrix": [
+      [
+        254,
+        23
+      ],
+      [
+        126,
+        118
+      ]
+    ]
+  },
+  "input_sha256": {
+    "versions/v5/simple_vote/weak_labels.csv": "52c4aee8fce9384d3d9a36b19a21d1e73c8ce0f2132aea63b5568c546e6bc0b0",
+    "versions/v5/simple_vote/metrics.json": "16707cc35c01840fa73c1cc30ff3b540f35c1f4d4388bb11e6cb5b3ab3b34064",
+    "versions/v5/lfs.py": "4c29ed25dd803899d8034c27c0c908740f43448d8e5c338e9e9be26c4430a30d",
+    "data/split.json": "a5babb719d28e0bf6bc3b4b0d141b4484319edd3c19c552da74f770268d50c1f",
+    "data/train.csv": "dd2ce78a52c9f93345db4323fdbd22e8d45ce81ce839cc0660e032578b27b88c",
+    "data/valid.csv": "5471a835565d1ae349f78647fdc92f8e68122551973a2129dd5ba61c0e0db4a7",
+    "data/test.csv": "3ffe99407e26cbb2cabccf39124ddfe51b945cfaa305a10c1d0247eaf19087f8"
+  },
+  "status": "completed",
+  "source_csv_sha256": {
+    "train": "dd2ce78a52c9f93345db4323fdbd22e8d45ce81ce839cc0660e032578b27b88c",
+    "valid": "0e635f4fe962c66aa87529b0398235aa68ef16aece75c169e0415e91c13e9ed2",
+    "test": "215e3d0568461517b0ca215671a036ff316ccd3e492bdb139c9f4c294fc35e87"
+  },
+  "label_mapping": {
+    "0": "non-sexist",
+    "1": "sexist"
+  }
+}

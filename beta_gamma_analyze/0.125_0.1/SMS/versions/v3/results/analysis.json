@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 聚焦ham残差：数字占位符、简短确认、口语混用、问候私人语境，辅以服务通知式spam。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_ok_got_status_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "简短确认/状态词加私人或日程指涉，排除推广词后判ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_meta_notice",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "服务/账单/铃声通知式元信息且带推广动作词判spam。"
+    },
+    {
+      "action": "add",
+      "target": "lf_placeholder_token_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "覆盖含匿名数字占位符的私人短信，高精度判ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_informal_code_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "口语/方言混合词净分高且无推广信号时判ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_greeting_personal_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "私人问候加人际词且无营销/金额信号，覆盖问候类ham。"
+    }
+  ]
+}

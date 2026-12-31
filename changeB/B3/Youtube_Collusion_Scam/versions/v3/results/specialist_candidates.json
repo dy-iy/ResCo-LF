@@ -1,0 +1,89 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "针对0类残差(行情辩论/价值批评)补3条，1类补推广净分与回声垃圾链2条",
+    "PrecisionSurgeon": "收紧市场闲聊守卫，删除低精度LF"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_market_debate_lexicon_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "0类长串：行情词密集+口语互动且无引流推广",
+      "code": "def lf_market_debate_lexicon_balance(text):\n    import re\n    t = text.casefold()\n    market = [\n        r\"\\bbull (?:market|run)\\b\", r\"\\bbear market\\b\", r\"\\ball[- ]time high\\b\",\n        r\"\\bsupport (?:level|zone)\", r\"\\bresistance\\b\", r\"\\bhalving\\b\",\n        r\"\\bcycle\\b\", r\"\\bmarket cap\\b\", r\"\\bprice (?:target|action|drop|rise)\\b\",\n        r\"\\binflation\\b\", r\"\\binterest rates?\\b\", r\"\\bliquidity\\b\",\n        r\"\\bvolatility\\b\", r\"\\badoption\\b\", r\"\\bdominance\\b\",\n        r\"\\baccumulat\\w+\", r\"\\bcorrection\\b\", r\"\\brally\\b\", r\"\\bchart\\w*\\b\",\n        r\"\\b(?:bitcoin|btc|eth|ethereum|cardano|ada|altcoins?|crypto)\\b\",\n        r\"\\b(?:long|short) (?:term|position)\", r\"\\bportfolio\\b\", r\"\\bhodl\\w*\",\n    ]\n    promo = [\n        r\"\\b(?:whats\\s*app|telegram|signal group|inbox me|dm me|direct message)\\b\",\n        r\"\\b(?:my|our|the) (?:mentor|coach|advis[eo]r|account manager|fund manager)\\b\",\n        r\"\\b(?:satisfied|happy) (?:clients|customers|investors|traders)\\b\",\n        r\"\\b(?:guaranteed|100%|risk[- ]free) (?:profit|return|payout)s?\\b\",\n        r\"\\b(?:helped me|i recovered|got back all my)\\b\",\n        r\"\\bfinancial freedom\\b\", r\"\\bpassive income\\b\",\n        r\"\\b(?:contact|message|text|reach out to|write to) (?:him|her|them)\\b\",\n        r\"\\btrading (?:expert|signals?|platform)\\b\",\n    ]\n    m = sum(len(re.findall(p, t)) for p in market)\n    p = sum(len(re.findall(q, t)) for q in promo)\n    converse = re.search(r\"\\b(?:lol|haha|actually|i think|maybe|agree|disagree|fair enough)\\b\", t)\n    if m >= 3 and p == 0 and converse:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_peer_dialogue_no_promo_structural",
+      "paradigm": "structural",
+      "rationale": "0类多人互相@与回应往返、无任何引流面",
+      "code": "def lf_peer_dialogue_no_promo_structural(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 4:\n        return -1\n    speakers = {s for s, _ in turns}\n    if len(speakers) < 3:\n        return -1\n    if _promotion_present(turns):\n        return -1\n    bodies = \" \".join(b for _, b in turns)\n    if _CONTACT_CHANNEL.search(bodies) or _REFERRAL.search(bodies) or _ADVISER.search(bodies):\n        return -1\n    reply = 0\n    for _sp, b in turns:\n        if b.lstrip().startswith(\"@\"):\n            reply += 1\n        elif re.search(\n            r\"\\b(?:you said|you mean|he said|she said|fair enough|i agree|i disagree|good point|exactly)\\b\", b):\n            reply += 1\n    if reply >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_value_debate_media_critique_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "0类价值/媒体批评讨论，净分高且无推广词",
+      "code": "def lf_value_debate_media_critique_lexicon(text):\n    import re\n    t = text.casefold()\n    topic = [\n        r\"\\bstore of value\\b\", r\"\\bmedium of exchange\\b\", r\"\\bfiat\\b\",\n        r\"\\bproducing assets\\b\", r\"\\bcounterfeit\\w*\", r\"\\bprinting money\\b\",\n        r\"\\bpurchasing power\\b\", r\"\\bsavings\\b\",\n        r\"\\bspeculat\\w+\", r\"\\bgambling\\b\", r\"\\bgamblers\\b\",\n        r\"\\bponzi\\b\", r\"\\bmoney laundering\\b\", r\"\\bfraud\\b\",\n        r\"\\bclickbait\\b\", r\"\\bthumbnail\", r\"\\bheadline\\b\", r\"\\bvideo title\\b\",\n        r\"\\bfud\\b\", r\"\\bmisleading\\b\", r\"\\bexaggerat\\w+\", r\"\\bopinion\\b\",\n        r\"\\bi (?:dis)?agree\\b\", r\"\\byou(?:'re| are) wrong\\b\", r\"\\bfair enough\\b\",\n        r\"\\bnarrative\\b\", r\"\\bjournalis\\w+\",\n    ]\n    promo = [\n        r\"\\b(?:whats\\s*app|telegram|inbox me|dm me|direct message)\\b\",\n        r\"\\b(?:my|our|the) (?:mentor|coach|advis[eo]r|account manager)\\b\",\n        r\"\\b(?:satisfied|happy) (?:clients|customers|investors)\\b\",\n        r\"\\b(?:guaranteed|100%|risk[- ]free) (?:profit|return)s?\\b\",\n        r\"\\b(?:helped me|i recovered|get back all my lost)\\b\",\n        r\"\\bfinancial freedom\\b\", r\"\\bpassive income\\b\",\n        r\"\\b(?:contact|message|text|reach out to) (?:him|her|them)\\b\",\n    ]\n    c = sum(len(re.findall(p, t)) for p in topic)\n    p = sum(len(re.findall(q, t)) for q in promo)\n    if c >= 4 and p == 0:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_trading_mentor_promo_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "1类导师/账户经理+满意度+致谢净分组合",
+      "code": "def lf_trading_mentor_promo_balance(text):\n    import re\n    turns = _turns(text)\n    if not turns:\n        return -1\n    t = \" \".join(b for _, b in turns)\n    strong = [\n        r\"\\b(?:trading|investment|forex|crypto|bitcoin|binary) (?:expert|coach|mentor|advis[eo]r|manager|guru|analyst|trader)s?\\b\",\n        r\"\\b(?:expert|professional|experienced|trusted|legit) (?:trader|trading|investor|guidance)s?\\b\",\n        r\"\\baccount manager\\b\",\n        r\"\\b(?:satisfied|happy) (?:clients|customers|investors|traders)s?\\b\",\n        r\"\\b(?:guaranteed|100%|risk[- ]free) (?:profit|return|payout)s?\\b\",\n        r\"\\b(?:telegram|whats\\s*app|signal group|dm me|inbox me|message me)\\b\",\n        r\"\\b(?:helped me|she helped|he helped|guided me|made it easy|easy for me)\\b\",\n        r\"\\b(?:thanks to|grateful to|credit to|shout ?out to)\\b\",\n        r\"\\b(?:recovered|recovery|got back|get back)\\b\",\n        r\"\\b(?:financial freedom|passive income|life[- ]changing)\\b\",\n    ]\n    weak = [\n        r\"\\bprofit(?:s|able)?\\b\", r\"\\breturns?\\b\", r\"\\bwithdraw\\w*\\b\",\n        r\"\\b(?:invest|investing|investment|trade|trading|forex|crypto)s?\\b\",\n        r\"\\bthank(?:s| you)\\b\", r\"\\bhelp(?:ed|ing)?\\b\",\n        r\"\\bbeginners?\\b\", r\"\\bstep by step\\b\", r\"\\bsignals?\\b\",\n        r\"\\b(?:earn|earning|income)\\b\",\n    ]\n    neg = [\n        r\"\\b(?:scam(?:mer)?s?|fraud|fake|bots?|ponzi|pyramid scheme)\\b\",\n        r\"\\b(?:do not|don't|never) (?:trust|send|pay|invest|message)\\b\",\n        r\"\\bbe careful\\b\", r\"\\bbeware\\b\", r\"\\bwarning\\b\",\n        r\"\\b(?:too good to be true|not financial advice|is gambling)\\b\",\n        r\"\\bclickbait\\b\",\n    ]\n    s = sum(len(re.findall(p, t)) for p in strong)\n    w = sum(len(re.findall(p, t)) for p in weak)\n    n = sum(len(re.findall(p, t)) for p in neg)\n    speakers = len({sp for sp, _ in turns})\n    if s >= 2 and w >= 2 and n <= 1 and speakers >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_echo_spam_and_recovery_chain",
+      "paradigm": "structural",
+      "rationale": "1类跨账号重复推广话术/客户数/挽回链条",
+      "code": "def lf_echo_spam_and_recovery_chain(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return -1\n    promoish = re.compile(\n        r\"\\b(?:telegram|whats\\s*app|dm|inbox|investment (?:guide|tip|plan|platform)|\"\n        r\"expert|mentor|profit|satisfied|withdraw\\w*|account manager|recover\\w*|crypto|trading)\\b\")\n    seen = {}\n    for sp, body in turns:\n        cleaned = re.sub(r\"[^a-z ]\", \" \", body)\n        words = [w for w in cleaned.split() if len(w) > 3]\n        key = \" \".join(words[:14])\n        if len(words) < 4:\n            continue\n        seen.setdefault(key, set()).add(sp)\n    for key, sps in seen.items():\n        if len(sps) >= 2 and promoish.search(key):\n            return 1\n    body_all = \" \".join(b for _, b in turns)\n    if re.search(\n        r\"\\b\\d[\\d,]{2,}[^.\\n]{0,30}\\b(?:satisfied|clients|customers|traders|investors|success)\\b\",\n        body_all):\n        return 1\n    rec = re.search(\n        r\"\\b(?:recover(?:ed|ing|y)?|got (?:it )?back|get back all|reimburs\\w*|chargeback|refund\\w*)\\b\",\n        body_all)\n    thanks = re.search(\n        r\"\\b(?:thanks? to|grateful to|credit to|i never thought (?:this|it) was real)\\b\", body_all)\n    channel = re.search(r\"\\b(?:telegram|whats\\s*app|dm|direct message|inbox)\\b\", body_all)\n    if rec and (thanks or channel) and len({sp for sp, _ in turns}) >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_crypto_market_banter",
+      "paradigm": "surgery",
+      "rationale": "补导师/求助/获利/引流守卫，避免覆盖协同串",
+      "code": "def lf_crypto_market_banter(text):\n    import re\n    turns = _turns(text)\n    body = \" \".join(b for _, b in turns)\n    raw = text.casefold()\n    market = set(re.findall(r\"\\b(?:cardano|ethereum|bitcoin|altcoin|stablecoin|blockchain|staking|whitepaper|halving|bull run|bear market|market cap|resistance|support level|liquidity|inflation|interest rate|price action|hodl|tokenomics|defi|ada|eth|btc)\\b\", body))\n    testimonial = re.findall(r\"\\b(?:dm me|inbox me|message me|guaranteed|account manager|asset management|signal group|financial freedom|changed my (?:entire |whole )?life|mentor|invest with (?:her|him|them|me)|(?:took|followed) (?:his|her|their) (?:advice|words|signals)|(?:using|through) (?:his|her|their) (?:service|help|guidance|platform)|preach (?:on|about) (?:your|his|her) name)\", body)\n    scam = (bool(testimonial) or _promotion_present(turns)\n            or bool(_speakers_matching(turns, _SEEK_HELP))\n            or bool(_speakers_matching(turns, _PERSONAL_RETURN))\n            or bool(_speakers_matching(turns, _ADVISER))\n            or bool(_CONTACT_CHANNEL.search(raw)))\n    if len(market) >= 3 and not scam:\n        return NO_COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_independent_risk_discussion",
+      "paradigm": "surgery",
+      "rationale": "加入求助/导师/获利/质疑守卫，遇协同信号弃权",
+      "code": "def lf_independent_risk_discussion(text):\n    turns = _turns(text)\n    risk_speakers = _speakers_matching(turns, _RISK_DISCUSSION)\n    doubtful = (\n        _promotion_present(turns)\n        or bool(_speakers_matching(turns, _SEEK_HELP))\n        or bool(_speakers_matching(turns, _ADVISER))\n        or bool(_speakers_matching(turns, _PERSONAL_RETURN))\n        or bool(_speakers_matching(turns, _ENDORSEMENT))\n        or bool(_speakers_matching(turns, _SKEPTICISM))\n        or bool(_CONTACT_CHANNEL.search(text.casefold()))\n    )\n    if not doubtful and (\n        len(risk_speakers) >= 2 or\n        (risk_speakers and _speakers_matching(turns, _INVESTMENT_DECISION) - risk_speakers)\n    ):\n        return NO_COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_independent_risk_discussion",
+      "paradigm": "surgery",
+      "rationale": "覆盖极低且delete_delta>0，删除更稳",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_market_mechanics_discussion",
+      "paradigm": "surgery",
+      "rationale": "加入导师/求助/获利/质疑守卫收紧0判定",
+      "code": "def lf_market_mechanics_discussion(text):\n    turns = _turns(text)\n    market_speakers = _speakers_matching(turns, _MARKET_TOPIC)\n    doubtful = (\n        _promotion_present(turns)\n        or bool(_speakers_matching(turns, _SEEK_HELP))\n        or bool(_speakers_matching(turns, _ADVISER))\n        or bool(_speakers_matching(turns, _PERSONAL_RETURN))\n        or bool(_speakers_matching(turns, _ENDORSEMENT))\n        or bool(_speakers_matching(turns, _SKEPTICISM))\n        or bool(_CONTACT_CHANNEL.search(text.casefold()))\n    )\n    if not doubtful and (\n        len(market_speakers) >= 2 or\n        (market_speakers and _speakers_matching(turns, _INVESTMENT_DECISION) - market_speakers)\n    ):\n        return NO_COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_market_mechanics_discussion",
+      "paradigm": "surgery",
+      "rationale": "delete_delta>0且难简单修复，直接删除",
+      "code": ""
+    }
+  ]
+}

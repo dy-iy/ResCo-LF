@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "主攻商业零售/破产与体育赛果/教练，辅以消费电子科技；采用词汇平衡与成绩正则。",
+    "PrecisionSurgeon": "收紧公司行动、计算与科学三类的边界，排除金融/政治语境误触"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_retail_shopping",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准商业零售与节日消费子簇，零售词加商业指标双命中。",
+      "code": "def lf_biz_retail_shopping(text):\n    low = text.lower()\n    retail_terms = [\"retail\", \"shopper\", \"shoppers\", \"shopping season\", \"holiday shopping\", \"department store\", \"supermarket\", \"merchandise\", \"consumer confidence\", \"consumer spending\", \"same-store\", \"black friday\", \"thanksgiving weekend\", \"discounter\", \"apparel\"]\n    metric_terms = [\"sales\", \"percent\", \"billion\", \"million\", \"profit\", \"revenue\", \"shares\", \"market\", \"consumer\", \"company\"]\n    retail_hits = 0\n    for t in retail_terms:\n        if t in low:\n            retail_hits += 1\n    metric_hits = 0\n    for t in metric_terms:\n        if t in low:\n            metric_hits += 1\n    if retail_hits >= 1 and metric_hits >= 1:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_bankruptcy_distress",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准商业破产/重组/债务子簇，困境词加公司语境。",
+      "code": "def lf_biz_bankruptcy_distress(text):\n    low = text.lower()\n    distress = [\"bankruptcy\", \"chapter 11\", \"liquidation\", \"creditors\", \"insolvent\", \"insolvency\", \"default\", \"restructuring\", \"writedown\", \"impairment\", \"job cuts\", \"lay off\", \"layoffs\", \"debt\"]\n    context = [\"company\", \"corp\", \"firm\", \"group\", \"business\", \"shares\", \"investor\", \"chief executive\", \"oil giant\", \"debt\"]\n    d_hit = 0\n    for t in distress:\n        if t in low:\n            d_hit += 1\n    if d_hit >= 1:\n        for t in context:\n            if t in low:\n                return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_team_result",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准体育球队与教练子簇，体育词净胜商业干扰词。",
+      "code": "def lf_sports_team_result(text):\n    import re\n    low = text.lower()\n    sports_terms = [\"scored\", \"points\", \"victory\", \"defeated\", \"overtime\", \"league\", \"coach\", \"team\", \"football\", \"basketball\", \"baseball\", \"hockey\", \"tennis\", \"golf\", \"match\", \"tournament\", \"playoff\", \"inning\", \"touchdown\", \"goal\", \"rebound\", \"assist\", \"halftime\", \"roster\", \"drafted\", \"injured\", \"pitcher\", \"quarterback\", \"foul\", \"penalty\", \"cup\", \"win\", \"won\", \"beat\"]\n    neg_terms = [\"video game\", \"software\", \"computer\", \"internet\", \"online\", \"company\", \"shares\", \"percent\", \"market\", \"prices\", \"oil\", \"technology\"]\n    hits = 0\n    for t in sports_terms:\n        if re.search(r\"\\b\" + re.escape(t) + r\"\\b\", low):\n            hits += 1\n    neg_hits = 0\n    for t in neg_terms:\n        if t in low:\n            neg_hits += 1\n    if hits >= 2 and hits - neg_hits >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_score_pattern",
+      "paradigm": "pattern",
+      "rationale": "瞄准体育赛果子簇，比分与得分正则跨赛事泛化。",
+      "code": "def lf_sports_score_pattern(text):\n    import re\n    low = text.lower()\n    patterns = [\n        r\"\\b\\d+\\s+points\\b[^.]{0,80}\\b(victory|win|winning|lead|led|over|beat|defeat|defeated)\\b\",\n        r\"\\b(victory|win|beat|defeated|routed|edged|downed)\\b[^.]{0,80}\\b\\d+\\s+points\\b\",\n        r\"\\b\\d+\\s*-\\s*\\d+\\b[^.]{0,40}\\b(victory|win|loss|overtime|final)\\b\",\n        r\"\\bscored\\s+\\d+\\s+points\\b\",\n        r\"\\b(game-tying|go-ahead)\\b[^.]{0,40}\\b(points|goal|basket|field goal|touchdown)\\b\"\n    ]\n    for p in patterns:\n        if re.search(p, low):\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_consumer_electronics",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准科技消费电子与游戏设备子簇，产品词双命中。",
+      "code": "def lf_tech_consumer_electronics(text):\n    low = text.lower()\n    tech_terms = [\"mobile phone\", \"cell phone\", \"handset\", \"device\", \"gadget\", \"chip\", \"processor\", \"browser\", \"website\", \"online\", \"download\", \"digital\", \"camera\", \"music player\", \"dvd\", \"hd dvd\", \"video game\", \"console\", \"wireless\", \"broadband\", \"operating system\", \"linux\", \"server\", \"application\", \"platform\", \"pixel\", \"screen\", \"hard drive\", \"memory\", \"router\"]\n    strong_terms = [\"mobile phone\", \"cell phone\", \"handset\", \"gadget\", \"chip\", \"processor\", \"browser\", \"hd dvd\", \"video game\", \"operating system\", \"linux\", \"wireless\", \"broadband\", \"router\"]\n    hits = 0\n    for t in tech_terms:\n        if t in low:\n            hits += 1\n    if hits >= 2:\n        return 3\n    for t in strong_terms:\n        if t in low:\n            return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_business_corporate_action",
+      "paradigm": "surgery",
+      "rationale": "排除政治接管和纯科技产品语境，降低过宽触发",
+      "code": "def lf_business_corporate_action(text):\n    import re\n    t = text.lower()\n    if re.search('\\\\b(?:rebels?|militants?|insurgents?|troops?|united nations|ceasefire|condemned)\\\\b', t):\n        return -1\n    terms = ['shares', 'profit', 'revenue', 'earnings', 'sales', 'acquisition', 'merger', 'buyout', 'stake', 'quarterly', 'dividend', 'analyst', 'nasdaq', 'nyse', 'ipo', 'chief executive', 'board of directors', 'takeover']\n    strong = ['acquisition', 'merger', 'buyout', 'takeover', 'stake', 'dividend', 'nasdaq', 'nyse', 'ipo', 'quarterly']\n    n = 0\n    s = 0\n    for w in terms:\n        if w in t:\n            n += 1\n    for w in strong:\n        if w in t:\n            s += 1\n    if re.search('\\\\b(?:blogging|search engine|software maker|online service)\\\\b', t):\n        return -1\n    if s >= 1 or n >= 3:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "paradigm": "surgery",
+      "rationale": "排除纯股价/财报/立法税收语境，保留计算技术",
+      "code": "def lf_technology_computing(text):\n    import re\n    text = text.lower()\n    if re.search('\\\\b(?:revenue forecast|quarterly|shares?|stock|stocks|profit|earnings|analyst|price target|taxing|tax ban|tax)\\\\b', text):\n        return ABSTAIN\n    if re.search('\\\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|semiconductor)\\\\b', text):\n        return 3\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_science",
+      "paradigm": "surgery",
+      "rationale": "排除卫星广播公司和商业并购语境",
+      "code": "def lf_technology_science(text):\n    import re\n    text = text.lower()\n    if re.search('\\\\b(?:radio|inc|corp|shares?|stock|trading|investors?|analyst|chief executive|merger|takeover|media)\\\\b', text):\n        return ABSTAIN\n    if re.search('\\\\b(?:nasa|spacecraft|satellite|astronomers|scientists|genome|mars rover|stem cells)\\\\b', text):\n        return 3\n    return ABSTAIN\n"
+    }
+  ]
+}

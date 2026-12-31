@@ -1,0 +1,230 @@
+{
+  "parent_q": 0.67538,
+  "compiled_q": 0.707172,
+  "delta_q": 0.031792,
+  "parent_obj": 0.666876,
+  "compiled_obj": 0.697178,
+  "delta_obj": 0.030302,
+  "fold_mean": 0.707065,
+  "fold_std": 0.039338,
+  "train_conflict": 0.00318,
+  "passes_gate": true,
+  "n_raw_valid": 6,
+  "n_raw_invalid": 1,
+  "n_overfit_filtered": 0,
+  "n_selected": 5,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_market_cycle_technical_zero",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "0类：市值/周期/估值技术讨论且无推广"
+    },
+    {
+      "action": "add",
+      "target": "lf_creator_banter_no_pitch_zero",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "0类：观众夸视频/标题频道闲聊，无引流"
+    },
+    {
+      "action": "add",
+      "target": "lf_crypto_skeptic_debate_zero",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "0类：多人加密怀疑辩论、无引流推广"
+    },
+    {
+      "action": "modify",
+      "target": "lf_crypto_market_banter",
+      "source_agent": "PrecisionSurgeon",
+      "rationale": "加联络/背书/收益/求助守卫，含协同信号则弃权而非判0"
+    },
+    {
+      "action": "add",
+      "target": "lf_risk_caution_lexicon_zero",
+      "source_agent": "MicroRepair",
+      "rationale": "增加推荐/网站/导师/scam等诈骗语境守卫，与风险词共现时弃权。"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_market_cycle_technical_zero:1",
+      "action": "add",
+      "target": "lf_market_cycle_technical_zero",
+      "marginal_delta_obj": 0.01759,
+      "marginal_delta_q": 0.016528,
+      "cumulative_delta_q": 0.016528
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_creator_banter_no_pitch_zero:2",
+      "action": "add",
+      "target": "lf_creator_banter_no_pitch_zero",
+      "marginal_delta_obj": 0.002693,
+      "marginal_delta_q": 0.002077,
+      "cumulative_delta_q": 0.018604
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_crypto_skeptic_debate_zero:0",
+      "action": "add",
+      "target": "lf_crypto_skeptic_debate_zero",
+      "marginal_delta_obj": 0.002791,
+      "marginal_delta_q": 0.004967,
+      "cumulative_delta_q": 0.023571
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "PrecisionSurgeon:modify:lf_crypto_market_banter:5",
+      "action": "modify",
+      "target": "lf_crypto_market_banter",
+      "marginal_delta_obj": 0.005328,
+      "marginal_delta_q": 0.005331,
+      "cumulative_delta_q": 0.028902
+    },
+    {
+      "step": 5,
+      "event": "select",
+      "candidate_id": "MicroRepair:add:lf_risk_caution_lexicon_zero:6",
+      "action": "add",
+      "target": "lf_risk_caution_lexicon_zero",
+      "marginal_delta_obj": 0.0019,
+      "marginal_delta_q": 0.00289,
+      "cumulative_delta_q": 0.031792
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_crypto_skeptic_debate_zero:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_crypto_skeptic_debate_zero",
+      "paradigm": "lexicon_balance",
+      "rationale": "0类：多人加密怀疑辩论、无引流推广",
+      "selected": true,
+      "atomic_delta_q": 0.004967,
+      "atomic_delta_obj": 0.003066,
+      "valid_hits": 6,
+      "valid_correct": 5,
+      "valid_wrong": 1,
+      "valid_precision": 0.8333,
+      "train_hits": 8,
+      "train_new_cov_hits": 2,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_market_cycle_technical_zero:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_market_cycle_technical_zero",
+      "paradigm": "lexicon_balance",
+      "rationale": "0类：市值/周期/估值技术讨论且无推广",
+      "selected": true,
+      "atomic_delta_q": 0.016528,
+      "atomic_delta_obj": 0.01759,
+      "valid_hits": 52,
+      "valid_correct": 50,
+      "valid_wrong": 2,
+      "valid_precision": 0.9615,
+      "train_hits": 101,
+      "train_new_cov_hits": 14,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_creator_banter_no_pitch_zero:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_creator_banter_no_pitch_zero",
+      "paradigm": "structural",
+      "rationale": "0类：观众夸视频/标题频道闲聊，无引流",
+      "selected": true,
+      "atomic_delta_q": 0.002077,
+      "atomic_delta_obj": 0.002336,
+      "valid_hits": 12,
+      "valid_correct": 11,
+      "valid_wrong": 1,
+      "valid_precision": 0.9167,
+      "train_hits": 23,
+      "train_new_cov_hits": 10,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_risk_caution_lexicon_zero:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_risk_caution_lexicon_zero",
+      "paradigm": "lexicon_balance",
+      "rationale": "0类：分散/止损/风险自制提醒，无推广",
+      "selected": false,
+      "atomic_delta_q": -0.001627,
+      "atomic_delta_obj": -0.004332,
+      "valid_hits": 12,
+      "valid_correct": 10,
+      "valid_wrong": 2,
+      "valid_precision": 0.8333,
+      "train_hits": 32,
+      "train_new_cov_hits": 5,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "PrecisionSurgeon:modify:lf_crypto_market_banter:5",
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_crypto_market_banter",
+      "paradigm": "surgery",
+      "rationale": "加联络/背书/收益/求助守卫，含协同信号则弃权而非判0",
+      "selected": true,
+      "atomic_delta_q": -0.00623,
+      "atomic_delta_obj": -0.006282,
+      "valid_hits": 27,
+      "valid_correct": 27,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 57,
+      "train_new_cov_hits": 0,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "MicroRepair:add:lf_risk_caution_lexicon_zero:6",
+      "source_agent": "MicroRepair",
+      "action": "add",
+      "target": "lf_risk_caution_lexicon_zero",
+      "paradigm": "micro_repair",
+      "rationale": "增加推荐/网站/导师/scam等诈骗语境守卫，与风险词共现时弃权。",
+      "selected": true,
+      "atomic_delta_q": 0.00289,
+      "atomic_delta_obj": 0.001826,
+      "valid_hits": 3,
+      "valid_correct": 3,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 14,
+      "train_new_cov_hits": 2,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_no_promo_long_debate_zero:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_no_promo_long_debate_zero",
+      "error": "试跑异常：PatternError: bad character range ⓪-⑨ at position 584"
+    }
+  ],
+  "beta_std": 0.25,
+  "gamma_conflict": 0.05,
+  "max_lf_changes": 7,
+  "max_add_candidates": 5,
+  "max_surgeon_targets": 3
+}

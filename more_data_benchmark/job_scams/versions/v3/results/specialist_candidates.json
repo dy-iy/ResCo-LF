@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "主攻class0大残差：专业招聘语篇净极性、章节结构与任职要求范式，兼顾class1诈骗话术",
+    "PrecisionSurgeon": "收紧三个LF：剔除通用词触发，补充职业/资质守卫，要求更强诈骗信号"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_prof_role_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "class0：Responsibilities/Benefits/team等正向词净分高且无高薪诱骗词",
+      "code": "def lf_prof_role_lexicon(text):\n    t = text.lower()\n    if len(t) < 250:\n        return -1\n    pos = [\"responsibilities\", \"qualifications\", \"requirements\", \"benefits\", \"team\", \"experience\", \"role\", \"development\", \"position\", \"skills\", \"degree\", \"candidates\", \"opportunity\", \"environment\", \"management\", \"company\", \"apply\"]\n    neg = [\"work from home\", \"no experience\", \"weekly pay\", \"fast processing\", \"earn money\", \"easy money\", \"limited slots\", \"immediate start\", \"send your cv\", \"start today\", \"make money\", \"unlimited earning\", \"act now\", \"guaranteed\"]\n    sp = 0\n    for p in pos:\n        sp += t.count(p)\n    sn = 0\n    for n in neg:\n        sn += t.count(n)\n    if sn >= 2:\n        return -1\n    if sp >= 6 and sn == 0:\n        return 0\n    if sp >= 3 and sn == 0:\n        tail = t[int(len(t) * 0.65):]\n        if \"team\" in tail or \"experience\" in tail or \"benefits\" in tail or \"skills\" in tail:\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_posting_sections_structural",
+      "paradigm": "structural",
+      "rationale": "class0：正式JD多章节标题且无诱骗话术即判正常",
+      "code": "def lf_posting_sections_structural(text):\n    t = text.lower()\n    heads = [\"responsibilities\", \"requirements\", \"qualifications\", \"benefits\", \"about the role\", \"what you will\", \"what you'll do\", \"who you are\", \"we are looking for\", \"we're looking for\", \"job description\", \"job duties\", \"essential skills\", \"nice to have\", \"preferred qualifications\"]\n    n = 0\n    for h in heads:\n        if h in t:\n            n += 1\n    scam = [\"fast processing\", \"apply before deadline\", \"forward their cv\", \"forward your cv\", \"no experience needed\", \"no experience required\", \"easy money\", \"unlimited earning\", \"work from home and earn\"]\n    for s in scam:\n        if s in t:\n            return -1\n    if n >= 3:\n        return 0\n    if n == 2 and (\"experience\" in t or \"skills\" in t or \"degree\" in t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scam_vacancy_apply_pattern",
+      "paradigm": "pattern",
+      "rationale": "class1：群发职位+截止催促+转发简历快速处理等典型骗局话式",
+      "code": "def lf_scam_vacancy_apply_pattern(text):\n    import re\n    t = text.lower()\n    pats = [r\"apply before (the )?deadline\", r\"forward (their|your) (cv|resume)\", r\"fast processing of (your |the )?application\", r\"job vacancies?\\s*@\", r\"vacanc(y|ies)\\s*(@|:)\", r\"interested (person|applicants|candidates) should (forward|send|contact)\", r\"(great )?opportunit(y|ies) @\", r\"apply before\\b\", r\"only (shortlisted|selected) candidates? will be contacted\", r\"interviews? (will be )?(held|conducted) on whatsapp\"]\n    for p in pats:\n        if re.search(p, t):\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scam_promise_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "class1：零经验/居家/周薪净分高且尾段催促词加权",
+      "code": "def lf_scam_promise_lexicon(text):\n    t = text.lower()\n    scam = [\"no experience needed\", \"no experience required\", \"no fees\", \"work from home\", \"flexible working hours\", \"earn up to\", \"weekly pay\", \"immediate start\", \"start immediately\", \"limited positions\", \"urgent hiring\", \"act fast\", \"money transfer\", \"processing fee\", \"goodwill payment\", \"easy money\", \"unlimited earning\", \"guaranteed income\", \"home based\", \"part time job\"]\n    prof = [\"responsibilities\", \"qualifications\", \"requirements\", \"benefits\", \"years of experience\", \"bachelor\", \"degree in\", \"proficiency in\", \"job description\", \"we offer\", \"team of\", \"cross-functional\"]\n    s1 = 0\n    for p in scam:\n        s1 += t.count(p)\n    s2 = 0\n    for p in prof:\n        s2 += t.count(p)\n    tail = t[int(len(t) * 0.6):]\n    if \"apply now\" in tail or \"act now\" in tail or \"hurry\" in tail or \"limited\" in tail:\n        s1 += 2\n    if s1 >= 3 and s1 > s2 * 1.5:\n        return 1\n    if s1 >= 2 and s2 == 0:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_professional_requirement_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "class0：年限/学历/技能要求密集且几乎无诱骗词",
+      "code": "def lf_professional_requirement_balance(text):\n    t = text.lower()\n    if len(t) < 300:\n        return -1\n    prof = [\"years of experience\", \"bachelor\", \"master\", \"degree\", \"proficiency\", \"experience with\", \"experience in\", \"ability to\", \"strong communication\", \"team environment\", \"cross-functional\", \"self-motivated\", \"attention to detail\", \"problem solving\", \"track record\", \"project management\", \"stakeholders\", \"qualifications\", \"required\", \"preferred\", \"plus\"]\n    scam = [\"no experience\", \"work from home\", \"earn\", \"weekly pay\", \"cash\", \"urgent\", \"act now\", \"hurry\", \"guaranteed\", \"fast processing\", \"limited slots\", \"easy money\"]\n    sp = 0\n    for p in prof:\n        sp += t.count(p)\n    sn = 0\n    for s in scam:\n        sn += t.count(s)\n    if sp >= 6 and sn == 0:\n        return 0\n    if sp >= 4 and sn <= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_clerk_vague_posting",
+      "paradigm": "surgery",
+      "rationale": "other duties等泛化短语误伤专业岗位，补资质守卫并要求诈骗信号",
+      "code": "def lf_clerk_vague_posting(text):\n    import re\n    t = text.lower()\n    if len(t) < 200:\n        return -1\n    mash = re.search(r'(?:clerk|assistant|receptionist|representative|entry)\\s*[/,]\\s*[a-z ]{0,25}(?:clerk|assistant|receptionist|representative|service|entry|office|payroll)', t)\n    duties = re.search(r'other duties as assigned|answer(?:ing)? (?:incoming |all )?(?:calls|telephone|lines)|greet(?:s|ing)? (?:and direct )?(?:visitors|callers)|fil(?:e|ing),? fax|data entry', t)\n    hard = re.search(r'\\b\\d+\\+?\\s*years?\\b|\\b(?:a|one)\\s+year(?:\\'s)?|bachelor|master|degree|proficiency in|required skills|qualifications|certification|licen[sc]e|registered nurse|\\brn\\b|\\blvn\\b|\\bcertified\\b', t)\n    pitch = re.search(r'weekly pay|paid weekly|no experience|immediate start|start immediately|apply today|earn up to|unlimited (?:income|earnings|commission)|work from home|urgent hire|hiring now|fast cash|get paid|sign up today|start earning', t)\n    vague = len(re.findall(r'as needed|as required|when appropriate|other duties|as assigned|other tasks', t))\n    if not pitch:\n        return -1\n    if mash and duties and not hard:\n        return 1\n    if duties and vague >= 2 and not hard:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_scam_pitch_balance",
+      "paradigm": "surgery",
+      "rationale": "part time/flexible hours/unlimited等通用词误伤，改具体短语并提高阈值",
+      "code": "def lf_scam_pitch_balance(text):\n    import re\n    t = text.lower()\n    n = len(t)\n    if n < 300:\n        return -1\n    scam = ['work from home', 'no experience', 'anyone can', 'earn up to', 'make money',\n            'extra income', 'immediate start', 'start immediately', 'apply today', 'weekly pay',\n            'paid weekly', 'training provided', 'no degree', 'hiring now', 'urgent hire',\n            'fast cash', 'get paid', 'unlimited income', 'unlimited earnings', 'unlimited commission',\n            'daily pay', 'sign up today', 'start earning', 'no fees']\n    prof = ['responsibilities', 'qualifications', 'requirements', 'years of experience',\n            'bachelor', 'master', 'degree in', 'proficiency', 'benefits', '401k',\n            'health insurance', 'collaborate', 'cross-functional', 'stakeholders',\n            'salary', 'team', 'client', 'reports to', 'preferred', 'engineering',\n            'development', 'leadership', 'budget', 'strategy', 'product']\n    sc = sum(1 for w in scam if w in t)\n    pr = sum(1 for w in prof if w in t)\n    if sc < 2:\n        return -1\n    tail = t[int(n * 0.65):]\n    sc_t = sum(1 for w in scam if w in tail)\n    pr_t = sum(1 for w in prof if w in tail)\n    net = sc - 0.5 * pr + (sc_t - 0.5 * pr_t)\n    if net >= 2.0:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_spare_time_income",
+      "paradigm": "surgery",
+      "rationale": "start earning过弱，仅保留明确现金/副业收入词并要求居家+收益双条件",
+      "code": "def lf_spare_time_income(text):\n    import re\n    t = text.lower()\n    flexible = re.search(r\"\\b(?:from home|at home|spare time|free time|work anytime)\\b\", t)\n    money = re.search(r\"\\b(?:cash|extra income|daily pay|easy money|fast cash|make money)\\b\", t)\n    if flexible and money:\n        return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

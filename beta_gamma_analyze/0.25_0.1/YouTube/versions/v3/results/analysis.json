@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补强spam引流/互推/点赞乞求与ham短感叹、歌曲年份回忆残差；PrecisionSurgeon: 收紧视频评价LF：排除求订阅与点赞诱导话术，保留真实评价。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_short_fan_casual_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "短感叹、重复词、非正式吐槽或单词粉评，排除推广"
+    },
+    {
+      "action": "add",
+      "target": "lf_comment_upvote_plea_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "明确索要点赞/顶评论/投票，识别互动乞求型推广"
+    },
+    {
+      "action": "modify",
+      "target": "lf_video_opinion",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "增加sub me与点赞诱导的通用排除守卫"
+    }
+  ]
+}

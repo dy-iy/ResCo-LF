@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "本轮瞄准spam残差（全角混淆链接、点赞年份诱导、重复短语刷屏），并补充ham歌曲线索与批评意见，共5条互补候选。",
+    "PrecisionSurgeon": "收紧怀旧歌曲线程：补充自我推广与互动诱饵的否定条件，years 需怀旧语境"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_fullwidth_url_obfuscation_spam",
+      "paradigm": "pattern",
+      "rationale": "识别全角/混淆URL，覆盖全角链接垃圾并泛化到字符混淆。",
+      "code": "def lf_fullwidth_url_obfuscation_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r'ｈｔｔｐ|ｗｗｗ', t):\n        return 1\n    if re.search(r'[ａ-ｚ]{3,}\\s*[.．。]\\s*(?:ｃｏｍ|ｎｅｔ|ｏｒｇ|ｃｎ|ｕｓ|ｒｕ)', t):\n        return 1\n    if re.search(r'[ａ-ｚ]{4,}\\s*／', t):\n        return 1\n    if re.search(r'[ｗ]{3,}\\s*[.．。]', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_thumbs_watch_year_bait_spam",
+      "paradigm": "pattern",
+      "rationale": "识别thumbs up/观看年份等互动诱导，补足残留点赞刷屏。",
+      "code": "def lf_thumbs_watch_year_bait_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\bthumbs\\s+up\\s+if\\b', t):\n        return 1\n    if re.search(r'\\b(?:like|comment|subscribe)\\s+(?:this\\s+)?if\\s+(?:you|your|u)\\b', t):\n        return 1\n    if re.search(r'\\b(?:who|if you|if ur|if u)\\s+(?:is\\s+)?watching\\s+(?:this\\s+)?in\\s+(?:19|20)\\d{2}\\b', t):\n        return 1\n    if re.search(r'\\bwatching\\s+(?:this\\s+)?in\\s+(?:19|20)\\d{2}\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_repetitive_phrase_spam",
+      "paradigm": "structural",
+      "rationale": "长文本中同一短语重复≥3次，捕捉祈祷/复制刷屏。",
+      "code": "def lf_repetitive_phrase_spam(text):\n    import re\n    t = text.lower()\n    if len(t) < 70:\n        return -1\n    words = re.findall(r'[a-z]+', t)\n    if len(words) < 12:\n        return -1\n    counts = {}\n    for n in (2, 3, 4):\n        for i in range(len(words) - n + 1):\n            p = ' '.join(words[i:i+n])\n            counts[p] = counts.get(p, 0) + 1\n    for p, c in counts.items():\n        if c >= 3 and len(p) >= 6:\n            return 1\n    parts = [p.strip().lower() for p in re.split(r'[,;]\\s*', t) if len(p.strip()) >= 8]\n    if len(parts) >= 4:\n        pc = {}\n        for p in parts:\n            pc[p] = pc.get(p, 0) + 1\n        for p, c in pc.items():\n            if c >= 3:\n                return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_song_memory_firstperson_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "含歌曲+第一人称记忆/怀念且无推广链接，覆盖歌曲回忆正常评论。",
+      "code": "def lf_song_memory_firstperson_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|subscribe|channel|check out|download|free|thumbs up|like if|comment if|my video|my channel', t):\n        return -1\n    if not re.search(r'\\b(song|songs|music|track|melody|album|video)\\b', t):\n        return -1\n    memory = re.search(r'\\b(i remember|remember|memories|every time i hear|think about|miss|brings? back|take me back|when i was|used to)\\b', t)\n    first = re.search(r'\\b(i|my|me|we|our|im)\\b', t)\n    opinion = re.search(r'\\b(meaningful|underrated|beautiful|emotional|love|like|feel|vibe|meaning|better than|no meaning|bad|miss)\\b', t)\n    if memory and first and opinion:\n        return 0\n    if first and opinion and re.search(r'\\b(song|songs|music)\\b', t) and len(t) > 25:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_critical_opinion_no_promo_ham",
+      "paradigm": "pattern",
+      "rationale": "歌曲/视频负面评价且无推广互动，覆盖非推广批评类ham。",
+      "code": "def lf_critical_opinion_no_promo_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|subscribe|channel|check out|download|free|thumbs up|like if|comment if|my video|my channel|promo', t):\n        return -1\n    if not re.search(r'\\b(song|songs|music|video|artist|singer|band|track|album)\\b', t):\n        return -1\n    if re.search(r'\\b(bad|underrated|overrated|meaningless|no meaning|disappointing|worse than|better than|not good|hate|boring)\\b', t):\n        if re.search(r'\\b(i|my|me|we|you|your)\\b', t) or len(t) > 25:\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_nostalgia_song_balance_ham",
+      "paradigm": "surgery",
+      "rationale": "补充 check my/my音乐/点赞/互动诱饵等守卫，years 需怀旧语境",
+      "code": "def lf_nostalgia_song_balance_ham(text):\n    import re\n    t = text.lower()\n    neg = [r'\\bcheck\\s*out\\b', r'\\bsubscribe\\b', r'\\bfollow\\b', r'\\bchannel\\b', r'https?://', r'www\\.', r'\\.com\\b', r'\\bmy\\s+video\\b', r'\\bplease\\b', r'\\bdownload\\b', r'\\bpromo\\b', r'\\bgiveaway\\b', r'\\bcheck\\s+my\\b', r'\\bmy\\s+(?:music|channel|videos?|page|profile|content|covers?|tracks?)\\b', r'\\bthumbs?\\s*up\\b', r'\\bgive\\s+(?:me|us)\\s+a\\s+chance\\b', r'\\bmeans?\\s+a\\s+lot\\b', r'\\bread\\s+this\\b', r'\\btake\\s+the\\s+time\\s+to\\s+read\\b', r'\\blike\\s+this\\s+(?:comment|video)\\b', r'\\bcomment\\s+if\\b', r'\\bsub\\s+to\\b', r'\\bsupport\\s+my\\b']\n    for p in neg:\n        if re.search(p, t):\n            return -1\n    pos = [r'\\bsong\\b', r'\\bmusic\\b', r'\\btrack\\b', r'\\blisten\\w*\\b', r'\\bvideo\\b', r'\\bremember\\b', r'\\bchildhood\\b', r'\\bnostalg\\w*\\b', r'\\bused\\s+to\\b', r'\\bfelt\\s+old\\b', r'\\bback\\s+then\\b', r'\\bmiss\\s+(?:this|those|the)\\b']\n    hits = 0\n    for p in pos:\n        if re.search(p, t):\n            hits += 1\n    nostalg = re.search(r'\\b(?:remember|childhood|nostalg\\w*|used\\s+to|felt\\s+old|back\\s+then)\\b', t)\n    yrs = re.search(r'\\b\\d+\\s*(?:years?|yrs?)\\b|\\byears?\\s+(?:ago|old|soon|since|later)\\b', t)\n    if yrs and (nostalg or hits >= 2):\n        return 0\n    if hits >= 3 and nostalg:\n        return 0\n    if hits >= 2 and re.search(r'\\bsong\\b', t) and len(text) < 200:\n        return 0\n    return -1\n"
+    }
+  ]
+}

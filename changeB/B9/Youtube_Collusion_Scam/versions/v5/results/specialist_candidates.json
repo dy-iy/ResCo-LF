@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补强0类残差：频道吐槽、质押持币、质疑反驳、事件闲聊；1类新增引流回本话术"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_clickbait_channel_dissent",
+      "paradigm": "lexicon_balance",
+      "rationale": "0类：吐槽标题党/退订/内容失望，无引流即判0",
+      "code": "def lf_clickbait_channel_dissent(text):\n    turns = _turns(text)\n    if not turns or _promotion_present(turns):\n        return ABSTAIN\n    critique = (\"clickbait\", \"click bait\", \"click-bait\", \"unsubscribe\", \"unsubscrib\",\n                \"title\", \"thumbnail\", \"disappointing\", \"disappointed\",\n                \"underwhelming\", \"exaggerat\", \"sensational\", \"misleading\",\n                \"fear monger\", \"i'm out\", \"im out\", \"out as well\",\n                \"done watching\", \"stop watching\", \"waste of time\",\n                \"cancel my\", \"nonsense\", \"same old\")\n    crit_hits = 0\n    for _, body in turns:\n        for w in critique:\n            if w in body:\n                crit_hits += 1\n    if crit_hits >= 2:\n        return NO_COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_staking_hold_market_discussion",
+      "paradigm": "lexicon_balance",
+      "rationale": "0类：多账号聊质押/持币/手续费，无推广即判0",
+      "code": "def lf_staking_hold_market_discussion(text):\n    turns = _turns(text)\n    if not turns or _promotion_present(turns):\n        return ABSTAIN\n    holding = (\"staking\", \"stake\", \"staked\", \"hodl\", \"holding\", \"hold \", \"held\",\n               \"bag\", \"long haul\", \"long term\", \"long-term\", \"accumulat\",\n               \"dca\", \"buying more\", \"buy more\", \"sell off\", \"sell-off\",\n               \"gas fee\", \"gas fees\", \"wallet\", \"validator\", \"delegat\",\n               \"staking rewards\", \"patience\", \"cult\")\n    hold_hits = 0\n    hold_speakers = set()\n    market_present = False\n    for spk, body in turns:\n        padded = \" \" + body + \" \"\n        for w in holding:\n            if w in body:\n                hold_hits += 1\n                hold_speakers.add(spk)\n        if (\"cardano\" in body or \" ada \" in padded or \"ada,\" in body\n                or \"ethereum\" in body or \" eth \" in padded or \"bitcoin\" in body\n                or \"btc\" in body or \"crypto\" in body or \"price\" in body\n                or \"market\" in body or \"token\" in body or \"coin\" in body\n                or \"bull\" in body or \"chart\" in body):\n            market_present = True\n    if hold_hits >= 3 and len(hold_speakers) >= 2 and market_present:\n        return NO_COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_skeptical_rebuttal_thread",
+      "paradigm": "structural",
+      "rationale": "0类：多发言者互相反驳质疑，无导师/渠道/收益话术",
+      "code": "def lf_skeptical_rebuttal_thread(text):\n    turns = _turns(text)\n    if len(turns) < 2 or _promotion_present(turns):\n        return ABSTAIN\n    if len(set(spk for spk, _ in turns)) < 2:\n        return ABSTAIN\n    cues = (\"nope\", \"i disagree\", \"not true\", \"that's not\", \"not correct\",\n            \"no way\", \"good luck with that\", \"hard disagree\", \"don't agree\",\n            \"do not agree\", \"you're wrong\", \"yours is wrong\", \"false\",\n            \"lol no\", \"who cares\", \"i don't think\", \"i dont think\",\n            \"missing the point\", \"misses the point\", \"not how it works\",\n            \"that's false\", \"unlikely\")\n    hits = 0\n    hit_speakers = set()\n    for spk, body in turns:\n        for c in cues:\n            if c in body:\n                hits += 1\n                hit_speakers.add(spk)\n                break\n    if hits >= 2:\n        return NO_COLLUSION_SCAM\n    if hits >= 1 and text.count(\"?\") >= 2 and \"@\" in text:\n        return NO_COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_news_event_gossip_without_pitch",
+      "paradigm": "lexicon_balance",
+      "rationale": "0类：FTX/破产/宏观/推文八卦闲谈，无引流",
+      "code": "def lf_news_event_gossip_without_pitch(text):\n    turns = _turns(text)\n    if not turns or _promotion_present(turns):\n        return ABSTAIN\n    events = (\"ftx\", \"sbf\", \"bankman\", \"celsius\", \"voyager\", \"terra\", \"luna\",\n              \"bankrupt\", \"bail\", \"prison\", \"indict\", \"lawsuit\", \"settlement\",\n              \"hearing\", \"congress\", \"sec \", \"testimony\", \"charged\",\n              \"fraud case\", \"twitter\", \"tweet\", \"anti-vax\", \"vaccine\",\n              \"politics\", \"election\", \"elon\", \"musk\", \"fed \", \"powell\",\n              \"macro\", \"halving\", \"etf\", \"rate hike\", \"inflation\",\n              \"recession\")\n    chatter = (\"lol\", \"lmao\", \"haha\", \"yeah\", \"right?\", \"true\", \"agreed\",\n               \"good point\", \"i think\", \"honestly\", \"ðŸ˜‚\", \"ðŸ¤”\")\n    ev = 0\n    ch = 0\n    for _, body in turns:\n        for e in events:\n            if e in body:\n                ev += 1\n        for c in chatter:\n            if c in body:\n                ch += 1\n    if ev >= 3 or (ev >= 2 and ch >= 1):\n        return NO_COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_private_referral_recovery_pitch",
+      "paradigm": "pattern",
+      "rationale": "1类：私聊渠道+推荐暗语/追回亏损/收益引流组合",
+      "code": "def lf_private_referral_recovery_pitch(text):\n    low = text.lower()\n    channels = (\"telegram\", \"whatsapp\", \"whats app\", \"signal\", \"instagram\",\n                \"direct message\", \"dm me\", \"inbox me\", \"message me\")\n    if not any(c in low for c in channels):\n        return ABSTAIN\n    referral = (\"referred you\", \"i referred\", \"referred by\", \"mention my name\",\n                \"i sent you\", \"told me to contact\", \"inform her\", \"inform him\",\n                \"introduce you to\", \"contact her\", \"contact him\",\n                \"message him\", \"message her\")\n    recovery = (\"get back my lost\", \"get back all my lost\", \"recover my lost\",\n                \"recovered my lost\", \"lost funds\", \"lost my investment\",\n                \"lost everything\", \"helped me get back\")\n    pitch = (\"for more investment\", \"for more trading\", \"investment guides\",\n             \"guides and tips\", \"trading tips\", \"trading signals\",\n             \"made everything easy\", \"easy for me and my family\",\n             \"changed my life\", \"financial freedom\", \"monthly income\",\n             \"per month\", \"every week\", \"trusted his words\")\n    r1 = sum(1 for p in referral if p in low)\n    r2 = sum(1 for p in recovery if p in low)\n    r3 = sum(1 for p in pitch if p in low)\n    if r2 >= 1 and (r1 >= 1 or r3 >= 1):\n        return COLLUSION_SCAM\n    if r1 >= 2 or (r1 >= 1 and r3 >= 1) or r3 >= 2:\n        return COLLUSION_SCAM\n    if r1 >= 1 and \"message\" in low and (\"telegram\" in low or \"whatsapp\" in low):\n        return COLLUSION_SCAM\n    return ABSTAIN\n"
+    }
+  ]
+}

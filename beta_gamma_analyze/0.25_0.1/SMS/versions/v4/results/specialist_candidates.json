@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准ham残差簇：情感叙事、关怀祝福、简短闲聊与隐私支持，辅以成人推广spam。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_affection_wellwish",
+      "paradigm": "lexicon_balance",
+      "rationale": "ham情感祝福与关怀词共现，且排除推广/付费线索",
+      "code": "def lf_ham_affection_wellwish(text):\n    import re\n    t = text.lower()\n    if re.search(r'(http|www\\.|\\.com|\\.net|txt\\s+\\d|ring\\s+\\d|call\\s+now|per\\s*min|p/min|£|\\$|prize|winner|claim|free|win|subscribe|stop\\s+to|sex|xxx)', t):\n        return -1\n    rel = re.findall(r'\\b(love|miss|care|wish|happy|dear|sweet|friend|friendship|hope|thanks|thank|good\\s*(night|morning|day)|take\\s*care|thinking\\s+of\\s+you|hugs|kiss)\\b', t)\n    if len(rel) >= 2 and not re.search(r'\\d', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_personal_emotion_narrative",
+      "paradigm": "lexicon_balance",
+      "rationale": "ham第一人称情感叙事，排除长数字与推广线索",
+      "code": "def lf_ham_personal_emotion_narrative(text):\n    import re\n    t = text.lower()\n    if re.search(r'(http|www\\.|\\.com|\\.net|txt\\s+\\d|ring\\s+\\d|call\\s+\\d|per\\s*min|p/min|£|\\$|prize|winner|claim|subscribe|stop\\s+to|sex|xxx)', t):\n        return -1\n    pron = re.findall(r\"\\b(i'm|i am|i was|i have|i just|i wanted|i hope|i love|i miss|i feel|i think|sorry|remember|my|me|you|u|ya|ur)\\b\", t)\n    emot = re.findall(r'\\b(love|miss|sorry|hope|wish|happy|sad|care|feel|heart|friend|family|remember|thank|thanks|good|night|day|life|time)\\b', t)\n    if len(pron) >= 2 and len(emot) >= 2 and not re.search(r'\\d{4,}', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_short_casual_no_promo",
+      "paradigm": "pattern",
+      "rationale": "ham短闲聊口语词，排除号码链接促销词",
+      "code": "def lf_ham_short_casual_no_promo(text):\n    import re\n    t = text.strip().lower()\n    if len(t) == 0 or len(t) > 90:\n        return -1\n    if re.search(r'(http|www\\.|\\.com|\\.net|@|\\d{3,}|£|\\$|prize|win|claim|free|txt|text|ring|call\\s*now|stop|subscribe|offer|sex)', t):\n        return -1\n    if re.search(r'\\b(gud|ok|okay|ya|yah|u|ur|lor|la|leh|wat|tmr|pls|plz|thx|thanks|fine|sure|cool|nice|great|alright|kk|k)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_gud_care_culture",
+      "paradigm": "pattern",
+      "rationale": "ham日常关怀祝福与gud/睡眠文化词",
+      "code": "def lf_ham_gud_care_culture(text):\n    import re\n    t = text.lower()\n    if re.search(r'(http|www\\.|\\.com|\\.net|\\d{4,}|£|\\$|prize|claim|free|txt|ring|call\\s*now|subscribe|stop\\s+to|offer|sex|xxx|adult)', t):\n        return -1\n    care = re.findall(r'\\b(gud|good|care|sleep|night|nyt|friendship|friend|reading|habit|evng|morning|day|bless|god|pray|hugs|kiss|sweet|dear)\\b', t)\n    if len(care) >= 2 and not re.search(r'\\d', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_adult_promo",
+      "paradigm": "pattern",
+      "rationale": "spam成人色情推广需伴随拨打/计费/号码",
+      "code": "def lf_spam_adult_promo(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(explicit\\s+sex|sex\\s+videos?|babe\\s+videos?|xxx|adult\\s+chat|nude|hookup|hot\\s+singles?|live\\s+sex|sex\\s+chat)\\b', t):\n        if re.search(r'\\b(ring|call|sms|txt|text|now|costs?|per\\s*min|p/min|£|\\$|\\d{3,}|min|subscribe|join)\\b', t):\n            return 1\n    return -1\n"
+    }
+  ]
+}

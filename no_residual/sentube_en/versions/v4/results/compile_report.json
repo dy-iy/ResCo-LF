@@ -1,0 +1,182 @@
+{
+  "parent_q": 0.810729,
+  "compiled_q": 0.816779,
+  "delta_q": 0.006051,
+  "parent_obj": 0.795292,
+  "compiled_obj": 0.800702,
+  "delta_obj": 0.00541,
+  "fold_mean": 0.813952,
+  "fold_std": 0.063392,
+  "train_conflict": 0.00459,
+  "passes_gate": false,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 4,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_disagreement_correction",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "识别对视频或观点的反驳纠正，非广告"
+    },
+    {
+      "action": "add",
+      "target": "lf_tech_help_question",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "识别关于设备功能/兼容性的求助问句"
+    },
+    {
+      "action": "add",
+      "target": "lf_conversational_mention_reply",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "识别@用户展开的普通对话回复，排除广告词"
+    },
+    {
+      "action": "add",
+      "target": "lf_viewer_test_request",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "识别请作者测试/对比设备的长评论，排除促销词"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_disagreement_correction:4",
+      "action": "add",
+      "target": "lf_disagreement_correction",
+      "marginal_delta_obj": 0.003436,
+      "marginal_delta_q": 0.003822,
+      "cumulative_delta_q": 0.003822
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_tech_help_question:3",
+      "action": "add",
+      "target": "lf_tech_help_question",
+      "marginal_delta_obj": 0.001144,
+      "marginal_delta_q": 0.001274,
+      "cumulative_delta_q": 0.005096
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_conversational_mention_reply:1",
+      "action": "add",
+      "target": "lf_conversational_mention_reply",
+      "marginal_delta_obj": 0.000637,
+      "marginal_delta_q": 0.000637,
+      "cumulative_delta_q": 0.005732
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_viewer_test_request:0",
+      "action": "add",
+      "target": "lf_viewer_test_request",
+      "marginal_delta_obj": 0.000193,
+      "marginal_delta_q": 0.000318,
+      "cumulative_delta_q": 0.006051
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_viewer_test_request:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_viewer_test_request",
+      "paradigm": "structural",
+      "rationale": "识别请作者测试/对比设备的长评论，排除促销词",
+      "selected": true,
+      "atomic_delta_q": 0.000637,
+      "atomic_delta_obj": 0.000509,
+      "valid_hits": 41,
+      "valid_correct": 41,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 477,
+      "train_new_cov_hits": 32,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_conversational_mention_reply:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_conversational_mention_reply",
+      "paradigm": "structural",
+      "rationale": "识别@用户展开的普通对话回复，排除广告词",
+      "selected": true,
+      "atomic_delta_q": 0.000637,
+      "atomic_delta_obj": 0.00064,
+      "valid_hits": 21,
+      "valid_correct": 21,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 144,
+      "train_new_cov_hits": 26,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_informal_banter_no_promo:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_informal_banter_no_promo",
+      "paradigm": "pattern",
+      "rationale": "识别含笑声/脏话/口语的闲聊，排除促销词",
+      "selected": false,
+      "atomic_delta_q": -0.005115,
+      "atomic_delta_obj": -0.007575,
+      "valid_hits": 175,
+      "valid_correct": 174,
+      "valid_wrong": 1,
+      "valid_precision": 0.9943,
+      "train_hits": 742,
+      "train_new_cov_hits": 168,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_tech_help_question:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_help_question",
+      "paradigm": "pattern",
+      "rationale": "识别关于设备功能/兼容性的求助问句",
+      "selected": true,
+      "atomic_delta_q": 0.001274,
+      "atomic_delta_obj": 0.001144,
+      "valid_hits": 35,
+      "valid_correct": 35,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 475,
+      "train_new_cov_hits": 41,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_disagreement_correction:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_disagreement_correction",
+      "paradigm": "structural",
+      "rationale": "识别对视频或观点的反驳纠正，非广告",
+      "selected": true,
+      "atomic_delta_q": 0.003822,
+      "atomic_delta_obj": 0.003436,
+      "valid_hits": 91,
+      "valid_correct": 91,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 511,
+      "train_new_cov_hits": 87,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

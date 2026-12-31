@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 瞄准ham残差：占位对话、道歉、个人计划、da/know；补一条www账单spam",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_placeholder_convo_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "占位符&lt;#&gt;配合对话词，排除推广，投ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_firstperson_plan_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "第一人称+个人计划词且无数字链接推广，投ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_apology_personal_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "道歉/自责表达且无推广词，投ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_da_know_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "let know/i know或da伴随确认词，投ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_www_billing_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "www/链接伴随账单/续费/铃声词，投spam"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准non-spam残差：操作指导、短祈使建议、汽车参数、质疑感叹、话题观点净分。",
+    "PrecisionSurgeon": "lf_channel_promotion 两例全误伤；收紧为需叠加推广意图线索，并给出删除候选。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_howto_instruction",
+      "paradigm": "pattern",
+      "rationale": "操作指导、设置类句式判为非垃圾，排除引流促销。",
+      "code": "def lf_howto_instruction(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\.com\\b|bit\\.ly|\\$|price|discount|giveaway|giving away|subscribe|click|visit|order|download|promo|buy now|check out|channel|notification', t):\n        return -1\n    if len(t) > 300:\n        return -1\n    if re.search(r'\\b(you can|you could|you need to|you have to|you should|go to the settings|go into the settings|in the settings|by going into|toggle|enable|disable|swipe|turn (it|this|that) (on|off)|press and hold|hold down|set it to|change it to|try restarting|restart the|make sure to|it does|works if you|if you want to)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_get_suggestion",
+      "paradigm": "pattern",
+      "rationale": "短句中的祈使类建议（如just get）判为非垃圾。",
+      "code": "def lf_short_get_suggestion(text):\n    import re\n    t = ' '.join(text.lower().split())\n    if re.search(r'https?://|www\\.|\\.com\\b|bit\\.ly|\\$|price|discount|giveaway|giving away|subscribe|click|visit|order|download|promo|buy now|free|sale|offer', t):\n        return -1\n    if '?' in t:\n        return -1\n    words = t.split()\n    if len(words) < 3 or len(words) > 9:\n        return -1\n    if re.search(r'^(just\\s+)?(get|buy|try|use|pick|choose|go for)\\b', t):\n        return 0\n    if re.search(r'\\byou (should|gotta|gona|going to|need to) (get|buy|try|use)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_car_spec_comment",
+      "paradigm": "structural",
+      "rationale": "短文本含汽车术语和数字的参数讨论，判非垃圾。",
+      "code": "def lf_car_spec_comment(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\.com\\b|bit\\.ly|\\$|price|discount|giveaway|giving away|subscribe|click|visit|order|download|promo|purchase|buy now', t):\n        return -1\n    if len(t) > 160:\n        return -1\n    if re.search(r'\\b(recommend|watch|check this|channel|offer|sale|winner|prize|gift|macbook|laptop)\\b', t):\n        return -1\n    car = re.search(r'\\b(car|cars|engine|bhp|hp|kw|cc|cubic|litre|liter|turbo|v6|v8|v10|v12|inline|cylinders?|gearbox|transmission|coupe|sedan|hatchback|mpg|rpm|model|wheels?|tyres?|tires?)\\b', t)\n    num = re.search(r'\\d', t)\n    if car and num:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_skeptical_disbelief",
+      "paradigm": "structural",
+      "rationale": "多标点质疑或惊叹反应判为非垃圾，排除引流。",
+      "code": "def lf_skeptical_disbelief(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\.com\\b|bit\\.ly|subscribe|click|visit|order|download|giveaway|giving away|discount|code\\b|channel|promo|promotion', t):\n        return -1\n    if len(t) > 200:\n        return -1\n    if not re.search(r'\\?{2,}|!{2,}|\\?!|\\!\\?', text):\n        return -1\n    if re.search(r\"\\b(really|seriously|no way|for real|is that (true|real)|can.t be|couldn.t be|not until|yeah right|what if|does it|why|how|who|what)\\b\", t):\n        return 0\n    if re.search(r'\\b(free|ipad|iphone|gift|giveaway|win|prize)\\b', t) and '?' in text:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_topic_opinion_net",
+      "paradigm": "lexicon_balance",
+      "rationale": "同时含话题词和正面观点词，净分为正时判非垃圾。",
+      "code": "def lf_topic_opinion_net(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\.com\\b|bit\\.ly|\\$|price|discount|giveaway|giving away|subscribe|click|visit|order|download|promo|code\\b|win|prize|offer|sale|check out|buy', t):\n        return -1\n    words = re.findall(r\"[a-z']+\", t)\n    if len(words) < 3 or len(words) > 28:\n        return -1\n    topic = {'car', 'cars', 'ipad', 'iphone', 'tablet', 'phone', 'screen', 'engine', 'sound', 'song', 'music', 'video', 'camera', 'battery', 'wheels', 'turbo', 'exhaust', 'model', 'design', 'look', 'looks', 'feature', 'features', 'settings', 'rotate', 'home'}\n    opinion = {'like', 'likes', 'liked', 'love', 'loved', 'good', 'great', 'best', 'better', 'nice', 'awesome', 'cool', 'amazing', 'beautiful', 'prefer', 'favorite', 'favourite', 'want', 'wish', 'hope', 'just', 'really', 'fun', 'funny'}\n    negative = {'hate', 'hated', 'worst', 'terrible', 'horrible', 'bad', 'annoying', 'boring', 'ugly', 'disappointed', 'disappointing', 'fail', 'failed', 'sucks'}\n    topic_hits = 0\n    op_hits = 0\n    neg_hits = 0\n    for w in words:\n        if w in topic:\n            topic_hits += 1\n        if w in opinion:\n            op_hits += 1\n        if w in negative:\n            neg_hits += 1\n    if topic_hits >= 1 and (op_hits - neg_hits) >= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "短语单独出现易误伤，须叠加订阅/点赞/链接等推广线索",
+      "code": "def lf_channel_promotion(text):\n    \"\"\"引导他人订阅或查看自己的频道（需叠加明确推广意图线索）。\"\"\"\n    import re\n    text = text.lower().replace(\"\\ufeff\", \"\")\n    if not re.search(r\"\\b(?:check out|visit|subscribe to|watch)\\s+(?:my|our)\\s+(?:new )?(?:channel|videos?)\\b\", text):\n        return ABSTAIN\n    cues = set(re.findall(r\"\\b(?:subscribe|like this comment|top comments|comment section|giveaway|first link|link in|latest video|new video|help me get|be sure to|check it out|please like)\\b\", text))\n    if len(cues) >= 1:\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_channel_promotion",
+      "paradigm": "surgery",
+      "rationale": "delete_delta_q>0且验证2例全误伤，删除即涨分",
+      "code": ""
+    }
+  ]
+}
